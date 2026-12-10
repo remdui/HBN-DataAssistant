@@ -24,7 +24,7 @@ class SettingsPage(QWidget):
     save_requested = Signal(object)
     reload_requested = Signal()
 
-    def __init__(self, settings, config_file, parent=None):
+    def __init__(self, settings, config_file, parent=None, *, provider_access=None):
         """Construct settings controls and load the current values."""
         super().__init__(parent)
         self.setObjectName("page")
@@ -32,11 +32,7 @@ class SettingsPage(QWidget):
         layout.setContentsMargins(24, 20, 24, 16)
         layout.setSpacing(14)
         layout.addWidget(label("Settings", "heading"))
-        layout.addWidget(
-            wrapped(
-                "Local configuration for HBN-DataAssistant. No credentials are stored.", "muted"
-            )
-        )
+        layout.addWidget(wrapped("Local configuration for HBN-DataAssistant.", "muted"))
         panel = QFrame()
         panel.setObjectName("card")
         form = QVBoxLayout(panel)
@@ -83,6 +79,8 @@ class SettingsPage(QWidget):
             )
         )
         layout.addWidget(panel)
+        if provider_access is not None:
+            layout.addWidget(provider_access)
         buttons = QHBoxLayout()
         save = QPushButton("Validate & save settings")
         save.setObjectName("primary")

@@ -42,6 +42,9 @@ class Application:
         self._catalog = Catalog(settings.catalog_dir)
         self.repository = self._repository(self._catalog)
         self._participants = None
+        from ..providers.nitrc import NitrcSession
+
+        self.nitrc = NitrcSession()
 
     @property
     def runtime_dir(self) -> Path:

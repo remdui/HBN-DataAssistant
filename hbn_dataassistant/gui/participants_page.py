@@ -376,6 +376,20 @@ class ParticipantsPage(QWidget):
         """Save the current selection so it can be reopened or used for downloads."""
         if self.cohort is None:
             return
+        from ..research.access import access_gaps
+        from .provider_access import show_access_review
+
+        cohort = self.cohort
+        rows = access_gaps(self.application, participants=cohort.participant_ids, cohort=cohort)
+        if not show_access_review(
+            self,
+            self.application,
+            rows,
+            title="Review cohort coverage",
+            summary=f"Save this cohort of {cohort.count():,} participants?",
+            participants=cohort.participant_ids,
+        ):
+            return
         path, _ = QFileDialog.getSaveFileName(self, "Save local cohort", "", "JSON (*.json)")
         if path:
             try:

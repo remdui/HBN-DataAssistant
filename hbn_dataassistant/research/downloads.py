@@ -16,6 +16,7 @@ from ..core.files import atomic_json, safe_relative, sha256
 from ..core.provenance import digest
 from ..providers.http import PUBLIC_HEADERS, open_public_https, public_opener
 from ..providers.urls import public_locator_url
+from .access import NITRC
 from .download_plan import (
     DownloadFile as DownloadFile,
     DownloadPlan as DownloadPlan,
@@ -58,11 +59,15 @@ class Downloader:
             while block := response.read(1024**2):
                 if cancelled():
                     raise InterruptedError("Download cancelled")
+                if size == 0 and location.access == NITRC and not block.startswith(b"\x1f\x8b"):
+                    raise ValueError("NITRC archive is not gzip data")
                 size += len(block)
                 if file.size is not None and size > file.size:
                     raise ValueError("Downloaded data exceeds observed file size")
                 stream.write(block)
                 checksum.update(block)
+            if size == 0 and location.access == NITRC:
+                raise ValueError("NITRC archive was empty")
             if response.headers.get("Content-Length") and size != int(
                 response.headers["Content-Length"]
             ):

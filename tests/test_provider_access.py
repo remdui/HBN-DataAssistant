@@ -1,0 +1,230 @@
+"""Exercise provider sessions and coverage without real credentials."""
+
+from contextlib import contextmanager
+import gzip
+import json
+from http.cookiejar import Cookie
+import io
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import Mock, patch
+from urllib.error import URLError
+from urllib.request import Request
+
+from hbn_dataassistant.api import Application
+from hbn_dataassistant.providers.nitrc import (
+    ACCOUNT,
+    DASHBOARD,
+    LOGIN,
+    SESSION_KEY,
+    SERVICE,
+    SessionStatus,
+    Archive,
+    NitrcSession,
+    _AccountRedirects,
+    _archives,
+    _parse,
+)
+from hbn_dataassistant.research.access import access_gaps
+from hbn_dataassistant.research.downloads import Downloader
+from hbn_dataassistant.research import Input
+
+A = "NDARAB683CYD"
+B = "NDARAC296UCB"
+FORM = b"""<form method="post" action="/account/login.php/">
+<input name="form_loginname"><input name="form_pw"></form>"""
+DASH = b'<a href="/account/logout.php">Log Out</a>'
+MEMBER = DASH + b'<h2>My Projects</h2><a href="/projects/fcon_1000/">FCP</a>'
+ARCHIVE = f"""<input type="checkbox" name="file1"
+ value="https://fcp-indi.s3.amazonaws.com/data/Archives/HBN/MRI/Site-CBIC/sub-{A}.tar.gz">""".encode()
+
+
+class Store:
+    def __init__(self):
+        self.items = {}
+
+    def set_password(self, service, key, value):
+        self.items[service, key] = value
+
+    def get_password(self, service, key):
+        return self.items.get((service, key))
+
+    def delete_password(self, service, key):
+        del self.items[service, key]
+
+
+class SessionTests(unittest.TestCase):
+    def test_remember_restore_expire_and_remove_session(self):
+        store = Store()
+        session = NitrcSession(store_factory=lambda: store)
+        cookie = Cookie(
+            0,
+            "Session",
+            "synthetic-token",
+            None,
+            False,
+            ".nitrc.org",
+            True,
+            True,
+            "/",
+            True,
+            True,
+            None,
+            True,
+            None,
+            None,
+            {},
+        )
+
+        @contextmanager
+        def provider(url, *, data=None):
+            if data is not None:
+                self.assertIn(b"form_pw=example-password", data)
+                self.assertIn(b"return_to=%2Fmy%2F", data)
+                session._jar.set_cookie(cookie)
+            response = io.BytesIO(FORM if url == LOGIN else MEMBER)
+            response.geturl = lambda: url
+            with response:
+                yield response
+
+        with patch.object(session, "_open", side_effect=provider):
+            result = session.sign_in("example", "example-password")
+        self.assertEqual(result.state, "project_confirmed")
+        self.assertTrue(result.remembered)
+        self.assertNotIn("example-password", store.get_password(SERVICE, SESSION_KEY))
+        other = NitrcSession(store_factory=lambda: store)
+        with patch.object(other, "_open", side_effect=provider):
+            self.assertEqual(other.restore(), result)
+        self.assertEqual(other.sign_out().state, "signed_out")
+        self.assertIsNone(store.get_password(SERVICE, SESSION_KEY))
+        with patch.object(session, "_open", side_effect=provider):
+            session.sign_in("example", "example-password")
+        with patch.object(other, "_verify", return_value="signed_out"):
+            self.assertEqual(other.restore().state, "signed_out")
+        self.assertIsNone(store.get_password(SERVICE, SESSION_KEY))
+
+    def test_revocation_removes_inventory_and_failed_signout_can_be_retried(self):
+        store = Store()
+        store.set_password(SERVICE, SESSION_KEY, "synthetic-cookie")
+        session = NitrcSession(store_factory=lambda: store)
+        session.status = SessionStatus("project_confirmed", True)
+        session.inventories["nitrc_mri_r11"] = (Archive(A, "example"),)
+        with patch.object(session, "_verify", return_value="project_unconfirmed"):
+            self.assertEqual(session._refresh(remembered=True).state, "project_unconfirmed")
+        self.assertEqual(session.inventories, {})
+        with patch.object(store, "delete_password", side_effect=OSError("Locked")):
+            with self.assertRaises(OSError):
+                session.sign_out()
+        self.assertEqual(session.status, SessionStatus("signed_out", True))
+        self.assertEqual(session.sign_out(), SessionStatus("signed_out"))
+        self.assertIsNone(store.get_password(SERVICE, SESSION_KEY))
+
+    def test_dashboard_distinguishes_sign_in_from_project_access(self):
+        session = NitrcSession()
+
+        for url, body, state in (
+            (DASHBOARD, DASH, "project_unconfirmed"),
+            (LOGIN, FORM, "signed_out"),
+            (DASHBOARD, MEMBER, "project_confirmed"),
+        ):
+            with self.subTest(state=state), patch.object(session, "_open") as opener:
+                response = io.BytesIO(body)
+                response.geturl = lambda: url
+                opener.return_value = response
+                self.assertEqual(session._verify(), state)
+
+    def test_account_redirects_refuse_downgrade_and_other_hosts(self):
+        redirect = _AccountRedirects()
+        for target in (
+            "http://www.nitrc.org/my/",
+            "https://example.org/my/",
+            "https://www.nitrc.org.evil.example/my/",
+        ):
+            with self.subTest(target=target), self.assertRaises(URLError):
+                redirect.redirect_request(Request(LOGIN), None, 302, "", {}, target)
+        with self.assertRaises(URLError):
+            redirect.redirect_request(
+                Request(LOGIN, data=b"secret"), None, 307, "", {}, ACCOUNT + "/my/"
+            )
+
+    def test_archive_listing_accepts_only_reviewed_host_and_modality(self):
+        suspicious = ARCHIVE.replace(b"fcp-indi.s3.amazonaws.com", b"example.org")
+        signed = ARCHIVE.replace(b".tar.gz", b".tar.gz?token=example")
+        data = ARCHIVE + ARCHIVE + suspicious + signed
+        records = _archives(_parse(io.BytesIO(data)), "MRI")
+        self.assertEqual(records, (Archive(A, f"data/Archives/HBN/MRI/Site-CBIC/sub-{A}.tar.gz"),))
+        self.assertEqual(_archives(_parse(io.BytesIO(data)), "EEG"), ())
+
+
+class CoverageTests(unittest.TestCase):
+    def test_reviewed_release_transfers_only_matched_archives(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            app = Application(runtime_dir=root)
+            record = app.catalog.get("nitrc_mri_r11")
+            cohort = Mock(participant_ids=(A,), snapshots={})
+            cohort.index.repository.catalog = app.catalog
+            archives = _archives(_parse(io.BytesIO(ARCHIVE)), "MRI") + (
+                Archive(B, f"data/Archives/HBN/MRI/Site-CBIC/sub-{B}.tar.gz"),
+            )
+            with self.assertRaisesRegex(ValueError, "unverified"):
+                app.study.plan_download(record["id"], cohort=cohort)
+            with patch.object(app.nitrc, "discover_release", return_value=archives):
+                request = app.study.plan_download(record["id"], cohort=cohort)
+                self.assertEqual(request.participants, (A,))
+                self.assertEqual(len(request.files), 1)
+                payload = gzip.compress(b"example")
+                response = io.BytesIO(payload)
+                response.headers = {"Content-Type": "application/gzip"}
+                response.geturl = lambda: "https://fcp-indi.s3.amazonaws.com/example"
+                opener = Mock()
+                opener.open.return_value = response
+                destination = app.study.transfer(
+                    request, root / "gated", authorized=True, downloader=Downloader(opener=opener)
+                )
+                self.assertEqual((destination / request.files[0].path).read_bytes(), payload)
+                urllib_request = opener.open.call_args.args[0]
+                self.assertIsNone(urllib_request.get_header("Cookie"))
+                receipt = json.loads((destination / ".hbn-download.json").read_text())
+                self.assertEqual(receipt["participants"], [A])
+            with patch.object(app.nitrc, "discover_release", return_value=archives[:1]):
+                with self.assertRaisesRegex(ValueError, "listing changed"):
+                    app.study.transfer(request, root / "stale", authorized=True)
+
+    def test_release_total_is_separate_from_selected_cohort_and_export(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            app = Application(runtime_dir=root)
+            rows = access_gaps(app, participants=(A, B))
+
+            def release(rows):
+                return next(row for row in rows if row["record_id"] == "nitrc_mri_r11")
+
+            self.assertEqual(release(rows)["provider_reported_release_participants"], 459)
+            self.assertIsNone(release(rows)["observed_cohort_participants"])
+            app.nitrc.public_membership["nitrc_mri_r11"] = frozenset((A,))
+            self.assertEqual(
+                release(access_gaps(app, participants=(A, B)))["observed_cohort_participants"], 1
+            )
+            path = root / "assessments.csv"
+            path.write_text(f"Identifiers,Score\n{A},1\n", encoding="utf-8")
+            instrument = next(
+                row["id"]
+                for row in app.catalog.search(access="dua_and_loris_account")
+                if row.get("loris_instrument")
+            )
+            item = Input("assessments", instrument, str(path), "table", "approved", "Identifiers")
+            app.workspace.register(item)
+            local = app.study.prepare()
+            local_rows = access_gaps(app, participants=(A, B), prepared=local)
+            row = next(row for row in local_rows if row["record_id"] == instrument)
+            self.assertEqual(row["observed_cohort_participants"], 1)
+            self.assertEqual(row["observed_count_source"], "loaded_local_table")
+            output = app.study.save(app.study.select(local), root / "study")
+            self.assertIn('"access_coverage"', (output / "provenance.json").read_text())
+            self.assertFalse(app.nitrc.verified_release(app.catalog.get("nitrc_mri_r11")))
+
+
+if __name__ == "__main__":
+    unittest.main()

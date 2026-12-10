@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -18,6 +19,7 @@ from ..core.catalog import CatalogError
 from ..core.settings import SettingsError
 from .catalog_page import CatalogPage
 from .settings_page import SettingsPage
+from .provider_access import ProviderAccess
 from .updates_page import UpdatesPage
 from .participants_page import ParticipantsPage
 from .dataset_builder.page import ResearchPage
@@ -52,10 +54,19 @@ class MainWindow(QMainWindow):
         navigation.addWidget(label("WORKSPACE", "muted"))
         self.stack = QStackedWidget()
         self.catalog_page = CatalogPage(application.catalog)
-        self.settings_page = SettingsPage(application.settings, application.store.path)
+        self.provider_access = ProviderAccess(application)
+        self.settings_page = SettingsPage(
+            application.settings, application.store.path, provider_access=self.provider_access
+        )
         self.updates_page = UpdatesPage(application)
         self.participants_page = ParticipantsPage(application)
         self.research_page = ResearchPage(application)
+        self.provider_access.changed.connect(self.research_page.refresh_access)
+        self.research_page.data_page.changed.connect(self.provider_access.refresh)
+        self.research_page.data_page.changed.connect(self.research_page.refresh_access)
+        self.provider_access.import_requested.connect(self.import_loris)
+        self.research_page.provider_settings_requested.connect(self.open_provider_settings)
+        QTimer.singleShot(0, lambda: self.provider_access.start(application.nitrc.restore))
         self.catalog_page.tabs.addTab(self.updates_page, "Updates")
         self.catalog_page.resources.resolver = lambda row: self.application.resolve(row["id"])
         self.updates_page.busy_changed.connect(self.discovery_busy)
@@ -66,7 +77,10 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.catalog_page)
         self.stack.addWidget(self.participants_page)
         self.stack.addWidget(self.research_page)
-        self.stack.addWidget(self.settings_page)
+        settings_scroll = QScrollArea()
+        settings_scroll.setWidgetResizable(True)
+        settings_scroll.setWidget(self.settings_page)
+        self.stack.addWidget(settings_scroll)
         self.nav_group = QButtonGroup(self)
         for index, name in enumerate(("Catalog", "Participants", "Dataset builder", "Settings")):
             button = QPushButton(name)
@@ -89,6 +103,14 @@ class MainWindow(QMainWindow):
         if application.settings.check_on_startup:
             self.catalog_page.tabs.setCurrentWidget(self.updates_page)
             QTimer.singleShot(0, self.updates_page.check)
+
+    def open_provider_settings(self):
+        self.nav_group.button(3).click()
+
+    def import_loris(self):
+        self.nav_group.button(2).click()
+        self.research_page.tabs.setCurrentWidget(self.research_page.data_page)
+        self.research_page.data_page.add(loris=True)
 
     def update_status(self):
         """Display the current catalog version and active snapshot."""
@@ -164,7 +186,12 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         """Keep the window open until active workers have finished."""
-        if self.updates_page.busy or self.participants_page.busy or self.research_page.busy:
+        if (
+            self.updates_page.busy
+            or self.participants_page.busy
+            or self.research_page.busy
+            or self.provider_access.busy
+        ):
             QMessageBox.information(
                 self,
                 "Operation running",

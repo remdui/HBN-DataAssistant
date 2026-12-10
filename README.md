@@ -18,6 +18,12 @@ The desktop app runs on Windows and Linux. The launcher can install the required
 
 You can try the [example study](examples/README.md) with a small made-up table. It needs no HBN account or download.
 
+## Provider access
+
+Open **Settings → Provider access** to sign in to NITRC, register an account, or request project access. The app remembers the NITRC session in the OS credential store when available. Use **Open selected resource in provider** in the access review to obtain gated NITRC files through your browser. For clinical data, request LORIS access through HBN, export the approved CSV in LORIS, and choose **Import approved CSV…**.
+
+**Dataset builder → Data access details…** lists restricted resources and clinical inputs to obtain. Cohort, download, and export reviews show which counts came from a provider’s release table and which came from matching participant IDs. Select a NITRC release and choose **Check selected release listing** to count IDs from its public archive listing when available. A release total does not establish how many additional files a study would gain.
+
 ## Use it in a script
 
 - **Command line.** Run `python main.py catalog list --query EEG` to search or `python main.py workspace --help` to see the study commands.

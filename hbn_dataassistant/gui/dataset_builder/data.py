@@ -21,6 +21,8 @@ from PySide6.QtWidgets import (
 )
 
 from ...research import Input
+from ...research.access import LORIS, NITRC, access_gaps
+from ..provider_access import show_access_review
 from ...core.distributions import preferred_sources
 from ...research.download_plan import download_records, is_public_file, is_public_table
 from ...research.rbc import offers_precomputed_tables
@@ -182,7 +184,7 @@ class DownloadDialog(QDialog):
         """Set up the source, cohort, and download destination controls."""
         super().__init__(parent)
         self.application = application
-        self.setWindowTitle("Download public HBN data")
+        self.setWindowTitle("Download HBN data")
         self.resize(680, 330)
         self.request = None
         layout = QVBoxLayout(self)
@@ -191,7 +193,14 @@ class DownloadDialog(QDialog):
         )
         form = QFormLayout()
         self.source = QComboBox()
-        for record in download_records(application.catalog):
+        records = download_records(application.catalog)
+        if application.nitrc.status.state == "project_confirmed":
+            records.extend(
+                record
+                for record in application.catalog.search(access=NITRC)
+                if application.nitrc.verified_release(record)
+            )
+        for record in records:
             self.source.addItem(f"{record['name']} · {record['id']}", record["id"])
         self.cohort = QLineEdit()
         self.cohort.setPlaceholderText("Cohort file saved from Participants")
@@ -248,13 +257,26 @@ class DownloadDialog(QDialog):
             if not self.destination.text().strip():
                 raise ValueError("Choose the destination folder")
             cohort_path = self.cohort.text().strip() if self.cohort_picker.isEnabled() else None
+            cohort = self.application.participants.load_cohort(cohort_path) if cohort_path else None
             self.request = self.application.study.plan_download(
                 record_id,
-                cohort_path=cohort_path,
+                cohort=cohort,
                 features_only=self.features_only.isChecked(),
             )
-            answer = QMessageBox.question(self, "Confirm download", self._transfer_summary())
-            if answer == QMessageBox.StandardButton.Yes:
+            rows = access_gaps(
+                self.application,
+                record_ids=(record_id,),
+                cohort=cohort,
+                participants=cohort.participant_ids if cohort else None,
+            )
+            if show_access_review(
+                self,
+                self.application,
+                rows,
+                title="Confirm download",
+                summary=self._transfer_summary(),
+                participants=cohort.participant_ids if cohort else None,
+            ):
                 super().accept()
         except (ValueError, KeyError, OSError) as exc:
             QMessageBox.warning(self, "Cannot plan download", str(exc))
@@ -325,9 +347,33 @@ class DataPage(QWidget):
         """Reload the registrations displayed in the input table."""
         self.model.set_rows([asdict(item) for item in self.application.workspace.inputs()])
 
-    def add(self, checked=False, *, request=None, destination=None, kind=None):
+    def add(
+        self,
+        checked=False,
+        *,
+        request=None,
+        destination=None,
+        kind=None,
+        loris=False,
+        record_id=None,
+    ):
         """Register a local input, optionally with fields filled from a completed download."""
         dialog = InputDialog(self.application, self)
+        if loris:
+            dialog.setWindowTitle("Import approved LORIS CSV")
+            dialog.source.clear()
+            for record in self.application.catalog.search(access=LORIS):
+                dialog.source.addItem(record["name"], record["id"])
+            dialog.source.setEditable(False)
+            dialog.source.setCurrentIndex(dialog.source.findData("loris"))
+            dialog.kind.setCurrentIndex(dialog.kind.findData("table"))
+            dialog.kind.setEnabled(False)
+        if record_id is not None:
+            record = self.application.catalog.get(record_id)
+            dialog.source.setCurrentIndex(dialog.source.findData(record_id))
+            dialog.kind.setCurrentIndex(
+                dialog.kind.findData("table" if record["access"] == LORIS else "files")
+            )
         if request is not None:
             dialog.source.setCurrentIndex(dialog.source.findData(request.record_id))
             dialog.name.setText(request.record_id.replace(".", "_"))

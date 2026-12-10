@@ -16,6 +16,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ...research.access import access_gaps, registered_loris_inputs
+from ..provider_access import STATUS, show_access_review
 from ..workers import OperationWorker
 from .data import DataPage
 from .filters import FiltersPage
@@ -97,6 +99,7 @@ class ResearchPage(QWidget):
     """Guide researchers through loading data, selecting participants, and exporting."""
 
     busy_changed = Signal(bool)
+    provider_settings_requested = Signal()
 
     def __init__(self, application):
         """Connect the data, filters, and export tabs to the workspace services."""
@@ -112,6 +115,23 @@ class ResearchPage(QWidget):
         layout.addWidget(
             wrapped("Acquire data, select participants and create a research dataset.", "muted")
         )
+        access_row = QHBoxLayout()
+        self.access_status = wrapped("", "muted")
+        access_row.addWidget(self.access_status, 1)
+        details = QPushButton("Data access details…")
+        details.clicked.connect(
+            lambda: show_access_review(
+                self,
+                self.application,
+                import_resource=lambda rid: self.data_page.add(record_id=rid),
+            )
+        )
+        access_row.addWidget(details)
+        settings = QPushButton("Provider access")
+        settings.clicked.connect(self.provider_settings_requested.emit)
+        access_row.addWidget(settings)
+        layout.addLayout(access_row)
+        self.refresh_access()
         self.tabs = QTabWidget()
         self.data_page = DataPage(application)
         self.filters = FiltersPage(self.study)
@@ -134,6 +154,12 @@ class ResearchPage(QWidget):
         self.filters.prepare_requested.connect(self.prepare)
         self.filters.selection_changed.connect(self.selection)
         self.exports.requested.connect(self.export)
+
+    def refresh_access(self):
+        local = len(registered_loris_inputs(self.application))
+        self.access_status.setText(
+            f"{STATUS[self.application.nitrc.status.state]} · LORIS local exports: {local:,}"
+        )
 
     @property
     def busy(self):
@@ -189,6 +215,18 @@ class ResearchPage(QWidget):
         selection = self.selected
         if selection is None:
             return
+        rows = access_gaps(
+            self.application, participants=selection.participant_ids, prepared=selection.data
+        )
+        if not show_access_review(
+            self,
+            self.application,
+            rows,
+            title="Review export coverage",
+            summary=f"Export {len(selection.participant_ids):,} participants to {destination}?",
+            participants=selection.participant_ids,
+        ):
+            return
         self._start(
             lambda progress, cancelled: self.study.save(
                 selection,
@@ -196,6 +234,7 @@ class ResearchPage(QWidget):
                 merge=merge,
                 copy_files=copy,
                 columns=columns,
+                access_report=rows,
                 progress=progress,
                 cancelled=cancelled,
             ),

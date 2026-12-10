@@ -78,6 +78,7 @@ def export(
     copy_files=True,
     columns=None,
     criteria=None,
+    access_report=None,
     progress=None,
     cancelled=lambda: False,
 ):
@@ -130,6 +131,8 @@ def export(
             "join": "participant_id; no visit matching",
             "notice": "Local research dataset. Check source licenses and access restrictions before sharing.",
         }
+        if access_report is not None:
+            provenance["access_coverage"] = access_report
         (stage / "provenance.json").write_text(
             json.dumps(provenance, indent=2) + "\n", encoding="utf-8"
         )

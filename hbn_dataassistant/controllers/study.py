@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
 from ..research.download_plan import (
+    DownloadFile,
     DownloadPlan,
+    Location,
     direct_file_plan,
     is_public_file,
     plan,
     table_plan,
 )
+from ..core.provenance import digest
+from ..research.access import NITRC, access_gaps
 from ..research.downloads import Downloader
 from ..research.export import export
 from ..research.rbc import DOWNLOAD_SUFFIXES, offers_precomputed_tables
@@ -37,6 +41,10 @@ class StudySelection:
         if include_ids:
             result["ids"] = list(self.participant_ids)
         return result
+
+
+def _nitrc_revision(record, archives):
+    return "nitrc-" + digest([record["target_url"], [item.key for item in archives]])[:24]
 
 
 class StudyController:
@@ -80,11 +88,50 @@ class StudyController:
                 cohort = index.load_cohort(cohort_path)
             elif cohort.index.repository.catalog.fingerprint != catalog.fingerprint:
                 raise ValueError("The cohort uses a different catalog")
+            if record["access"] == NITRC:
+                if features_only or suffixes:
+                    raise ValueError("Select complete NITRC archives.")
+                return self._plan_nitrc(record, cohort)
             return plan(index, cohort, record_id, suffixes=suffixes)
         if is_public_file(record):
             return direct_file_plan(catalog, record_id)
         raise ValueError(
             "Select a direct public file or provide a saved participant cohort for a public collection"
+        )
+
+    def _plan_nitrc(self, record, cohort):
+        archives = self.application.nitrc.discover_release(record)
+        requested = set(cohort.participant_ids)
+        selected = tuple(archive for archive in archives if archive.participant in requested)
+        if not selected:
+            raise ValueError("No matching archives in the verified NITRC release.")
+        rid = record["id"]
+        version = _nitrc_revision(record, archives)
+        files = tuple(
+            DownloadFile(
+                f"{item.participant}/{PurePosixPath(item.key).name}",
+                None,
+                None,
+                (
+                    Location(
+                        rid,
+                        version,
+                        {"kind": "s3", "bucket": "fcp-indi", "key": item.key},
+                        access=NITRC,
+                    ),
+                ),
+            )
+            for item in selected
+        )
+        if len({file.path for file in files}) != len(files):
+            raise ValueError("NITRC archive names conflict within this selection.")
+        return DownloadPlan(
+            rid,
+            version,
+            files,
+            dict(cohort.snapshots),
+            tuple(sorted({item.participant for item in selected})),
+            len(requested),
         )
 
     def transfer(
@@ -100,6 +147,24 @@ class StudyController:
         """Execute the reviewed plan after the caller confirms its source terms."""
         if authorized is not True:
             raise ValueError("Confirm that the source terms permit this download")
+        record = self.application.catalog.get(request.record_id)
+        if record["access"] == NITRC:
+            archives = self.application.nitrc.discover_release(record)
+            available = {item.key for item in archives}
+            current_version = _nitrc_revision(record, archives)
+            if request.version != current_version:
+                raise ValueError("The NITRC release listing changed. Review a new download plan.")
+            for file in request.files:
+                for location in file.locations:
+                    locator = location.locator
+                    if (
+                        location.record_id != request.record_id
+                        or locator.get("kind") != "s3"
+                        or locator.get("bucket") != "fcp-indi"
+                        or locator.get("key") not in available
+                        or locator.get("version_id") is not None
+                    ):
+                        raise ValueError("Download location is outside the verified NITRC release.")
         transport = downloader if downloader is not None else Downloader()
         return transport.execute(request, destination, progress=progress, cancelled=cancelled)
 
@@ -171,10 +236,15 @@ class StudyController:
         merge=False,
         copy_files=True,
         columns=None,
+        access_report=None,
         progress=None,
         cancelled=lambda: False,
     ) -> Path:
         """Write a selected study to a new directory with shared export provenance."""
+        if access_report is None:
+            access_report = access_gaps(
+                self.application, participants=selection.participant_ids, prepared=selection.data
+            )
         return export(
             selection.data,
             selection.participant_ids,
@@ -183,6 +253,7 @@ class StudyController:
             copy_files=copy_files,
             columns=columns,
             criteria=selection.criteria,
+            access_report=access_report,
             progress=progress,
             cancelled=cancelled,
         )
