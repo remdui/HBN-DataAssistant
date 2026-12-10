@@ -1,0 +1,183 @@
+"""Command-line access to the local research workspace."""
+
+from dataclasses import asdict
+import json
+from pathlib import Path
+import sys
+
+
+def add_parser(commands):
+    """Add workspace commands for input registration, downloads, selection, and export."""
+    parser = commands.add_parser("workspace", help="Acquire, filter and export research data")
+    sub = parser.add_subparsers(dest="workspace_command", required=True)
+    sub.add_parser("list", help="List registered local inputs")
+    register = sub.add_parser("add", help="Register a local file or directory")
+    register.add_argument("name")
+    register.add_argument("record_id")
+    register.add_argument("path", type=Path)
+    register.add_argument("--kind", required=True, choices=("table", "files", "freesurfer", "rbc"))
+    register.add_argument("--version", required=True)
+    register.add_argument("--id-column", default="")
+    register.add_argument("--missing", action="append", default=[])
+    register.add_argument(
+        "--authorized",
+        action="store_true",
+        required=True,
+        help="Confirm authorization to use this local data",
+    )
+    remove = sub.add_parser("remove", help="Unregister an input without deleting data")
+    remove.add_argument("name")
+    for command in ("select", "export"):
+        selection = sub.add_parser(
+            command, help="Filter participants and optionally export their data"
+        )
+        selection.add_argument(
+            "--input", action="append", help="Use only these registered inputs; repeat"
+        )
+        selection.add_argument(
+            "--require", action="append", default=[], help="Require membership in input; repeat"
+        )
+        selection.add_argument(
+            "--require-type",
+            action="append",
+            default=[],
+            help="Require recognized local data type; repeat",
+        )
+        selection.add_argument(
+            "--filter",
+            nargs=4,
+            action="append",
+            default=[],
+            metavar=("INPUT", "COLUMN", "OPERATOR", "VALUE"),
+        )
+        selection.add_argument("--cohort", type=Path, help="Limit to a saved participant cohort")
+        if command == "select":
+            selection.add_argument("--ids", action="store_true")
+        else:
+            selection.add_argument("destination", type=Path)
+            selection.add_argument("--merge", action="store_true")
+            selection.add_argument("--tables-only", action="store_true")
+            selection.add_argument(
+                "--column", nargs=2, action="append", default=[], metavar=("INPUT", "COLUMN")
+            )
+    study = sub.add_parser("run", help="Run a complete study from a JSON plan")
+    study.add_argument("config", type=Path)
+    study.add_argument(
+        "--authorized", action="store_true", help="Confirm use of data in the study plan"
+    )
+    download = sub.add_parser(
+        "download", help="Download a public file or selected participant files"
+    )
+    download.add_argument("record_id")
+    download.add_argument("destination", type=Path)
+    download.add_argument(
+        "--cohort", type=Path, help="Saved public participant cohort (required for imaging)"
+    )
+    download.add_argument(
+        "--table", action="store_true", help="Download a directly listed CSV or TSV"
+    )
+    download.add_argument(
+        "--features-only",
+        action="store_true",
+        help="Only precomputed RBC FreeSurfer tables and their metadata",
+    )
+    download.add_argument(
+        "--suffix",
+        action="append",
+        default=[],
+        help="Only paths with these suffixes; do not use for incomplete raw recordings",
+    )
+    download.add_argument(
+        "--dry-run", action="store_true", help="Report file count and known transfer size"
+    )
+    download.add_argument(
+        "--authorized",
+        action="store_true",
+        help="Confirm that the source terms permit this download",
+    )
+
+
+def run(app, args):
+    """Dispatch a workspace command using the same research services as the desktop."""
+    from ..research import Input
+
+    workspace = app.workspace
+    command = args.workspace_command
+    if command == "list":
+        print(json.dumps([asdict(item) for item in workspace.inputs()], indent=2))
+    elif command == "add":
+        workspace.register(
+            Input(
+                args.name,
+                args.record_id,
+                str(args.path),
+                args.kind,
+                args.version,
+                args.id_column,
+                tuple(args.missing),
+            )
+        )
+    elif command == "remove":
+        workspace.remove(args.name)
+    elif command == "download":
+        return download(app, args)
+    elif command == "run":
+        result = app.study.run_file(args.config, authorized=args.authorized, progress=_progress)
+        print(json.dumps(result, indent=2))
+    else:
+        _select_or_export(app, args)
+
+    return 0
+
+
+def _progress(message):
+    """Keep feedback out of the command's machine-readable output."""
+    print(message, file=sys.stderr)
+
+
+def _select_or_export(app, args):
+    """Prepare a study selection for the standalone select and export commands."""
+    from ..research import Filter
+
+    study = app.study
+    data = study.prepare(names=args.input, progress=_progress)
+    cohort = app.participants.load_cohort(args.cohort) if args.cohort else None
+    selection = study.select(
+        data,
+        cohort=cohort,
+        require=args.require,
+        require_types=args.require_type,
+        filters=[Filter(*rule) for rule in args.filter],
+    )
+    if args.workspace_command == "select":
+        print(json.dumps(selection.summary(include_ids=args.ids), indent=2))
+        return
+    columns = {}
+    for name, column in args.column:
+        columns.setdefault(name, []).append(column)
+    print(
+        study.save(
+            selection,
+            args.destination,
+            merge=args.merge,
+            copy_files=not args.tables_only,
+            columns=columns,
+            progress=_progress,
+        )
+    )
+
+
+def download(app, args):
+    """Print a download plan and transfer files only for a confirmed download."""
+    study = app.study
+    request = study.plan_download(
+        args.record_id,
+        cohort_path=args.cohort,
+        table_only=args.table,
+        features_only=args.features_only,
+        suffixes=args.suffix,
+    )
+    print(json.dumps(request.summary(), indent=2))
+    if not args.dry_run:
+        study.transfer(request, args.destination, authorized=args.authorized, progress=_progress)
+    return 0

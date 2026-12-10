@@ -1,0 +1,240 @@
+"""Local research inputs and cohort construction, independent of Qt."""
+
+from copy import copy, deepcopy
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+import json
+import re
+
+from ..core.files import atomic_json, safe_relative
+from ..core.identity import path_identity, normalize, classify
+from .tables import Table, read_table
+from .freesurfer import read_freesurfer
+from .rbc import read_rbc
+
+
+@dataclass(frozen=True)
+class Input:
+    """A registered research file or folder and the information needed to interpret it."""
+
+    name: str
+    record_id: str
+    path: str
+    kind: str
+    version: str
+    id_column: str = ""
+    missing_codes: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        """Validate the input name and preserve an absolute path for later sessions."""
+        if self.name.lower() in {
+            "participants",
+            "measurements",
+            "provenance",
+            "files",
+        } or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", self.name):
+            raise ValueError("Input name must use letters, numbers, underscores or hyphens")
+        if self.kind not in ("table", "freesurfer", "rbc", "files") or not self.version.strip():
+            raise ValueError("Choose an input type and document its dataset version")
+        object.__setattr__(self, "path", str(Path(self.path).expanduser().resolve()))
+        object.__setattr__(self, "missing_codes", tuple(self.missing_codes))
+
+
+def participant_files(path, cancelled=lambda: False):
+    """Associate paths by GUID, not by arbitrary directory ordering."""
+    root = Path(path)
+    if not root.is_dir():
+        raise ValueError("Raw file inputs must be directories")
+    for file in sorted(root.rglob("*")):
+        if cancelled():
+            raise InterruptedError("File scan cancelled")
+        if (
+            not file.is_file()
+            or file.is_symlink()
+            or any(part.startswith(".") for part in file.relative_to(root).parts)
+        ):
+            continue
+        relative = file.relative_to(root).as_posix()
+        safe_relative(relative)
+        if root not in file.resolve().parents:
+            raise ValueError("File outside input directory")
+        if pid := path_identity(root.name + "/" + relative):
+            yield pid, relative, file
+
+
+class Workspace:
+    """Manage the local input registry and load data for a research session."""
+
+    def __init__(self, application):
+        """Use the input registry associated with the application's runtime."""
+        self.application = application
+        self.path = application.runtime_dir / "workspace.json"
+
+    def inputs(self):
+        """Read current input registrations without loading the measurements."""
+        if not self.path.exists():
+            return []
+        return [Input(**row) for row in json.loads(self.path.read_text(encoding="utf-8"))]
+
+    def register(self, item):
+        """Register an existing authorized local input; no copying or uploading."""
+        self._check_input(item)
+        # Fail before saving a malformed table. Directory scans are deferred.
+        if item.kind == "table":
+            read_table(item.path, item.id_column, item.missing_codes)
+        items = self.inputs()
+        if any(other.name.lower() == item.name.lower() for other in items):
+            raise ValueError("An input with this name already exists")
+        atomic_json(self.path, [asdict(other) for other in [*items, item]])
+
+    def _check_input(self, item):
+        """Check the input's source and path before registration or preparation."""
+        record = self.application.catalog.get(item.record_id)
+        if record["category"] == "competition":
+            raise ValueError(
+                "Competition data need a verified HBN identifier mapping before registration"
+            )
+        if not Path(item.path).exists():
+            raise FileNotFoundError(item.path)
+        return record
+
+    def remove(self, name):
+        """Remove a registration while leaving the source data in place."""
+        atomic_json(self.path, [asdict(item) for item in self.inputs() if item.name != name])
+
+    def prepare(self, names=None, *, progress=None, cancelled=lambda: False):
+        """Read selected inputs and make them available for filtering."""
+        items = self.inputs()
+        if names is not None:
+            wanted = set(names)
+            if wanted - {item.name for item in items}:
+                raise ValueError("Unknown workspace input")
+            items = [item for item in items if item.name in wanted]
+        return self.prepare_inputs(items, progress=progress, cancelled=cancelled)
+
+    def prepare_inputs(self, items, *, progress=None, cancelled=lambda: False):
+        """Load explicit inputs for a study without modifying the workspace registry."""
+        items = tuple(items)
+        if len({item.name.lower() for item in items}) != len(items):
+            raise ValueError("Study input names must be unique")
+        allowed = {item.name: self._check_input(item).get("data_type_ids", []) for item in items}
+        return ResearchData(
+            items,
+            allowed=allowed,
+            primary_suffixes=self.application.catalog.primary_file_suffixes(),
+            progress=progress,
+            cancelled=cancelled,
+        )
+
+
+class ResearchData:
+    """A session over selected local sources, with explicit row grain."""
+
+    def __init__(
+        self, inputs, *, allowed=None, primary_suffixes=None, progress=None, cancelled=lambda: False
+    ):
+        """Read input tables and identify local files and data types by participant."""
+        self.inputs = tuple(inputs)
+        self.tables = {}
+        self.files = {}
+        self.types = {}
+        allowed = allowed or {}
+        for item in self.inputs:
+            if cancelled():
+                raise InterruptedError("Input loading cancelled")
+            if progress:
+                progress(f"Loading {item.name}")
+            if item.kind == "table":
+                self.tables[item.name] = read_table(
+                    item.path, item.id_column, item.missing_codes, cancelled=cancelled
+                )
+            elif item.kind == "freesurfer":
+                self.tables[item.name] = read_freesurfer(item.path, cancelled=cancelled)
+            elif item.kind == "rbc":
+                self.tables[item.name] = read_rbc(
+                    item.path, item.missing_codes, cancelled=cancelled
+                )
+            else:
+                self.files[item.name] = tuple(participant_files(item.path, cancelled=cancelled))
+                for pid, relative, _ in self.files[item.name]:
+                    dtype, _ = classify(
+                        relative, allowed.get(item.name, ()), primary_suffixes=primary_suffixes
+                    )
+                    if dtype:
+                        self.types.setdefault(dtype, set()).add(pid)
+            if item.kind in ("rbc", "freesurfer"):
+                self.types.setdefault("freesurfer_stats", set()).update(
+                    self.tables[item.name].participants
+                )
+
+    def membership(self):
+        """Return which participants are represented in each loaded input."""
+        result = {name: table.participants for name, table in self.tables.items()}
+        result.update({name: {pid for pid, _, _ in files} for name, files in self.files.items()})
+        return result
+
+    def transform_table(self, name, transform, *, label: str, parameters=None):
+        """Return prepared data with a transformed table and documented preprocessing.
+
+        The callback receives a copy of the input Table. It may add or replace
+        measurements while keeping the participant keys and row order. Use
+        study selection to decide which participants to include.
+        """
+        original = self.tables[name]
+        if not isinstance(label, str) or not label.strip():
+            raise ValueError("Record a name or version for the preprocessing step")
+        # Keep caller-owned parameters and the loaded data safe from later mutation.
+        step = {"name": label, "parameters": deepcopy(parameters or {})}
+        json.dumps(step, allow_nan=False)
+        transformed = transform(deepcopy(original))
+        if not isinstance(transformed, Table):
+            raise TypeError("Preprocessing must return a Table")
+        columns = set(transformed.columns)
+        if (
+            "participant_id" not in columns
+            or len(columns) != len(transformed.columns)
+            or any(row.keys() != columns for row in transformed.rows)
+        ):
+            raise ValueError("Preprocessed rows must match the declared columns")
+        if [row["participant_id"] for row in transformed.rows] != [
+            row["participant_id"] for row in original.rows
+        ]:
+            raise ValueError("Preprocessing must preserve participant identifiers and row order")
+        provenance = deepcopy(original.provenance)
+        provenance["preprocessing"] = [*provenance.get("preprocessing", ()), step]
+        updated = copy(self)
+        updated.tables = {**self.tables, name: replace(transformed, provenance=provenance)}
+        return updated
+
+    def select(self, *, require=(), require_types=(), filters=(), participants=None):
+        """Default to all observed local participants; AND selected constraints.
+
+        Rules within a table must hold on the same row. Cross-source rules
+        match participants, not necessarily the same visit.
+        """
+        membership = self.membership()
+        selected = set().union(*membership.values())
+        if participants is not None:
+            ids = [normalize(pid) for pid in participants]
+            if None in ids:
+                raise ValueError("Unresolved participant in selection")
+            selected.intersection_update(ids)
+        for name in require:
+            selected.intersection_update(membership[name])
+        for dtype in require_types:
+            selected.intersection_update(self.types.get(dtype, set()))
+        grouped = {}
+        for rule in filters:
+            if (
+                rule.source not in self.tables
+                or rule.column not in self.tables[rule.source].columns
+            ):
+                raise ValueError(f"Unknown filter field: {rule.source}.{rule.column}")
+            grouped.setdefault(rule.source, []).append(rule)
+        for name, rules in grouped.items():
+            selected.intersection_update(
+                row["participant_id"]
+                for row in self.tables[name].rows
+                if all(rule.matches(row) for rule in rules)
+            )
+        return tuple(sorted(selected))

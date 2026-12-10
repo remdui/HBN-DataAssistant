@@ -1,0 +1,365 @@
+"""Local input selection and selective acquisition controls."""
+
+from dataclasses import asdict
+from pathlib import Path
+
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFileDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QTableView,
+    QVBoxLayout,
+    QWidget,
+)
+
+from ...research import Input
+from ...core.distributions import preferred_sources
+from ...research.download_plan import download_records, is_public_file, is_public_table
+from ...research.rbc import offers_precomputed_tables
+from ...research.tables import read_columns
+from ..models import RecordTableModel
+from ..widgets import wrapped
+
+
+def _choose_path(field, directory=False):
+    """Open a file or folder picker for a path field."""
+    if directory:
+        value = QFileDialog.getExistingDirectory(None, "Select directory")
+    else:
+        value, _ = QFileDialog.getOpenFileName(None, "Select file")
+    if value:
+        field.setText(value)
+
+
+def path_picker(field, directory=False):
+    """Add a browse button beside an editable path."""
+    picker = QWidget()
+    row = QHBoxLayout(picker)
+    row.setContentsMargins(0, 0, 0, 0)
+    row.addWidget(field, 1)
+    button = QPushButton("Browse…")
+    button.clicked.connect(lambda: _choose_path(field, directory))
+    row.addWidget(button)
+    return picker
+
+
+def resource_picker(catalog):
+    """Populate a resource selector from the current catalog."""
+    combo = QComboBox()
+    for record in catalog.search():
+        combo.addItem(f"{record['name']}  ·  {record['id']}", record["id"])
+    combo.setEditable(True)
+    combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+    return combo
+
+
+class InputDialog(QDialog):
+    """Collect the file, version, and column information needed to register an input."""
+
+    def __init__(self, application, parent=None):
+        """Set up the form for an existing local HBN input."""
+        super().__init__(parent)
+        self.application = application
+        self.setWindowTitle("Add local data")
+        self.resize(690, 390)
+        layout = QVBoxLayout(self)
+        layout.addWidget(
+            wrapped(
+                "Register an existing authorized HBN file or directory. The original data will not be modified."
+            )
+        )
+        form = QFormLayout()
+        self.name = QLineEdit()
+        self.source = resource_picker(application.catalog)
+        self.version = QLineEdit()
+        self.kind = QComboBox()
+        for title, value in (
+            ("Participant table (CSV / TSV)", "table"),
+            ("MRI / EEG files", "files"),
+            ("Existing FreeSurfer statistics", "freesurfer"),
+            ("RBC FreeSurfer tables", "rbc"),
+        ):
+            self.kind.addItem(title, value)
+        self.path = QLineEdit()
+        path_row = QHBoxLayout()
+        path_row.addWidget(self.path, 1)
+        for title, directory in (("File…", False), ("Folder…", True)):
+            button = QPushButton(title)
+            button.clicked.connect(
+                lambda checked=False, directory=directory: self.choose_input(directory)
+            )
+            path_row.addWidget(button)
+        self.identifier = QComboBox()
+        self.identifier.setEditable(True)
+        self.identifier.addItem("participant_id")
+        self.path.editingFinished.connect(self.refresh_columns)
+        self.missing = QLineEdit()
+        self.missing.setPlaceholderText("Optional exact codes, comma-separated")
+        self.authorized = QCheckBox("I am authorized to use these data.")
+        form.addRow("Input name", self.name)
+        form.addRow("Catalog resource", self.source)
+        form.addRow("Release or version", self.version)
+        form.addRow("Data type", self.kind)
+        form.addRow("Local path", path_row)
+        form.addRow("Participant ID column", self.identifier)
+        form.addRow("Missing value codes", self.missing)
+        layout.addLayout(form)
+        layout.addWidget(self.authorized)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        self.kind.currentIndexChanged.connect(self.update_fields)
+        self.source.currentIndexChanged.connect(self.update_version)
+        self.update_fields()
+        self.update_version()
+
+    def choose_input(self, directory):
+        """Let the researcher choose a file or directory for the selected input type."""
+        _choose_path(self.path, directory)
+        self.refresh_columns()
+
+    def update_version(self):
+        """Populate the version field from the selected catalog resource."""
+        rid = self.source.currentData()
+        if rid:
+            record = self.application.catalog.get(rid)
+            self.version.setText(str(record.get("version") or record.get("release") or ""))
+
+    def refresh_columns(self):
+        """Offer the actual table headers as possible participant ID columns."""
+        path = Path(self.path.text())
+        if self.kind.currentData() != "table" or not path.is_file():
+            return
+        try:
+            columns = read_columns(path)
+            previous = self.identifier.currentText()
+            self.identifier.clear()
+            self.identifier.addItems(columns)
+            if previous in columns:
+                self.identifier.setCurrentText(previous)
+        except (OSError, UnicodeError):
+            pass
+
+    def update_fields(self):
+        """Enable the controls that apply to the selected input type."""
+        table = self.kind.currentData() == "table"
+        self.identifier.setEnabled(table)
+        self.missing.setEnabled(table or self.kind.currentData() == "rbc")
+        self.refresh_columns()
+
+    def item(self):
+        """Validate the form and construct the workspace input registration."""
+        if not self.authorized.isChecked():
+            raise ValueError("Confirm authorization before registering data")
+        if not self.path.text().strip():
+            raise ValueError("Choose a local data path")
+        return Input(
+            self.name.text().strip(),
+            self.source.currentData(),
+            self.path.text().strip(),
+            self.kind.currentData(),
+            self.version.text().strip(),
+            self.identifier.currentText().strip(),
+            tuple(value.strip() for value in self.missing.text().split(",") if value.strip()),
+        )
+
+
+class DownloadDialog(QDialog):
+    """Choose an anonymous source or saved cohort and review the transfer size."""
+
+    def __init__(self, application, parent=None):
+        """Set up the source, cohort, and download destination controls."""
+        super().__init__(parent)
+        self.application = application
+        self.setWindowTitle("Download public HBN data")
+        self.resize(680, 330)
+        self.request = None
+        layout = QVBoxLayout(self)
+        layout.addWidget(
+            wrapped("Download a public catalog file or files for a saved participant cohort.")
+        )
+        form = QFormLayout()
+        self.source = QComboBox()
+        for record in download_records(application.catalog):
+            self.source.addItem(f"{record['name']} · {record['id']}", record["id"])
+        self.cohort = QLineEdit()
+        self.cohort.setPlaceholderText("Cohort file saved from Participants")
+        self.destination = QLineEdit(str(application.settings.data_dir / "downloads"))
+        self.features_only = QCheckBox("Only precomputed FreeSurfer tables (much smaller)")
+        self.terms = QCheckBox("I have checked the source access and use conditions.")
+        self.source_note = wrapped("")
+        form.addRow("Data resource", self.source)
+        self.cohort_picker = path_picker(self.cohort)
+        form.addRow("Saved cohort", self.cohort_picker)
+        form.addRow("Destination folder", path_picker(self.destination, True))
+        layout.addLayout(form)
+        layout.addWidget(self.features_only)
+        layout.addWidget(self.source_note)
+        layout.addWidget(self.terms)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Review download")
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        self.source.currentIndexChanged.connect(self.update_source)
+        self.update_source()
+
+    def update_source(self):
+        """Adapt the cohort and precomputed measurement options to the resource."""
+        rid = self.source.currentData()
+        if not rid:
+            return
+        record = self.application.catalog.get(rid)
+        direct = is_public_file(record)
+        self.cohort_picker.setEnabled(not direct)
+        precomputed = not direct and offers_precomputed_tables(record)
+        self.features_only.setEnabled(precomputed)
+        self.features_only.setChecked(precomputed)
+        self.source_note.setVisible(not direct)
+        if not direct:
+            self.source_note.setText(
+                "Preferred distribution / candidates: "
+                + ", ".join(preferred_sources(self.application.catalog, rid))
+                + ". Alternatives are used only when exact file equality is established."
+            )
+        self.destination.setText(str(self.application.settings.data_dir / "downloads" / rid))
+
+    def accept(self):
+        """Prepare the requested plan and show its coverage before transfer."""
+        try:
+            if not self.terms.isChecked():
+                raise ValueError("Confirm the source conditions before downloading")
+            record_id = self.source.currentData()
+            if not record_id:
+                raise ValueError("Choose a data resource")
+            if not self.destination.text().strip():
+                raise ValueError("Choose the destination folder")
+            cohort_path = self.cohort.text().strip() if self.cohort_picker.isEnabled() else None
+            self.request = self.application.study.plan_download(
+                record_id,
+                cohort_path=cohort_path,
+                features_only=self.features_only.isChecked(),
+            )
+            answer = QMessageBox.question(self, "Confirm download", self._transfer_summary())
+            if answer == QMessageBox.StandardButton.Yes:
+                super().accept()
+        except (ValueError, KeyError, OSError) as exc:
+            QMessageBox.warning(self, "Cannot plan download", str(exc))
+
+    def _transfer_summary(self):
+        """Show expected transfer size and how much of a selected cohort is covered."""
+        summary = self.request.summary()
+        lines = [f"{summary['files']} files"]
+        if summary["known_bytes"]:
+            lines.append(f"{summary['known_bytes'] / 1024**3:.2f} GiB with known sizes")
+        if summary["unknown_sizes"]:
+            lines.append(f"Size unavailable for {summary['unknown_sizes']} files")
+        if summary["requested_participants"]:
+            lines.append(
+                f"Participants with files: {summary['participants']} of {summary['requested_participants']}"
+            )
+        lines.append("Sources: " + ", ".join(summary["sources"]))
+        lines.extend(("", f"Download to {self.destination.text()}?"))
+        return "\n".join(lines)
+
+
+class DataPage(QWidget):
+    """Show registered workspace inputs and provide import and download actions."""
+
+    changed = Signal()
+    download_requested = Signal(object, object, str)
+
+    def __init__(self, application):
+        """Set up the input list and its editing controls."""
+        super().__init__()
+        self.application = application
+        layout = QVBoxLayout(self)
+        layout.addWidget(
+            wrapped(
+                "Download selected public resources or register local HBN data. Only registered inputs are used in your research dataset."
+            )
+        )
+        actions = QHBoxLayout()
+        for text, callback in (
+            ("Download…", self.download),
+            ("Add local data…", self.add),
+            ("Remove selected input", self.remove),
+            ("Refresh", self.refresh),
+        ):
+            button = QPushButton(text)
+            button.clicked.connect(callback)
+            actions.addWidget(button)
+        actions.addStretch()
+        layout.addLayout(actions)
+        self.model = RecordTableModel(
+            (
+                ("name", "Input"),
+                ("kind", "Type"),
+                ("record_id", "Resource"),
+                ("version", "Version"),
+                ("path", "Local path"),
+            ),
+            self,
+        )
+        self.table = QTableView()
+        self.table.setModel(self.model)
+        self.table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
+        self.table.horizontalHeader().setStretchLastSection(True)
+        layout.addWidget(self.table, 1)
+        self.refresh()
+
+    def refresh(self):
+        """Reload the registrations displayed in the input table."""
+        self.model.set_rows([asdict(item) for item in self.application.workspace.inputs()])
+
+    def add(self, checked=False, *, request=None, destination=None, kind=None):
+        """Register a local input, optionally with fields filled from a completed download."""
+        dialog = InputDialog(self.application, self)
+        if request is not None:
+            dialog.source.setCurrentIndex(dialog.source.findData(request.record_id))
+            dialog.name.setText(request.record_id.replace(".", "_"))
+            dialog.version.setText(request.version)
+            dialog.kind.setCurrentIndex(dialog.kind.findData(kind))
+            dialog.path.setText(
+                str(destination / request.files[0].path if kind == "table" else destination)
+            )
+            dialog.refresh_columns()
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            try:
+                self.application.workspace.register(dialog.item())
+                self.refresh()
+                self.changed.emit()
+            except (ValueError, KeyError, OSError) as exc:
+                QMessageBox.warning(self, "Input not registered", str(exc))
+
+    def remove(self):
+        """Remove the selected registration and refresh the input list."""
+        row = self.model.record(self.table.currentIndex())
+        if row:
+            self.application.workspace.remove(row["name"])
+            self.refresh()
+            self.changed.emit()
+
+    def download(self):
+        """Open the download form and send the confirmed plan to the dataset builder."""
+        dialog = DownloadDialog(self.application, self)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            record = self.application.catalog.get(dialog.request.record_id)
+            if is_public_file(record):
+                kind = "table" if is_public_table(record) else ""
+            else:
+                kind = "rbc" if dialog.features_only.isChecked() else "files"
+            self.download_requested.emit(dialog.request, Path(dialog.destination.text()), kind)

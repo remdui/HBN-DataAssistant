@@ -1,0 +1,589 @@
+[
+  {
+    "id": "pod2_osf_qc",
+    "name": "HBN-POD2 quality-control data repository",
+    "category": "quality_control",
+    "provider": "osf",
+    "access": "public",
+    "kind": "dataset",
+    "route": "provider_listing",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://osf.io/8cy32/",
+    "description": "Raw expert and community ratings and DL model assets; list OSF storage.",
+    "doi": "10.17605/OSF.IO/8CY32",
+    "project_id": "8cy32"
+  },
+  {
+    "id": "pod2_osf_expert_ratings",
+    "name": "POD2 expert ratings",
+    "category": "quality_control",
+    "provider": "osf",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "description": "Documented OSF Storage relative path; enumerate files through OSF API.",
+    "relative_path": "expert-qc/",
+    "parent_id": "pod2_osf_qc"
+  },
+  {
+    "id": "pod2_osf_community_ratings",
+    "name": "POD2 community ratings",
+    "category": "quality_control",
+    "provider": "osf",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "description": "Documented OSF Storage relative path; enumerate files through OSF API.",
+    "relative_path": "community-qc/",
+    "parent_id": "pod2_osf_qc"
+  },
+  {
+    "id": "pod2_osf_saved_models",
+    "name": "POD2 saved models",
+    "category": "quality_control",
+    "provider": "osf",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "description": "Documented OSF Storage relative path; enumerate files through OSF API.",
+    "relative_path": "deep-learning-qc/saved-models/",
+    "parent_id": "pod2_osf_qc"
+  },
+  {
+    "id": "pod2_osf_integrated_gradients",
+    "name": "POD2 integrated gradients",
+    "category": "quality_control",
+    "provider": "osf",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "description": "Documented OSF Storage relative path; enumerate files through OSF API.",
+    "relative_path": "deep-learning-qc/integrated-gradients/",
+    "parent_id": "pod2_osf_qc"
+  },
+  {
+    "id": "pod2_qsiqc_model",
+    "name": "QSIQC quality model",
+    "category": "software",
+    "provider": "zenodo",
+    "access": "public",
+    "kind": "dataset",
+    "route": "provider_listing",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://doi.org/10.5281/zenodo.5949269",
+    "description": "Versioned model artifact repository; discover files through DOI target.",
+    "doi": "10.5281/zenodo.5949269"
+  },
+  {
+    "id": "hbn_ddp",
+    "name": "HBN diagnosis data processing package",
+    "category": "software",
+    "provider": "other",
+    "access": "public",
+    "kind": "page",
+    "route": "documentation",
+    "source": "faq",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://github.com/childmindresearch/hbn-ddp",
+    "description": "Pivot clinical consensus diagnoses; not a participant data source.",
+    "data_type_ids": [
+      "diagnoses"
+    ]
+  },
+  {
+    "id": "rbc_cpac_patch",
+    "name": "RBC functional TR correction patch",
+    "category": "software",
+    "provider": "rbc",
+    "access": "public",
+    "kind": "page",
+    "route": "documentation",
+    "source": "rbc",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://github.com/ReproBrainChart/2026FunctionalPatch/tree/main/patch",
+    "description": "Provider-linked C-PAC correction; inspect README and applicability before use."
+  },
+  {
+    "id": "rbc_fmriprep_anat_study_hbn_desc_t1_qc_tsv",
+    "name": "rbc_fmriprep_anat study-HBN_desc-T1_qc.tsv",
+    "category": "quality_control",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "study-HBN_desc-T1_qc.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "parent_id": "rbc_fmriprep_anat"
+  },
+  {
+    "id": "rbc_fmriprep_anat_study_hbn_desc_func_qc_tsv",
+    "name": "rbc_fmriprep_anat study-HBN_desc-func_qc.tsv",
+    "category": "quality_control",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "study-HBN_desc-func_qc.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "parent_id": "rbc_fmriprep_anat"
+  },
+  {
+    "id": "rbc_fmriprep_anat_logs_citation_md",
+    "name": "rbc_fmriprep_anat logs/CITATION.md",
+    "category": "documentation",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "logs/CITATION.md",
+    "formats": [
+      "md"
+    ],
+    "parent_id": "rbc_fmriprep_anat"
+  },
+  {
+    "id": "rbc_fmriprep_func_study_hbn_desc_t1_qc_tsv",
+    "name": "rbc_fmriprep_func study-HBN_desc-T1_qc.tsv",
+    "category": "quality_control",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "study-HBN_desc-T1_qc.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "parent_id": "rbc_fmriprep_func"
+  },
+  {
+    "id": "rbc_fmriprep_func_study_hbn_desc_func_qc_tsv",
+    "name": "rbc_fmriprep_func study-HBN_desc-func_qc.tsv",
+    "category": "quality_control",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "study-HBN_desc-func_qc.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "parent_id": "rbc_fmriprep_func"
+  },
+  {
+    "id": "rbc_fmriprep_func_logs_citation_md",
+    "name": "rbc_fmriprep_func logs/CITATION.md",
+    "category": "documentation",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "logs/CITATION.md",
+    "formats": [
+      "md"
+    ],
+    "parent_id": "rbc_fmriprep_func"
+  },
+  {
+    "id": "rbc_freesurfer_post_study_hbn_desc_t1_qc_tsv",
+    "name": "rbc_freesurfer_post study-HBN_desc-T1_qc.tsv",
+    "category": "quality_control",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "study-HBN_desc-T1_qc.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "parent_id": "rbc_freesurfer_post"
+  },
+  {
+    "id": "rbc_freesurfer_post_study_hbn_desc_func_qc_tsv",
+    "name": "rbc_freesurfer_post study-HBN_desc-func_qc.tsv",
+    "category": "quality_control",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "study-HBN_desc-func_qc.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "parent_id": "rbc_freesurfer_post"
+  },
+  {
+    "id": "rbc_freesurfer_post_logs_citation_md",
+    "name": "rbc_freesurfer_post logs/CITATION.md",
+    "category": "documentation",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "logs/CITATION.md",
+    "formats": [
+      "md"
+    ],
+    "parent_id": "rbc_freesurfer_post"
+  },
+  {
+    "id": "rbc_xcp_d_study_hbn_desc_t1_qc_tsv",
+    "name": "rbc_xcp_d study-HBN_desc-T1_qc.tsv",
+    "category": "quality_control",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "study-HBN_desc-T1_qc.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "parent_id": "rbc_xcp_d"
+  },
+  {
+    "id": "rbc_xcp_d_study_hbn_desc_func_qc_tsv",
+    "name": "rbc_xcp_d study-HBN_desc-func_qc.tsv",
+    "category": "quality_control",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "study-HBN_desc-func_qc.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "parent_id": "rbc_xcp_d"
+  },
+  {
+    "id": "rbc_xcp_d_logs_citation_md",
+    "name": "rbc_xcp_d logs/CITATION.md",
+    "category": "documentation",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Provider-documented relative path; resolve against pinned repository revision.",
+    "relative_path": "logs/CITATION.md",
+    "formats": [
+      "md"
+    ],
+    "parent_id": "rbc_xcp_d"
+  },
+  {
+    "id": "voice_recordings",
+    "name": "Voice recordings",
+    "category": "behavior_monitoring",
+    "provider": "other",
+    "access": "not_available",
+    "kind": "unreleased",
+    "route": "unavailable",
+    "source": "faq",
+    "verification": "documented_no_download",
+    "description": "Not released according to FAQ; no file endpoint.",
+    "related_record_ids": [
+      "voice_video"
+    ],
+    "data_type_ids": [
+      "voice_video"
+    ]
+  },
+  {
+    "id": "video_recordings",
+    "name": "Video recordings",
+    "category": "behavior_monitoring",
+    "provider": "other",
+    "access": "not_available",
+    "kind": "unreleased",
+    "route": "unavailable",
+    "source": "faq",
+    "verification": "documented_no_download",
+    "description": "Not released according to FAQ; no file endpoint.",
+    "related_record_ids": [
+      "voice_video"
+    ],
+    "data_type_ids": [
+      "voice_video"
+    ]
+  },
+  {
+    "id": "biological_hair",
+    "name": "Hair specimens",
+    "category": "biological",
+    "provider": "other",
+    "access": "not_available",
+    "kind": "unreleased",
+    "route": "unavailable",
+    "source": "faq",
+    "verification": "documented_no_download",
+    "description": "Stored specimens; no current release/analysis planned.",
+    "related_record_ids": [
+      "biological_other"
+    ]
+  },
+  {
+    "id": "biological_saliva",
+    "name": "Saliva specimens",
+    "category": "biological",
+    "provider": "other",
+    "access": "not_available",
+    "kind": "unreleased",
+    "route": "unavailable",
+    "source": "faq",
+    "verification": "documented_no_download",
+    "description": "Stored specimens; no current release/analysis planned.",
+    "related_record_ids": [
+      "biological_other"
+    ]
+  },
+  {
+    "id": "biological_teeth",
+    "name": "Teeth specimens",
+    "category": "biological",
+    "provider": "other",
+    "access": "not_available",
+    "kind": "unreleased",
+    "route": "unavailable",
+    "source": "faq",
+    "verification": "documented_no_download",
+    "description": "Stored specimens; no current release/analysis planned.",
+    "related_record_ids": [
+      "biological_other"
+    ]
+  },
+  {
+    "id": "page_imaging",
+    "name": "Imaging",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "page",
+    "route": "documentation",
+    "source": "portal",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/MRI_EEG.html",
+    "description": "Primary source or support page."
+  },
+  {
+    "id": "page_phenotype",
+    "name": "Phenotype",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "page",
+    "route": "documentation",
+    "source": "portal",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Phenotypic.html",
+    "description": "Primary source or support page."
+  },
+  {
+    "id": "page_actigraphy",
+    "name": "Actigraphy",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "page",
+    "route": "documentation",
+    "source": "portal",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Actigraphy.html",
+    "description": "Primary source or support page."
+  },
+  {
+    "id": "page_publications",
+    "name": "Publications",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "page",
+    "route": "documentation",
+    "source": "portal",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Publications.html",
+    "description": "Primary source or support page."
+  },
+  {
+    "id": "page_support",
+    "name": "Support",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "page",
+    "route": "documentation",
+    "source": "portal",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/forum/?group_id=296",
+    "description": "Primary source or support page."
+  },
+  {
+    "id": "r1_eeg_additions",
+    "name": "EEG participants added in R1.1",
+    "category": "metadata",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "release_notes_1_1",
+    "verification": "file_content_observed_via_web",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/files/EEG_R1_addition.txt",
+    "description": "EEG participants added in R1.1",
+    "reported_rows": 129,
+    "release": "1.1",
+    "formats": [
+      "txt"
+    ],
+    "related_record_ids": [
+      "notes_r1_1"
+    ],
+    "data_contract": {
+      "grain": "participant_list",
+      "schema_status": "Text lines observed"
+    }
+  },
+  {
+    "id": "r1_mri_additions",
+    "name": "Rutgers MRI participants added in R1.1",
+    "category": "metadata",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "release_notes_1_1",
+    "verification": "file_content_observed_via_web",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/files/MRI_RU_R1_addition.txt",
+    "description": "Rutgers MRI participants added in R1.1",
+    "reported_rows": 8,
+    "release": "1.1",
+    "formats": [
+      "txt"
+    ],
+    "related_record_ids": [
+      "notes_r1_1"
+    ],
+    "data_contract": {
+      "grain": "participant_list",
+      "schema_status": "Text lines observed"
+    }
+  },
+  {
+    "id": "r1_eeg_deletions",
+    "name": "EEG participants removed in R1.1; do not treat as valid EEG data",
+    "category": "metadata",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "release_notes_1_1",
+    "verification": "file_content_observed_via_web",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/files/EEG_R1_delete.txt",
+    "description": "EEG participants removed in R1.1; do not treat as valid EEG data",
+    "reported_rows": 27,
+    "release": "1.1",
+    "formats": [
+      "txt"
+    ],
+    "related_record_ids": [
+      "notes_r1_1"
+    ],
+    "data_contract": {
+      "grain": "participant_list",
+      "schema_status": "Text lines observed"
+    }
+  },
+  {
+    "id": "assessment_list_jan2019",
+    "name": "Historical assessment list, superseded by later protocol/dictionary",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "release_notes_2_0",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/files/Assessment_List_Jan2019.xlsx",
+    "description": "Historical assessment list, superseded by later protocol/dictionary",
+    "formats": [
+      "xlsx"
+    ],
+    "related_record_ids": [
+      "notes_r2_0"
+    ],
+    "data_contract": {
+      "grain": "assessment",
+      "schema_status": "inspect file contents"
+    }
+  },
+  {
+    "id": "eeg_250hz_participant_list",
+    "name": "Participants acquired at 250 Hz instead of nominal 500 Hz",
+    "category": "metadata",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "release_notes_10_0",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/_eeg/HBN250Hz_Participants.csv",
+    "description": "Participants acquired at 250 Hz instead of nominal 500 Hz",
+    "release": "10",
+    "formats": [
+      "csv"
+    ],
+    "related_record_ids": [
+      "notes_r10",
+      "eeg_montage"
+    ],
+    "data_contract": {
+      "grain": "participant_list",
+      "schema_status": "inspect file contents"
+    }
+  }
+]

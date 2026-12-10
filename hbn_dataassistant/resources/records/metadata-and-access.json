@@ -1,0 +1,411 @@
+[
+  {
+    "id": "metadata_r11_1",
+    "name": "Participant availability and basic demographics",
+    "category": "metadata",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/metadata/Metadata_R11.1.csv",
+    "description": "Session completion, counts, basic demographics and commercial-use eligibility.",
+    "formats": [
+      "csv"
+    ],
+    "data_type_ids": [
+      "participant_metadata"
+    ],
+    "data_contract": {
+      "grain": "participant_availability",
+      "schema_status": "Commercial_Use documented; inspect actual CSV for ID, other fields and uniqueness",
+      "documented_columns": [
+        "Commercial_Use"
+      ]
+    }
+  },
+  {
+    "id": "pheno_dictionary_r11",
+    "name": "Release 11 assessment dictionaries",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "phenotype",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/_pheno/Release11_DataDict_Apr2024.zip",
+    "description": "Variable definitions and assessment scoring metadata; not participant responses.",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "phenotype"
+    ]
+  },
+  {
+    "id": "eeg_readme",
+    "name": "EEG task documentation",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/_eeg/HBN_EEG_ReadMe.zip",
+    "description": "Task notes, triggers, behavioral labels and symbol-search scoring keys.",
+    "formats": [
+      "zip"
+    ]
+  },
+  {
+    "id": "eeg_montage",
+    "name": "HydroCel EEG electrode positions",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "imaging",
+    "verification": "file_content_observed",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/_eeg/GSN_HydroCel_129.sfp",
+    "description": "Electrode coordinates and fiducials.",
+    "formats": [
+      "sfp"
+    ]
+  },
+  {
+    "id": "mriqc_anatomical",
+    "name": "Anatomical MRI quality metrics",
+    "category": "quality_control",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Data%20Quality/MRIQC/IQM_anatomical_ExternalID.csv",
+    "description": "Structural image quality measurements.",
+    "formats": [
+      "csv"
+    ],
+    "data_type_ids": [
+      "mri_qc"
+    ],
+    "data_contract": {
+      "grain": "scan",
+      "schema_status": "inspect actual headers; ExternalID in filename is not a verified column"
+    }
+  },
+  {
+    "id": "mriqc_functional",
+    "name": "Functional MRI quality metrics",
+    "category": "quality_control",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Data%20Quality/MRIQC/IQM_functional_ExternalID.csv",
+    "description": "Functional image quality measurements.",
+    "formats": [
+      "csv"
+    ],
+    "data_type_ids": [
+      "mri_qc"
+    ],
+    "data_contract": {
+      "grain": "scan",
+      "schema_status": "inspect actual headers; ExternalID in filename is not a verified column"
+    }
+  },
+  {
+    "id": "mri_protocol_si",
+    "name": "Staten Island scanner protocol",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "mri_protocol",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/mri/HBN_SI_Protocol.pdf",
+    "description": "Scanner acquisition parameters; CUNY uses CBIC parameters.",
+    "formats": [
+      "pdf"
+    ]
+  },
+  {
+    "id": "mri_protocol_rubic",
+    "name": "RUBIC scanner protocol",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "mri_protocol",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/mri/HBN_RU_Protocol.pdf",
+    "description": "Scanner acquisition parameters; CUNY uses CBIC parameters.",
+    "formats": [
+      "pdf"
+    ]
+  },
+  {
+    "id": "mri_protocol_cbic_current",
+    "name": "CBIC current scanner protocol",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "mri_protocol",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/mri/HBN_CBIC_Protocol_R4.pdf",
+    "description": "Scanner acquisition parameters; CUNY uses CBIC parameters.",
+    "formats": [
+      "pdf"
+    ]
+  },
+  {
+    "id": "mri_protocol_cbic_original",
+    "name": "CBIC original scanner protocol",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "mri_protocol",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/mri/HBN_CBIC_Protocol.pdf",
+    "description": "Scanner acquisition parameters; CUNY uses CBIC parameters.",
+    "formats": [
+      "pdf"
+    ]
+  },
+  {
+    "id": "script_present",
+    "name": "The Present PsychoPy script",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "mri_protocol",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/scripts/the_present_withcredits_play_lastrun.py",
+    "description": "Experimental stimulus or calibration implementation.",
+    "formats": [
+      "py"
+    ]
+  },
+  {
+    "id": "script_despicable",
+    "name": "Despicable Me PsychoPy script",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "mri_protocol",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/scripts/movieplay_samecodec_lastrun.py",
+    "description": "Experimental stimulus or calibration implementation.",
+    "formats": [
+      "py"
+    ]
+  },
+  {
+    "id": "script_peer",
+    "name": "PEER calibration scripts",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "mri_protocol",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/scripts/PEER.zip",
+    "description": "Experimental stimulus or calibration implementation.",
+    "formats": [
+      "zip"
+    ]
+  },
+  {
+    "id": "coins_instructions",
+    "name": "COINS export instructions",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "phenotype",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/_pheno/COINS_instructions.pdf",
+    "description": "Historical instructions; COINS is no longer maintained for HBN.",
+    "formats": [
+      "pdf"
+    ]
+  },
+  {
+    "id": "diagnosis_protocol",
+    "name": "Clinical diagnostic process",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "faq",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/_pheno/HBN_DiagnosticProcess_v3.pdf",
+    "description": "Diagnostic process and autism assessment limitations.",
+    "formats": [
+      "pdf"
+    ]
+  },
+  {
+    "id": "official_download_script",
+    "name": "Official selected-subject downloader",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "faq",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Tools/download_data.zip",
+    "description": "Official script for selected participant MRI or EEG/eye-tracking retrieval.",
+    "formats": [
+      "zip"
+    ]
+  },
+  {
+    "id": "loris",
+    "name": "Full phenotypic assessments",
+    "category": "phenotype",
+    "provider": "loris",
+    "access": "dua_and_loris_account",
+    "kind": "query_export",
+    "route": "manual_export",
+    "source": "phenotype",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.healthybrainnetwork.org/main.php",
+    "description": "Export instruments through Reports > Data Query Tool as CSV; no verified public API.",
+    "formats": [
+      "csv"
+    ],
+    "data_type_ids": [
+      "phenotype"
+    ],
+    "data_contract": {
+      "schema_status": "Days_Baseline described generally in FAQ; may not occur in every export. Verify headers, source ID and actual row grain.",
+      "documented_columns": [
+        "Days_Baseline"
+      ]
+    },
+    "related_record_ids": [
+      "dua",
+      "pheno_dictionary_r11",
+      "assessment_list_apr2026"
+    ],
+    "warning_ids": [
+      "loris_outage"
+    ]
+  },
+  {
+    "id": "dua",
+    "name": "Data Usage Agreement application",
+    "category": "documentation",
+    "provider": "other",
+    "access": "application",
+    "kind": "application",
+    "route": "application",
+    "source": "phenotype",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://redcap.link/HBN_DUA",
+    "description": "Requires PI and distinct authorized institutional signatory; approved access to LORIS."
+  },
+  {
+    "id": "coins",
+    "name": "Historical phenotypic data",
+    "category": "phenotype",
+    "provider": "coins",
+    "access": "dua_and_coins_account",
+    "kind": "query_export",
+    "route": "legacy_export",
+    "source": "phenotype",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://coins.trendscenter.org/",
+    "description": "Legacy COINS data exchange; no updates since 2022. Prefer LORIS.",
+    "data_type_ids": [
+      "phenotype"
+    ]
+  },
+  {
+    "id": "raw_s3",
+    "name": "Uncompressed native MRI and EEG/eye-tracking",
+    "category": "raw_imaging",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "legacy_mri",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/",
+    "description": "Native participant folders; list objects to obtain exact keys. Eye-tracking within EEG/Eyetracking.",
+    "modalities": [
+      "MRI",
+      "EEG",
+      "eye_tracking"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap",
+      "native_eeg",
+      "native_eye",
+      "eeg_legacy_processed",
+      "mti",
+      "dki"
+    ]
+  },
+  {
+    "id": "archive_s3",
+    "name": "Compressed native participant archives",
+    "category": "raw_imaging",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "legacy_mri",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Archives/HBN/",
+    "description": "Participant tar.gz archives; discover exact keys and filter by modality/participant.",
+    "formats": [
+      "tar.gz"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "mti",
+      "dki"
+    ]
+  },
+  {
+    "id": "nitrc_access",
+    "name": "NITRC project registration instructions",
+    "category": "documentation",
+    "provider": "nitrc",
+    "access": "public",
+    "kind": "page",
+    "route": "documentation",
+    "source": "faq",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/req_access.html",
+    "description": "Registration instructions for legacy download portal."
+  }
+]

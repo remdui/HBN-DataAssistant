@@ -1,0 +1,196 @@
+"""Coordinate acquisition, preparation, cohort selection, and export."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from ..research.download_plan import (
+    DownloadPlan,
+    direct_file_plan,
+    is_public_file,
+    plan,
+    table_plan,
+)
+from ..research.downloads import Downloader
+from ..research.export import export
+from ..research.rbc import DOWNLOAD_SUFFIXES, offers_precomputed_tables
+from ..research.workspace import ResearchData
+
+if TYPE_CHECKING:
+    from ..core.application import Application
+    from ..participants import Cohort
+
+
+@dataclass(frozen=True)
+class StudySelection:
+    """Prepared measurements, the selected participants, and how they were chosen."""
+
+    data: ResearchData
+    participant_ids: tuple[str, ...]
+    criteria: dict
+
+    def summary(self, *, include_ids: bool = False) -> dict:
+        """Return the count, with participant IDs only when requested."""
+        result = {"participants": len(self.participant_ids)}
+        if include_ids:
+            result["ids"] = list(self.participant_ids)
+        return result
+
+
+class StudyController:
+    """Expose the same study operations to the GUI, CLI, Python, and R."""
+
+    def __init__(self, application: Application):
+        """Use the current catalog and workspace for this application."""
+        self.application = application
+
+    def plan_download(
+        self,
+        record_id: str,
+        *,
+        cohort: Cohort | None = None,
+        cohort_path: str | Path | None = None,
+        table_only: bool = False,
+        features_only: bool = False,
+        suffixes=(),
+    ) -> DownloadPlan:
+        """Plan a public file or collection using a pinned cohort when needed."""
+        if cohort is not None and cohort_path is not None:
+            raise ValueError("Provide either a cohort or a saved cohort file")
+        catalog = self.application.catalog
+        record = catalog.get(record_id)
+        if features_only:
+            if (
+                table_only
+                or suffixes
+                or is_public_file(record)
+                or not offers_precomputed_tables(record)
+            ):
+                raise ValueError(
+                    "The precomputed FreeSurfer option applies to a supported collection only"
+                )
+            suffixes = DOWNLOAD_SUFFIXES
+        if table_only:
+            return table_plan(catalog, record_id)
+        if cohort is not None or cohort_path:
+            index = self.application.participants
+            if cohort is None:
+                cohort = index.load_cohort(cohort_path)
+            elif cohort.index.repository.catalog.fingerprint != catalog.fingerprint:
+                raise ValueError("The cohort uses a different catalog")
+            return plan(index, cohort, record_id, suffixes=suffixes)
+        if is_public_file(record):
+            return direct_file_plan(catalog, record_id)
+        raise ValueError(
+            "Select a direct public file or provide a saved participant cohort for a public collection"
+        )
+
+    def transfer(
+        self,
+        request: DownloadPlan,
+        destination,
+        *,
+        authorized=False,
+        progress=None,
+        cancelled=lambda: False,
+        downloader=None,
+    ) -> Path:
+        """Execute the reviewed plan after the caller confirms its source terms."""
+        if authorized is not True:
+            raise ValueError("Confirm that the source terms permit this download")
+        transport = downloader if downloader is not None else Downloader()
+        return transport.execute(request, destination, progress=progress, cancelled=cancelled)
+
+    def download(
+        self,
+        record_id: str,
+        destination,
+        *,
+        authorized=False,
+        progress=None,
+        cancelled=lambda: False,
+        **selection,
+    ) -> Path:
+        """Plan and transfer a resource in one call. See plan_download for options."""
+        request = self.plan_download(record_id, **selection)
+        return self.transfer(
+            request,
+            destination,
+            authorized=authorized,
+            progress=progress,
+            cancelled=cancelled,
+        )
+
+    def prepare(
+        self, *, names=None, inputs=None, progress=None, cancelled=lambda: False
+    ) -> ResearchData:
+        """Load workspace inputs or pass Input objects for a study without registration."""
+        workspace = self.application.workspace
+        if inputs is None:
+            return workspace.prepare(names, progress=progress, cancelled=cancelled)
+        if names is not None:
+            raise ValueError("Choose registered input names or supply Input objects")
+        return workspace.prepare_inputs(inputs, progress=progress, cancelled=cancelled)
+
+    def select(
+        self,
+        data: ResearchData,
+        *,
+        require=(),
+        require_types=(),
+        filters=(),
+        cohort: Cohort | None = None,
+    ) -> StudySelection:
+        """Apply local study criteria, optionally limited to a pinned index cohort."""
+        require, require_types, filters = tuple(require), tuple(require_types), tuple(filters)
+        ids = data.select(
+            require=require,
+            require_types=require_types,
+            filters=filters,
+            participants=cohort.participant_ids if cohort is not None else None,
+        )
+        return StudySelection(
+            data,
+            ids,
+            {
+                "require": list(require),
+                "require_types": list(require_types),
+                "filters": [asdict(rule) for rule in filters],
+                "cohort_snapshots": dict(cohort.snapshots) if cohort is not None else {},
+                "cohort_criteria": dict(cohort.criteria) if cohort is not None else {},
+            },
+        )
+
+    def save(
+        self,
+        selection: StudySelection,
+        destination,
+        *,
+        merge=False,
+        copy_files=True,
+        columns=None,
+        progress=None,
+        cancelled=lambda: False,
+    ) -> Path:
+        """Write a selected study to a new directory with shared export provenance."""
+        return export(
+            selection.data,
+            selection.participant_ids,
+            destination,
+            merge=merge,
+            copy_files=copy_files,
+            columns=columns,
+            criteria=selection.criteria,
+            progress=progress,
+            cancelled=cancelled,
+        )
+
+    def run_file(self, config, *, authorized=False, progress=None, cancelled=lambda: False) -> dict:
+        """Run a declarative study from a JSON file and return counts and output paths."""
+        from .study_config import run_study_file
+
+        return run_study_file(
+            self, Path(config), authorized=authorized, progress=progress, cancelled=cancelled
+        )

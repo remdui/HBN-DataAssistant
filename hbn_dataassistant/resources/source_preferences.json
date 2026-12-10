@@ -1,0 +1,133 @@
+[
+  {
+    "id": "bids_eeg_r1",
+    "primary": "eeg_bids_r1",
+    "alternatives": [
+      "openneuro_eeg_r1",
+      "eeg_s3_r1"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_r2",
+    "primary": "eeg_bids_r2",
+    "alternatives": [
+      "openneuro_eeg_r2",
+      "eeg_s3_r2"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_r3",
+    "primary": "eeg_bids_r3",
+    "alternatives": [
+      "openneuro_eeg_r3",
+      "eeg_s3_r3"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_r4",
+    "primary": "eeg_bids_r4",
+    "alternatives": [
+      "openneuro_eeg_r4",
+      "eeg_s3_r4"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_r5",
+    "primary": "eeg_bids_r5",
+    "alternatives": [
+      "openneuro_eeg_r5",
+      "eeg_s3_r5"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_r6",
+    "primary": "eeg_bids_r6",
+    "alternatives": [
+      "openneuro_eeg_r6",
+      "eeg_s3_r6"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_r7",
+    "primary": "eeg_bids_r7",
+    "alternatives": [
+      "openneuro_eeg_r7",
+      "eeg_s3_r7"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_r8",
+    "primary": "eeg_bids_r8",
+    "alternatives": [
+      "openneuro_eeg_r8",
+      "eeg_s3_r8"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_r9",
+    "primary": "eeg_bids_r9",
+    "alternatives": [
+      "openneuro_eeg_r9",
+      "eeg_s3_r9"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_r10",
+    "primary": "eeg_bids_r10",
+    "alternatives": [
+      "openneuro_eeg_r10",
+      "eeg_s3_r10"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_r11",
+    "primary": "eeg_bids_r11",
+    "alternatives": [
+      "openneuro_eeg_r11",
+      "eeg_s3_r11"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "bids_eeg_nc",
+    "primary": "eeg_bids_nc",
+    "alternatives": [
+      "eeg_s3_nc"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "pod2_curated",
+    "primary": "pod2_curated",
+    "alternatives": [
+      "pod2_repo_all"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "pod2_qsiprep",
+    "primary": "pod2_qsiprep",
+    "alternatives": [
+      "pod2_repo_qsiprep"
+    ],
+    "equivalence": "requires_file_checksum"
+  },
+  {
+    "id": "pod2_afq",
+    "primary": "pod2_afq",
+    "alternatives": [
+      "pod2_repo_afq"
+    ],
+    "equivalence": "requires_file_checksum"
+  }
+]

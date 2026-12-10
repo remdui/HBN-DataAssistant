@@ -1,0 +1,33 @@
+# HBN-DataAssistant
+
+HBN-DataAssistant helps you put together a dataset for a study using the [Healthy Brain Network](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Data.html). You can look for participants with the data you need, download selected public files, and combine them with tables you already have permission to use.
+
+## Open the app
+
+Open a terminal in the project folder and run this command with Python 3.11 or newer.
+
+```sh
+python main.py
+```
+
+The desktop app runs on Windows and Linux. The launcher can install the required packages on first use.
+
+1. Open **Catalog** to find a resource. Use **Participants** to check which participants have the measurements you need and save a cohort for a collection download.
+2. In **Dataset builder → Data**, download a public resource or add a file you already have. For a table, choose the column that contains the participant ID.
+3. In **Filters**, load your inputs and set your criteria. In **Export**, choose the columns you need and save the result to a new folder.
+
+You can try the [example study](examples/README.md) with a small made-up table. It needs no HBN account or download.
+
+## Use it in a script
+
+- **Command line.** Run `python main.py catalog list --query EEG` to search or `python main.py workspace --help` to see the study commands.
+- **Python.** Install from this folder with `python -m pip install .`. The [Python example](examples/run_study.py) shows how to load a table, apply filters, and save the result.
+- **R.** The [R setup guide](integrations/R/README.md) shows how to use the Python package from R and open the exported CSV.
+
+## Before you use the export
+
+The export includes participant IDs, your selected tables, and a `provenance.json` file that records the inputs and filters. Keep separate tables if a participant has multiple visits. A merged export needs one row per participant in each input. A shared ID links records to the same person, while matching visits requires separate work.
+
+Participant availability depends on what has been indexed. An unknown entry means there is no evidence in the loaded index. Obtain restricted clinical tables through your approved access and keep them on approved storage.
+
+See [Contributing](CONTRIBUTING.md) to report a moved file, add a release, or change the code.

@@ -1,0 +1,1451 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_date": "2026-12-09",
+  "dataset": "Child Mind Institute Healthy Brain Network (HBN)",
+  "scope": "Source-level registry of official HBN data and documented external derivatives; not a file-level or variable-level inventory.",
+  "sources": {
+    "portal": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Data.html",
+    "imaging": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/MRI_EEG.html",
+    "phenotype": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Phenotypic.html",
+    "pheno_protocol": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Pheno_Protocol.html",
+    "mri_protocol": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/MRI_Protocol.html",
+    "eeg_protocol": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/EEG_Eyetracking_Protocol.html",
+    "behavior_protocol": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/VoiceVideoActigraphy_Protocol.html",
+    "actigraphy": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Actigraphy.html",
+    "releases": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Releases.html",
+    "faq": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/FAQ.html",
+    "open_science": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/OpenScience.html",
+    "citation": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Citation.html",
+    "eeg_bids": "https://neuromechanist.github.io/data/hbn/",
+    "rbc": "https://reprobrainchart.github.io/docs/get_data",
+    "pod2": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9556519/",
+    "s3": "https://fcon_1000.projects.nitrc.org/indi/s3/index.html",
+    "legacy_mri": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R11.html",
+    "nemar_docs": "https://docs.nemar.org/",
+    "pod2_osf": "https://osf.io/8cy32/",
+    "pod2_qsiqc": "https://doi.org/10.5281/zenodo.5949269",
+    "bids_spec": "https://bids-specification.readthedocs.io/",
+    "diagnosis_tool": "https://github.com/childmindresearch/hbn-ddp",
+    "hbn_paper": "https://doi.org/10.1038/sdata.2017.181",
+    "eeg_paper": "https://doi.org/10.1101/2024.10.03.615261",
+    "publications": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Publications.html",
+    "support": "https://www.nitrc.org/forum/?group_id=296",
+    "dataset_on005505": "https://nemar.org/dataset/on005505",
+    "dataset_on005506": "https://nemar.org/dataset/on005506",
+    "dataset_on005516": "https://nemar.org/dataset/on005516",
+    "dataset_nm000103": "https://nemar.org/dataset/nm000103",
+    "dataset_on005507": "https://nemar.org/dataset/on005507",
+    "dataset_on005508": "https://nemar.org/dataset/on005508",
+    "dataset_on005509": "https://nemar.org/dataset/on005509",
+    "dataset_on005510": "https://nemar.org/dataset/on005510",
+    "dataset_on005511": "https://nemar.org/dataset/on005511",
+    "dataset_on005512": "https://nemar.org/dataset/on005512",
+    "dataset_on005514": "https://nemar.org/dataset/on005514",
+    "dataset_on005515": "https://nemar.org/dataset/on005515",
+    "release_notes_11_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes11_0.html",
+    "release_notes_5_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes5_0.html",
+    "release_notes_10_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes10_0.html",
+    "release_notes_7_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes7_0.html",
+    "release_notes_1_1": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes1_1.html",
+    "release_notes_2_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes2_0.html",
+    "release_notes_4_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes4_0.html",
+    "release_notes_9_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes9_0.html",
+    "project": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Project.html",
+    "release_notes_2_1": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes2_1.html",
+    "release_notes_3_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes3_0.html",
+    "release_notes_6_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes6_0.html",
+    "release_notes_8_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes8_0.html",
+    "release_notes_1_0": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes1_0.html"
+  },
+  "access_profiles": {
+    "public": {
+      "dua_required": false
+    },
+    "dua_and_loris_account": {
+      "credential_profile": "loris",
+      "dua_required": true
+    },
+    "application": {
+      "dua_required": false,
+      "availability": "not_directly_downloadable"
+    },
+    "dua_and_coins_account": {
+      "credential_profile": "coins",
+      "dua_required": true
+    },
+    "public_anonymous_s3": {
+      "dua_required": false,
+      "anonymous_s3": true
+    },
+    "nitrc_account_and_project_registration": {
+      "credential_profile": "nitrc",
+      "dua_required": false
+    },
+    "public_noncommercial": {
+      "dua_required": false,
+      "commercial_use": "prohibited"
+    },
+    "public_subject_license": {
+      "dua_required": false
+    },
+    "unavailable": {
+      "dua_required": false,
+      "availability": "not_directly_downloadable"
+    },
+    "repository_approval": {
+      "dua_required": false,
+      "availability": "not_directly_downloadable"
+    },
+    "provider_terms": {
+      "credential_profile": "provider_specific",
+      "dua_required": false
+    },
+    "not_available": {
+      "dua_required": false,
+      "availability": "not_directly_downloadable"
+    }
+  },
+  "routes": {
+    "http_file": {
+      "adapter": "http_get",
+      "discovery": "http_head_or_get",
+      "scope": "exact_file"
+    },
+    "manual_export": {
+      "adapter": "approved_manual_export",
+      "discovery": "dictionary_and_instrument_listing",
+      "scope": "query"
+    },
+    "application": {
+      "adapter": "manual_application",
+      "discovery": "none",
+      "scope": "not_file"
+    },
+    "legacy_export": {
+      "adapter": "approved_manual_export",
+      "discovery": "historical_provider_export",
+      "scope": "query"
+    },
+    "s3_prefix": {
+      "adapter": "s3_get",
+      "discovery": "list_objects_v2_paginated",
+      "scope": "collection"
+    },
+    "documentation": {
+      "adapter": "read_documentation",
+      "discovery": "none",
+      "scope": "not_file"
+    },
+    "nitrc_release": {
+      "adapter": "nitrc_session",
+      "discovery": "authenticated_page_links",
+      "scope": "collection"
+    },
+    "nemar_manifest": {
+      "adapter": "manifest_http_or_nemar_cli",
+      "discovery": "versioned_manifest",
+      "scope": "collection"
+    },
+    "datalad_tree": {
+      "adapter": "datalad_get",
+      "discovery": "git_ls_tree_and_annex_metadata",
+      "scope": "collection"
+    },
+    "repository_member": {
+      "adapter": "datalad_get",
+      "discovery": "git_ls_tree",
+      "scope": "exact_relative_path"
+    },
+    "s3_object": {
+      "adapter": "s3_get",
+      "discovery": "head_object",
+      "scope": "exact_file"
+    },
+    "component": {
+      "adapter": "none",
+      "discovery": "parent_inventory",
+      "scope": "component"
+    },
+    "unavailable": {
+      "adapter": "none",
+      "discovery": "none",
+      "scope": "not_file"
+    },
+    "competition_listing": {
+      "adapter": "provider_terms_and_api",
+      "discovery": "competition_file_listing",
+      "scope": "collection"
+    },
+    "index": {
+      "adapter": "none",
+      "discovery": "dictionary_and_instrument_listing",
+      "scope": "index"
+    },
+    "openneuro_snapshot": {
+      "adapter": "openneuro_or_datalad",
+      "discovery": "pinned_snapshot_tree",
+      "scope": "collection"
+    },
+    "manifest_member": {
+      "adapter": "http_get",
+      "discovery": "parent_manifest_membership",
+      "scope": "exact_file"
+    },
+    "instrument": {
+      "adapter": "approved_manual_export",
+      "discovery": "dictionary_and_instrument_listing",
+      "scope": "query"
+    },
+    "provider_listing": {
+      "adapter": "provider_listing",
+      "discovery": "provider_file_listing",
+      "scope": "collection"
+    }
+  },
+  "record_files": [
+    "records/metadata-and-access.json",
+    "records/imaging-releases.json",
+    "records/derived-and-other-data.json",
+    "records/study-documentation.json",
+    "records/eeg-distributions.json",
+    "records/assessments.json",
+    "records/quality-control-and-supplements.json",
+    "records/additional-loris-exports.json"
+  ],
+  "data_types": [
+    {
+      "id": "t1w",
+      "modality": "MRI",
+      "stage": "raw",
+      "grain": "scan",
+      "formats": [
+        "nii.gz",
+        "json"
+      ],
+      "description": "T1 structural volume, acquisition metadata",
+      "required_companions": [
+        "json"
+      ]
+    },
+    {
+      "id": "t2w",
+      "modality": "MRI",
+      "stage": "raw",
+      "grain": "scan",
+      "formats": [
+        "nii.gz",
+        "json"
+      ],
+      "description": "T2 structural volume",
+      "required_companions": [
+        "json"
+      ]
+    },
+    {
+      "id": "bold",
+      "modality": "MRI",
+      "stage": "raw",
+      "grain": "scan",
+      "formats": [
+        "nii.gz",
+        "json",
+        "tsv"
+      ],
+      "description": "Rest and movie/PEER BOLD; task/run/session separate",
+      "required_companions": [
+        "json",
+        "events.tsv where applicable"
+      ]
+    },
+    {
+      "id": "dwi",
+      "modality": "MRI",
+      "stage": "raw",
+      "grain": "scan",
+      "formats": [
+        "nii.gz",
+        "bval",
+        "bvec",
+        "json"
+      ],
+      "description": "Diffusion signal with gradient encoding",
+      "required_companions": [
+        "bval",
+        "bvec",
+        "json"
+      ]
+    },
+    {
+      "id": "fmap",
+      "modality": "MRI",
+      "stage": "raw",
+      "grain": "scan",
+      "formats": [
+        "nii.gz",
+        "json"
+      ],
+      "description": "Fieldmap / reverse phase encoding if acquired",
+      "required_companions": [
+        "json"
+      ]
+    },
+    {
+      "id": "native_eeg",
+      "modality": "EEG",
+      "stage": "raw",
+      "grain": "recording",
+      "formats": [
+        "mat",
+        "csv"
+      ],
+      "description": "Native EEG and behavior; inspect actual formats and task organization.",
+      "required_companions": [
+        "task README",
+        "montage"
+      ]
+    },
+    {
+      "id": "bids_eeg",
+      "modality": "EEG",
+      "stage": "curated_raw",
+      "grain": "recording",
+      "formats": [
+        "set",
+        "fdt",
+        "json",
+        "tsv"
+      ],
+      "description": "EEGLAB/BIDS data and HED events. All releases use same discovery profile.",
+      "required_companions": [
+        "fdt if external",
+        "channels.tsv",
+        "events.tsv",
+        "eeg.json",
+        "electrodes.tsv/coordsystem.json where present"
+      ]
+    },
+    {
+      "id": "eeg_downsampled",
+      "modality": "EEG",
+      "stage": "downsampled",
+      "grain": "recording",
+      "formats": [
+        "bdf",
+        "zip"
+      ],
+      "description": "100 Hz alternate representation, not independent samples.",
+      "required_companions": [
+        "events and channel metadata"
+      ]
+    },
+    {
+      "id": "eeg_events",
+      "modality": "EEG",
+      "stage": "annotation",
+      "grain": "event",
+      "formats": [
+        "tsv",
+        "json"
+      ],
+      "description": "Timing, reaction time, accuracy, HED tags.",
+      "required_companions": [
+        "recording",
+        "events.json"
+      ]
+    },
+    {
+      "id": "eeg_qc_factors",
+      "modality": "EEG",
+      "stage": "derived",
+      "grain": "participant",
+      "formats": [
+        "tsv",
+        "json"
+      ],
+      "description": "Public CBCL-derived factors, demographics and quality flags; not raw clinical questionnaires.",
+      "required_companions": [
+        "participants.json if available"
+      ]
+    },
+    {
+      "id": "native_eye",
+      "modality": "eye_tracking",
+      "stage": "raw",
+      "grain": "sample",
+      "formats": [
+        "csv",
+        "mat"
+      ],
+      "description": "Synchronized gaze/pupil data, expected native formats to verify.",
+      "required_companions": [
+        "EEG task timing",
+        "block_perm"
+      ]
+    },
+    {
+      "id": "eeg_legacy_processed",
+      "modality": "EEG",
+      "stage": "derivative",
+      "grain": "recording",
+      "description": "Project-specific preprocessing; discover, not recommended default."
+    },
+    {
+      "id": "eeg_zarr",
+      "modality": "EEG",
+      "stage": "converted",
+      "grain": "recording",
+      "formats": [
+        "zarr",
+        "parquet"
+      ],
+      "description": "Chunked representation; verify source fidelity and license.",
+      "required_companions": [
+        "index/contract",
+        "events"
+      ]
+    },
+    {
+      "id": "freesurfer_stats",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "region",
+      "formats": [
+        "tsv",
+        "json",
+        "stats"
+      ],
+      "description": "Morphometric regional thickness/area/volume, brain measures."
+    },
+    {
+      "id": "freesurfer_surfaces",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "scan",
+      "formats": [
+        "tar.xz",
+        "gii",
+        "mgz"
+      ],
+      "description": "Surfaces, segmentations and subject reconstruction."
+    },
+    {
+      "id": "func_connectivity",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "connectome",
+      "formats": [
+        "tsv",
+        "csv",
+        "nii",
+        "npy"
+      ],
+      "description": "Connectivity matrices; inspect actual atlas and format."
+    },
+    {
+      "id": "func_timeseries",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "run",
+      "formats": [
+        "nii.gz",
+        "dtseries.nii",
+        "tsv"
+      ],
+      "description": "Preprocessed/denoised BOLD and regional time series."
+    },
+    {
+      "id": "func_maps",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "scan",
+      "formats": [
+        "nii.gz"
+      ],
+      "description": "ALFF/fALFF/ReHo and other maps as present."
+    },
+    {
+      "id": "confounds",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "volume",
+      "formats": [
+        "tsv",
+        "json"
+      ],
+      "description": "Motion/nuisance variables, retain run keys."
+    },
+    {
+      "id": "mri_transforms_masks",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "scan",
+      "formats": [
+        "nii.gz",
+        "h5",
+        "txt",
+        "gii"
+      ],
+      "description": "Masks, spatial transforms, segmentation and template space."
+    },
+    {
+      "id": "dwi_preproc",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "scan",
+      "formats": [
+        "nii.gz",
+        "bval",
+        "bvec",
+        "b"
+      ],
+      "description": "Preprocessed diffusion, gradient and masks."
+    },
+    {
+      "id": "tractography",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "bundle",
+      "formats": [
+        "trk",
+        "tck",
+        "nii.gz"
+      ],
+      "description": "Tractography products; formats to discover."
+    },
+    {
+      "id": "tract_profiles",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "tract_node",
+      "formats": [
+        "csv",
+        "tsv"
+      ],
+      "description": "FA/MD tract-node measurements and streamline counts."
+    },
+    {
+      "id": "mri_qc",
+      "modality": "MRI",
+      "stage": "derivative",
+      "grain": "scan",
+      "formats": [
+        "csv",
+        "tsv"
+      ],
+      "description": "Image quality metrics and diffusion ratings."
+    },
+    {
+      "id": "phenotype",
+      "modality": "phenotype",
+      "stage": "mixed",
+      "grain": "source_specific",
+      "formats": [
+        "csv",
+        "tsv"
+      ],
+      "description": "Instrument/visit/respondent/item observations; scores and missing codes from dictionary."
+    },
+    {
+      "id": "diagnoses",
+      "modality": "phenotype",
+      "stage": "mixed",
+      "grain": "source_specific",
+      "formats": [
+        "csv",
+        "tsv"
+      ],
+      "description": "Multiple unordered diagnoses and certainty; incomplete evaluation distinct from no diagnosis."
+    },
+    {
+      "id": "participant_metadata",
+      "modality": "metadata",
+      "stage": "mixed",
+      "grain": "source_specific",
+      "formats": [
+        "csv",
+        "tsv"
+      ],
+      "description": "Availability, demographics and licensing; source-specific columns."
+    },
+    {
+      "id": "actigraphy",
+      "modality": "actigraphy",
+      "stage": "mixed",
+      "grain": "source_specific",
+      "description": "Official full raw data unreleased; competition subsets have separate terms and IDs."
+    },
+    {
+      "id": "voice_video",
+      "modality": "behavior_monitoring",
+      "stage": "mixed",
+      "grain": "source_specific",
+      "description": "Not released."
+    },
+    {
+      "id": "biospecimens",
+      "modality": "biological",
+      "stage": "mixed",
+      "grain": "source_specific",
+      "description": "Physical sample application, not downloadable sequencing."
+    },
+    {
+      "id": "competition",
+      "modality": "competition",
+      "stage": "mixed",
+      "grain": "source_specific",
+      "description": "Separate datasets, versions and terms; do not assume IDs match HBN."
+    },
+    {
+      "id": "mti",
+      "modality": "MRI",
+      "stage": "raw",
+      "grain": "scan",
+      "formats": [
+        "nii.gz",
+        "json"
+      ],
+      "description": "Historical magnetization transfer MRI; discontinued R5; inspect archived scans.",
+      "required_companions": [
+        "acquisition metadata",
+        "gradients if diffusion"
+      ]
+    },
+    {
+      "id": "dki",
+      "modality": "MRI",
+      "stage": "raw",
+      "grain": "scan",
+      "formats": [
+        "nii.gz",
+        "json",
+        "bval",
+        "bvec"
+      ],
+      "description": "Diffusion kurtosis acquisition / associated gradients and fieldmaps; R5 phase encoding labels corrected.",
+      "required_companions": [
+        "acquisition metadata",
+        "gradients if diffusion"
+      ]
+    }
+  ],
+  "releases": [
+    {
+      "release": "1.0",
+      "portal_table_date": "2017-06-14",
+      "notes_record_id": "notes_r1_0",
+      "release_notes_reported": {
+        "announcement_or_release_date": "2017-06-14",
+        "phenotype_new": 664,
+        "phenotype_total": 664,
+        "eeg_new": 501,
+        "eeg_total": 501,
+        "mri_new": 608,
+        "mri_total": 608
+      },
+      "notes_source": "release_notes_1_0"
+    },
+    {
+      "release": "1.1",
+      "portal_table_date": "2018-01-31",
+      "native_eeg_subjects": 603,
+      "native_mri_subjects": 616,
+      "bids_eeg_subjects": 136,
+      "record_ids": [
+        "nitrc_eeg_r1",
+        "nitrc_mri_r1",
+        "eeg_bids_r1",
+        "eeg_bdf_r1_mini",
+        "eeg_bdf_r1_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2018-01-31",
+        "eeg_new": 603,
+        "eeg_total": 603,
+        "mri_new": 616,
+        "mri_total": 616,
+        "interpretation": "Corrected imaging release, not independent increment on original 1.0/2.0."
+      },
+      "notes_source": "release_notes_1_1",
+      "quality_events": [
+        "R1 additions/deletions; 27 EEG datasets had no actual EEG recording.",
+        "Early Rutgers T2 scans with suboptimal parameters removed; MRI reformatted."
+      ],
+      "quality_file_ids": [
+        "r1_eeg_additions",
+        "r1_mri_additions",
+        "r1_eeg_deletions"
+      ]
+    },
+    {
+      "release": "2.0",
+      "portal_table_date": "2017-09-14",
+      "notes_record_id": "notes_r2_0",
+      "release_notes_reported": {
+        "announcement_or_release_date": "2017-09-14",
+        "phenotype_new": 217,
+        "phenotype_total": 881,
+        "eeg_new": 155,
+        "eeg_total": 656,
+        "mri_new": 159,
+        "mri_total": 767
+      },
+      "notes_source": "release_notes_2_0"
+    },
+    {
+      "release": "2.1",
+      "portal_table_date": "2018-01-31",
+      "native_eeg_subjects": 156,
+      "native_mri_subjects": 159,
+      "bids_eeg_subjects": 154,
+      "record_ids": [
+        "nitrc_eeg_r2",
+        "nitrc_mri_r2",
+        "eeg_bids_r2",
+        "eeg_bdf_r2_mini",
+        "eeg_bdf_r2_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2018-01-31",
+        "eeg_new": 156,
+        "eeg_total": 759,
+        "mri_new": 159,
+        "mri_total": 775,
+        "interpretation": "Corrected imaging release, not independent increment on original 1.0/2.0."
+      },
+      "notes_source": "release_notes_2_1",
+      "quality_events": [
+        "Updated MRI BIDS layout and T2 removals; protocol priorities changed for R4."
+      ]
+    },
+    {
+      "release": "3",
+      "portal_table_date": "2018-01-31",
+      "native_eeg_subjects": 188,
+      "native_mri_subjects": 202,
+      "bids_eeg_subjects": 185,
+      "record_ids": [
+        "nitrc_eeg_r3",
+        "nitrc_mri_r3",
+        "eeg_bids_r3",
+        "eeg_bdf_r3_mini",
+        "eeg_bdf_r3_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2018-01-31",
+        "phenotype_new": 254,
+        "phenotype_total": 1135,
+        "eeg_new": 188,
+        "eeg_total": 947,
+        "mri_new": 202,
+        "mri_total": 977
+      },
+      "notes_source": "release_notes_3_0",
+      "quality_events": [
+        "CBIC introduced; motion correction and additional cognitive measures; Quotient discontinued."
+      ]
+    },
+    {
+      "release": "4",
+      "portal_table_date": "2018-07-31",
+      "native_eeg_subjects": 359,
+      "native_mri_subjects": 402,
+      "bids_eeg_subjects": 324,
+      "record_ids": [
+        "nitrc_eeg_r4",
+        "nitrc_mri_r4",
+        "eeg_bids_r4",
+        "eeg_bdf_r4_mini",
+        "eeg_bdf_r4_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2018-07-31",
+        "phenotype_new": 416,
+        "phenotype_total": 1551,
+        "eeg_new": 359,
+        "eeg_total": 1306,
+        "mri_new": 402,
+        "mri_total": 1379
+      },
+      "notes_source": "release_notes_4_0",
+      "quality_events": [
+        "PEER added, sibling matching and developmental history changes; legacy EEG/MRI preprocessing added."
+      ]
+    },
+    {
+      "release": "5",
+      "portal_table_date": "2018-11-27",
+      "native_eeg_subjects": 272,
+      "native_mri_subjects": 205,
+      "bids_eeg_subjects": 330,
+      "record_ids": [
+        "nitrc_eeg_r5",
+        "nitrc_mri_r5",
+        "eeg_bids_r5",
+        "eeg_bdf_r5_mini",
+        "eeg_bdf_r5_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2018-11-27",
+        "phenotype_new": 260,
+        "phenotype_total": 1811,
+        "eeg_new": 272,
+        "eeg_total": 1578,
+        "mri_new": 205,
+        "mri_total": 1584
+      },
+      "notes_source": "release_notes_5_0",
+      "quality_events": [
+        "MTI discontinued; DKI fieldmap direction naming corrected; WAIS full versus abbreviated exports."
+      ]
+    },
+    {
+      "release": "6",
+      "portal_table_date": "2019-02-15",
+      "native_eeg_subjects": 213,
+      "native_mri_subjects": 174,
+      "bids_eeg_subjects": 135,
+      "record_ids": [
+        "nitrc_eeg_r6",
+        "nitrc_mri_r6",
+        "eeg_bids_r6",
+        "eeg_bdf_r6_mini",
+        "eeg_bdf_r6_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2019-02-16",
+        "phenotype_new": 281,
+        "phenotype_total": 2092,
+        "eeg_new": 213,
+        "eeg_total": 1791,
+        "mri_new": 174,
+        "mri_total": 1758
+      },
+      "notes_source": "release_notes_6_0"
+    },
+    {
+      "release": "7",
+      "portal_table_date": "2019-09-17",
+      "native_eeg_subjects": 476,
+      "native_mri_subjects": 438,
+      "bids_eeg_subjects": 381,
+      "record_ids": [
+        "nitrc_eeg_r7",
+        "nitrc_mri_r7",
+        "eeg_bids_r7",
+        "eeg_bdf_r7_mini",
+        "eeg_bdf_r7_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2019-09-19",
+        "phenotype_new": 482,
+        "phenotype_total": 2575,
+        "eeg_new": 477,
+        "eeg_total": 2268,
+        "mri_new": 438,
+        "mri_total": 2196
+      },
+      "notes_source": "release_notes_7_0",
+      "quality_events": [
+        "Despicable Me stimulus audiovisual offset about 100–200 ms before software replacement.",
+        "Structural MRI reoriented from LPI to RPI on 2019-09-06; right/left was correct.",
+        "Phenotype score corrections; use newer data.",
+        "Adverse childhood event self and parent instruments differ."
+      ]
+    },
+    {
+      "release": "8",
+      "portal_table_date": "2020-01-03",
+      "native_eeg_subjects": 361,
+      "native_mri_subjects": 309,
+      "bids_eeg_subjects": 257,
+      "record_ids": [
+        "nitrc_eeg_r8",
+        "nitrc_mri_r8",
+        "eeg_bids_r8",
+        "eeg_bdf_r8_mini",
+        "eeg_bdf_r8_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2020-01-03",
+        "phenotype_new": 316,
+        "phenotype_total": 2890,
+        "eeg_new": 362,
+        "eeg_total": 2630,
+        "mri_new": 309,
+        "mri_total": 2505
+      },
+      "notes_source": "release_notes_8_0",
+      "quality_events": [
+        "MRI_Track gained Age_at_Scan and Clinical_impression."
+      ]
+    },
+    {
+      "release": "9",
+      "portal_table_date": "2020-12-07",
+      "native_eeg_subjects": 364,
+      "native_mri_subjects": 243,
+      "bids_eeg_subjects": 295,
+      "record_ids": [
+        "nitrc_eeg_r9",
+        "nitrc_mri_r9",
+        "eeg_bids_r9",
+        "eeg_bdf_r9_mini",
+        "eeg_bdf_r9_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2020-12-07",
+        "phenotype_new": 735,
+        "phenotype_total": 3625,
+        "eeg_new": 364,
+        "eeg_total": 3991,
+        "mri_new": 234,
+        "mri_total": 2748
+      },
+      "notes_source": "release_notes_9_0",
+      "quality_events": [
+        "COVID remote collection, multiple temporary discontinuations; Full_Pheno availability refreshed; phenotype scores corrected."
+      ]
+    },
+    {
+      "release": "10",
+      "portal_table_date": "2022-04-13",
+      "native_eeg_subjects": 576,
+      "native_mri_subjects": 700,
+      "bids_eeg_subjects": 533,
+      "record_ids": [
+        "nitrc_eeg_r10",
+        "nitrc_mri_r10",
+        "eeg_bids_r10",
+        "eeg_bdf_r10_mini",
+        "eeg_bdf_r10_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2022-04-13",
+        "phenotype_new": 511,
+        "phenotype_total": 4136,
+        "eeg_new": 576,
+        "eeg_total": 3570,
+        "mri_new": 700,
+        "mri_total": 3448
+      },
+      "notes_source": "release_notes_10_0",
+      "quality_events": [
+        "Hybrid visits, some EEG at 250 Hz, remote WISC combined scores; ACE and fitness protocol permanently discontinued."
+      ],
+      "quality_file_ids": [
+        "eeg_250hz_participant_list"
+      ]
+    },
+    {
+      "release": "11",
+      "portal_table_date": "2022-11-23",
+      "native_eeg_subjects": 572,
+      "native_mri_subjects": 459,
+      "bids_eeg_subjects": 430,
+      "record_ids": [
+        "nitrc_eeg_r11",
+        "nitrc_mri_r11",
+        "eeg_bids_r11",
+        "eeg_bdf_r11_mini",
+        "eeg_bdf_r11_full"
+      ],
+      "release_notes_reported": {
+        "announcement_or_release_date": "2024-06-04",
+        "phenotype_new": 728,
+        "phenotype_total": 4867,
+        "eeg_new": 572,
+        "eeg_total": 4142,
+        "mri_new": 459,
+        "mri_total": 3905
+      },
+      "notes_source": "release_notes_11_0",
+      "quality_events": [
+        "CRISIS two timepoints; duplicate and renamed instruments corrected; overlapping instruments under investigation; not all EEG participants have full phenotype.",
+        "SRS_Pre T-score standardization based on younger than 4.5 years; interpret older scores cautiously."
+      ],
+      "date_kind": "data_cutoff"
+    }
+  ],
+  "study_metadata": {
+    "design": "clinical-concern enriched cross-sectional pediatric/young adult cohort; some measures repeated",
+    "age_range_years": [
+      5,
+      21
+    ],
+    "mri_sites": [
+      "Staten Island",
+      "RUBIC",
+      "CBIC",
+      "CUNY"
+    ],
+    "eeg_phenotype_sites": [
+      "Staten Island",
+      "Mobile Research Vehicle",
+      "Midtown",
+      "Harlem",
+      "Staten Island Rutgers University Medical Center"
+    ],
+    "mri_site_notes": "Scanner/sequence differences require QC and harmonization; site is modality-specific.",
+    "eeg_acquisition": {
+      "nominal_sampling_hz": 500,
+      "electrodes": 128,
+      "reference": "Cz",
+      "bandpass_hz": [
+        0.1,
+        100
+      ],
+      "montage_channels_including_reference": 129,
+      "known_sampling_hz": [
+        250,
+        500
+      ],
+      "sampling_rate_exceptions_record_id": "eeg_250hz_participant_list",
+      "sampling_rate_rule": "Read actual file/header; do not assume 500 Hz."
+    },
+    "eye_tracking": {
+      "nominal_sampling_hz": 120,
+      "measurements": [
+        "gaze position",
+        "pupil dilation"
+      ],
+      "synchronized_with": "native EEG"
+    },
+    "sources": [
+      "faq",
+      "eeg_protocol",
+      "mri_protocol",
+      "project"
+    ]
+  },
+  "tasks": {
+    "eeg_bids_labels": [
+      "DespicableMe",
+      "DiaryOfAWimpyKid",
+      "FunwithFractals",
+      "RestingState",
+      "ThePresent",
+      "contrastChangeDetection",
+      "seqLearning6target",
+      "seqLearning8target",
+      "surroundSupp",
+      "symbolSearch"
+    ],
+    "eeg_protocol_task_families": [
+      "rest",
+      "sequence learning",
+      "symbol search",
+      "surround suppression",
+      "contrast change detection",
+      "movie watching"
+    ],
+    "native_video_order": "first three randomized; block_perm CSV/MAT gives order; The Present last",
+    "mri_task_labels_documented": [
+      "rest",
+      "peer"
+    ],
+    "mri_movie_stimuli": [
+      "The Present",
+      "Despicable Me"
+    ],
+    "sources": [
+      "eeg_protocol",
+      "mri_protocol",
+      "dataset_on005505"
+    ]
+  },
+  "identity_and_merge": {
+    "canonical_subject_key": "hbn_subject_id",
+    "id_namespace": "HBN pseudonymous GUID/ExternalID; confirm source crosswalk",
+    "id_regex_candidate": "^NDAR[A-Z0-9]+$ (candidate only; historical exceptions exist; preserve unmatched values and resolve explicitly)",
+    "normalization": "Retain raw ID, trim whitespace, remove exactly one BIDS sub- prefix only when source verified HBN; do not infer identity across datasets; no fuzzy matching.",
+    "source_keys": [
+      {
+        "source": "BIDS",
+        "field": "participant_id",
+        "status": "standard documented"
+      },
+      {
+        "source": "native NITRC/S3",
+        "field": "participant folder/archive ID",
+        "status": "documented"
+      },
+      {
+        "source": "LORIS",
+        "field": null,
+        "status": "verify actual export identifier and crosswalk; official portal documents shared GUID"
+      },
+      {
+        "source": "MRIQC",
+        "field": null,
+        "status": "verify headers; ExternalID appears in filename"
+      },
+      {
+        "source": "competitions",
+        "field": null,
+        "status": "separate namespace until official crosswalk documented"
+      }
+    ],
+    "entities": {
+      "participant": [
+        "hbn_subject_id"
+      ],
+      "acquisition": [
+        "source_dataset_id_or_record_id",
+        "hbn_subject_id",
+        "modality",
+        "source_session",
+        "task",
+        "run",
+        "acquisition",
+        "direction",
+        "echo"
+      ],
+      "phenotype_observation": [
+        "hbn_subject_id",
+        "instrument_id",
+        "respondent",
+        "visit_or_days_baseline",
+        "item_or_score",
+        "observation_index"
+      ],
+      "derivative": [
+        "acquisition_id",
+        "pipeline",
+        "pipeline_version",
+        "space",
+        "atlas",
+        "metric",
+        "processing_variant",
+        "source_derivative_id"
+      ],
+      "tract_profile": [
+        "hbn_subject_id",
+        "source_session",
+        "bundle",
+        "node",
+        "metric",
+        "pipeline_version"
+      ],
+      "file": [
+        "record_id",
+        "version_or_snapshot",
+        "relative_path"
+      ],
+      "cohort_membership": [
+        "hbn_subject_id",
+        "record_id",
+        "version_or_snapshot"
+      ]
+    },
+    "join_rules": [
+      "Start with participant spine; retain all source coverage and source-specific missingness.",
+      "Validate uniqueness and cardinality before every join; reject unexplained many-to-many joins; aggregate explicitly, never drop duplicates blindly.",
+      "Release is not a visit, and MRI and EEG may be in different releases.",
+      "Do not use age/sex or row order as join keys. Keep source units and age at acquisition/assessment, not one assumed global age.",
+      "Keep source session labels separate by modality; use Days_Baseline only after verifying meaning.",
+      "Retain all runs; HBN suggests last MRI run when interrupted, but use QC and study-specific policy.",
+      "Avoid subject and sibling leakage between training/test; use verified sibling mapping when approved.",
+      "Never treat missing assessment, uncollected data, failed QC, restricted data or absent diagnosis as equivalent.",
+      "Keep raw scores, standardized scores, units, scale direction and instrument version separate.",
+      "Do not treat Dx_01 as primary diagnosis; use diagnosis certainty and NoDX, distinguish incomplete evaluation.",
+      "Use most restrictive applicable license and DUA policy; external merges for analysis only, do not openly redistribute combined restricted data.",
+      "Age_at_Scan available in MRI_Track since R8; use at-scan age for imaging when verified. Retain Days_Baseline and date precision.",
+      "Entity keys are proposed normalized identities, not verified source primary keys. Do not join acquisitions across providers without acquisition-level evidence.",
+      "Never infer participant ID from a competition pseudonym or try to re-identify participants. Keep crosswalk evidence and restricted mappings private."
+    ],
+    "missingness_states": [
+      "not_collected",
+      "not_released",
+      "not_applicable",
+      "restricted",
+      "missing_in_source",
+      "failed_qc",
+      "download_failed",
+      "not_yet_discovered",
+      "unknown"
+    ],
+    "sources": [
+      "faq",
+      "phenotype",
+      "imaging",
+      "bids_spec"
+    ]
+  },
+  "processing_contract": {
+    "MRI": {
+      "readers": [
+        "nibabel",
+        "pybids"
+      ],
+      "validate": [
+        "affine and orientation",
+        "voxel dimensions",
+        "TR/TE from correct sidecar",
+        "phase encoding and gradient directions",
+        "site/sequence/field strength",
+        "defacing/QC",
+        "atlas and spatial reference"
+      ],
+      "retain": [
+        "source_acquisition_id",
+        "pipeline version",
+        "space",
+        "atlas",
+        "units",
+        "run",
+        "session"
+      ]
+    },
+    "EEG": {
+      "readers": [
+        "mne",
+        "mne-bids",
+        "scipy.io",
+        "h5py"
+      ],
+      "validate": [
+        "actual sample rate (250/500/100 Hz variants)",
+        "channels and reference",
+        "signal units",
+        "recording duration",
+        "event timing and HED schema",
+        "missing or bad channels",
+        "external fdt existence"
+      ],
+      "retain": [
+        "original sampling rate",
+        "resampling parameters",
+        "reference",
+        "task and run",
+        "event clock",
+        "channel mapping"
+      ]
+    },
+    "eye_tracking": {
+      "validate": [
+        "clock alignment with EEG",
+        "device units",
+        "gaze coordinates",
+        "pupil missingness and blinks",
+        "movie block permutation"
+      ],
+      "retain": [
+        "native clock",
+        "calibration",
+        "task/run"
+      ]
+    },
+    "phenotype": {
+      "readers": [
+        "pandas",
+        "pyarrow"
+      ],
+      "validate": [
+        "instrument identity",
+        "raw vs standardized scores",
+        "dictionary data types",
+        "missing codes",
+        "duplicate respondent/visit rows",
+        "score direction and applicable age bands"
+      ],
+      "retain": [
+        "instrument version",
+        "respondent",
+        "Days_Baseline",
+        "raw values",
+        "score type and units",
+        "original source field"
+      ]
+    },
+    "diffusion": {
+      "validate": [
+        "gradient count equals image volumes",
+        "acquisition variant and QC",
+        "space and b-value units",
+        "tract/node/metric ordering"
+      ],
+      "retain": [
+        "site_variant",
+        "bundle",
+        "node",
+        "metric",
+        "pipeline"
+      ]
+    },
+    "provenance_required": [
+      "input file IDs and hashes",
+      "code commit",
+      "processing package versions",
+      "config hash",
+      "run timestamp",
+      "output hash",
+      "QC flags",
+      "license/DUA inheritance"
+    ],
+    "output_suggestion": "Keep native data immutable, standardized tables in Parquet, original BIDS trees intact; use long-form observations and explicit feature definitions before widening into ML matrices."
+  },
+  "retrieval_policy": {
+    "default_mode": "discovery_only",
+    "require_selection_for_bulk": true,
+    "require_pinned_version_or_snapshot": true,
+    "secrets": "interactive getpass or OS secret store; no credentials, signed URLs or cookies in catalog/logs",
+    "http": "TLS verification, redirects limited to expected providers; stream to temporary file; validate content type/magic, size, hash; reject HTML login pages; retry 429/5xx with backoff; resume only supported ranges and unchanged version",
+    "s3": "unsigned list_objects_v2 with pagination; get exact keys; record ETag (not necessarily MD5), size, modification time and optional version; no recursive bulk download by default",
+    "archives": "list members first; reject traversal, symlinks/hardlinks and unsafe paths; enforce decompression/size limits; hash archive and members",
+    "datalad": "clone metadata only; pin commit; enumerate git tree and annex keys; get selected paths; do not equate pointers with content RBC legacy QC branches complete-pass, complete-artifact, warning-fail at 0.1 are historical; resolve available branches and pin commits.",
+    "nemar": "use pinned manifest URLs; follow documented redirects; resolve actual manifest fields and use URLs therein; include stimuli/derivatives explicitly if intended",
+    "loris": "DUA and authorized account; query individual named instruments after confirming the current instrument list. Manual approved CSV export until an API is verified. See loris record.",
+    "license": "Check actual source terms, DUA and participant Commercial_Use in metadata_r11_1; block commercial use if prohibited or unverified. No global license.",
+    "nitrc": "Use TLS, documented login form and session cookies; never send credentials or cookies over HTTP. Inspect HTTPS target and follow only trusted redirects; authenticate and confirm project registration before discovery.",
+    "selection": "Discovery only by default; any content download requires explicit selection, and candidate paths require confirmation against parent inventory.",
+    "manifest_members": "For manifest_member resolve parent_id, fetch its manifest_record_id and locate relative_path; use manifest-listed locator. Versioned candidate URLs are not proof of existence.",
+    "repository_members": "For repository_member resolve parent_id, enumerate the pinned repository and retrieve relative_path only if present.",
+    "components": "Index/component/unavailable/application/documentation records are not automatic data-download targets. Component discovery follows parent_id or related_record_ids; confirm membership.",
+    "locator_version": "version is a documented locator/tag, not evidence that bytes or snapshot were retrieved. Children inherit dataset_id and version only from parent_id when omitted; never inherit across related_record_ids.",
+    "file_naming": "Use relative_path if present; for exact HTTP/S3 files derive basename from URI path, percent-decode HTTP paths only. Validate safe local paths; never use an untrusted path as filesystem destination.",
+    "types": "data_type_ids describes documented or expected coverage, not confirmed membership; formats and companions in data_types are hints, not exhaustive file extensions or hard-coded requirements.",
+    "reported_counts": "Release table counts come from sources.imaging; reported_subject_counts.nemar comes from the respective NEMAR dataset page; reported_subject_counts.curator and reported_size_gb come from sources.eeg_bids. Release-note counts come from notes_source. These are not verified file inventory totals."
+  },
+  "phenotype_instrument_reconciliation": {
+    "current_names_reported_april_2024": {
+      "ARI_S": "ARI_SR",
+      "Bia_final": "BIA",
+      "FFQ_final": "FFQ",
+      "temp_disc_final": "Temp_Disc_Final",
+      "AUDIT": "Audit",
+      "Diagnosis_KSADS": [
+        "Diagnosis_KSADS_T",
+        "Diagnosis_KSADS_P",
+        "Diagnosis_KSADS_D"
+      ]
+    },
+    "unresolved_overlap_pairs": [
+      [
+        "ACE_Flanker",
+        "ACE_FLANKER"
+      ],
+      [
+        "TRF_P",
+        "TRF_Pre"
+      ],
+      [
+        "CELF_Meta",
+        "CELF5_Meta"
+      ],
+      [
+        "PhenX_School",
+        "PhenX_SchoolRisk"
+      ],
+      [
+        "PreInt_FamHx",
+        "PreInt_FamHx_RDC"
+      ]
+    ],
+    "historical_duplicate_exports": [
+      "CFS",
+      "GARS",
+      "GRIT",
+      "GSE",
+      "IUQ_P",
+      "IUQ_SR",
+      "KSADS",
+      "PBS",
+      "Peds_Migraine",
+      "PMHS",
+      "PreInt_Lang",
+      "RemoteTask",
+      "TBI",
+      "WAIS",
+      "WISC"
+    ],
+    "rule": "Do not auto-merge aliases or sum duplicate rows; confirm latest dictionary, exact export identity, visit and respondent.",
+    "source": "release_notes_11_0"
+  },
+  "source_conflicts": [
+    {
+      "id": "eeg_counts",
+      "description": "NEMAR, curator and portal counts disagree for some releases. Use observed counts from a pinned file inventory.",
+      "sources": [
+        "imaging",
+        "eeg_bids",
+        "dataset_on005515",
+        "dataset_on005516",
+        "dataset_nm000103"
+      ]
+    },
+    {
+      "id": "rbc_tr",
+      "description": "RBC notice: functional derivative bandpass affected by TR metadata error, affected data removed/corrected; raw and structural outputs unaffected. July 6 2026 release for fMRIPrep/XCP-D. Check revision and patch status.",
+      "sources": [
+        "rbc"
+      ]
+    },
+    {
+      "id": "release_dates",
+      "description": "Portal R11 date is cutoff; release notes distinguish 2024-06-04 announcement. Do not assume all portal table dates are announcements.",
+      "sources": [
+        "releases",
+        "release_notes_11_0"
+      ]
+    },
+    {
+      "id": "license",
+      "description": "Core HBN reports CC BY 4.0 or CC BY-NC-SA 4.0 by participant; NEMAR labels regular R1 as CC BY-SA 4.0. Use actual source license and per-participant eligibility, not a global license.",
+      "sources": [
+        "imaging",
+        "dataset_on005505",
+        "dataset_nm000103"
+      ]
+    },
+    {
+      "id": "rbc_coverage",
+      "description": "Official BIDS MRI table covers 2611 subjects and lists R10/11 as coming soon; newer RBC derivatives are separately versioned; do not infer coverage.",
+      "sources": [
+        "imaging",
+        "rbc"
+      ]
+    },
+    {
+      "id": "release_note_counts",
+      "description": "Reported provider/release counts and dates are not inventory counts; calculate actual coverage from pinned manifests. Do not sum corrected or overlapping releases.",
+      "sources": [
+        "release_notes_6_0",
+        "release_notes_7_0",
+        "release_notes_8_0",
+        "release_notes_9_0",
+        "release_notes_10_0",
+        "imaging"
+      ]
+    },
+    {
+      "id": "loris_outage",
+      "description": "Official phenotypic page reports temporary PHP security-related outage as of 2026-10-21; recovery and authenticated export untested.",
+      "sources": [
+        "phenotype"
+      ]
+    }
+  ],
+  "smoke_test_record_ids": [
+    "metadata_r11_1",
+    "eeg_montage",
+    "pheno_dictionary_r11",
+    "nemar_r1_manifest",
+    "nemar_r1_participants",
+    "pod2_qc_table",
+    "assessment_list_apr2026"
+  ],
+  "completeness": {
+    "status": "source_registry_only",
+    "documentation_checked_on": "2026-12-09",
+    "live_inventory": "not_populated",
+    "variable_registry": "not_populated",
+    "live_downloads": "not_tested",
+    "discovery_required": [
+      "Fetch metadata CSV, April 2026 shared assessment list and Release 11 dictionary ZIP; inspect actual headers, dictionary members and protocol hover labels.",
+      "Enumerate S3, NEMAR, OpenNeuro, DataLad, OSF, Zenodo and competition collections at pinned versions or recorded snapshots.",
+      "Resolve authorized LORIS instrument names, availability, variable definitions, visit keys and export headers; check current service status.",
+      "Reconcile participant crosswalks, coverage, file integrity, derivative corrections and source-specific licensing before merging.",
+      "Container DNS prevented live HTTP/S3 access in this audit; no individual download or authenticated session was exercised."
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hbn-dataassistant"
+dynamic = ["version"]
+description = "Build research datasets from the Healthy Brain Network"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.18,<5", "packaging>=23,<27"]
+
+[project.optional-dependencies]
+gui = ["PySide6-Essentials>=6.8,<7"]
+
+[project.scripts]
+hbn = "hbn_dataassistant.cli:main"
+hbn-index = "hbn_dataassistant.index_maintenance:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "hbn_dataassistant.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["hbn_dataassistant*"]
+
+[tool.setuptools.package-data]
+hbn_dataassistant = [
+    "resources/*.json",
+    "resources/records/*.json",
+    "resources/participant_index/*.json",
+    "resources/participant_index/*.gz",
+    "schemas/*.json",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]

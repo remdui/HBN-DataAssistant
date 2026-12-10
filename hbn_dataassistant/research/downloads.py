@@ -1,0 +1,177 @@
+"""Transfer selected files and maintain a receipt for interrupted downloads."""
+
+from dataclasses import asdict
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import tempfile
+from urllib.error import URLError
+from urllib.parse import urlsplit
+from urllib.request import Request
+
+from ..core.files import atomic_json, safe_relative, sha256
+from ..core.provenance import digest
+from ..providers.http import PUBLIC_HEADERS, open_public_https, public_opener
+from ..providers.urls import public_locator_url
+from .download_plan import (
+    DownloadFile as DownloadFile,
+    DownloadPlan as DownloadPlan,
+    Location as Location,
+    direct_file_plan as direct_file_plan,
+    is_public_file as is_public_file,
+    is_public_table as is_public_table,
+    plan as plan,
+    preferred_sources as preferred_sources,
+    table_plan as table_plan,
+)
+
+
+class Downloader:
+    """Execute a download plan and verify the bytes before saving each file."""
+
+    def __init__(self, opener=None, timeout=60, repository_cache=None):
+        """Configure the HTTP transport and the optional DataLad checkout cache."""
+        self.opener = opener or public_opener()
+        self.timeout = timeout
+        self.repository_cache = repository_cache
+
+    def _transfer(self, file, location, target, cancelled):
+        """Dispatch to the adapter for this location and record the result."""
+        if location.locator["kind"] == "repository":
+            return self._repository_transfer(file, location, target, cancelled)
+        headers = dict(PUBLIC_HEADERS)
+        if location.etag and location.locator["kind"] == "s3":
+            headers["If-Match"] = '"' + location.etag.strip('"') + '"'
+        request = Request(public_locator_url(location.locator), headers=headers)
+        checksum, size = hashlib.sha256(), 0
+        response, _ = open_public_https(request, opener=self.opener, timeout=self.timeout)
+        with response, target.open("wb") as stream:
+            if urlsplit(response.geturl()).scheme != "https":
+                raise ValueError("Non-HTTPS redirect refused")
+            if response.headers.get("Content-Type", "").lower().startswith("text/html"):
+                raise ValueError("Received an HTML page instead of data")
+            if response.headers.get("Content-Encoding", "identity").lower() != "identity":
+                raise ValueError("Unexpected HTTP content encoding")
+            while block := response.read(1024**2):
+                if cancelled():
+                    raise InterruptedError("Download cancelled")
+                size += len(block)
+                if file.size is not None and size > file.size:
+                    raise ValueError("Downloaded data exceeds observed file size")
+                stream.write(block)
+                checksum.update(block)
+            if response.headers.get("Content-Length") and size != int(
+                response.headers["Content-Length"]
+            ):
+                raise ValueError("Incomplete HTTP transfer")
+        return self._verified_receipt(file, location, checksum.hexdigest(), size)
+
+    def _repository_transfer(self, file, location, target, cancelled):
+        """Copy the selected file from a pinned DataLad checkout and verify it."""
+        from ..providers.datalad import DataLad
+
+        if self.repository_cache is None:
+            raise ValueError("Configure a DataLad cache directory")
+        source = DataLad(self.repository_cache).get(
+            location.repository_url, location.locator["commit"], file.path, cancelled
+        )
+        shutil.copyfile(source, target)
+        return self._verified_receipt(file, location, sha256(target), target.stat().st_size)
+
+    @staticmethod
+    def _verified_receipt(file, location, checksum, size):
+        """Check manifest integrity and record the bytes and location actually used."""
+        if (file.checksum and checksum != file.checksum) or (
+            file.size is not None and size != file.size
+        ):
+            raise ValueError("Downloaded file failed manifest integrity checks")
+        return {"sha256": checksum, "size_bytes": size, "location": asdict(location)}
+
+    def fetch(self, file, target, cancelled=lambda: False):
+        """Try the primary and then only byte-verified alternatives."""
+        if not file.locations or (len(file.locations) > 1 and not file.checksum):
+            raise ValueError("Fallback requires an expected SHA-256")
+        if file.checksum and not re.fullmatch(r"[a-fA-F0-9]{64}", file.checksum):
+            raise ValueError("Invalid expected SHA-256")
+        target = Path(target)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, name = tempfile.mkstemp(prefix=".download-", dir=target.parent)
+        os.close(fd)
+        temporary = Path(name)
+        failures = []
+        try:
+            for location in file.locations:
+                if cancelled():
+                    raise InterruptedError("Download cancelled")
+                try:
+                    detail = self._transfer(file, location, temporary, cancelled)
+                    if target.exists():
+                        raise FileExistsError(target)
+                    temporary.replace(target)
+                    return detail
+                except InterruptedError:
+                    raise
+                except (OSError, ValueError, URLError) as exc:
+                    failures.append(f"{location.record_id}: {exc}")
+            raise OSError("; ".join(failures))
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def execute(self, plan, destination, *, progress=None, cancelled=lambda: False):
+        """Download a plan into a folder, skipping files verified by its receipt."""
+        destination = Path(destination).resolve()
+        destination.mkdir(parents=True, exist_ok=True)
+        if self.repository_cache is None:
+            self.repository_cache = destination.parent / ".datalad-cache"
+        receipt = destination / ".hbn-download.json"
+        state = self._read_receipt(receipt, plan)
+        atomic_json(receipt, state)
+        for number, file in enumerate(plan.files, 1):
+            if cancelled():
+                raise InterruptedError("Download cancelled")
+            target = self._target(destination, receipt, file.path)
+            if progress:
+                progress(f"{number}/{len(plan.files)} · {file.path}")
+            old = state["files"].get(file.path)
+            if (
+                old
+                and target.is_file()
+                and not target.is_symlink()
+                and sha256(target) == old["sha256"]
+            ):
+                continue
+            if target.exists():
+                raise ValueError(f"Unverified existing file: {target}. Move it before retrying.")
+            state["files"][file.path] = self.fetch(file, target, cancelled)
+            atomic_json(receipt, state)
+        return destination
+
+    @staticmethod
+    def _read_receipt(receipt, plan):
+        """Identify a resumed plan using the same digest as earlier receipts."""
+        plan_id = digest(asdict(plan))
+        if receipt.exists():
+            saved = json.loads(receipt.read_text(encoding="utf-8"))
+            if saved["plan"] != plan_id:
+                raise ValueError("Destination contains a different download plan")
+            return saved
+        return {
+            "plan": plan_id,
+            "record_id": plan.record_id,
+            "version": plan.version,
+            "snapshots": plan.snapshots,
+            "participants": list(plan.participants),
+            "files": {},
+        }
+
+    @staticmethod
+    def _target(destination, receipt, path):
+        """Resolve a file beneath its destination without colliding with the receipt."""
+        safe_relative(path)
+        target = destination / path
+        if destination not in target.resolve().parents or target == receipt:
+            raise ValueError("Unsafe download destination")
+        return target

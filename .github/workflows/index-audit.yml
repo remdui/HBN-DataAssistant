@@ -1,0 +1,21 @@
+name: Public metadata audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '21 4 * * 1'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    env:
+      HBN_RUNTIME_DIR: ${{ runner.temp }}/hbn-index-audit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e .
+      # Lightweight public checks only. No subject databases or restricted
+      # metadata are published by CI. A maintainer reviews upstream changes.
+      - run: python -m hbn_dataassistant catalog check

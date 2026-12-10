@@ -1,0 +1,142 @@
+"""Export selected research data with explicit join and provenance rules."""
+
+from dataclasses import asdict
+import json
+from pathlib import Path
+import shutil
+import tempfile
+
+from ..core.files import sha256
+from ..core.provenance import now
+from .tables import write_table
+
+
+def _table_rows(table, ids, columns):
+    """Select requested columns and retain the participant key in every table."""
+    unknown = set(columns) - set(table.columns)
+    if unknown:
+        raise ValueError(f"Unknown export columns: {sorted(unknown)}")
+    if len(set(columns)) != len(columns):
+        raise ValueError("Duplicate export columns")
+    if "participant_id" not in columns:
+        columns = ("participant_id", *columns)
+    return columns, [row for row in table.rows if row["participant_id"] in ids]
+
+
+def _merge(tables, ids):
+    """Build one row per selected participant after checking each input's row grain."""
+    result = {pid: {"participant_id": pid} for pid in sorted(ids)}
+    columns = ["participant_id"]
+    for name, (fields, rows) in tables.items():
+        seen = set()
+        columns.extend(f"{name}.{field}" for field in fields if field != "participant_id")
+        for row in rows:
+            pid = row["participant_id"]
+            if pid in seen:
+                raise ValueError(
+                    f"{name} has repeated rows for a selected participant. Export separate tables or resolve visit selection first."
+                )
+            seen.add(pid)
+            result[pid].update(
+                {f"{name}.{field}": row.get(field) for field in fields if field != "participant_id"}
+            )
+    return columns, list(result.values())
+
+
+def _copy_selected_files(inputs, ids, stage, progress, cancelled):
+    """Copy selected files and collect checksums for the export provenance."""
+    manifest = []
+    for name, files in inputs.items():
+        for participant_id, relative, source in files:
+            if participant_id not in ids:
+                continue
+            if cancelled():
+                raise InterruptedError("Export cancelled")
+            target = stage / "files" / participant_id / name / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            manifest.append(
+                {
+                    "input": name,
+                    "participant_id": participant_id,
+                    "path": target.relative_to(stage).as_posix(),
+                    "sha256": sha256(target),
+                    "size_bytes": target.stat().st_size,
+                }
+            )
+            if progress:
+                progress(relative)
+    return manifest
+
+
+def export(
+    data,
+    participants,
+    destination,
+    *,
+    merge=False,
+    copy_files=True,
+    columns=None,
+    criteria=None,
+    progress=None,
+    cancelled=lambda: False,
+):
+    """Write a new directory atomically. Never overwrite an earlier dataset."""
+    destination = Path(destination).expanduser().resolve()
+    if destination.exists():
+        raise FileExistsError(destination)
+    ids = set(participants)
+    if not ids:
+        raise ValueError("No participants selected")
+    if ids - set(data.select()):
+        raise ValueError("Selection includes participants outside these local inputs")
+    columns = columns or {}
+    if set(columns) - set(data.tables):
+        raise ValueError("Unknown table in column selection")
+    tables = {
+        name: _table_rows(table, ids, tuple(columns.get(name, table.columns)))
+        for name, table in data.tables.items()
+    }
+    merged = _merge(tables, ids) if merge and tables else None
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=".hbn-export-", dir=destination.parent))
+    try:
+        write_table(
+            stage / "participants.csv",
+            ("participant_id",),
+            ({"participant_id": pid} for pid in sorted(ids)),
+        )
+        if merged:
+            write_table(stage / "measurements.csv", *merged)
+        else:
+            for name, (fields, rows) in tables.items():
+                if cancelled():
+                    raise InterruptedError("Export cancelled")
+                write_table(stage / f"{name}.csv", fields, rows)
+        manifest = (
+            _copy_selected_files(data.files, ids, stage, progress, cancelled) if copy_files else []
+        )
+        if cancelled():
+            raise InterruptedError("Export cancelled")
+        provenance = {
+            "created_at": now(),
+            "inputs": [asdict(item) for item in data.inputs],
+            "table_provenance": {name: table.provenance for name, table in data.tables.items()},
+            "participant_count": len(ids),
+            "criteria": criteria or {},
+            "merged": bool(merged),
+            "columns": {name: list(fields) for name, (fields, _) in tables.items()},
+            "files": manifest,
+            "join": "participant_id; no visit matching",
+            "notice": "Local research dataset. Check source licenses and access restrictions before sharing.",
+        }
+        (stage / "provenance.json").write_text(
+            json.dumps(provenance, indent=2) + "\n", encoding="utf-8"
+        )
+        if destination.exists():
+            raise FileExistsError(destination)
+        stage.rename(destination)
+        return destination
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)

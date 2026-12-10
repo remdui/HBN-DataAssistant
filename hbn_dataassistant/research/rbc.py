@@ -1,0 +1,95 @@
+"""Read RBC's precomputed FreeSurfer tables without downloading whole outputs.
+
+The regional table format is documented by PennLINC/freesurfer_tabulate.
+Preserve the atlas, hemisphere, session and original whole-brain field names.
+"""
+
+from collections import defaultdict
+import math
+from pathlib import Path
+
+from ..core.identity import path_identity
+from .tables import Table, read_table
+
+REGIONAL = {"GrayVol": "volume_mm3", "SurfArea": "area_mm2", "ThickAvg": "thickness_mm"}
+REGIONAL_STATS_SUFFIX = "_regionsurfacestats.tsv"
+WHOLE_BRAIN_SUFFIX = "_brainmeasures.tsv"
+TABLE_SUFFIXES = (REGIONAL_STATS_SUFFIX, WHOLE_BRAIN_SUFFIX)
+DOWNLOAD_SUFFIXES = (
+    *TABLE_SUFFIXES,
+    *(suffix.removesuffix(".tsv") + ".json" for suffix in TABLE_SUFFIXES),
+)
+
+
+def offers_precomputed_tables(record: dict) -> bool:
+    """Offer the RBC table filter for collections documented to contain statistics."""
+    return record["provider"] == "rbc" and "freesurfer_stats" in record.get("data_type_ids", ())
+
+
+def _regional(row):
+    """Keep atlas and hemisphere in each measurement name to distinguish regions."""
+    fields = ("atlas", "hemisphere", "StructName")
+    if not all(row.get(field) for field in fields):
+        raise ValueError("Missing atlas, hemisphere or region in RBC table")
+    if row["hemisphere"] not in ("lh", "rh"):
+        raise ValueError("Unexpected RBC hemisphere")
+    label = ".".join(row[field] for field in fields)
+    result = {}
+    for key, unit in REGIONAL.items():
+        value = row.get(key)
+        number = float(value) if value is not None else None
+        result[f"{label}.{unit}"] = number if number is not None and math.isfinite(number) else None
+    return result
+
+
+def read_rbc(root, missing_codes=(), cancelled=lambda: False):
+    """One row per participant/output/session; repeated outputs remain distinct."""
+    root = Path(root)
+    paths = [root] if root.is_file() else sorted(root.rglob("*.tsv"))
+    groups, hashes = defaultdict(dict), {}
+    for path in paths:
+        if cancelled():
+            raise InterruptedError("RBC table reading cancelled")
+        if not path.name.endswith(TABLE_SUFFIXES):
+            continue
+        if not path.is_file() or path.is_symlink():
+            continue
+        relative = path.name if root.is_file() else path.relative_to(root).as_posix()
+        table = read_table(path, "subject_id", ("NaN", "n/a", *missing_codes), cancelled=cancelled)
+        required = {"session_id"}
+        regional = path.name.endswith(REGIONAL_STATS_SUFFIX)
+        if regional:
+            required.update(("atlas", "hemisphere", "StructName", *REGIONAL))
+        if not required <= set(table.columns):
+            raise ValueError(f"Unrecognized RBC table format: {path.name}")
+        hashes[relative] = table.provenance["sha256"]
+        pid_from_path = path_identity(relative)
+        for row in table.rows:
+            pid = row["participant_id"]
+            if pid_from_path != pid:
+                raise ValueError(f"RBC filename and table identifier disagree: {path.name}")
+            key = (pid, str(Path(relative).parent), row["session_id"] or "")
+            features = (
+                _regional(row)
+                if regional
+                else {
+                    "brain." + name: row[name]
+                    for name in table.columns
+                    if name not in ("participant_id", "session_id")
+                }
+            )
+            if groups[key].keys() & features.keys():
+                raise ValueError(
+                    f"Repeated RBC measure in {path.name}; select a single output revision"
+                )
+            groups[key].update(features)
+    if not groups:
+        raise ValueError("No supported RBC FreeSurfer tables found")
+    columns = sorted({name for row in groups.values() for name in row})
+    rows = tuple(
+        {"participant_id": pid, "output_id": output, "session_id": session or None, **features}
+        for (pid, output, session), features in sorted(groups.items())
+    )
+    return Table(
+        ("participant_id", "output_id", "session_id", *columns), rows, {"source_sha256": hashes}
+    )

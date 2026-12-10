@@ -1,0 +1,123 @@
+"""Offline checks for the study workflow shared by the public interfaces."""
+
+import csv
+from contextlib import redirect_stdout, redirect_stderr
+from dataclasses import replace
+from io import BytesIO, StringIO
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from hbn_dataassistant.api import Application, Filter, Input, numeric_columns
+from hbn_dataassistant.cli import main
+from hbn_dataassistant.research.downloads import Downloader
+
+A = "NDARAA123ABC"
+B = "NDARBB456DEF"
+
+
+class StudyTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.app = Application(runtime_dir=self.root / "runtime")
+
+    def test_python_prepare_transform_select_and_save(self):
+        file = self.root / "measurements.csv"
+        file.write_text(f"ID,Age\n{A},8\n{B},-999\n", encoding="utf-8")
+        study = self.app.study
+        loaded = study.prepare(
+            inputs=[Input("demo", "loris", str(file), "table", "v1", "ID", ("-999",))]
+        )
+        data = numeric_columns(loaded, "demo", ["Age"])
+        self.assertEqual(loaded.tables["demo"].rows[0]["Age"], "8")
+        self.assertIsNone(data.tables["demo"].rows[1]["Age"])
+        with self.assertRaisesRegex(ValueError, "preserve participant"):
+            data.transform_table(
+                "demo", lambda table: replace(table, rows=table.rows[::-1]), label="reverse"
+            )
+        selection = study.select(data, filters=[Filter("demo", "Age", "=", "8")])
+        self.assertEqual(selection.participant_ids, (A,))
+        destination = study.save(selection, self.root / "result", merge=True)
+        with (destination / "measurements.csv").open(newline="", encoding="utf-8") as stream:
+            self.assertEqual(
+                list(csv.DictReader(stream)), [{"participant_id": A, "demo.Age": "8.0"}]
+            )
+        provenance = json.loads((destination / "provenance.json").read_text())
+        self.assertEqual(
+            provenance["table_provenance"]["demo"]["preprocessing"],
+            [{"name": "numeric_columns", "parameters": {"columns": ["Age"]}}],
+        )
+        self.assertEqual(self.app.workspace.inputs(), [])
+
+    def test_cli_downloads_and_runs_the_plan_relative_to_its_file(self):
+        body = f"ID,Age\n{A},8\n{B},10\n".encode()
+
+        class Response(BytesIO):
+            headers = {"Content-Type": "text/csv", "Content-Length": str(len(body))}
+
+            def geturl(self):
+                return "https://example.org/metadata.csv"
+
+        class Opener:
+            def open(self, request, timeout):
+                return Response(body)
+
+        plan = self.root / "study.json"
+        plan.write_text(
+            json.dumps(
+                {
+                    "downloads": [
+                        {
+                            "record_id": "metadata_r11_1",
+                            "destination": "download",
+                            "table_only": True,
+                        }
+                    ],
+                    "inputs": [
+                        {
+                            "name": "demo",
+                            "record_id": "metadata_r11_1",
+                            "kind": "table",
+                            "path": "download/Metadata_R11.1.csv",
+                            "version": "fixture",
+                            "id_column": "ID",
+                        }
+                    ],
+                    "preprocessing": [
+                        {"operation": "numeric_columns", "input": "demo", "columns": ["Age"]}
+                    ],
+                    "selection": {
+                        "filters": [
+                            {"source": "demo", "column": "Age", "operator": ">=", "value": 9}
+                        ]
+                    },
+                    "export": {"destination": "dataset", "merge": True, "copy_files": False},
+                }
+            ),
+            encoding="utf-8",
+        )
+        args = ["--runtime-dir", str(self.app.runtime_dir), "workspace", "run", str(plan)]
+        with patch(
+            "hbn_dataassistant.controllers.study.Downloader", return_value=Downloader(Opener())
+        ) as transport:
+            with redirect_stderr(StringIO()):
+                self.assertEqual(main(args), 1)
+            transport.assert_not_called()
+            output = StringIO()
+            with redirect_stdout(output), redirect_stderr(StringIO()):
+                self.assertEqual(main([*args, "--authorized"]), 0)
+        self.assertEqual(json.loads(output.getvalue())["participants"], 1)
+        self.assertTrue((self.root / "download" / ".hbn-download.json").is_file())
+        provenance = json.loads((self.root / "dataset" / "provenance.json").read_text())
+        self.assertIn("study_plan_digest", provenance["criteria"])
+
+    def test_bad_config_reports_the_field(self):
+        plan = self.root / "bad.json"
+        plan.write_text('{"export":{"destination":"output", "merge":"true"}}', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, r"bad.json: export.merge:"):
+            self.app.study.run_file(plan)
+        self.assertFalse((self.root / "output").exists())

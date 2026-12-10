@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HBN study plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["export"],
+  "not": {"required": ["inputs", "registered_inputs"]},
+  "properties": {
+    "downloads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record_id", "destination"],
+        "properties": {
+          "record_id": {"$ref": "#/$defs/text"},
+          "destination": {"$ref": "#/$defs/text"},
+          "cohort": {"$ref": "#/$defs/text"},
+          "table_only": {"type": "boolean"},
+          "features_only": {"type": "boolean"},
+          "suffixes": {"$ref": "#/$defs/names"}
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "record_id", "path", "kind", "version"],
+        "properties": {
+          "name": {"$ref": "#/$defs/text"},
+          "record_id": {"$ref": "#/$defs/text"},
+          "path": {"$ref": "#/$defs/text"},
+          "kind": {"enum": ["table", "files", "freesurfer", "rbc"]},
+          "version": {"$ref": "#/$defs/text"},
+          "id_column": {"$ref": "#/$defs/text"},
+          "missing_codes": {"type": "array", "items": {"type": "string"}}
+        },
+        "if": {"properties": {"kind": {"const": "table"}}},
+        "then": {"required": ["id_column"]}
+      }
+    },
+    "registered_inputs": {"$ref": "#/$defs/names"},
+    "preprocessing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["operation", "input", "columns"],
+        "properties": {
+          "operation": {"const": "numeric_columns"},
+          "input": {"$ref": "#/$defs/text"},
+          "columns": {"$ref": "#/$defs/names", "minItems": 1}
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "require": {"$ref": "#/$defs/names"},
+        "require_types": {"$ref": "#/$defs/names"},
+        "cohort": {"$ref": "#/$defs/text"},
+        "filters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "column", "operator"],
+            "properties": {
+              "source": {"$ref": "#/$defs/text"},
+              "column": {"$ref": "#/$defs/text"},
+              "operator": {"enum": ["=", "!=", "<", "<=", ">", ">=", "present", "missing"]},
+              "value": {"type": ["string", "number"]}
+            },
+            "if": {"properties": {"operator": {"enum": ["=", "!=", "<", "<=", ">", ">="]}}},
+            "then": {"required": ["value"]}
+          }
+        }
+      }
+    },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["destination"],
+      "properties": {
+        "destination": {"$ref": "#/$defs/text"},
+        "merge": {"type": "boolean"},
+        "copy_files": {"type": "boolean"},
+        "columns": {"type": "object", "additionalProperties": {"$ref": "#/$defs/names"}}
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "names": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+  }
+}

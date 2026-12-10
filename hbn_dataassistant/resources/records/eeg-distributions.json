@@ -1,0 +1,1846 @@
+[
+  {
+    "id": "openneuro_eeg_r1",
+    "name": "OpenNeuro EEG mirror 1",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005505",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005505",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005505",
+    "related_record_ids": [
+      "eeg_bids_r1"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r1",
+    "name": "BIDS EEG S3 collection 1",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R1/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "1",
+    "related_record_ids": [
+      "eeg_bids_r1"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r1_participants_dictionary",
+    "name": "on005505 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005505",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005505/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r1"
+  },
+  {
+    "id": "nemar_r1_readme",
+    "name": "on005505 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005505",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005505/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r1"
+  },
+  {
+    "id": "nemar_r1_changes",
+    "name": "on005505 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005505",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005505/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r1"
+  },
+  {
+    "id": "nemar_zarr_r1",
+    "name": "NEMAR Zarr representation 1",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005505",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r1"
+  },
+  {
+    "id": "openneuro_eeg_r2",
+    "name": "OpenNeuro EEG mirror 2",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005506",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005506",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005506",
+    "related_record_ids": [
+      "eeg_bids_r2"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r2",
+    "name": "BIDS EEG S3 collection 2",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R2/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "2",
+    "related_record_ids": [
+      "eeg_bids_r2"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r2_participants_dictionary",
+    "name": "on005506 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005506",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005506/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r2"
+  },
+  {
+    "id": "nemar_r2_readme",
+    "name": "on005506 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005506",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005506/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r2"
+  },
+  {
+    "id": "nemar_r2_changes",
+    "name": "on005506 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005506",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005506/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r2"
+  },
+  {
+    "id": "nemar_zarr_r2",
+    "name": "NEMAR Zarr representation 2",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005506",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r2"
+  },
+  {
+    "id": "openneuro_eeg_r3",
+    "name": "OpenNeuro EEG mirror 3",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005507",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005507",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005507",
+    "related_record_ids": [
+      "eeg_bids_r3"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r3",
+    "name": "BIDS EEG S3 collection 3",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R3/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "3",
+    "related_record_ids": [
+      "eeg_bids_r3"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r3_manifest",
+    "name": "on005507 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005507",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005507/v1.0.0/manifest.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r3"
+  },
+  {
+    "id": "nemar_r3_participants",
+    "name": "on005507 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005507",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005507/v1.0.0/participants.tsv",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r3"
+  },
+  {
+    "id": "nemar_r3_dataset_description",
+    "name": "on005507 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005507",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005507/v1.0.0/dataset_description.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r3"
+  },
+  {
+    "id": "nemar_r3_participants_dictionary",
+    "name": "on005507 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005507",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005507/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r3"
+  },
+  {
+    "id": "nemar_r3_readme",
+    "name": "on005507 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005507",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005507/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r3"
+  },
+  {
+    "id": "nemar_r3_changes",
+    "name": "on005507 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005507",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005507/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r3"
+  },
+  {
+    "id": "nemar_zarr_r3",
+    "name": "NEMAR Zarr representation 3",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005507",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r3"
+  },
+  {
+    "id": "openneuro_eeg_r4",
+    "name": "OpenNeuro EEG mirror 4",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005508",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005508",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005508",
+    "related_record_ids": [
+      "eeg_bids_r4"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r4",
+    "name": "BIDS EEG S3 collection 4",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R4/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "4",
+    "related_record_ids": [
+      "eeg_bids_r4"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r4_manifest",
+    "name": "on005508 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005508",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005508/v1.0.0/manifest.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r4"
+  },
+  {
+    "id": "nemar_r4_participants",
+    "name": "on005508 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005508",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005508/v1.0.0/participants.tsv",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r4"
+  },
+  {
+    "id": "nemar_r4_dataset_description",
+    "name": "on005508 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005508",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005508/v1.0.0/dataset_description.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r4"
+  },
+  {
+    "id": "nemar_r4_participants_dictionary",
+    "name": "on005508 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005508",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005508/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r4"
+  },
+  {
+    "id": "nemar_r4_readme",
+    "name": "on005508 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005508",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005508/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r4"
+  },
+  {
+    "id": "nemar_r4_changes",
+    "name": "on005508 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005508",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005508/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r4"
+  },
+  {
+    "id": "nemar_zarr_r4",
+    "name": "NEMAR Zarr representation 4",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005508",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r4"
+  },
+  {
+    "id": "openneuro_eeg_r5",
+    "name": "OpenNeuro EEG mirror 5",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005509",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005509",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005509",
+    "related_record_ids": [
+      "eeg_bids_r5"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r5",
+    "name": "BIDS EEG S3 collection 5",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R5/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "5",
+    "related_record_ids": [
+      "eeg_bids_r5"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r5_manifest",
+    "name": "on005509 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005509",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005509/v1.0.0/manifest.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r5"
+  },
+  {
+    "id": "nemar_r5_participants",
+    "name": "on005509 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005509",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005509/v1.0.0/participants.tsv",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r5"
+  },
+  {
+    "id": "nemar_r5_dataset_description",
+    "name": "on005509 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005509",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005509/v1.0.0/dataset_description.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r5"
+  },
+  {
+    "id": "nemar_r5_participants_dictionary",
+    "name": "on005509 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005509",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005509/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r5"
+  },
+  {
+    "id": "nemar_r5_readme",
+    "name": "on005509 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005509",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005509/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r5"
+  },
+  {
+    "id": "nemar_r5_changes",
+    "name": "on005509 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005509",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005509/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r5"
+  },
+  {
+    "id": "nemar_zarr_r5",
+    "name": "NEMAR Zarr representation 5",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005509",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r5"
+  },
+  {
+    "id": "openneuro_eeg_r6",
+    "name": "OpenNeuro EEG mirror 6",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005510",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005510",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005510",
+    "related_record_ids": [
+      "eeg_bids_r6"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r6",
+    "name": "BIDS EEG S3 collection 6",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R6/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "6",
+    "related_record_ids": [
+      "eeg_bids_r6"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r6_manifest",
+    "name": "on005510 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005510",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005510/v1.0.0/manifest.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r6"
+  },
+  {
+    "id": "nemar_r6_participants",
+    "name": "on005510 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005510",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005510/v1.0.0/participants.tsv",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r6"
+  },
+  {
+    "id": "nemar_r6_dataset_description",
+    "name": "on005510 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005510",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005510/v1.0.0/dataset_description.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r6"
+  },
+  {
+    "id": "nemar_r6_participants_dictionary",
+    "name": "on005510 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005510",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005510/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r6"
+  },
+  {
+    "id": "nemar_r6_readme",
+    "name": "on005510 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005510",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005510/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r6"
+  },
+  {
+    "id": "nemar_r6_changes",
+    "name": "on005510 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005510",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005510/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r6"
+  },
+  {
+    "id": "nemar_zarr_r6",
+    "name": "NEMAR Zarr representation 6",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005510",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r6"
+  },
+  {
+    "id": "openneuro_eeg_r7",
+    "name": "OpenNeuro EEG mirror 7",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005511",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005511",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005511",
+    "related_record_ids": [
+      "eeg_bids_r7"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r7",
+    "name": "BIDS EEG S3 collection 7",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R7/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "7",
+    "related_record_ids": [
+      "eeg_bids_r7"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r7_manifest",
+    "name": "on005511 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005511",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005511/v1.0.0/manifest.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r7"
+  },
+  {
+    "id": "nemar_r7_participants",
+    "name": "on005511 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005511",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005511/v1.0.0/participants.tsv",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r7"
+  },
+  {
+    "id": "nemar_r7_dataset_description",
+    "name": "on005511 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005511",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005511/v1.0.0/dataset_description.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r7"
+  },
+  {
+    "id": "nemar_r7_participants_dictionary",
+    "name": "on005511 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005511",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005511/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r7"
+  },
+  {
+    "id": "nemar_r7_readme",
+    "name": "on005511 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005511",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005511/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r7"
+  },
+  {
+    "id": "nemar_r7_changes",
+    "name": "on005511 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005511",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005511/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r7"
+  },
+  {
+    "id": "nemar_zarr_r7",
+    "name": "NEMAR Zarr representation 7",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005511",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r7"
+  },
+  {
+    "id": "openneuro_eeg_r8",
+    "name": "OpenNeuro EEG mirror 8",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005512",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005512",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005512",
+    "related_record_ids": [
+      "eeg_bids_r8"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r8",
+    "name": "BIDS EEG S3 collection 8",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R8/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "8",
+    "related_record_ids": [
+      "eeg_bids_r8"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r8_manifest",
+    "name": "on005512 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005512",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005512/v1.0.0/manifest.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r8"
+  },
+  {
+    "id": "nemar_r8_participants",
+    "name": "on005512 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005512",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005512/v1.0.0/participants.tsv",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r8"
+  },
+  {
+    "id": "nemar_r8_dataset_description",
+    "name": "on005512 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005512",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005512/v1.0.0/dataset_description.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r8"
+  },
+  {
+    "id": "nemar_r8_participants_dictionary",
+    "name": "on005512 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005512",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005512/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r8"
+  },
+  {
+    "id": "nemar_r8_readme",
+    "name": "on005512 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005512",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005512/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r8"
+  },
+  {
+    "id": "nemar_r8_changes",
+    "name": "on005512 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005512",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005512/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r8"
+  },
+  {
+    "id": "nemar_zarr_r8",
+    "name": "NEMAR Zarr representation 8",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005512",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r8"
+  },
+  {
+    "id": "openneuro_eeg_r9",
+    "name": "OpenNeuro EEG mirror 9",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005514",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005514",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005514",
+    "related_record_ids": [
+      "eeg_bids_r9"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r9",
+    "name": "BIDS EEG S3 collection 9",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R9/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "9",
+    "related_record_ids": [
+      "eeg_bids_r9"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r9_manifest",
+    "name": "on005514 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005514",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005514/v1.0.0/manifest.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r9"
+  },
+  {
+    "id": "nemar_r9_participants",
+    "name": "on005514 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005514",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005514/v1.0.0/participants.tsv",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r9"
+  },
+  {
+    "id": "nemar_r9_dataset_description",
+    "name": "on005514 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005514",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005514/v1.0.0/dataset_description.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r9"
+  },
+  {
+    "id": "nemar_r9_participants_dictionary",
+    "name": "on005514 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005514",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005514/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r9"
+  },
+  {
+    "id": "nemar_r9_readme",
+    "name": "on005514 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005514",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005514/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r9"
+  },
+  {
+    "id": "nemar_r9_changes",
+    "name": "on005514 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005514",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005514/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r9"
+  },
+  {
+    "id": "nemar_zarr_r9",
+    "name": "NEMAR Zarr representation 9",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005514",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r9"
+  },
+  {
+    "id": "openneuro_eeg_r10",
+    "name": "OpenNeuro EEG mirror 10",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005515",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005515",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005515",
+    "related_record_ids": [
+      "eeg_bids_r10"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r10",
+    "name": "BIDS EEG S3 collection 10",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R10/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "10",
+    "related_record_ids": [
+      "eeg_bids_r10"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r10_manifest",
+    "name": "on005515 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005515",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005515/v1.0.0/manifest.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r10"
+  },
+  {
+    "id": "nemar_r10_participants",
+    "name": "on005515 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005515",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005515/v1.0.0/participants.tsv",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r10"
+  },
+  {
+    "id": "nemar_r10_dataset_description",
+    "name": "on005515 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005515",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005515/v1.0.0/dataset_description.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r10"
+  },
+  {
+    "id": "nemar_r10_participants_dictionary",
+    "name": "on005515 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005515",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005515/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r10"
+  },
+  {
+    "id": "nemar_r10_readme",
+    "name": "on005515 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005515",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005515/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r10"
+  },
+  {
+    "id": "nemar_r10_changes",
+    "name": "on005515 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005515",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005515/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r10"
+  },
+  {
+    "id": "nemar_zarr_r10",
+    "name": "NEMAR Zarr representation 10",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005515",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r10"
+  },
+  {
+    "id": "openneuro_eeg_r11",
+    "name": "OpenNeuro EEG mirror 11",
+    "category": "eeg_bids",
+    "provider": "openneuro",
+    "access": "public",
+    "kind": "dataset",
+    "route": "openneuro_snapshot",
+    "source": "dataset_on005516",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://openneuro.org/datasets/ds005516",
+    "description": "OpenNeuro source snapshot mirrored by NEMAR; resolve and pin its own version.",
+    "dataset_id": "ds005516",
+    "related_record_ids": [
+      "eeg_bids_r11"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "eeg_s3_r11",
+    "name": "BIDS EEG S3 collection 11",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_R11/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "11",
+    "related_record_ids": [
+      "eeg_bids_r11"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ]
+  },
+  {
+    "id": "nemar_r11_participants_dictionary",
+    "name": "on005516 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005516",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005516/v1.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r11"
+  },
+  {
+    "id": "nemar_r11_readme",
+    "name": "on005516 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005516",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005516/v1.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "parent_id": "eeg_bids_r11"
+  },
+  {
+    "id": "nemar_r11_changes",
+    "name": "on005516 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005516",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/on005516/v1.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "parent_id": "eeg_bids_r11"
+  },
+  {
+    "id": "nemar_zarr_r11",
+    "name": "NEMAR Zarr representation 11",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_on005516",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "parent_id": "eeg_bids_r11"
+  },
+  {
+    "id": "eeg_s3_nc",
+    "name": "BIDS EEG S3 collection nc",
+    "category": "eeg_bids",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_EEG/cmi_bids_NC/",
+    "description": "Curator release prefix; enumerate exact keys before selecting files.",
+    "release": "nc",
+    "related_record_ids": [
+      "eeg_bids_nc"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "commercial_use": "prohibited",
+    "license_reported": "CC-BY-NC-SA-4.0"
+  },
+  {
+    "id": "nemar_nc_participants_dictionary",
+    "name": "nm000103 participants.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_nm000103",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/nm000103/v2.0.0/participants.json",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "participants.json",
+    "formats": [
+      "json"
+    ],
+    "commercial_use": "prohibited",
+    "license_reported": "CC-BY-NC-SA-4.0",
+    "parent_id": "eeg_bids_nc"
+  },
+  {
+    "id": "nemar_nc_readme",
+    "name": "nm000103 README",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_nm000103",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/nm000103/v2.0.0/README",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "README",
+    "commercial_use": "prohibited",
+    "license_reported": "CC-BY-NC-SA-4.0",
+    "parent_id": "eeg_bids_nc"
+  },
+  {
+    "id": "nemar_nc_changes",
+    "name": "nm000103 CHANGES",
+    "category": "documentation",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_nm000103",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "url": "https://data.nemar.org/nm000103/v2.0.0/CHANGES",
+    "description": "Version-specific dataset metadata; confirm existence through manifest before fetch.",
+    "relative_path": "CHANGES",
+    "commercial_use": "prohibited",
+    "license_reported": "CC-BY-NC-SA-4.0",
+    "parent_id": "eeg_bids_nc"
+  },
+  {
+    "id": "nemar_zarr_nc",
+    "name": "NEMAR Zarr representation nc",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "dataset_nm000103",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Chunked EEG representation; use advertised index/contract, do not hardcode object storage paths. Verify conversion fidelity and source commit.",
+    "formats": [
+      "zarr",
+      "parquet"
+    ],
+    "data_type_ids": [
+      "eeg_zarr"
+    ],
+    "commercial_use": "prohibited",
+    "parent_id": "eeg_bids_nc",
+    "license_reported": "CC-BY-NC-SA-4.0"
+  }
+]

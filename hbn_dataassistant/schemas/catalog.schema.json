@@ -1,0 +1,1361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hbn:catalog:1.0.0",
+  "title": "HBN source catalog",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "catalog_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "dataset": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^(https|http|s3)://"
+      },
+      "minProperties": 1
+    },
+    "access_profiles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "credential_profile": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dua_required": {
+            "type": "boolean"
+          },
+          "availability": {
+            "const": "not_directly_downloadable"
+          },
+          "anonymous_s3": {
+            "type": "boolean"
+          },
+          "commercial_use": {
+            "enum": [
+              "allowed",
+              "prohibited",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "dua_required"
+        ],
+        "additionalProperties": false
+      },
+      "minProperties": 1
+    },
+    "routes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "discovery": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "enum": [
+              "collection",
+              "component",
+              "exact_file",
+              "exact_relative_path",
+              "index",
+              "not_file",
+              "query"
+            ]
+          }
+        },
+        "required": [
+          "adapter",
+          "discovery",
+          "scope"
+        ],
+        "additionalProperties": false
+      },
+      "minProperties": 1
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "application",
+              "assessment",
+              "assessment_domain",
+              "authenticated_page",
+              "competition_page",
+              "datalad_repository",
+              "dataset",
+              "dataset_component",
+              "file",
+              "page",
+              "query_export",
+              "repository_file",
+              "s3_object",
+              "s3_prefix",
+              "unreleased"
+            ]
+          },
+          "warning_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "reported_subject_counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minProperties": 1
+          },
+          "repository_study_number": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "reported_size_gb": {
+            "type": "number",
+            "minimum": 0
+          },
+          "target_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^(https|http|s3)://"
+          },
+          "data_contract": {
+            "type": "object",
+            "properties": {
+              "commercial_use_column": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Verified source column for participant commercial-use codes."
+              },
+              "grain": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documented_columns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "expected_key": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "schema_status": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "license_reported": {
+            "type": "string",
+            "minLength": 1
+          },
+          "related_record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "verification": {
+            "enum": [
+              "derived_standard_path_not_tested",
+              "documented_export_name",
+              "documented_link_not_download_tested",
+              "documented_metadata_path_not_download_tested",
+              "documented_no_download",
+              "documented_repository_naming_not_cloned",
+              "expected_bids_or_repository_path_not_confirmed",
+              "file_content_observed",
+              "file_content_observed_via_web",
+              "protocol_listed_export_unverified"
+            ]
+          },
+          "respondent": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modalities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "commercial_use": {
+            "enum": [
+              "allowed",
+              "prohibited",
+              "unknown"
+            ]
+          },
+          "loris_instrument": {
+            "type": "string",
+            "minLength": 1
+          },
+          "release": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targeted_subset": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "instrument_name_source": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "reported_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cohort_note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^(https|http|s3)://"
+          },
+          "dataset_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modality": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subject_count_expected": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "access": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "doi": {
+            "type": "string",
+            "minLength": 1
+          },
+          "manifest_record_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "parent_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "route": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "data_type_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sampling_hz": {
+            "type": "number",
+            "minimum": 0
+          },
+          "relative_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repository_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^(https|http|s3)://"
+          },
+          "category": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "provider",
+          "access",
+          "kind",
+          "route",
+          "source",
+          "verification"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "http_file"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "manifest_member"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url",
+                "parent_id",
+                "relative_path"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "nemar_manifest"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url",
+                "manifest_record_id",
+                "dataset_id",
+                "version"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "openneuro_snapshot"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url",
+                "dataset_id"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "provider_listing"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "s3_prefix"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "s3_object"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "repository_member"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "parent_id",
+                "relative_path"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "datalad_tree"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "nitrc_release"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url",
+                "target_url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "manual_export"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "legacy_export"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "application"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "documentation"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "competition_listing"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "url"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "instrument"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "parent_id",
+                "loris_instrument",
+                "domain"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "index"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "required": [
+                "parent_id"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "assessment"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "domain"
+              ],
+              "properties": {
+                "route": {
+                  "enum": [
+                    "index",
+                    "instrument"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "route": {
+                  "const": "index"
+                }
+              },
+              "required": [
+                "route"
+              ]
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "loris_instrument"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "application"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "application"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "assessment"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "index",
+                    "instrument"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "assessment_domain"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "index"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "authenticated_page"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "nitrc_release"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "competition_page"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "competition_listing"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "datalad_repository"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "datalad_tree"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "dataset"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "nemar_manifest",
+                    "openneuro_snapshot",
+                    "provider_listing"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "dataset_component"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "component"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "file"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "http_file",
+                    "manifest_member"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "page"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "documentation"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "query_export"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "legacy_export",
+                    "manual_export"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "repository_file"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "repository_member"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "s3_object"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "s3_object"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "s3_prefix"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "s3_prefix"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "unreleased"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "route": {
+                  "enum": [
+                    "unavailable"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "data_types": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "modality": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stage": {
+            "type": "string",
+            "minLength": 1
+          },
+          "grain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required_companions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "primary_file_suffixes": {
+            "type": "array",
+            "description": "Distinctive lowercase filename endings for additional primary data files.",
+            "items": {
+              "type": "string",
+              "pattern": "^_[a-z0-9][a-z0-9_.-]*\\.[a-z0-9]+$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "modality",
+          "stage",
+          "grain",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "releases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "release": {
+            "type": "string",
+            "minLength": 1
+          },
+          "portal_table_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "native_eeg_subjects": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "native_mri_subjects": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bids_eeg_subjects": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "notes_source": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "notes_record_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "release_notes_reported": {
+            "type": "object",
+            "properties": {
+              "announcement_or_release_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "phenotype_new": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "phenotype_total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "eeg_new": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "eeg_total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mri_new": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mri_total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "interpretation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cutoff_date": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "quality_events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "quality_file_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "date_kind": {
+            "enum": [
+              "data_cutoff"
+            ]
+          }
+        },
+        "required": [
+          "release",
+          "portal_table_date",
+          "notes_source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "study_metadata": {
+      "type": "object"
+    },
+    "tasks": {
+      "type": "object"
+    },
+    "identity_and_merge": {
+      "type": "object"
+    },
+    "processing_contract": {
+      "type": "object"
+    },
+    "retrieval_policy": {
+      "type": "object"
+    },
+    "phenotype_instrument_reconciliation": {
+      "type": "object"
+    },
+    "source_conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "smoke_test_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "completeness": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "source_registry_only"
+        },
+        "documentation_checked_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "live_inventory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variable_registry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "live_downloads": {
+          "type": "string",
+          "minLength": 1
+        },
+        "discovery_required": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "status",
+        "documentation_checked_on",
+        "live_inventory",
+        "variable_registry",
+        "live_downloads",
+        "discovery_required"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "catalog_date",
+    "dataset",
+    "scope",
+    "sources",
+    "access_profiles",
+    "routes",
+    "records",
+    "data_types",
+    "releases",
+    "study_metadata",
+    "tasks",
+    "identity_and_merge",
+    "processing_contract",
+    "retrieval_policy",
+    "phenotype_instrument_reconciliation",
+    "source_conflicts",
+    "smoke_test_record_ids",
+    "completeness"
+  ],
+  "additionalProperties": false
+}

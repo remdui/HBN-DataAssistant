@@ -1,0 +1,13 @@
+{
+  "nemar": {
+    "datasets_api": "https://api.nemar.org/datasets"
+  },
+  "s3": {
+    "public_buckets": {
+      "fcp-indi": null
+    }
+  },
+  "datalad": {
+    "github_owners": ["ReproBrainChart", "nrdg"]
+  }
+}

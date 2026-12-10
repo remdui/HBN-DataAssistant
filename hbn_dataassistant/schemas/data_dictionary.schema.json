@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hbn:variable-registry:1.0.0",
+  "title": "Observed variable definition (one JSONL row)",
+  "type": "object",
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+    },
+    "source_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrument_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "field_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dtype": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "allowed_values": {
+      "type": [
+        "object",
+        "array"
+      ]
+    },
+    "missing_codes": {
+      "type": [
+        "object",
+        "array"
+      ]
+    },
+    "score_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "respondent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "age_range_years": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "dictionary_file_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dictionary_member_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?![A-Za-z]:)(?!.*\\\\).+$"
+    },
+    "source_dictionary_sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "observed_in_export": {
+      "type": "boolean"
+    },
+    "sensitivity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scale_direction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_field_role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scoring_reference": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "record_id",
+    "source_version",
+    "field_name",
+    "dictionary_file_id"
+  ],
+  "additionalProperties": false
+}

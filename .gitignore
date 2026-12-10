@@ -1,0 +1,28 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+/data/
+/runtime/
+/.hbn-migration-*/
+.env
+.env.*
+.idea/
+
+# Research metadata and generated release artifacts are not source files.
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.gz
+hbn-participant-index.*
+cohorts/
+local/
+index-release/
+*.local.json
+
+# Only explicitly reviewed public release artifacts may be bundled.
+!hbn_dataassistant/resources/participant_index/hbn-participant-index.manifest.json
+!hbn_dataassistant/resources/participant_index/hbn-participant-index.sqlite3.gz
+!hbn_dataassistant/resources/participant_index/hbn-participant-index.sqlite3.gz.sha256

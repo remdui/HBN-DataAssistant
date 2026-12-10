@@ -1,0 +1,557 @@
+[
+  {
+    "id": "rbc_bids",
+    "name": "Raw BIDS MRI",
+    "category": "mri_bids",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "datalad_repository",
+    "route": "datalad_tree",
+    "source": "rbc",
+    "verification": "documented_repository_naming_not_cloned",
+    "url": "https://github.com/ReproBrainChart/HBN_BIDS.git",
+    "description": "Curated raw MRI and study-level participant table.",
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "rbc_freesurfer",
+    "name": "FreeSurfer structural derivatives",
+    "category": "mri_derivatives",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "datalad_repository",
+    "route": "datalad_tree",
+    "source": "rbc",
+    "verification": "documented_repository_naming_not_cloned",
+    "url": "https://github.com/ReproBrainChart/HBN_FreeSurfer.git",
+    "description": "Regional thickness, area, volume, surfaces and segmentation.",
+    "data_type_ids": [
+      "freesurfer_stats",
+      "freesurfer_surfaces"
+    ]
+  },
+  {
+    "id": "rbc_cpac",
+    "name": "C-PAC functional derivatives",
+    "category": "mri_derivatives",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "datalad_repository",
+    "route": "datalad_tree",
+    "source": "rbc",
+    "verification": "documented_repository_naming_not_cloned",
+    "url": "https://github.com/ReproBrainChart/HBN_CPAC.git",
+    "description": "Functional connectomes and other fMRI outputs; check TR correction notice.",
+    "data_type_ids": [
+      "func_connectivity",
+      "func_timeseries",
+      "func_maps"
+    ],
+    "warning_ids": [
+      "rbc_tr"
+    ]
+  },
+  {
+    "id": "rbc_fmriprep_anat",
+    "name": "fMRIPrep anatomical derivatives",
+    "category": "mri_derivatives",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "datalad_repository",
+    "route": "datalad_tree",
+    "source": "rbc",
+    "verification": "documented_repository_naming_not_cloned",
+    "url": "https://github.com/ReproBrainChart/HBN_fMRIPrep-Anat.git",
+    "description": "Anatomical preprocessing and FreeSurfer outputs.",
+    "data_type_ids": [
+      "freesurfer_surfaces",
+      "mri_transforms_masks"
+    ]
+  },
+  {
+    "id": "rbc_fmriprep_func",
+    "name": "fMRIPrep functional derivatives",
+    "category": "mri_derivatives",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "datalad_repository",
+    "route": "datalad_tree",
+    "source": "rbc",
+    "verification": "documented_repository_naming_not_cloned",
+    "url": "https://github.com/ReproBrainChart/HBN_fMRIPrep-Func.git",
+    "description": "Preprocessed BOLD data and confounds.",
+    "data_type_ids": [
+      "func_timeseries",
+      "confounds",
+      "mri_transforms_masks"
+    ],
+    "warning_ids": [
+      "rbc_tr"
+    ]
+  },
+  {
+    "id": "rbc_freesurfer_post",
+    "name": "FreeSurfer postprocessing",
+    "category": "mri_derivatives",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "datalad_repository",
+    "route": "datalad_tree",
+    "source": "rbc",
+    "verification": "documented_repository_naming_not_cloned",
+    "url": "https://github.com/ReproBrainChart/HBN_FreeSurfer-Post.git",
+    "description": "Postprocessed structural measures.",
+    "data_type_ids": [
+      "freesurfer_stats"
+    ]
+  },
+  {
+    "id": "rbc_xcp_d",
+    "name": "XCP-D functional derivatives",
+    "category": "mri_derivatives",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "datalad_repository",
+    "route": "datalad_tree",
+    "source": "rbc",
+    "verification": "documented_repository_naming_not_cloned",
+    "url": "https://github.com/ReproBrainChart/HBN_XCP-D.git",
+    "description": "Denoised time series and functional connectivity outputs.",
+    "data_type_ids": [
+      "func_connectivity",
+      "func_timeseries",
+      "confounds"
+    ],
+    "warning_ids": [
+      "rbc_tr"
+    ]
+  },
+  {
+    "id": "rbc_participants",
+    "name": "RBC HBN participant table",
+    "category": "metadata",
+    "provider": "rbc",
+    "access": "public_subject_license",
+    "kind": "repository_file",
+    "route": "repository_member",
+    "source": "rbc",
+    "verification": "expected_bids_or_repository_path_not_confirmed",
+    "description": "Study-level participant information; not full LORIS export.",
+    "relative_path": "study-HBN_desc-participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_type_ids": [
+      "participant_metadata"
+    ],
+    "parent_id": "rbc_bids"
+  },
+  {
+    "id": "legacy_freesurfer_version6.0.0",
+    "name": "Legacy FreeSurfer/Mindboggle outputs",
+    "category": "mri_derivatives",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "faq",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/derivatives/Freesurfer_version6.0.0/",
+    "description": "Historical, no longer supported; prefer RBC.",
+    "data_type_ids": [
+      "freesurfer_stats"
+    ]
+  },
+  {
+    "id": "legacy_cpac_preprocessed_derivatives",
+    "name": "Legacy C-PAC outputs",
+    "category": "mri_derivatives",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "faq",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/CPAC_preprocessed_Derivatives/",
+    "description": "Historical, no longer supported; prefer RBC.",
+    "data_type_ids": [
+      "func_timeseries",
+      "func_connectivity",
+      "func_maps"
+    ]
+  },
+  {
+    "id": "pod2_curated",
+    "name": "HBN-POD2 curated imaging",
+    "category": "diffusion_derivatives",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_curated/",
+    "description": "Curated MRI for diffusion research.",
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "pod2_qsiprep",
+    "name": "QSIPrep diffusion preprocessing",
+    "category": "diffusion_derivatives",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_curated/derivatives/qsiprep/",
+    "description": "Preprocessed DWI and anatomical outputs.",
+    "data_type_ids": [
+      "confounds",
+      "mri_transforms_masks",
+      "dwi_preproc"
+    ]
+  },
+  {
+    "id": "pod2_afq",
+    "name": "AFQ tractography and tractometry",
+    "category": "diffusion_derivatives",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_curated/derivatives/afq/",
+    "description": "White matter bundles, FA/MD profiles and tractography.",
+    "data_type_ids": [
+      "tractography"
+    ]
+  },
+  {
+    "id": "pod2_dlqc",
+    "name": "Deep learning QC inputs",
+    "category": "diffusion_derivatives",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_curated/derivatives/qsiprep/derivatives/dlqc/",
+    "description": "Input images for diffusion quality control.",
+    "data_type_ids": [
+      "mri_qc"
+    ]
+  },
+  {
+    "id": "pod2_qc_table",
+    "name": "Diffusion QC participant table",
+    "category": "diffusion_derivatives",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_object",
+    "route": "s3_object",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_curated/derivatives/qsiprep/participants.tsv",
+    "description": "Expert, community and automated QC scores.",
+    "formats": [
+      "tsv"
+    ],
+    "data_type_ids": [
+      "mri_qc"
+    ],
+    "data_contract": {
+      "grain": "participant_or_session_verify",
+      "schema_status": "fields documented in paper; verify header and keys",
+      "documented_columns": [
+        "site_variant",
+        "expert_qc_score",
+        "xgb_qc_score",
+        "xgb_qsiprep_qc_score",
+        "dl_qc_score"
+      ]
+    }
+  },
+  {
+    "id": "pod2_afq_counts",
+    "name": "AFQ streamline counts",
+    "category": "diffusion_derivatives",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_object",
+    "route": "s3_object",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_curated/derivatives/afq/participants.tsv",
+    "description": "Bundle-level counts.",
+    "formats": [
+      "tsv"
+    ],
+    "data_type_ids": [
+      "tract_profiles"
+    ]
+  },
+  {
+    "id": "pod2_afq_profiles",
+    "name": "AFQ combined tract profiles",
+    "category": "diffusion_derivatives",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_object",
+    "route": "s3_object",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "s3://fcp-indi/data/Projects/HBN/BIDS_curated/derivatives/afq/combined_tract_profiles.csv",
+    "description": "Aggregated tract profiles suitable for tabular ML.",
+    "formats": [
+      "csv"
+    ],
+    "data_type_ids": [
+      "tract_profiles"
+    ],
+    "data_contract": {
+      "grain": "tract_node",
+      "schema_status": "inspect tract, node, subject, session and metric axes before pivoting"
+    }
+  },
+  {
+    "id": "pod2_repo_all",
+    "name": "HBN-POD2 DataLad all",
+    "category": "diffusion_derivatives",
+    "provider": "pod2",
+    "access": "public_subject_license",
+    "kind": "datalad_repository",
+    "route": "datalad_tree",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://github.com/nrdg/HBN-POD2.git",
+    "description": "Alternative repository for curated diffusion data and derivatives."
+  },
+  {
+    "id": "pod2_repo_qsiprep",
+    "name": "HBN-POD2 DataLad qsiprep",
+    "category": "diffusion_derivatives",
+    "provider": "pod2",
+    "access": "public_subject_license",
+    "kind": "datalad_repository",
+    "route": "datalad_tree",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://github.com/nrdg/HBN-POD2-derivatives-qsiprep.git",
+    "description": "Alternative repository for curated diffusion data and derivatives."
+  },
+  {
+    "id": "pod2_repo_afq",
+    "name": "HBN-POD2 DataLad afq",
+    "category": "diffusion_derivatives",
+    "provider": "pod2",
+    "access": "public_subject_license",
+    "kind": "datalad_repository",
+    "route": "datalad_tree",
+    "source": "pod2",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://github.com/nrdg/HBN-POD2-derivatives-afq.git",
+    "description": "Alternative repository for curated diffusion data and derivatives."
+  },
+  {
+    "id": "eye_tracking",
+    "name": "Native synchronized eye tracking",
+    "category": "eye_tracking",
+    "provider": "other",
+    "access": "public_anonymous_s3",
+    "kind": "dataset_component",
+    "route": "component",
+    "source": "faq",
+    "verification": "documented_no_download",
+    "description": "Located in each participant EEG folder under Eyetracking; use native EEG sources.",
+    "status": "available",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eye"
+    ]
+  },
+  {
+    "id": "actigraphy",
+    "name": "Full HBN wrist activity and sleep recordings",
+    "category": "behavior_monitoring",
+    "provider": "other",
+    "access": "unavailable",
+    "kind": "unreleased",
+    "route": "unavailable",
+    "source": "actigraphy",
+    "verification": "documented_no_download",
+    "description": "Portal says full actigraphy release is pending; competition subsets are separate.",
+    "status": "not_released",
+    "data_type_ids": [
+      "actigraphy"
+    ]
+  },
+  {
+    "id": "voice_video",
+    "name": "Voice and facial expression recordings",
+    "category": "behavior_monitoring",
+    "provider": "other",
+    "access": "unavailable",
+    "kind": "unreleased",
+    "route": "unavailable",
+    "source": "behavior_protocol",
+    "verification": "documented_no_download",
+    "description": "Collected for consenting participants but not released.",
+    "status": "not_released"
+  },
+  {
+    "id": "biological_blood",
+    "name": "Blood samples for genetic research",
+    "category": "biological",
+    "provider": "other",
+    "access": "repository_approval",
+    "kind": "application",
+    "route": "application",
+    "source": "faq",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nimhgenetics.org/",
+    "description": "Blood samples, not sequence data; approved funded researchers may apply through NIMH repository, study 187.",
+    "status": "repository_referral",
+    "repository_study_number": "187",
+    "data_type_ids": [
+      "biospecimens"
+    ]
+  },
+  {
+    "id": "biological_other",
+    "name": "Hair, saliva and teeth samples",
+    "category": "biological",
+    "provider": "other",
+    "access": "unavailable",
+    "kind": "unreleased",
+    "route": "unavailable",
+    "source": "faq",
+    "verification": "documented_no_download",
+    "description": "No current release plan.",
+    "status": "not_released",
+    "data_type_ids": [
+      "biospecimens"
+    ]
+  },
+  {
+    "id": "challenge_internet",
+    "name": "Problematic internet use",
+    "category": "competition",
+    "provider": "kaggle",
+    "access": "provider_terms",
+    "kind": "competition_page",
+    "route": "competition_listing",
+    "source": "open_science",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.kaggle.com/competitions/child-mind-institute-problematic-internet-use",
+    "description": "Activity, fitness and internet-use challenge subset.",
+    "cohort_note": "Competition-specific subset or related resource; do not assume IDs or permissions match HBN core.",
+    "data_type_ids": [
+      "actigraphy",
+      "competition"
+    ]
+  },
+  {
+    "id": "challenge_sleep",
+    "name": "Sleep state detection",
+    "category": "competition",
+    "provider": "kaggle",
+    "access": "provider_terms",
+    "kind": "competition_page",
+    "route": "competition_listing",
+    "source": "open_science",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.kaggle.com/competitions/child-mind-institute-detect-sleep-states",
+    "description": "Accelerometry and sleep events challenge subset.",
+    "cohort_note": "Competition-specific subset or related resource; do not assume IDs or permissions match HBN core.",
+    "data_type_ids": [
+      "actigraphy",
+      "competition"
+    ]
+  },
+  {
+    "id": "challenge_behavior",
+    "name": "Detect behavior with sensor data",
+    "category": "competition",
+    "provider": "kaggle",
+    "access": "provider_terms",
+    "kind": "competition_page",
+    "route": "competition_listing",
+    "source": "open_science",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.kaggle.com/competitions/cmi-detect-behavior-with-sensor-data",
+    "description": "Wearable gesture classification competition; cohort linkage not assumed.",
+    "cohort_note": "Competition-specific subset or related resource; do not assume IDs or permissions match HBN core.",
+    "data_type_ids": [
+      "competition"
+    ]
+  },
+  {
+    "id": "challenge_wids",
+    "name": "WiDS ADHD and sex prediction",
+    "category": "competition",
+    "provider": "kaggle",
+    "access": "provider_terms",
+    "kind": "competition_page",
+    "route": "competition_listing",
+    "source": "open_science",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.kaggle.com/competitions/widsdatathon2025",
+    "description": "Functional connectome and ADHD/sex prediction competition data.",
+    "cohort_note": "Competition-specific subset or related resource; do not assume IDs or permissions match HBN core.",
+    "data_type_ids": [
+      "competition"
+    ]
+  },
+  {
+    "id": "challenge_eeg",
+    "name": "EEG Foundation Challenge",
+    "category": "competition",
+    "provider": "other",
+    "access": "provider_terms",
+    "kind": "competition_page",
+    "route": "competition_listing",
+    "source": "open_science",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://eeg2025.github.io/",
+    "description": "Cross-task and cross-subject EEG challenge.",
+    "cohort_note": "Competition-specific subset or related resource; do not assume IDs or permissions match HBN core.",
+    "data_type_ids": [
+      "competition"
+    ]
+  },
+  {
+    "id": "challenge_wids_university",
+    "name": "WiDS university challenge",
+    "category": "competition",
+    "provider": "other",
+    "access": "provider_terms",
+    "kind": "competition_page",
+    "route": "competition_listing",
+    "source": "open_science",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.widsworldwide.org/learn/datathon/datathon-university-edition",
+    "description": "Age and sex estimation from functional connectivity.",
+    "cohort_note": "Competition-specific subset or related resource; do not assume IDs or permissions match HBN core.",
+    "data_type_ids": [
+      "competition"
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "inputs": [
+    {
+      "name": "demo",
+      "record_id": "loris",
+      "path": "synthetic_measurements.csv",
+      "kind": "table",
+      "version": "example",
+      "id_column": "SubjectID",
+      "missing_codes": ["-999"]
+    }
+  ],
+  "selection": {
+    "filters": [
+      {"source": "demo", "column": "Age", "operator": ">=", "value": 8},
+      {"source": "demo", "column": "Score", "operator": "present"}
+    ]
+  },
+  "export": {
+    "destination": "../data/example-study",
+    "merge": true,
+    "copy_files": false
+  }
+}

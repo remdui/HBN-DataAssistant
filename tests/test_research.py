@@ -1,0 +1,234 @@
+"""Research workflow tests with synthetic participants and files."""
+import csv
+import hashlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from urllib.error import URLError
+import tarfile
+
+from hbn_dataassistant.api import Application, Catalog, Input, Filter, export
+from hbn_dataassistant.core.catalog import PUBLIC_ACCESS
+from hbn_dataassistant.core.distributions import preferred_sources
+from hbn_dataassistant.core.discovery import CheckResult, Observation
+from hbn_dataassistant.core.source_plan import partition_listing, s3_groups
+from hbn_dataassistant.research.downloads import Downloader, DownloadFile, Location, direct_file_plan, plan, table_plan
+from hbn_dataassistant.research.freesurfer import parse_stats, read_freesurfer
+from hbn_dataassistant.research.rbc import read_rbc
+from hbn_dataassistant.research.tables import read_table
+
+A = 'NDARAA123ABC'
+B = 'NDARBB456DEF'
+C = 'NDARCC789GHI'
+ASEG = '''# Measure EstimatedTotalIntraCranialVol, eTIV, Estimated Total Intracranial Volume, 1200000, mm^3
+# ColHeaders Index SegId NVoxels Volume_mm3 StructName
+1 17 100 120.5 Left-Hippocampus
+2 53 101 121.5 Right-Hippocampus
+'''
+APARC = '''# ColHeaders StructName NumVert SurfArea GrayVol ThickAvg
+bankssts 10 20 30 2.5
+'''
+
+
+class ResearchTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.app = Application(runtime_dir=self.root / 'runtime')
+        self.workspace = self.app.workspace
+
+    def file(self, relative, content):
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding='utf-8')
+        return path
+
+    def test_workspace_merge_and_raw_export(self):
+        demographic = self.file('demographics.csv', f'ID,Age,Sex,IQ\n{A},12,F,110\n{B},15,M,-999\n{C},7,F,90\n')
+        self.file(f'fs/sub-{A}/stats/aseg.stats', ASEG)
+        self.file(f'fs/sub-{B}/stats/aseg.stats', ASEG)
+        self.file(f'mri/sub-{A}/anat/sub-{A}_T1w.nii.gz', 'synthetic image')
+        self.file(f'mri/sub-{B}/anat/sub-{B}_T1w.json', 'sidecar only')
+        self.workspace.register(Input('demo', 'loris', str(demographic), 'table', 'r11', 'ID', ('-999',)))
+        self.workspace.register(Input('fs', 'rbc_freesurfer', str(self.root / 'fs'), 'freesurfer', 'v6'))
+        self.workspace.register(Input('mri', 'pod2_curated', str(self.root / 'mri'), 'files', 'v1'))
+        data = self.workspace.prepare()
+        self.assertEqual(data.select(), (A, B, C))
+        self.assertEqual(data.select(require_types=['t1w']), (A,))
+        ids = data.select(require=['fs', 'mri'], filters=[Filter('demo', 'IQ', 'present'), Filter('demo', 'Age', '>=', '8')])
+        self.assertEqual(ids, (A,))
+        destination = export(data, ids, self.root / 'output', merge=True)
+        with (destination / 'measurements.csv').open() as stream:
+            row = next(csv.DictReader(stream))
+        self.assertEqual(row['participant_id'], A)
+        self.assertEqual(row['demo.IQ'], '110')
+        self.assertEqual(row['fs.aseg.Left-Hippocampus.volume_mm3'], '120.5')
+        self.assertEqual(row['fs.aseg.global.eTIV.volume_mm3'], '1200000.0')
+        self.assertEqual(len(list((destination / 'files').rglob('*.nii.gz'))), 1)
+        self.assertFalse(any(B in str(path) for path in destination.rglob('*')))
+        self.assertIn('sha256', json.loads((destination / 'provenance.json').read_text())['table_provenance']['demo'])
+        self.assertEqual(self.workspace.prepare(['demo']).select(), (A,B,C))
+
+    def test_repeated_rows_filter_and_join(self):
+        path = self.file('visits.csv', f'ID,Age,IQ\n{A},9,110\n{A},15,90\n{B},15,110\n')
+        self.workspace.register(Input('visits', 'loris', str(path), 'table', 'r11', 'ID'))
+        data = self.workspace.prepare()
+        self.assertEqual(data.select(filters=[Filter('visits','Age','>=','10'), Filter('visits','IQ','>=','100')]), (B,))
+        with self.assertRaisesRegex(ValueError, 'repeated rows'):
+            export(data, (A,), self.root / 'invalid', merge=True)
+        self.assertFalse((self.root / 'invalid').exists())
+        export(data, (A,), self.root / 'separate')
+        with (self.root / 'separate' / 'visits.csv').open() as stream:
+            self.assertEqual(len(list(csv.DictReader(stream))), 2)
+
+    def test_missing_and_cancellation(self):
+        path = self.file('demo.csv', f'ID,Age\n{A},-999\n{B},12\n')
+        self.workspace.register(Input('demo', 'loris', str(path), 'table', 'r11', 'ID', ('-999',)))
+        data = self.workspace.prepare()
+        self.assertEqual(data.select(filters=[Filter('demo','Age','missing')]), (A,))
+        self.assertEqual(data.select(filters=[Filter('demo','Age','!=','12')]), ())
+        with self.assertRaises(InterruptedError):
+            export(data, (A,), self.root / 'cancelled', cancelled=lambda: True)
+        self.assertFalse((self.root / 'cancelled').exists())
+        with self.assertRaises(InterruptedError):
+            self.workspace.prepare(cancelled=lambda: True)
+
+    def test_bad_ids_and_reserved_names(self):
+        path = self.file('wrong.csv','ID,Age\nP1,12\n')
+        with self.assertRaises(ValueError):
+            read_table(path,'ID')
+        with self.assertRaises(ValueError):
+            Input('participants','loris',str(path),'table','r11','ID')
+
+    def test_freesurfer_archive_and_repeated_outputs(self):
+        folder = self.root / 'fs'
+        folder.mkdir()
+        for session in ('01','02'):
+            path = folder / f'sub-{A}_ses-{session}_freesurfer.tar.xz'
+            with tarfile.open(path,'w:xz') as archive:
+                for name, text in [('aseg.stats',ASEG),('lh.aparc.stats',APARC)]:
+                    raw = text.encode()
+                    info = tarfile.TarInfo(f'sub-{A}_ses-{session}/stats/{name}')
+                    info.size = len(raw)
+                    archive.addfile(info,io.BytesIO(raw))
+        table = read_freesurfer(folder)
+        self.assertEqual(len(table.rows), 2)
+        self.assertEqual(table.rows[0]['lh.aparc.bankssts.thickness_mm'], 2.5)
+        self.assertFalse(any(folder.rglob('*.stats')))
+        with self.assertRaises(ValueError):
+            parse_stats('# ColHeaders StructName GrayVol\nbankssts nan','lh.aparc.stats')
+
+    def test_rbc_precomputed_tables(self):
+        folder = f'rbc/sub-{A}_ses-01'
+        self.file(f'{folder}/sub-{A}_ses-01_brainmeasures.tsv', f'subject_id\tsession_id\teTIV\nsub-{A}\tses-01\t1200000\n')
+        self.file(f'{folder}/sub-{A}_ses-01_regionsurfacestats.tsv', f'subject_id\tsession_id\tatlas\themisphere\tStructName\tGrayVol\tSurfArea\tThickAvg\nsub-{A}\tses-01\taparc\tlh\tbankssts\t30\t20\t2.5\n')
+        table = read_rbc(self.root / 'rbc')
+        self.assertEqual(len(table.rows), 1)
+        self.assertEqual(table.rows[0]['aparc.lh.bankssts.volume_mm3'], 30)
+        self.assertEqual(table.rows[0]['brain.eTIV'], '1200000')
+        self.assertEqual(table.rows[0]['session_id'], 'ses-01')
+
+    def test_plan_mirrors_and_companions(self):
+        path = f'sub-{A}/eeg/sub-{A}_task-rest_eeg.set'
+        companion = path.replace('.set','.fdt')
+        checksum = hashlib.sha256(b'abc').hexdigest()
+        base = {'relative_path': path, 'size_bytes': 3, 'sha256': checksum,
+                'locator': {'kind':'http','url':'https://data.nemar.org/example/' + path}}
+        for rid, files in [('eeg_bids_r6',[base, {**base, 'relative_path':companion,
+                 'locator':{'kind':'http','url':'https://data.nemar.org/example/' + companion}}]),
+                 ('eeg_s3_r6',[{**base,'locator':{'kind':'s3','bucket':'fcp-indi','key':path}}])]:
+            record = self.app.catalog.get(rid)
+            obs = Observation(rid+':files',record['provider'],rid,record['url'],{'version':'v1'},files)
+            self.app.synchronize(CheckResult(self.app.repository.active,self.app.catalog.fingerprint,[obs]))
+        index = self.app.participants
+        index.build()
+        cohort = index.select(require=['bids_eeg'])
+        request = plan(index,cohort,'eeg_bids_r6')
+        self.assertEqual(request.summary()['files'], 2)
+        self.assertEqual(request.summary()['verified_alternatives'], 1)
+        cohort_file = self.root / 'cohort.json'
+        cohort.save(cohort_file)
+        self.assertEqual(self.app.plan_download('eeg_bids_r6', cohort_path=cohort_file), request)
+        with self.assertRaisesRegex(ValueError, 'saved participant cohort'):
+            self.app.plan_download('eeg_bids_r6')
+        self.assertEqual(preferred_sources(self.app.catalog,'eeg_s3_r6')[0],'eeg_bids_r6')
+        table = self.app.plan_download('nemar_r6_participants', table_only=True)
+        self.assertEqual(table, table_plan(self.app.catalog, 'nemar_r6_participants'))
+        self.assertEqual(table.files[0].path, 'participants.tsv')
+
+    def test_s3_partition_assigns_objects_once(self):
+        group = s3_groups(self.app.catalog.search())['raw_s3']
+        root = self.app.catalog.get('raw_s3')['url']
+        keys = ['data/Projects/HBN/'+A+'/anat_T1w/a.nii.gz',
+                'data/Projects/HBN/BIDS_EEG/cmi_bids_R6/sub-'+A+'/a.set',
+                'data/Projects/HBN/BIDS_curated/derivatives/qsiprep/derivatives/dlqc/sub-'+A+'/qc.tsv']
+        rows = [{'relative_path':key.removeprefix('data/Projects/HBN/'),
+                 'locator':{'kind':'s3','bucket':'fcp-indi','key':key}} for key in keys]
+        obs = Observation('raw_s3:files','s3','raw_s3',root,{'listing':'recursive','object_count':3},rows)
+        partitions = partition_listing(obs,group)
+        self.assertEqual(sum(len(x.files) for x in partitions),3)
+        by_id = {x.record_id:x for x in partitions}
+        self.assertEqual(len(by_id['raw_s3'].files),1)
+        self.assertEqual(len(by_id['eeg_s3_r6'].files),1)
+        self.assertEqual(len(by_id['pod2_dlqc'].files),1)
+        self.assertEqual(len(by_id['pod2_qsiprep'].files),0)
+        self.app.synchronize(CheckResult(self.app.repository.active,self.app.catalog.fingerprint,partitions))
+        self.assertEqual(len(list(self.app.repository.files('eeg_s3_r6:files'))),1)
+
+
+class DownloadTests(unittest.TestCase):
+    def test_all_cataloged_public_direct_files_can_be_planned(self):
+        catalog = Catalog()
+        for record in catalog.search():
+            if record['route'] in ('http_file', 'manifest_member', 's3_object') and record['access'] in PUBLIC_ACCESS:
+                rid = record['id']
+                with self.subTest(record=rid):
+                    file, = direct_file_plan(catalog, rid).files
+                    location, = file.locations
+                    if record['route'] == 's3_object':
+                        locator = location.locator
+                        actual = f"s3://{locator['bucket']}/{locator['key']}"
+                    else:
+                        actual = location.locator['url']
+                    self.assertEqual(actual, record['url'])
+
+    def test_verified_fallback_and_resume(self):
+        class Response(io.BytesIO):
+            headers = {'Content-Length':'3','Content-Type':'application/octet-stream'}
+            def geturl(self):
+                return 'https://backup.example/file'
+        class Opener:
+            def __init__(self):
+                self.calls = []
+            def open(self, request, timeout):
+                self.calls.append(request.full_url)
+                if 'primary' in request.full_url:
+                    raise URLError('offline')
+                return Response(b'abc')
+        locations = (Location('primary','v1',{'kind':'http','url':'https://primary.example/file'}),
+                     Location('backup','v1',{'kind':'http','url':'https://backup.example/file'}))
+        checksum = hashlib.sha256(b'abc').hexdigest()
+        from hbn_dataassistant.research.downloads import DownloadPlan
+        request = DownloadPlan('primary','v1',(DownloadFile('file',3,checksum,locations),),{},())
+        with tempfile.TemporaryDirectory() as temp:
+            destination = Path(temp)
+            opener = Opener()
+            downloader = Downloader(opener)
+            downloader.execute(request,destination)
+            self.assertEqual((destination/'file').read_bytes(),b'abc')
+            self.assertEqual(len(opener.calls),2)
+            downloader.execute(request,destination)
+            self.assertEqual(len(opener.calls),2)
+            with self.assertRaises(ValueError):
+                downloader.fetch(DownloadFile('other',3,None,locations),destination/'other')
+            bad = DownloadFile('other',3,'0'*64,locations)
+            with self.assertRaises(OSError):
+                downloader.fetch(bad,destination/'other')
+            self.assertFalse((destination/'other').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,1834 @@
+[
+  {
+    "id": "nitrc_eeg_r1",
+    "name": "Native EEG release 1.1",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R1_1.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R1_1.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "1.1",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r1",
+    "name": "Native MRI release 1.1",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R1_1.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R1_1.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "1.1",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r1",
+    "name": "BIDS EEG release 1",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005505",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005505",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005505",
+    "repository_url": "https://github.com/nemarDatasets/on005505",
+    "release": "1",
+    "related_record_ids": [
+      "eeg_s3_r1",
+      "nemar_r1_participants",
+      "nemar_r1_dataset_description",
+      "nemar_r1_participants_dictionary",
+      "nemar_r1_readme",
+      "nemar_r1_changes",
+      "nemar_zarr_r1"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 103,
+    "reported_subject_counts": {
+      "nemar": 136,
+      "curator": 136
+    },
+    "manifest_record_id": "nemar_r1_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r1_mini",
+    "name": "100 Hz EEG release 1 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R1_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "1",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r1_full",
+    "name": "100 Hz EEG release 1 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R1_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "1",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "nitrc_eeg_r2",
+    "name": "Native EEG release 2.1",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R2_1.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R2_1.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "2.1",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r2",
+    "name": "Native MRI release 2.1",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R2.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R2.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "2.1",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r2",
+    "name": "BIDS EEG release 2",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005506",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005506",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005506",
+    "repository_url": "https://github.com/nemarDatasets/on005506",
+    "release": "2",
+    "related_record_ids": [
+      "eeg_s3_r2",
+      "nemar_r2_participants",
+      "nemar_r2_dataset_description",
+      "nemar_r2_participants_dictionary",
+      "nemar_r2_readme",
+      "nemar_r2_changes",
+      "nemar_zarr_r2"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 120,
+    "reported_subject_counts": {
+      "nemar": 152,
+      "curator": 152
+    },
+    "manifest_record_id": "nemar_r2_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r2_mini",
+    "name": "100 Hz EEG release 2 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R2_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "2",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r2_full",
+    "name": "100 Hz EEG release 2 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R2_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "2",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "nitrc_eeg_r3",
+    "name": "Native EEG release 3",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R3.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R3.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "3",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r3",
+    "name": "Native MRI release 3",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R3.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R3.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "3",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r3",
+    "name": "BIDS EEG release 3",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005507",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005507",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005507",
+    "repository_url": "https://github.com/nemarDatasets/on005507",
+    "release": "3",
+    "related_record_ids": [
+      "eeg_s3_r3",
+      "nemar_r3_participants",
+      "nemar_r3_dataset_description",
+      "nemar_r3_participants_dictionary",
+      "nemar_r3_readme",
+      "nemar_r3_changes",
+      "nemar_zarr_r3"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 140,
+    "reported_subject_counts": {
+      "nemar": 183,
+      "curator": 183
+    },
+    "manifest_record_id": "nemar_r3_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r3_mini",
+    "name": "100 Hz EEG release 3 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R3_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "3",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r3_full",
+    "name": "100 Hz EEG release 3 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R3_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "3",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "nitrc_eeg_r4",
+    "name": "Native EEG release 4",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R4.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R4.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "4",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r4",
+    "name": "Native MRI release 4",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R4.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R4.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "4",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r4",
+    "name": "BIDS EEG release 4",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005508",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005508",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005508",
+    "repository_url": "https://github.com/nemarDatasets/on005508",
+    "release": "4",
+    "related_record_ids": [
+      "eeg_s3_r4",
+      "nemar_r4_participants",
+      "nemar_r4_dataset_description",
+      "nemar_r4_participants_dictionary",
+      "nemar_r4_readme",
+      "nemar_r4_changes",
+      "nemar_zarr_r4"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 230,
+    "reported_subject_counts": {
+      "nemar": 324,
+      "curator": 324
+    },
+    "manifest_record_id": "nemar_r4_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r4_mini",
+    "name": "100 Hz EEG release 4 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R4_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "4",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r4_full",
+    "name": "100 Hz EEG release 4 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R4_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "4",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "nitrc_eeg_r5",
+    "name": "Native EEG release 5",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R5.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R5.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "5",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r5",
+    "name": "Native MRI release 5",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R5.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R5.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "5",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r5",
+    "name": "BIDS EEG release 5",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005509",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005509",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005509",
+    "repository_url": "https://github.com/nemarDatasets/on005509",
+    "release": "5",
+    "related_record_ids": [
+      "eeg_s3_r5",
+      "nemar_r5_participants",
+      "nemar_r5_dataset_description",
+      "nemar_r5_participants_dictionary",
+      "nemar_r5_readme",
+      "nemar_r5_changes",
+      "nemar_zarr_r5"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 224,
+    "reported_subject_counts": {
+      "nemar": 330,
+      "curator": 330
+    },
+    "manifest_record_id": "nemar_r5_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r5_mini",
+    "name": "100 Hz EEG release 5 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R5_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "5",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r5_full",
+    "name": "100 Hz EEG release 5 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R5_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "5",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "nitrc_eeg_r6",
+    "name": "Native EEG release 6",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R6.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R6.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "6",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r6",
+    "name": "Native MRI release 6",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R6.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R6.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "6",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r6",
+    "name": "BIDS EEG release 6",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005510",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005510",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005510",
+    "repository_url": "https://github.com/nemarDatasets/on005510",
+    "release": "6",
+    "related_record_ids": [
+      "eeg_s3_r6",
+      "nemar_r6_participants",
+      "nemar_r6_dataset_description",
+      "nemar_r6_participants_dictionary",
+      "nemar_r6_readme",
+      "nemar_r6_changes",
+      "nemar_zarr_r6"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 91,
+    "reported_subject_counts": {
+      "nemar": 134,
+      "curator": 134
+    },
+    "manifest_record_id": "nemar_r6_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r6_mini",
+    "name": "100 Hz EEG release 6 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R6_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "6",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r6_full",
+    "name": "100 Hz EEG release 6 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R6_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "6",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "nitrc_eeg_r7",
+    "name": "Native EEG release 7",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R7.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R7.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "7",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r7",
+    "name": "Native MRI release 7",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R7.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R7.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "7",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r7",
+    "name": "BIDS EEG release 7",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005511",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005511",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005511",
+    "repository_url": "https://github.com/nemarDatasets/on005511",
+    "release": "7",
+    "related_record_ids": [
+      "eeg_s3_r7",
+      "nemar_r7_participants",
+      "nemar_r7_dataset_description",
+      "nemar_r7_participants_dictionary",
+      "nemar_r7_readme",
+      "nemar_r7_changes",
+      "nemar_zarr_r7"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 245,
+    "reported_subject_counts": {
+      "nemar": 381,
+      "curator": 381
+    },
+    "manifest_record_id": "nemar_r7_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r7_mini",
+    "name": "100 Hz EEG release 7 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R7_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "7",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r7_full",
+    "name": "100 Hz EEG release 7 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R7_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "7",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "nitrc_eeg_r8",
+    "name": "Native EEG release 8",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R8.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R8.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "8",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r8",
+    "name": "Native MRI release 8",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R8.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R8.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "8",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r8",
+    "name": "BIDS EEG release 8",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005512",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005512",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005512",
+    "repository_url": "https://github.com/nemarDatasets/on005512",
+    "release": "8",
+    "related_record_ids": [
+      "eeg_s3_r8",
+      "nemar_r8_participants",
+      "nemar_r8_dataset_description",
+      "nemar_r8_participants_dictionary",
+      "nemar_r8_readme",
+      "nemar_r8_changes",
+      "nemar_zarr_r8"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 157,
+    "reported_subject_counts": {
+      "nemar": 257,
+      "curator": 257
+    },
+    "manifest_record_id": "nemar_r8_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r8_mini",
+    "name": "100 Hz EEG release 8 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R8_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "8",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r8_full",
+    "name": "100 Hz EEG release 8 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R8_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "8",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "nitrc_eeg_r9",
+    "name": "Native EEG release 9",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R9.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R9.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "9",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r9",
+    "name": "Native MRI release 9",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R9.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R9.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "9",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r9",
+    "name": "BIDS EEG release 9",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005514",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005514",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005514",
+    "repository_url": "https://github.com/nemarDatasets/on005514",
+    "release": "9",
+    "related_record_ids": [
+      "eeg_s3_r9",
+      "nemar_r9_participants",
+      "nemar_r9_dataset_description",
+      "nemar_r9_participants_dictionary",
+      "nemar_r9_readme",
+      "nemar_r9_changes",
+      "nemar_zarr_r9"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 185,
+    "reported_subject_counts": {
+      "nemar": 295,
+      "curator": 295
+    },
+    "manifest_record_id": "nemar_r9_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r9_mini",
+    "name": "100 Hz EEG release 9 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R9_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "9",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r9_full",
+    "name": "100 Hz EEG release 9 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R9_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "9",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "nitrc_eeg_r10",
+    "name": "Native EEG release 10",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R10.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R10.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "10",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r10",
+    "name": "Native MRI release 10",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R10.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R10.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "10",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r10",
+    "name": "BIDS EEG release 10",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005515",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005515",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005515",
+    "repository_url": "https://github.com/nemarDatasets/on005515",
+    "release": "10",
+    "related_record_ids": [
+      "eeg_s3_r10",
+      "nemar_r10_participants",
+      "nemar_r10_dataset_description",
+      "nemar_r10_participants_dictionary",
+      "nemar_r10_readme",
+      "nemar_r10_changes",
+      "nemar_zarr_r10"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 160,
+    "reported_subject_counts": {
+      "nemar": 533,
+      "curator": 295
+    },
+    "manifest_record_id": "nemar_r10_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r10_mini",
+    "name": "100 Hz EEG release 10 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R10_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "10",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r10_full",
+    "name": "100 Hz EEG release 10 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R10_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "10",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "nitrc_eeg_r11",
+    "name": "Native EEG release 11",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_EEG_R11.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_EEG_R11.html",
+    "description": "Select participant archives from release page.",
+    "modality": "EEG",
+    "release": "11",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "native_eeg",
+      "native_eye"
+    ]
+  },
+  {
+    "id": "nitrc_mri_r11",
+    "name": "Native MRI release 11",
+    "category": "raw_imaging",
+    "provider": "nitrc",
+    "access": "nitrc_account_and_project_registration",
+    "kind": "authenticated_page",
+    "route": "nitrc_release",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://www.nitrc.org/account/login.php?return_to=http%3A%2F%2Ffcon_1000.projects.nitrc.org%2Findi%2Fcmi_healthy_brain_network%2Fdownloads%2Fdownloads_MRI_R11.html",
+    "target_url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_MRI_R11.html",
+    "description": "Select participant archives from release page.",
+    "modality": "MRI",
+    "release": "11",
+    "related_record_ids": [
+      "raw_s3",
+      "archive_s3"
+    ],
+    "data_type_ids": [
+      "t1w",
+      "t2w",
+      "bold",
+      "dwi",
+      "fmap"
+    ]
+  },
+  {
+    "id": "eeg_bids_r11",
+    "name": "BIDS EEG release 11",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "imaging",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/on005516",
+    "description": "EEG signals, task events, behavioral responses, annotations and selected derived factors.",
+    "dataset_id": "on005516",
+    "version": "v1.0.0",
+    "doi": "10.82901/nemar.on005516",
+    "repository_url": "https://github.com/nemarDatasets/on005516",
+    "release": "11",
+    "related_record_ids": [
+      "eeg_s3_r11",
+      "nemar_r11_participants",
+      "nemar_r11_dataset_description",
+      "nemar_r11_participants_dictionary",
+      "nemar_r11_readme",
+      "nemar_r11_changes",
+      "nemar_zarr_r11"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events",
+      "eeg_qc_factors"
+    ],
+    "reported_size_gb": 220,
+    "reported_subject_counts": {
+      "nemar": 430,
+      "curator": 295
+    },
+    "manifest_record_id": "nemar_r11_manifest",
+    "license_reported": "CC-BY-SA-4.0 (NEMAR labels; confirm dataset license before reuse)"
+  },
+  {
+    "id": "eeg_bdf_r11_mini",
+    "name": "100 Hz EEG release 11 (mini)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R11_mini_L100_bdf.zip",
+    "description": "100 Hz BDF archive (mini complete-task subset).",
+    "sampling_hz": 100,
+    "subject_count_expected": 20,
+    "release": "11",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bdf_r11_full",
+    "name": "100 Hz EEG release 11 (full)",
+    "category": "eeg_downsampled",
+    "provider": "ucsd",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R11_L100_bdf.zip",
+    "description": "100 Hz BDF archive (full release variant).",
+    "sampling_hz": 100,
+    "release": "11",
+    "formats": [
+      "zip"
+    ],
+    "data_type_ids": [
+      "eeg_downsampled"
+    ],
+    "data_contract": {
+      "grain": "archive_of_recordings"
+    }
+  },
+  {
+    "id": "eeg_bids_nc",
+    "name": "BIDS EEG non-commercial cohort",
+    "category": "eeg_bids",
+    "provider": "nemar",
+    "access": "public_noncommercial",
+    "kind": "dataset",
+    "route": "nemar_manifest",
+    "source": "eeg_bids",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://nemar.org/dataset/nm000103",
+    "description": "Separate non-commercial collection.",
+    "dataset_id": "nm000103",
+    "version": "v2.0.0",
+    "doi": "10.82901/nemar.nm000103",
+    "repository_url": "https://github.com/nemarDatasets/nm000103",
+    "related_record_ids": [
+      "eeg_s3_nc",
+      "nemar_nc_participants",
+      "nemar_nc_dataset_description",
+      "nemar_nc_participants_dictionary",
+      "nemar_nc_readme",
+      "nemar_nc_changes",
+      "nemar_zarr_nc"
+    ],
+    "data_type_ids": [
+      "bids_eeg",
+      "eeg_events"
+    ],
+    "reported_size_gb": 251,
+    "reported_subject_counts": {
+      "nemar": 447,
+      "curator": 458
+    },
+    "manifest_record_id": "nemar_nc_manifest",
+    "license_reported": "CC-BY-NC-SA-4.0"
+  },
+  {
+    "id": "nemar_r1_manifest",
+    "name": "NEMAR R1 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005505",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005505/v1.0.0/manifest.json",
+    "description": "File inventory with individual download URLs",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r1"
+  },
+  {
+    "id": "nemar_r1_participants",
+    "name": "NEMAR R1 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005505",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005505/v1.0.0/participants.tsv",
+    "description": "Participant-level table",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_type_ids": [
+      "eeg_qc_factors",
+      "participant_metadata"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r1"
+  },
+  {
+    "id": "nemar_r1_dataset_description",
+    "name": "NEMAR R1 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005505",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005505/v1.0.0/dataset_description.json",
+    "description": "Dataset provenance and metadata",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r1"
+  },
+  {
+    "id": "nemar_r2_manifest",
+    "name": "NEMAR R2 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005506",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005506/v1.0.0/manifest.json",
+    "description": "File inventory with individual download URLs",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r2"
+  },
+  {
+    "id": "nemar_r2_participants",
+    "name": "NEMAR R2 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005506",
+    "verification": "derived_standard_path_not_tested",
+    "url": "https://data.nemar.org/on005506/v1.0.0/participants.tsv",
+    "description": "Participant-level table",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r2"
+  },
+  {
+    "id": "nemar_r2_dataset_description",
+    "name": "NEMAR R2 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005506",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005506/v1.0.0/dataset_description.json",
+    "description": "Dataset provenance and metadata",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r2"
+  },
+  {
+    "id": "nemar_r11_manifest",
+    "name": "NEMAR R11 manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_on005516",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/on005516/v1.0.0/manifest.json",
+    "description": "File inventory with individual download URLs",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r11"
+  },
+  {
+    "id": "nemar_r11_participants",
+    "name": "NEMAR R11 participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005516",
+    "verification": "derived_standard_path_not_tested",
+    "url": "https://data.nemar.org/on005516/v1.0.0/participants.tsv",
+    "description": "Participant-level table",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "parent_id": "eeg_bids_r11"
+  },
+  {
+    "id": "nemar_r11_dataset_description",
+    "name": "NEMAR R11 dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_on005516",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/on005516/v1.0.0/dataset_description.json",
+    "description": "Dataset provenance and metadata",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "parent_id": "eeg_bids_r11"
+  },
+  {
+    "id": "nemar_nc_manifest",
+    "name": "NEMAR NC manifest.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public_noncommercial",
+    "kind": "file",
+    "route": "http_file",
+    "source": "dataset_nm000103",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/nm000103/v2.0.0/manifest.json",
+    "description": "File inventory with individual download URLs",
+    "relative_path": "manifest.json",
+    "formats": [
+      "json"
+    ],
+    "license_reported": "CC-BY-NC-SA-4.0",
+    "parent_id": "eeg_bids_nc"
+  },
+  {
+    "id": "nemar_nc_participants",
+    "name": "NEMAR NC participants.tsv",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public_noncommercial",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_nm000103",
+    "verification": "documented_link_not_download_tested",
+    "url": "https://data.nemar.org/nm000103/v2.0.0/participants.tsv",
+    "description": "Participant-level table",
+    "relative_path": "participants.tsv",
+    "formats": [
+      "tsv"
+    ],
+    "data_type_ids": [
+      "eeg_qc_factors"
+    ],
+    "data_contract": {
+      "grain": "participant",
+      "schema_status": "BIDS key documented; other headers inspect",
+      "expected_key": [
+        "participant_id"
+      ],
+      "documented_columns": [
+        "participant_id"
+      ]
+    },
+    "license_reported": "CC-BY-NC-SA-4.0",
+    "parent_id": "eeg_bids_nc"
+  },
+  {
+    "id": "nemar_nc_dataset_description",
+    "name": "NEMAR NC dataset_description.json",
+    "category": "metadata",
+    "provider": "nemar",
+    "access": "public_noncommercial",
+    "kind": "file",
+    "route": "manifest_member",
+    "source": "dataset_nm000103",
+    "verification": "documented_metadata_path_not_download_tested",
+    "url": "https://data.nemar.org/nm000103/v2.0.0/dataset_description.json",
+    "description": "Dataset provenance and metadata",
+    "relative_path": "dataset_description.json",
+    "formats": [
+      "json"
+    ],
+    "license_reported": "CC-BY-NC-SA-4.0",
+    "parent_id": "eeg_bids_nc"
+  }
+]

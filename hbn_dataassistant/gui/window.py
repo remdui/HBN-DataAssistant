@@ -1,0 +1,186 @@
+"""Main window and GUI composition root; delegates use cases to Application."""
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import (
+    QApplication,
+    QButtonGroup,
+    QFrame,
+    QHBoxLayout,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
+from .. import __version__
+from ..core.catalog import CatalogError
+from ..core.settings import SettingsError
+from .catalog_page import CatalogPage
+from .settings_page import SettingsPage
+from .updates_page import UpdatesPage
+from .participants_page import ParticipantsPage
+from .dataset_builder.page import ResearchPage
+from .theme import apply_theme
+from .widgets import label, wrapped
+
+
+class MainWindow(QMainWindow):
+    """Coordinate the catalog, participant explorer, dataset builder, and settings."""
+
+    def __init__(self, application):
+        """Assemble the desktop interface around the shared application services."""
+        super().__init__()
+        self.application = application
+        self.setWindowTitle("HBN-DataAssistant")
+        self.resize(1360, 860)
+        self.setMinimumSize(920, 640)
+        root = QWidget()
+        layout = QHBoxLayout(root)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        sidebar = QFrame()
+        sidebar.setObjectName("sidebar")
+        sidebar.setFixedWidth(205)
+        navigation = QVBoxLayout(sidebar)
+        navigation.setContentsMargins(16, 23, 16, 16)
+        navigation.setSpacing(8)
+        navigation.addWidget(label("HBN", "brand"))
+        navigation.addWidget(label("DataAssistant", "brand"))
+        navigation.addWidget(wrapped("Research data workspace", "muted"))
+        navigation.addSpacing(23)
+        navigation.addWidget(label("WORKSPACE", "muted"))
+        self.stack = QStackedWidget()
+        self.catalog_page = CatalogPage(application.catalog)
+        self.settings_page = SettingsPage(application.settings, application.store.path)
+        self.updates_page = UpdatesPage(application)
+        self.participants_page = ParticipantsPage(application)
+        self.research_page = ResearchPage(application)
+        self.catalog_page.tabs.addTab(self.updates_page, "Updates")
+        self.catalog_page.resources.resolver = lambda row: self.application.resolve(row["id"])
+        self.updates_page.busy_changed.connect(self.discovery_busy)
+        self.participants_page.busy_changed.connect(self.participants_busy)
+        self.research_page.busy_changed.connect(self.research_busy)
+        self.participants_page.index_changed.connect(self.index_changed)
+        self.updates_page.snapshot_changed.connect(self.snapshot_changed)
+        self.stack.addWidget(self.catalog_page)
+        self.stack.addWidget(self.participants_page)
+        self.stack.addWidget(self.research_page)
+        self.stack.addWidget(self.settings_page)
+        self.nav_group = QButtonGroup(self)
+        for index, name in enumerate(("Catalog", "Participants", "Dataset builder", "Settings")):
+            button = QPushButton(name)
+            button.setObjectName("nav")
+            button.setCheckable(True)
+            self.nav_group.addButton(button, index)
+            navigation.addWidget(button)
+            if index == 0:
+                button.setChecked(True)
+        self.nav_group.idClicked.connect(self.stack.setCurrentIndex)
+        navigation.addStretch(1)
+        navigation.addWidget(wrapped("Local research workspace", "muted"))
+        navigation.addWidget(label(f"Version {__version__}", "muted"))
+        layout.addWidget(sidebar)
+        layout.addWidget(self.stack, 1)
+        self.setCentralWidget(root)
+        self.settings_page.save_requested.connect(self.apply_settings)
+        self.settings_page.reload_requested.connect(self.reload_catalog)
+        self.update_status()
+        if application.settings.check_on_startup:
+            self.catalog_page.tabs.setCurrentWidget(self.updates_page)
+            QTimer.singleShot(0, self.updates_page.check)
+
+    def update_status(self):
+        """Display the current catalog version and active snapshot."""
+        summary = self.application.catalog.summary
+        self.statusBar().showMessage(
+            f"Catalog {summary.version}  |  {summary.records} resources  |  Offline validation passed  |  Snapshot {self.application.repository.active[:12]}"
+        )
+
+    def discovery_busy(self, busy):
+        """Prevent conflicting navigation actions during catalog operations."""
+        self.settings_page.setEnabled(not busy)
+        self.participants_page.setEnabled(not busy)
+        self.research_page.setEnabled(not busy)
+
+    def participants_busy(self, busy):
+        """Protect the runtime settings during participant operations."""
+        self.settings_page.setEnabled(not busy)
+        self.updates_page.setEnabled(not busy)
+        self.research_page.setEnabled(not busy)
+
+    def research_busy(self, busy):
+        """Protect the runtime settings during dataset builder operations."""
+        self.settings_page.setEnabled(not busy)
+        self.participants_page.setEnabled(not busy)
+        self.updates_page.setEnabled(not busy)
+
+    def index_changed(self):
+        """Refresh the status after the participant index changes."""
+        self.updates_page.refresh()
+        self.catalog_page.refresh_results()
+        self.update_status()
+
+    def snapshot_changed(self):
+        """Refresh participant coverage after a catalog snapshot change."""
+        self.participants_page.refresh()
+        self.catalog_page.refresh_results()
+        self.update_status()
+
+    def apply_settings(self, settings):
+        """Apply edits and refresh the views that depend on the catalog or theme."""
+        try:
+            self.application.apply_settings(settings)
+        except (CatalogError, SettingsError, OSError) as exc:
+            QMessageBox.critical(self, "Settings not applied", str(exc))
+            return
+        apply_theme(QApplication.instance(), settings.theme)
+        self.catalog_page.set_catalog(self.application.catalog)
+        self.updates_page.refresh()
+        self.participants_page.refresh()
+        self.participants_page.release_url.setText(settings.index_manifest_url)
+        self.settings_page.set_settings(settings)
+        self.settings_page.status.setText("Settings saved; catalog validated successfully.")
+        self.update_status()
+
+    def reload_catalog(self):
+        """Reload the catalog and update its dependent pages."""
+        try:
+            self.application.reload_catalog()
+        except CatalogError as exc:
+            QMessageBox.critical(
+                self,
+                "Catalog reload failed",
+                f"The previous validated catalog remains active.\n\n{exc}",
+            )
+            return
+        self.catalog_page.set_catalog(self.application.catalog)
+        self.updates_page.refresh()
+        self.participants_page.refresh()
+        self.settings_page.status.setText(
+            "Active catalog reloaded and validated. Unsaved fields have not been applied."
+        )
+        self.update_status()
+
+    def closeEvent(self, event):
+        """Keep the window open until active workers have finished."""
+        if self.updates_page.busy or self.participants_page.busy or self.research_page.busy:
+            QMessageBox.information(
+                self,
+                "Operation running",
+                "Cancel the current operation or allow it to finish before closing.",
+            )
+            event.ignore()
+        else:
+            super().closeEvent(event)
+
+
+def launch(application) -> int:
+    """Start the Qt application and return its event loop exit code."""
+    app = QApplication.instance() or QApplication([])
+    app.setApplicationName("HBN-DataAssistant")
+    app.setApplicationVersion(__version__)
+    apply_theme(app, application.settings.theme)
+    window = MainWindow(application)
+    window.show()
+    return app.exec()

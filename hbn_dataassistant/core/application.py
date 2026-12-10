@@ -1,0 +1,199 @@
+"""Use cases and application state shared by GUI and CLI."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+import json
+import logging
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from .catalog import Catalog
+from .repository import CatalogRepository
+from .discovery import Discovery
+from .settings import Settings, SettingsStore
+from .source_policy import public_manifest_records
+
+if TYPE_CHECKING:
+    from ..controllers.study import StudyController
+    from ..participants import ParticipantIndex
+    from ..research import Workspace
+    from ..research.download_plan import DownloadPlan
+
+
+class Application:
+    """Open a local catalog, participant index, and research workspace."""
+
+    def __init__(
+        self,
+        store: SettingsStore | None = None,
+        *,
+        catalog_dir: str | Path | None = None,
+        runtime_dir: str | Path | None = None,
+    ):
+        """Load settings and open the catalog without contacting providers."""
+        if store is not None and runtime_dir is not None:
+            raise ValueError("Specify either a settings store or a runtime directory.")
+        self.store = store if store is not None else SettingsStore(runtime_dir=runtime_dir)
+        settings = self.store.load()
+        if catalog_dir is not None:
+            settings = replace(settings, catalog_dir=Path(catalog_dir))
+        self._settings = settings
+        self._catalog = Catalog(settings.catalog_dir)
+        self.repository = self._repository(self._catalog)
+        self._participants = None
+
+    @property
+    def runtime_dir(self) -> Path:
+        """Return the directory used for settings, snapshots, and workspace state."""
+        return self.store.path.parent
+
+    def _repository(self, catalog):
+        """Open the snapshot database for a validated catalog."""
+        return CatalogRepository(self.runtime_dir / "catalog.sqlite3", catalog)
+
+    @property
+    def participants(self) -> ParticipantIndex:
+        """Open the index for this catalog, installing a bundled release if available."""
+        if self._participants is None:
+            from ..participants import ParticipantIndex, distribution
+
+            directory = self.runtime_dir / "participants" / self.catalog.fingerprint
+            index = ParticipantIndex(self.repository, directory)
+            try:
+                distribution.install_bundled(index)
+            except (OSError, ValueError, KeyError) as exc:
+                logging.getLogger(__name__).warning(
+                    "Bundled participant index not installed: %s", exc
+                )
+            self._participants = index
+        return self._participants
+
+    @property
+    def workspace(self) -> Workspace:
+        """Access the registered research inputs for this runtime."""
+        from ..research import Workspace
+
+        return Workspace(self)
+
+    def check_updates(
+        self, *, inventory=False, targets=None, progress=None, client=None, cancelled=None
+    ):
+        """Preview public source changes relative to the active catalog snapshot."""
+        return Discovery(self.catalog, client).check(
+            self.repository.active,
+            inventory=inventory,
+            targets=targets,
+            progress=progress,
+            cancelled=cancelled,
+        )
+
+    def synchronize(self, report):
+        """Apply a discovery preview and return the active snapshot ID."""
+        return self.repository.apply(report)
+
+    def build_participant_index(
+        self,
+        *,
+        snapshot=None,
+        targets=None,
+        discover=False,
+        participant_tables=False,
+        metadata_tables=(),
+        progress=None,
+        cancelled=None,
+    ) -> tuple[str, dict[str, str]]:
+        """Build a public index from cached manifests or refresh selected sources first.
+
+        A failed source check can leave earlier cached evidence available. The
+        returned errors describe any such failures so callers can show them
+        along with the new index's coverage.
+        """
+        errors = {}
+        if discover:
+            if snapshot:
+                raise ValueError("Cannot discover new data while pinning an old catalog snapshot")
+            targets = targets or [record["id"] for record in public_manifest_records(self.catalog)]
+            report = self.check_updates(
+                targets=targets,
+                inventory=True,
+                progress=progress,
+                cancelled=cancelled,
+            )
+            self.synchronize(report)
+            errors = report.errors
+        try:
+            index_id = self.participants.build(
+                snapshot=snapshot,
+                targets=targets,
+                participant_tables=participant_tables,
+                metadata_tables=metadata_tables,
+                progress=progress,
+                cancelled=cancelled,
+            )
+        except ValueError as exc:
+            if errors:
+                raise ValueError(f"{exc}\n{json.dumps(errors, indent=2)}") from exc
+            raise
+        return index_id, errors
+
+    def plan_download(
+        self,
+        record_id: str,
+        *,
+        cohort_path: str | Path | None = None,
+        table_only=False,
+        suffixes=(),
+    ) -> DownloadPlan:
+        """Plan a direct public file or load a saved cohort for a collection."""
+        return self.study.plan_download(
+            record_id,
+            cohort_path=cohort_path,
+            table_only=table_only,
+            suffixes=suffixes,
+        )
+
+    @property
+    def study(self) -> StudyController:
+        """Access the workflow controller used by all application interfaces."""
+        from ..controllers.study import StudyController
+
+        return StudyController(self)
+
+    def resolve(self, record_id):
+        """Explain a resource's access terms, distribution options, and observations."""
+        result = self.catalog.resolve(record_id)
+        from .distributions import preferred_sources
+
+        result["preferred_distributions"] = list(preferred_sources(self.catalog, record_id))
+        result["alternative_policy"] = "File checksum must establish equivalence before fallback."
+        result["observations"] = [
+            row for row in self.repository.observations() if row["record_id"] == record_id
+        ]
+        return result
+
+    @property
+    def settings(self) -> Settings:
+        """Return the validated settings used by the current application."""
+        return self._settings
+
+    @property
+    def catalog(self) -> Catalog:
+        """Return the current curated catalog."""
+        return self._catalog
+
+    def apply_settings(self, settings: Settings) -> None:
+        """Validate a settings change and switch the application to it."""
+        # Validate before committing; on failure leave the old state and file intact.
+        candidate = Catalog(settings.catalog_dir)
+        repository = self._repository(candidate)
+        self.store.save(settings)
+        self._catalog, self._settings, self.repository = candidate, settings, repository
+        self._participants = None
+
+    def reload_catalog(self) -> None:
+        """Reopen the configured catalog after validating its current contents."""
+        candidate = Catalog(self.settings.catalog_dir)
+        repository = self._repository(candidate)
+        self._catalog, self.repository = candidate, repository
+        self._participants = None
