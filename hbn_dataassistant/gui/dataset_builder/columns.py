@@ -1,5 +1,6 @@
 """Find columns by their actual table headers."""
 
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -61,6 +62,8 @@ class ColumnPicker(QDialog):
 class ColumnField(QPushButton):
     """Show one chosen column and open the searchable header list on request."""
 
+    changed = Signal()
+
     def __init__(self, title):
         super().__init__()
         self.prompt = title
@@ -85,6 +88,7 @@ class ColumnField(QPushButton):
         self.value = value if value in self.columns else ""
         self.setText(self.value or self.prompt)
         self.setToolTip(self.value)
+        self.changed.emit()
 
     def _choose(self):
         dialog = ColumnPicker(

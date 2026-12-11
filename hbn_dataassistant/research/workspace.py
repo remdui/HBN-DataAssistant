@@ -34,6 +34,7 @@ class Input:
             "measurements",
             "provenance",
             "files",
+            "input_coverage",
         } or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", self.name):
             raise ValueError("Input name must use letters, numbers, underscores or hyphens")
         if self.kind not in ("table", "freesurfer", "rbc", "files") or not self.version.strip():

@@ -20,6 +20,25 @@ B = "NDARBB456DEF"
 
 
 class StudyTests(unittest.TestCase):
+    def test_export_reports_missing_participant_data_and_repeated_assessments(self):
+        assessments = self.root / "assessments.csv"
+        assessments.write_text(f"ID,Visit\n{A},baseline\n{A},followup\n", encoding="utf-8")
+        demographics = self.root / "demographics.csv"
+        demographics.write_text(f"ID,Age\n{A},12\n{B},11\n", encoding="utf-8")
+        study = self.app.study
+        data = study.prepare(inputs=[
+            Input("assessments", "loris", str(assessments), "table", "test", "ID"),
+            Input("demographics", "loris", str(demographics), "table", "test", "ID"),
+        ])
+        selection = study.select(data)
+        output = study.save(selection, self.root / "coverage")
+        with (output / "input_coverage.csv").open(newline="") as stream:
+            counts = {row["input"]: row for row in csv.DictReader(stream)}
+        self.assertEqual(counts["assessments"]["participants_without_data"], "1")
+        self.assertEqual(counts["assessments"]["participants_with_repeated_rows"], "1")
+        self.assertEqual(counts["assessments"]["records"], "2")
+        self.assertEqual(counts["demographics"]["participants_without_data"], "0")
+
     def test_assessment_export_can_keep_only_the_rows_that_matched(self):
         assessments = self.root / "assessments.csv"
         assessments.write_text(

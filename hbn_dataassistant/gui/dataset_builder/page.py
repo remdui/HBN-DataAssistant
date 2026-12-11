@@ -192,6 +192,9 @@ class ResearchPage(QWidget):
         )
         if options["matching_rows"]:
             summary += "\nOnly matching assessment rows will be kept in the filtered tables."
+        incomplete = sum(row["participants_without_data"] > 0 for row in space["input_coverage"])
+        if incomplete:
+            summary += f"\nInputs missing data for some selected participants: {incomplete:,}."
         if needed > space["available_bytes"]:
             QMessageBox.warning(self, "Insufficient disk space", summary)
             return

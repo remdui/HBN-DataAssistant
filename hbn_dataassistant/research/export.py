@@ -8,6 +8,7 @@ import tempfile
 
 from ..core.files import sha256
 from ..core.provenance import now
+from .coverage import COVERAGE_COLUMNS, input_coverage
 from .filters import Filter, rules_by_table
 from .storage import available_bytes, require_space
 from .tables import write_csv, write_table
@@ -98,9 +99,10 @@ class _ByteCounter:
         self.size += len(text.encode("utf-8"))
 
 
-def _output_size(data, ids, tables, merged, copy_files, provenance):
+def _output_size(data, ids, tables, merged, copy_files, provenance, coverage):
     counter = _ByteCounter()
     write_csv(counter, ("participant_id",), ({"participant_id": pid} for pid in ids))
+    write_csv(counter, COVERAGE_COLUMNS, coverage)
     for fields, rows in (merged,) if merged else tables.values():
         write_csv(counter, fields, rows)
     file_bytes = count = 0
@@ -111,7 +113,7 @@ def _output_size(data, ids, tables, merged, copy_files, provenance):
                     file_bytes += source.stat().st_size
                     count += 1
     metadata_bytes = len(_provenance_json(provenance).encode("utf-8"))
-    return counter.size + file_bytes + metadata_bytes, 4096 * (count + len(tables) + 2)
+    return counter.size + file_bytes + metadata_bytes, 4096 * (count + len(tables) + 3)
 
 
 def _provenance(data, ids, tables, merged, criteria, access_report, matching_rows):
@@ -148,11 +150,13 @@ def estimate_export(
     tables = _selected_tables(data, ids, columns, criteria, matching_rows)
     merged = _merge(tables, ids) if merge and tables else None
     provenance = _provenance(data, ids, tables, merged, criteria, access_report, matching_rows)
-    size, overhead = _output_size(data, ids, tables, merged, copy_files, provenance)
+    coverage = input_coverage(data, ids, tables=tables)
+    size, overhead = _output_size(data, ids, tables, merged, copy_files, provenance, coverage)
     return {
         "output_bytes": size,
         "estimated_overhead_bytes": overhead,
         "available_bytes": available_bytes(destination),
+        "input_coverage": coverage,
     }
 
 
@@ -182,11 +186,13 @@ def export(
     tables = _selected_tables(data, ids, columns, criteria, matching_rows)
     merged = _merge(tables, ids) if merge and tables else None
     provenance = _provenance(data, ids, tables, merged, criteria, access_report, matching_rows)
-    size, overhead = _output_size(data, ids, tables, merged, copy_files, provenance)
+    coverage = input_coverage(data, ids, tables=tables)
+    size, overhead = _output_size(data, ids, tables, merged, copy_files, provenance, coverage)
     require_space(destination, size + overhead)
     destination.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".hbn-export-", dir=destination.parent))
     try:
+        write_table(stage / "input_coverage.csv", COVERAGE_COLUMNS, coverage)
         write_table(
             stage / "participants.csv",
             ("participant_id",),

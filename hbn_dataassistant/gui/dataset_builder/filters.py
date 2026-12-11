@@ -3,6 +3,8 @@
 from PySide6.QtCore import Signal, Qt
 from PySide6.QtWidgets import (
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFrame,
     QHBoxLayout,
     QLineEdit,
@@ -16,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from ...research import Filter
+from ...research.coverage import input_coverage
 from ..condition_labels import add_comparisons, describe_condition
 from ..models import RecordTableModel
 from .columns import ColumnField
@@ -48,6 +51,10 @@ class FiltersPage(QWidget):
         preview = QHBoxLayout()
         self.summary = wrapped("Load your study inputs to see matching participants.", "muted")
         preview.addWidget(self.summary, 1)
+        self.coverage = QPushButton("Input coverage…")
+        self.coverage.setEnabled(False)
+        self.coverage.clicked.connect(self.show_coverage)
+        preview.addWidget(self.coverage)
         self.apply_button = QPushButton("Apply filters")
         self.apply_button.setEnabled(False)
         self.apply_button.clicked.connect(self.apply)
@@ -75,6 +82,7 @@ class FiltersPage(QWidget):
         self.table.setShowGrid(False)
         layout.addWidget(self.table, 1)
         self.source.currentTextChanged.connect(self.update_columns)
+        self.column.changed.connect(self.update_field_summary)
         self.inputs.itemChanged.connect(self.inputs_changed)
         self.required.itemChanged.connect(self.mark_dirty)
         self.types.itemChanged.connect(self.mark_dirty)
@@ -129,6 +137,9 @@ class FiltersPage(QWidget):
         add.clicked.connect(self.add_rule)
         row.addWidget(add)
         layout.addLayout(row)
+        self.field_summary = wrapped("", "muted")
+        self.field_summary.hide()
+        layout.addWidget(self.field_summary)
         self.rule_list = QListWidget()
         self.rule_list.setMaximumHeight(70)
         self.rule_list.hide()
@@ -160,6 +171,7 @@ class FiltersPage(QWidget):
             self.selection_changed.emit(None)
             self.next.setEnabled(False)
             self.more_data.setEnabled(False)
+            self.coverage.setEnabled(False)
             self.summary.setText("Filters changed. Apply filters before exporting.")
 
     def inputs_changed(self):
@@ -197,6 +209,7 @@ class FiltersPage(QWidget):
         self.apply_button.setEnabled(False)
         self.next.setEnabled(False)
         self.more_data.setEnabled(False)
+        self.coverage.setEnabled(False)
         self.required.clear()
         self.types.clear()
         self.source.clear()
@@ -229,6 +242,18 @@ class FiltersPage(QWidget):
         """Offer the columns from the currently selected table."""
         table = self.data.tables.get(self.source.currentText()) if self.data else None
         self.column.set_columns(table.columns if table else ())
+
+    def update_field_summary(self):
+        """Show observed and missing assessment rows for the selected field."""
+        column = self.column.value
+        table = self.data.tables.get(self.source.currentText()) if self.data else None
+        self.field_summary.setVisible(bool(column and table))
+        if table and column:
+            missing = sum(row[column] is None for row in table.rows)
+            self.field_summary.setText(
+                f"Loaded assessment rows · {len(table.rows) - missing:,} with a value, "
+                f"{missing:,} missing"
+            )
 
     def add_rule(self):
         """Add a valid condition to the pending selection criteria."""
@@ -298,6 +323,36 @@ class FiltersPage(QWidget):
             self.summary.setText(f"{count:,} {noun} selected from {total:,}.")
             self.next.setEnabled(bool(ids))
             self.more_data.setEnabled(bool(ids))
+            self.coverage.setEnabled(bool(ids))
             self.selection_changed.emit(selection)
         except (ValueError, KeyError) as exc:
             QMessageBox.warning(self, "Cannot apply filters", str(exc))
+
+    def show_coverage(self):
+        """Show overlap and repeated assessments before a researcher exports."""
+        ids = [
+            self.model.record(self.model.index(index, 0))["participant_id"]
+            for index in range(self.model.rowCount())
+        ]
+        fields = (
+            ("input", "Input"), ("version", "Release or version"),
+            ("participants_with_data", "With data"), ("participants_without_data", "Without data"),
+            ("records", "Rows or files"), ("participants_with_repeated_rows", "With repeated rows"),
+        )
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Input coverage")
+        dialog.resize(780, 330)
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(wrapped(f"Coverage among {len(ids):,} selected participants."))
+        table = QTableView()
+        model = RecordTableModel(fields, table)
+        model.set_rows(input_coverage(self.data, ids))
+        table.setModel(model)
+        table.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
+        table.verticalHeader().hide()
+        table.horizontalHeader().setStretchLastSection(True)
+        layout.addWidget(table)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        dialog.exec()
