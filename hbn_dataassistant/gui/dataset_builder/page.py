@@ -223,8 +223,9 @@ class ResearchPage(QWidget):
         needed = space["output_bytes"] + space["estimated_overhead_bytes"]
         summary = (
             f"Export {count:,} {noun} to {destination}?\n\n"
-            f"Estimated output: {format_bytes(needed)}\n"
-            f"Free space at destination: {format_bytes(space['available_bytes'])}"
+            f"Estimated file size · {format_bytes(space['output_bytes'])}\n"
+            f"Disk space budget · {format_bytes(needed)}\n"
+            f"Free space at destination · {format_bytes(space['available_bytes'])}"
         )
         if options["matching_rows"]:
             summary += "\nOnly matching assessment rows will be kept in the filtered tables."
