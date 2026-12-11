@@ -177,6 +177,13 @@ class Application:
 
         return StudyController(self)
 
+    @property
+    def field_inventory(self):
+        """Read published and observed field lists for the desktop catalog."""
+        from .catalog.fields import FieldInventory
+
+        return FieldInventory(self.catalog, self.runtime_dir / "catalog-fields", self.archive.field_tables)
+
     def resolve(self, record_id):
         """Explain a resource's access terms, distribution options, and observations."""
         result = self.catalog.resolve(record_id)

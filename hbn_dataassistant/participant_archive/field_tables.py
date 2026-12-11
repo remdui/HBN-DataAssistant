@@ -53,12 +53,16 @@ class FieldTables:
 
     def fields(self, record_id):
         """Read the fields from cached evidence, or return an empty tuple before loading."""
-        path = self._path(self._record(record_id))
-        if not path.is_file():
+        fields = self.source_columns(record_id)
+        if not fields:
             return ()
-        fields = read_columns(path)
         key = identifier_column(fields)
         return tuple("participant_id" if field == key else field for field in fields)
+
+    def source_columns(self, record_id):
+        """Return the original public header, before normalizing the participant key."""
+        path = self._path(self._record(record_id))
+        return tuple(read_columns(path)) if path.is_file() else ()
 
     def read(self, record_id):
         """Read the source with the same HBN identifier and missing-value checks as study inputs."""

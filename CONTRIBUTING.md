@@ -52,6 +52,10 @@ Some sources provide only an archive listing, report completion without file pat
 
 ### Ship a new archive release
 
+Refresh the public field lists with `python -m pip install 'openpyxl>=3.1,<4'` and `python -m scripts.build_catalog_fields`. The script reads public CSV and TSV headers and extracts variable names and declared types from the official Release 11 dictionary. Review reported provider errors and instrument names before committing `hbn_dataassistant/resources/catalog_fields.json`.
+
+To refresh the FreeSurfer reference, download a small, pinned public FreeSurfer sample and load its tables in Dataset builder. Pass the resulting `catalog-fields/rbc_freesurfer.json` from the workspace settings directory with `--freesurfer-observations`. Keep the evidence labeled as a sample because available regional measures can vary by output.
+
 After collecting the selected sources, run `hbn archive stage-release CANDIDATE_DIR`. Review the generated source list and make a separate approvals file for the exact observations you can redistribute. Then run `hbn archive bundle CANDIDATE_DIR RELEASE_DIR --approvals APPROVALS.json` and place the checked release files under [the bundled archive](hbn_dataassistant/resources/participant_archive/). Keep the source notices and manifest with the SQLite archive.
 
 Increase `knowledge_generation` in [archive_release.json](hbn_dataassistant/resources/archive_release.json) when a release requires installations to rebuild their archive. On the next start the app verifies the packaged SQLite snapshot and rebuilds cached local evidence before switching to the new generation. A version bump alone leaves the active archive in place. The archive retains immutable snapshots so saved cohorts still have their original file evidence.
