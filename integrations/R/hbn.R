@@ -41,9 +41,9 @@ hbn_download <- function(app, record_id, destination = NULL, cohort = NULL,
                          table_only = FALSE, features_only = FALSE,
                          authorized = FALSE, participant_ids = NULL, progress = NULL) {
   .hbn_sync_nitrc_environment()
-  # Reticulate converts a single R string to a Python string. Pass IDs as a list.
+  # Pass an unnamed list so both single IDs and named vectors reach Python as sequences.
   if (!is.null(participant_ids)) {
-    participant_ids <- as.list(participant_ids)
+    participant_ids <- unname(as.list(participant_ids))
   }
   plan <- app$study$plan_download(record_id, cohort_path = cohort,
                                   table_only = table_only,
