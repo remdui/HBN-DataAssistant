@@ -256,7 +256,10 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(row["observed_cohort_participants"], 1)
             self.assertEqual(row["observed_count_source"], "loaded_local_table")
             output = app.study.save(app.study.select(local), root / "study")
-            self.assertIn('"access_coverage"', (output / "provenance.json").read_text())
+            provenance = json.loads((output / "provenance.json").read_text())
+            self.assertEqual(provenance["access_coverage"], [])
+            partial = access_gaps(app, participants=(A, B), prepared=local, record_ids=(instrument,))
+            self.assertEqual([gap["record_id"] for gap in partial], [instrument])
             record = app.catalog.get("nitrc_mri_r11")
             self.assertTrue(app.nitrc.supports_release(record))
             self.assertFalse(

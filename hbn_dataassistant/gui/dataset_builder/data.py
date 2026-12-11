@@ -325,8 +325,6 @@ class DownloadDialog(QDialog):
         rows = access_gaps(
             self.application, record_ids=(record_id,), cohort=cohort, participants=participants
         )
-        if self.application.catalog.get(record_id)["access"] == NITRC:
-            rows = [row for row in rows if row["record_id"] == record_id]
         return request, rows, participants
 
     def _plan_completed(self, review):
@@ -352,6 +350,7 @@ class DownloadDialog(QDialog):
             title="Confirm download",
             summary=self._transfer_summary(),
             participants=participants,
+            confirm_label="Download",
         ):
             super().accept()
 
@@ -362,18 +361,28 @@ class DownloadDialog(QDialog):
         lines = [f"{count:,} {'file' if count == 1 else 'files'}"]
         size = summary["known_bytes"]
         if size:
-            unit, divisor = ("GiB", 1024**3) if size >= 1024**3 else ("MiB", 1024**2)
             qualifier = " (known sizes only)" if summary["unknown_sizes"] else ""
-            lines.append(f"Download size: {size / divisor:,.2f} {unit}{qualifier}")
-        if summary["unknown_sizes"]:
-            lines.append(f"Size unavailable for {summary['unknown_sizes']} files")
+            lines.append(f"Download size: {self._format_size(size)}{qualifier}")
+        unknown = summary["unknown_sizes"]
+        if unknown:
+            noun = "file" if unknown == 1 else "files"
+            lines.append(f"Size unavailable for {unknown:,} {noun}")
         if summary["requested_participants"]:
             lines.append(
                 f"Participants with files: {summary['participants']} of {summary['requested_participants']}"
             )
-        lines.append("Sources: " + ", ".join(summary["sources"]))
+        sources = [self.application.catalog.get(rid)["name"] for rid in summary["sources"]]
+        lines.append(" · ".join(sources))
         lines.extend(("", f"Download to {self.destination.text()}?"))
         return "\n".join(lines)
+
+    @staticmethod
+    def _format_size(size):
+        """Use a unit that keeps small files visible as nonzero transfers."""
+        for unit, divisor in (("GiB", 1024**3), ("MiB", 1024**2), ("KiB", 1024)):
+            if size >= divisor:
+                return f"{size / divisor:,.2f} {unit}"
+        return f"{size:,} bytes"
 
 
 class DataPage(QWidget):

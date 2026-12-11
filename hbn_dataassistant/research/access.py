@@ -21,18 +21,16 @@ def registered_loris_inputs(application):
 def access_gaps(
     application, *, participants=None, data_types=(), record_ids=(), cohort=None, prepared=None
 ):
-    """Report source-specific gaps with aggregate counts and their evidence."""
+    """Report gaps for the requested sources or measurements, or for the whole catalog."""
     ids = set(participants) if participants is not None else None
     catalog = application.catalog
     records = catalog.search()
     types = set(data_types)
-    selected = set(record_ids)
-    for rid in selected:
-        types.update(catalog.get(rid).get("data_type_ids", ()))
+    selected = {catalog.get(record_id)["id"] for record_id in record_ids}
     relevant = [
         row
         for row in records
-        if not types
+        if (not types and not selected)
         or row["id"] in selected
         or types.intersection(row.get("data_type_ids", ()))
         or row["access"] == LORIS

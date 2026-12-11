@@ -249,6 +249,16 @@ class StudyController:
             },
         )
 
+    def export_access_gaps(self, selection: StudySelection) -> list[dict]:
+        """Review the sources loaded into this dataset before exporting it."""
+        records = {item.record_id for item in selection.data.inputs}
+        return access_gaps(
+            self.application,
+            participants=selection.participant_ids,
+            record_ids=records,
+            prepared=selection.data,
+        )
+
     def save(
         self,
         selection: StudySelection,
@@ -263,9 +273,7 @@ class StudyController:
     ) -> Path:
         """Write a selected study to a new directory with shared export provenance."""
         if access_report is None:
-            access_report = access_gaps(
-                self.application, participants=selection.participant_ids, prepared=selection.data
-            )
+            access_report = self.export_access_gaps(selection)
         return export(
             selection.data,
             selection.participant_ids,

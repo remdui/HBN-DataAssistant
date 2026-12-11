@@ -173,6 +173,7 @@ def show_access_review(
     summary="",
     participants=None,
     import_resource=None,
+    confirm_label="Continue",
 ):
     """Show aggregate coverage and offer provider or local import actions."""
     rows = access_gaps(application) if rows is None else rows
@@ -184,15 +185,33 @@ def show_access_review(
 
     dialog = AccessDialog(parent)
     dialog.setWindowTitle(title)
-    dialog.resize(970, 500)
+    width, height = (1020, 500) if rows else (440, 150)
+    dialog.resize(width, height)
+    if not rows:
+        dialog.setMinimumWidth(width)
     layout = QVBoxLayout(dialog)
     if summary:
-        layout.addWidget(wrapped(summary))
+        description = wrapped(summary)
+        margins = layout.contentsMargins()
+        text_width = width - margins.left() - margins.right()
+        description.setMinimumHeight(description.heightForWidth(text_width))
+        layout.addWidget(description)
+    buttons = QDialogButtonBox(
+        QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        if summary
+        else QDialogButtonBox.StandardButton.Close
+    )
+    buttons.accepted.connect(dialog.accept)
+    buttons.rejected.connect(dialog.reject)
+    if summary:
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(confirm_label)
+    if not rows:
+        layout.addWidget(wrapped("No access gaps found for the selected data."))
+        layout.addWidget(buttons)
+        return dialog.exec() == QDialog.DialogCode.Accepted
     layout.addWidget(
         wrapped(
             "Counts apply to the listed source. Other distributions can contain overlapping data."
-            if rows
-            else "No additional access gaps were identified for this review."
         )
     )
     table = QTableWidget(len(rows), 4, dialog)
@@ -327,14 +346,5 @@ def show_access_review(
     actions.addWidget(provider)
     actions.addWidget(check)
     layout.addLayout(actions)
-    buttons = QDialogButtonBox(
-        QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        if summary
-        else QDialogButtonBox.StandardButton.Close
-    )
-    buttons.accepted.connect(dialog.accept)
-    buttons.rejected.connect(dialog.reject)
-    if summary:
-        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Continue")
     layout.addWidget(buttons)
     return dialog.exec() == QDialog.DialogCode.Accepted

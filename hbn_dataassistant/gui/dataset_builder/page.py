@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ...research.access import access_gaps, registered_loris_inputs
+from ...research.access import registered_loris_inputs
 from ..provider_access import STATUS, show_access_review
 from ..workers import OperationWorker
 from .data import DataPage
@@ -154,16 +154,17 @@ class ResearchPage(QWidget):
         selection = self.selected
         if selection is None:
             return
-        rows = access_gaps(
-            self.application, participants=selection.participant_ids, prepared=selection.data
-        )
+        rows = self.study.export_access_gaps(selection)
+        count = len(selection.participant_ids)
+        noun = "participant" if count == 1 else "participants"
         if not show_access_review(
             self,
             self.application,
             rows,
             title="Review export coverage",
-            summary=f"Export {len(selection.participant_ids):,} participants to {destination}?",
+            summary=f"Export {count:,} {noun} to {destination}?",
             participants=selection.participant_ids,
+            confirm_label="Export dataset",
         ):
             return
         self._start(
