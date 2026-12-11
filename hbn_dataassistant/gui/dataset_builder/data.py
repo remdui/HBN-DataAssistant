@@ -33,6 +33,7 @@ from ..models import RecordTableModel
 from .release_picker import ReleasePicker
 from .columns import ColumnField
 from ..widgets import label, wrapped
+from ..workers import OperationWorker
 
 
 def _choose_path(field, directory=False):
@@ -169,7 +170,7 @@ class InputDialog(QDialog):
 
 
 class DownloadDialog(QDialog):
-    """Choose an anonymous source or saved cohort and review the transfer size."""
+    """Choose data to download and review the transfer before it starts."""
 
     def __init__(self, application, parent=None, *, cohort=None):
         """Set up the source, cohort, and download destination controls."""
@@ -178,6 +179,9 @@ class DownloadDialog(QDialog):
         self.setWindowTitle("Download HBN data")
         self.resize(680, 330)
         self.request = None
+        self.plan_worker = None
+        self.plan_review = None
+        self.plan_error = ""
         self.release_ids = ()
         self.active_cohort = cohort
         layout = QVBoxLayout(self)
@@ -212,6 +216,9 @@ class DownloadDialog(QDialog):
         layout.addWidget(self.release_picker)
         layout.addWidget(self.source_note)
         layout.addWidget(self.terms)
+        self.plan_status = wrapped("Checking available files and download sizes…", "muted")
+        self.plan_status.hide()
+        layout.addWidget(self.plan_status)
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
@@ -236,18 +243,20 @@ class DownloadDialog(QDialog):
             self.source_note.hide()
             return
         record = self.application.catalog.get(rid)
-        self.release_picker.setVisible(record["access"] == NITRC)
+        native_release = record["access"] == NITRC
+        self.release_picker.setVisible(native_release)
         direct = is_public_file(record)
         self.cohort_picker.setEnabled(not direct)
         precomputed = not direct and offers_precomputed_tables(record)
         self.features_only.setVisible(precomputed)
         self.features_only.setChecked(precomputed)
         self.source_note.setVisible(not direct)
-        self.source_note.setText(
-            "Using the current cohort. Browse to use a different one."
-            if self.active_cohort
-            else "Choose a saved cohort from Participants."
-        )
+        note = "Choose a saved cohort from Participants."
+        if native_release:
+            note = "Choose participants from this release, or use a cohort."
+        elif self.active_cohort:
+            note = "Using the current cohort. Browse to use a different one."
+        self.source_note.setText(note)
         self.destination.setText(str(self.application.settings.data_dir / "downloads" / rid))
 
     def _choose_release_participants(self):
@@ -262,9 +271,13 @@ class DownloadDialog(QDialog):
             self.release_picker.setText(
                 f"Change selection · {len(self.release_ids):,} participants"
             )
+            self.cohort_picker.setEnabled(False)
+            self.source_note.setText("Using the participants selected from this release.")
 
     def accept(self):
-        """Prepare the requested plan and show its coverage before transfer."""
+        """Validate the form before checking the release and its sizes in the background."""
+        if self.plan_worker is not None:
+            return
         try:
             if not self.terms.isChecked():
                 raise ValueError("Confirm the source conditions before downloading")
@@ -281,39 +294,77 @@ class DownloadDialog(QDialog):
                     if cohort_path
                     else self.active_cohort
                 )
-            self.request = self.application.study.plan_download(
-                record_id,
-                cohort=cohort,
-                participant_ids=self.release_ids or None,
-                features_only=self.features_only.isChecked(),
-            )
-            participants = cohort.participant_ids if cohort else self.release_ids or None
-            rows = access_gaps(
-                self.application,
-                record_ids=(record_id,),
-                cohort=cohort,
-                participants=participants,
-            )
-            if self.application.catalog.get(record_id)["access"] == NITRC:
-                rows = [row for row in rows if row["record_id"] == record_id]
-            if show_access_review(
-                self,
-                self.application,
-                rows,
-                title="Confirm download",
-                summary=self._transfer_summary(),
-                participants=participants,
-            ):
-                super().accept()
         except (ValueError, KeyError, OSError) as exc:
             QMessageBox.warning(self, "Cannot plan download", str(exc))
+            return
+        ids = self.release_ids or None
+        features_only = self.features_only.isChecked()
+        self.plan_review = None
+        self.plan_error = ""
+        self.plan_worker = OperationWorker(
+            lambda _progress, _cancelled: self._plan(record_id, cohort, ids, features_only)
+        )
+        self.plan_worker.completed.connect(self._plan_completed)
+        self.plan_worker.failed.connect(self._plan_failed)
+        self.plan_worker.finished.connect(self._show_download_review)
+        self.setEnabled(False)
+        self.plan_status.show()
+        self.plan_worker.start()
+
+    def done(self, result):
+        """Keep the worker attached to the dialog until the check finishes."""
+        if self.plan_worker is None:
+            super().done(result)
+
+    def _plan(self, record_id, cohort, ids, features_only):
+        """Build the plan and coverage report without accessing UI controls."""
+        request = self.application.study.plan_download(
+            record_id, cohort=cohort, participant_ids=ids, features_only=features_only
+        )
+        participants = cohort.participant_ids if cohort else ids
+        rows = access_gaps(
+            self.application, record_ids=(record_id,), cohort=cohort, participants=participants
+        )
+        if self.application.catalog.get(record_id)["access"] == NITRC:
+            rows = [row for row in rows if row["record_id"] == record_id]
+        return request, rows, participants
+
+    def _plan_completed(self, review):
+        self.plan_review = review
+
+    def _plan_failed(self, message):
+        self.plan_error = message
+
+    def _show_download_review(self):
+        """Restore the form controls and ask for approval after planning completes."""
+        self.plan_worker.deleteLater()
+        self.plan_worker = None
+        self.setEnabled(True)
+        self.plan_status.hide()
+        if self.plan_review is None:
+            QMessageBox.warning(self, "Cannot plan download", self.plan_error)
+            return
+        self.request, rows, participants = self.plan_review
+        if show_access_review(
+            self,
+            self.application,
+            rows,
+            title="Confirm download",
+            summary=self._transfer_summary(),
+            participants=participants,
+        ):
+            super().accept()
 
     def _transfer_summary(self):
         """Show expected transfer size and how much of a selected cohort is covered."""
         summary = self.request.summary()
-        lines = [f"{summary['files']} files"]
-        if summary["known_bytes"]:
-            lines.append(f"{summary['known_bytes'] / 1024**3:.2f} GiB with known sizes")
+        count = summary["files"]
+        lines = [f"{count:,} {'file' if count == 1 else 'files'}"]
+        size = summary["known_bytes"]
+        if size:
+            unit, divisor = ("GiB", 1024**3) if size >= 1024**3 else ("MiB", 1024**2)
+            qualifier = " (known sizes only)" if summary["unknown_sizes"] else ""
+            lines.append(f"Download size: {size / divisor:,.2f} {unit}{qualifier}")
         if summary["unknown_sizes"]:
             lines.append(f"Size unavailable for {summary['unknown_sizes']} files")
         if summary["requested_participants"]:

@@ -183,14 +183,29 @@ class CoverageTests(unittest.TestCase):
             )
             with patch.object(app.nitrc, "restore"), self.assertRaisesRegex(ValueError, "Sign in"):
                 app.study.plan_download(record["id"], cohort=cohort)
+            payload = gzip.compress(b"example")
             with patch.object(app.nitrc, "discover_release", return_value=archives):
-                request = app.study.plan_download(record["id"], cohort=cohort)
-                self.assertEqual(
-                    app.study.plan_download(record["id"], participant_ids=[A]), request
-                )
+                with patch("hbn_dataassistant.providers.nitrc.open_public_https") as head:
+                    def metadata(*args, **kwargs):
+                        response = io.BytesIO()
+                        response.headers = {"Content-Length": str(len(payload))}
+                        return response, "standard"
+
+                    head.side_effect = metadata
+                    request = app.study.plan_download(record["id"], cohort=cohort)
+                    self.assertEqual(
+                        app.study.plan_download(record["id"], participant_ids=[A]), request
+                    )
+                    self.assertEqual(head.call_count, 2)
+                    for call in head.call_args_list:
+                        self.assertEqual(call.args[0].get_method(), "HEAD")
+                        self.assertIsNone(call.args[0].get_header("Cookie"))
                 self.assertEqual(request.participants, (A,))
                 self.assertEqual(len(request.files), 1)
-                payload = gzip.compress(b"example")
+                self.assertEqual(request.files[0].size, len(payload))
+                with patch("hbn_dataassistant.providers.nitrc.open_public_https", side_effect=URLError("offline")):
+                    unsized = app.study.plan_download(record["id"], cohort=cohort)
+                self.assertIsNone(unsized.files[0].size)
                 response = io.BytesIO(payload)
                 response.headers = {"Content-Type": "application/gzip"}
                 response.geturl = lambda: "https://fcp-indi.s3.amazonaws.com/example"
@@ -204,6 +219,9 @@ class CoverageTests(unittest.TestCase):
                 self.assertIsNone(urllib_request.get_header("Cookie"))
                 receipt = json.loads((destination / ".hbn-download.json").read_text())
                 self.assertEqual(receipt["participants"], [A])
+                opener.reset_mock()
+                app.study.transfer(unsized, destination, authorized=True, downloader=Downloader(opener=opener))
+                opener.open.assert_not_called()
             with patch.object(app.nitrc, "discover_release", return_value=archives[:1]):
                 with self.assertRaisesRegex(ValueError, "listing changed"):
                     app.study.transfer(request, root / "stale", authorized=True)

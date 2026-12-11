@@ -17,6 +17,7 @@ from ..research.download_plan import (
 )
 from ..core.identity import normalize
 from ..core.provenance import digest
+from ..providers.nitrc import ARCHIVE_BUCKET, archive_sizes
 from ..research.access import NITRC, access_gaps
 from ..research.downloads import Downloader
 from ..research.export import export
@@ -126,16 +127,17 @@ class StudyController:
             raise ValueError("No matching archives in the verified NITRC release.")
         rid = record["id"]
         version = _nitrc_revision(record, archives)
+        sizes = archive_sizes(selected)
         files = tuple(
             DownloadFile(
                 f"{item.participant}/{PurePosixPath(item.key).name}",
-                None,
+                sizes[item],
                 None,
                 (
                     Location(
                         rid,
                         version,
-                        {"kind": "s3", "bucket": "fcp-indi", "key": item.key},
+                        item.locator,
                         access=NITRC,
                     ),
                 ),
@@ -179,7 +181,7 @@ class StudyController:
                     if (
                         location.record_id != request.record_id
                         or locator.get("kind") != "s3"
-                        or locator.get("bucket") != "fcp-indi"
+                        or locator.get("bucket") != ARCHIVE_BUCKET
                         or locator.get("key") not in available
                         or locator.get("version_id") is not None
                     ):

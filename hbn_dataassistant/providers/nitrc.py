@@ -1,5 +1,6 @@
 """NITRC account sessions and explicitly reviewed HBN release inventories."""
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import cache
 from http.cookiejar import Cookie, CookieJar
@@ -20,7 +21,7 @@ from urllib.request import (
 
 from ..core.catalog.load import BUNDLED_CATALOG, load_catalog
 from ..core.identity import normalize
-from .http import PUBLIC_HEADERS, _NITRCConnection, _NoRedirects
+from .http import PUBLIC_HEADERS, _NITRCConnection, _NoRedirects, open_public_https, public_opener
 from .urls import NITRC_HOST, NITRC_RELEASE_HOST, public_locator_url
 
 ACCOUNT = f"https://{NITRC_RELEASE_HOST}"
@@ -30,6 +31,7 @@ PROJECT_ACCESS = f"https://{NITRC_HOST}/indi/req_access.html"
 DASHBOARD = ACCOUNT + "/my/"
 SERVICE = "HBN-DataAssistant"
 SESSION_KEY = "nitrc-session"
+ARCHIVE_BUCKET = "fcp-indi"
 
 
 @dataclass(frozen=True)
@@ -40,8 +42,34 @@ class SessionStatus:
 
 @dataclass(frozen=True)
 class Archive:
+    """One participant archive linked by a NITRC release."""
+
     participant: str
     key: str
+
+    @property
+    def locator(self):
+        """Use the same archive location for metadata and for the transfer."""
+        return {"kind": "s3", "bucket": ARCHIVE_BUCKET, "key": self.key}
+
+
+def archive_sizes(archives):
+    """Look up selected archive sizes with bounded, anonymous HEAD requests."""
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        return dict(zip(archives, pool.map(_archive_size, archives)))
+
+
+def _archive_size(archive):
+    """Return the provider's size, when available, without reading any file data."""
+    url = public_locator_url(archive.locator)
+    request = Request(url, headers=PUBLIC_HEADERS, method="HEAD")
+    try:
+        response, _ = open_public_https(request, opener=public_opener(), timeout=8)
+        with response:
+            length = int(response.headers.get("Content-Length", "0"))
+            return length if length > 0 else None
+    except (OSError, ValueError):
+        return None
 
 
 class _Page(HTMLParser):
@@ -167,7 +195,7 @@ def _archives(page, modality):
         parts = urlsplit(attrs.get("value") or "")
         if (
             parts.scheme != "https"
-            or parts.netloc != "fcp-indi.s3.amazonaws.com"
+            or parts.netloc != f"{ARCHIVE_BUCKET}.s3.amazonaws.com"
             or parts.query
             or parts.fragment
             or not parts.path.startswith(prefix)
@@ -179,7 +207,7 @@ def _archives(page, modality):
         )
         if match and (participant := normalize(match[1])):
             item = Archive(participant, parts.path.removeprefix("/"))
-            public_locator_url({"kind": "s3", "bucket": "fcp-indi", "key": item.key})
+            public_locator_url(item.locator)
             result.add(item)
     return tuple(sorted(result, key=lambda archive: archive.key))
 

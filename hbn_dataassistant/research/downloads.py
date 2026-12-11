@@ -145,6 +145,7 @@ class Downloader:
                 old
                 and target.is_file()
                 and not target.is_symlink()
+                and (file.size is None or target.stat().st_size == file.size)
                 and sha256(target) == old["sha256"]
             ):
                 continue
@@ -157,7 +158,12 @@ class Downloader:
     @staticmethod
     def _read_receipt(receipt, plan):
         """Identify a resumed plan using the same digest as earlier receipts."""
-        plan_id = digest(asdict(plan))
+        review = asdict(plan)
+        for file in review["files"]:
+            if file["locations"] and all(loc["access"] == NITRC for loc in file["locations"]):
+                # HEAD metadata may be unavailable on retry. It is still enforced on transfer.
+                file["size"] = None
+        plan_id = digest(review)
         if receipt.exists():
             saved = json.loads(receipt.read_text(encoding="utf-8"))
             if saved["plan"] != plan_id:
