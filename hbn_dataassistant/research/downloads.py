@@ -138,8 +138,6 @@ class Downloader:
             if cancelled():
                 raise InterruptedError("Download cancelled")
             target = self._target(destination, receipt, file.path)
-            if progress:
-                progress(f"{number}/{len(plan.files)} · {file.path}")
             old = state["files"].get(file.path)
             if (
                 old
@@ -148,9 +146,13 @@ class Downloader:
                 and (file.size is None or target.stat().st_size == file.size)
                 and sha256(target) == old["sha256"]
             ):
+                if progress:
+                    progress(f"Reused verified file {number} of {len(plan.files)} · {file.path}")
                 continue
             if target.exists():
                 raise ValueError(f"Unverified existing file: {target}. Move it before retrying.")
+            if progress:
+                progress(f"Downloading file {number} of {len(plan.files)} · {file.path}")
             state["files"][file.path] = self.fetch(file, target, cancelled)
             atomic_json(receipt, state)
         return destination

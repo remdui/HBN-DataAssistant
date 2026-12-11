@@ -217,11 +217,16 @@ class DownloadTests(unittest.TestCase):
             destination = Path(temp)
             opener = Opener()
             downloader = Downloader(opener)
-            downloader.execute(request,destination)
+            progress = []
+            downloader.execute(request, destination, progress=progress.append)
             self.assertEqual((destination/'file').read_bytes(),b'abc')
             self.assertEqual(len(opener.calls),2)
-            downloader.execute(request,destination)
+            downloader.execute(request, destination, progress=progress.append)
             self.assertEqual(len(opener.calls),2)
+            self.assertEqual(progress, [
+                "Downloading file 1 of 1 · file",
+                "Reused verified file 1 of 1 · file",
+            ])
             with self.assertRaises(ValueError):
                 downloader.fetch(DownloadFile('other',3,None,locations),destination/'other')
             bad = DownloadFile('other',3,'0'*64,locations)
