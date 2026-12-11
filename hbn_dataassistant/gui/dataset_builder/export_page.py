@@ -69,6 +69,7 @@ class ExportPage(QWidget):
             row.addWidget(action)
         table_layout.addLayout(row)
         self.columns = QListWidget()
+        self._column_layout = ()
         table_layout.addWidget(self.columns, 1)
         layout.addWidget(self.table_options, 1)
         self.file_space = QWidget()
@@ -89,7 +90,6 @@ class ExportPage(QWidget):
 
     def set_selection(self, data, ids, *, filtered_tables=False):
         """Refresh available columns and show how many participants will be exported."""
-        self.columns.clear()
         has_tables = bool(data and data.tables)
         self.table_options.setVisible(has_tables)
         self.matching_rows.setVisible(bool(filtered_tables))
@@ -98,16 +98,8 @@ class ExportPage(QWidget):
         self.copy.setVisible(has_files)
         self.preserve_paths.setVisible(has_files)
         self.file_note.setVisible(has_files)
-        if data:
-            for name, table in data.tables.items():
-                for column in table.columns:
-                    if column == "participant_id":
-                        continue
-                    item = QListWidgetItem(f"{name} · {column}")
-                    item.setData(Qt.ItemDataRole.UserRole, (name, column))
-                    item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                    item.setCheckState(Qt.CheckState.Checked)
-                    self.columns.addItem(item)
+        if has_tables:
+            self._set_columns(data.tables)
         count = len(ids)
         noun = "participant" if count == 1 else "participants"
         self.summary.setText(
@@ -117,6 +109,30 @@ class ExportPage(QWidget):
         )
         self.button.setEnabled(bool(ids))
         self.plan.setEnabled(bool(ids))
+
+    def _set_columns(self, tables):
+        """Retain chosen export fields when refining or reloading a cohort."""
+        layout = tuple((name, table.columns) for name, table in tables.items())
+        if layout == self._column_layout:
+            return
+        excluded = {
+            item.data(Qt.ItemDataRole.UserRole)
+            for index in range(self.columns.count())
+            if (item := self.columns.item(index)).checkState() != Qt.CheckState.Checked
+        }
+        self._column_layout = layout
+        self.columns.clear()
+        for name, columns in layout:
+            for column in columns:
+                if column == "participant_id":
+                    continue
+                item = QListWidgetItem(f"{name} · {column}")
+                item.setData(Qt.ItemDataRole.UserRole, (name, column))
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(
+                    Qt.CheckState.Unchecked if (name, column) in excluded else Qt.CheckState.Checked
+                )
+                self.columns.addItem(item)
         self.filter_columns()
 
     def filter_columns(self):
@@ -147,7 +163,8 @@ class ExportPage(QWidget):
     def options(self):
         """Return the export settings currently shown in the form."""
         columns = {}
-        for index in range(self.columns.count()):
+        count = self.columns.count() if not self.table_options.isHidden() else 0
+        for index in range(count):
             item = self.columns.item(index)
             source, field = item.data(Qt.ItemDataRole.UserRole)
             columns.setdefault(source, [])

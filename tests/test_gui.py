@@ -94,6 +94,8 @@ class GuiSmokeTest(unittest.TestCase):
             window.research_page.prepared(data)
             self.assertEqual(window.research_page.selected.participant_ids, ("NDARAA123ABC", "NDARBB456DEF"))
             self.assertTrue(window.research_page.exports.button.isEnabled())
+            export_field = window.research_page.exports.columns.item(0)
+            export_field.setCheckState(Qt.CheckState.Unchecked)
             filters = window.research_page.filters
             filters.column.select("Age")
             filters.value.setText("8")
@@ -103,6 +105,8 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertEqual(filters.rules[0].value, "")
             window.research_page.filters.mark_dirty()
             self.assertFalse(window.research_page.exports.button.isEnabled())
+            filters.apply()
+            self.assertEqual(export_field.checkState(), Qt.CheckState.Unchecked)
             from hbn_dataassistant.api import Cohort
             cohort = Cohort(application.participants, ("NDARAA123ABC",), {}, {})
             window.participants_page.show_cohort((cohort, {"NDARAA123ABC": {"bids_eeg": ["file_observed"]}}))
