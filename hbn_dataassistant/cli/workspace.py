@@ -65,6 +65,15 @@ def add_parser(commands):
     study.add_argument(
         "--authorized", action="store_true", help="Confirm use of data in the study plan"
     )
+    estimate = sub.add_parser(
+        "estimate", help="Estimate download and dataset disk space from a JSON plan"
+    )
+    estimate.add_argument("config", type=Path)
+    estimate.add_argument(
+        "--probe-sizes",
+        action="store_true",
+        help="Check a bounded number of missing sizes with provider headers",
+    )
     download = sub.add_parser("download", help="Download a file or selected participants’ archives")
     download.add_argument("record_id")
     download.add_argument("destination", type=Path)
@@ -92,6 +101,9 @@ def add_parser(commands):
     )
     download.add_argument(
         "--dry-run", action="store_true", help="Report file count and known transfer size"
+    )
+    download.add_argument(
+        "--probe-sizes", action="store_true", help="Look up sizes without downloading file contents"
     )
     download.add_argument(
         "--authorized",
@@ -142,6 +154,10 @@ def run(app, args):
     elif command == "run":
         result = app.study.run_file(args.config, authorized=args.authorized, progress=_progress)
         print(json.dumps(result, indent=2))
+    elif command == "estimate":
+        print(
+            json.dumps(app.study.estimate_file(args.config, probe_sizes=args.probe_sizes), indent=2)
+        )
     else:
         _select_or_export(app, args)
 
@@ -196,7 +212,12 @@ def download(app, args):
         suffixes=args.suffix,
         participant_ids=args.participant,
     )
-    print(json.dumps(request.summary(), indent=2))
+    summary = request.summary()
+    if args.dry_run or args.probe_sizes:
+        summary["space"] = study.estimate_download(
+            request, args.destination, probe_sizes=args.probe_sizes
+        )
+    print(json.dumps(summary, indent=2))
     if not args.dry_run:
         study.transfer(request, args.destination, authorized=args.authorized, progress=_progress)
     return 0

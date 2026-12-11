@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from ...research.access import registered_loris_inputs
+from ...research.storage import format_bytes
 from ..provider_access import nitrc_status_message, show_access_review
 from ..workers import OperationWorker
 from .data import DataPage
@@ -161,15 +162,34 @@ class ResearchPage(QWidget):
         selection = self.selected
         if selection is None:
             return
-        rows = self.study.export_access_gaps(selection)
+        options = dict(merge=merge, copy_files=copy, columns=columns)
+        self._start(
+            lambda _progress, _cancelled: (
+                self.study.export_access_gaps(selection),
+                self.study.estimate_export(selection, destination, **options),
+            ),
+            lambda result: self._review_export(selection, destination, options, *result),
+        )
+
+    def _review_export(self, selection, destination, options, rows, space):
+        """Show expected output size and destination capacity before creating a dataset."""
         count = len(selection.participant_ids)
         noun = "participant" if count == 1 else "participants"
+        needed = space["output_bytes"] + space["estimated_overhead_bytes"]
+        summary = (
+            f"Export {count:,} {noun} to {destination}?\n\n"
+            f"Estimated output: {format_bytes(needed)}\n"
+            f"Free space at destination: {format_bytes(space['available_bytes'])}"
+        )
+        if needed > space["available_bytes"]:
+            QMessageBox.warning(self, "Insufficient disk space", summary)
+            return
         if not show_access_review(
             self,
             self.application,
             rows,
             title="Review export coverage",
-            summary=f"Export {count:,} {noun} to {destination}?",
+            summary=summary,
             participants=selection.participant_ids,
             confirm_label="Export dataset",
         ):
@@ -178,9 +198,7 @@ class ResearchPage(QWidget):
             lambda progress, cancelled: self.study.save(
                 selection,
                 destination,
-                merge=merge,
-                copy_files=copy,
-                columns=columns,
+                **options,
                 access_report=rows,
                 progress=progress,
                 cancelled=cancelled,
@@ -194,6 +212,7 @@ class ResearchPage(QWidget):
             return
         self.worker = OperationWorker(operation)
         self._callback = callback
+        self._completed = ()
         self.worker.completed.connect(self.completed)
         self.worker.failed.connect(self.failed)
         self.worker.progress.connect(self.status.setText)
@@ -205,11 +224,8 @@ class ResearchPage(QWidget):
         self.worker.start()
 
     def completed(self, result):
-        """Send a completed operation's result to its handler."""
-        try:
-            self._callback(result)
-        except (ValueError, KeyError, OSError) as exc:
-            self.failed(str(exc))
+        """Hold the result until the worker has released its controls."""
+        self._completed = (result,)
 
     def failed(self, message):
         """Show a research operation's error in the status area."""
@@ -229,3 +245,9 @@ class ResearchPage(QWidget):
         self.tabs.setEnabled(True)
         self.cancel_button.setEnabled(False)
         self.busy_changed.emit(False)
+        callback, completed = self._callback, self._completed
+        if completed:
+            try:
+                callback(*completed)
+            except (ValueError, KeyError, OSError) as exc:
+                self.failed(str(exc))

@@ -147,3 +147,72 @@ class StudyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"bad.json: export.merge:"):
             self.app.study.run_file(plan)
         self.assertFalse((self.root / "output").exists())
+
+    def test_preflight_and_discard_temporary_table_after_use(self):
+        body = f"ID,Age\n{A},8\n{B},10\n".encode()
+        config = self.root / "study.json"
+        config.write_text(
+            json.dumps(
+                {
+                    "downloads": [
+                        {"record_id": "metadata_r11_1", "destination": "scratch", "temporary": True}
+                    ],
+                    "inputs": [
+                        {
+                            "name": "demo",
+                            "kind": "table",
+                            "record_id": "metadata_r11_1",
+                            "path": "scratch/Metadata_R11.1.csv",
+                            "version": "test",
+                            "id_column": "ID",
+                        }
+                    ],
+                    "selection": {
+                        "filters": [
+                            {"source": "demo", "column": "Age", "operator": ">=", "value": 9}
+                        ]
+                    },
+                    "export": {"destination": "output", "copy_files": False},
+                }
+            ),
+            encoding="utf-8",
+        )
+        study = self.app.study
+        preview = study.estimate_file(config)
+        self.assertTrue(preview["output_estimate_pending"])
+        self.assertEqual(preview["downloads"][0]["unknown_download_files"], 1)
+        self.assertFalse((self.root / "output").exists())
+        self.assertFalse((self.root / "scratch").exists())
+
+        def fake_transfer(request, destination, **_):
+            destination.mkdir()
+            (destination / request.files[0].path).write_bytes(body)
+
+        with patch.object(study, "transfer", side_effect=fake_transfer):
+            result = study.run_file(config, authorized=True)
+        self.assertEqual(result["participants"], 1)
+        self.assertEqual(result["downloads"], [])
+        self.assertEqual(list(self.root.glob(".hbn-input-*")), [])
+        self.assertFalse((self.root / "scratch").exists())
+        with (self.root / "output" / "demo.csv").open(newline="") as stream:
+            self.assertEqual(list(csv.DictReader(stream)), [{"participant_id": B, "Age": "10"}])
+
+    def test_insufficient_preflight_space_stops_before_transfer(self):
+        config = self.root / "study.json"
+        config.write_text(
+            '{"downloads":[{"record_id":"metadata_r11_1","destination":"downloads"}],"export":{"destination":"result"}}',
+            encoding="utf-8",
+        )
+        study = self.app.study
+        with (
+            patch.object(
+                study,
+                "estimate_download",
+                return_value={"known_download_bytes": 100, "unknown_download_files": 0},
+            ),
+            patch("hbn_dataassistant.research.storage.available_bytes", return_value=0),
+            patch.object(study, "transfer") as transfer,
+        ):
+            with self.assertRaisesRegex(OSError, "Disk space needed"):
+                study.run_file(config, authorized=True)
+            transfer.assert_not_called()

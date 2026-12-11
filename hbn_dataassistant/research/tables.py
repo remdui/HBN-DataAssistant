@@ -75,6 +75,11 @@ def read_table(path, id_column, missing_codes=(), cancelled=lambda: False):
 def write_table(path, columns, rows):
     """Write the requested fields as UTF-8 CSV in the supplied column order."""
     with Path(path).open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=columns)
-        writer.writeheader()
-        writer.writerows({column: row.get(column) for column in columns} for row in rows)
+        write_csv(stream, columns, rows)
+
+
+def write_csv(stream, columns, rows):
+    """Use the same CSV representation for estimates and on-disk exports."""
+    writer = csv.DictWriter(stream, fieldnames=columns)
+    writer.writeheader()
+    writer.writerows({column: row.get(column) for column in columns} for row in rows)

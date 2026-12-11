@@ -8,7 +8,8 @@ import tempfile
 
 from ..core.files import sha256
 from ..core.provenance import now
-from .tables import write_table
+from .storage import available_bytes, require_space
+from .tables import write_csv, write_table
 
 
 def _table_rows(table, ids, columns):
@@ -69,6 +70,54 @@ def _copy_selected_files(inputs, ids, stage, progress, cancelled):
     return manifest
 
 
+def _selected_tables(data, ids, columns):
+    columns = columns or {}
+    if set(columns) - set(data.tables):
+        raise ValueError("Unknown table in column selection")
+    return {
+        name: _table_rows(table, ids, tuple(columns.get(name, table.columns)))
+        for name, table in data.tables.items()
+    }
+
+
+class _ByteCounter:
+    """Count serialized UTF-8 bytes without writing or retaining a CSV."""
+
+    def __init__(self):
+        self.size = 0
+
+    def write(self, text):
+        self.size += len(text.encode("utf-8"))
+
+
+def _output_size(data, ids, tables, merged, copy_files):
+    counter = _ByteCounter()
+    write_csv(counter, ("participant_id",), ({"participant_id": pid} for pid in ids))
+    for fields, rows in (merged,) if merged else tables.values():
+        write_csv(counter, fields, rows)
+    file_bytes = count = 0
+    if copy_files:
+        for files in data.files.values():
+            for participant, _, source in files:
+                if participant in ids:
+                    file_bytes += source.stat().st_size
+                    count += 1
+    return counter.size + file_bytes, 8192 + 4096 * (count + len(tables))
+
+
+def estimate_export(data, participants, destination, *, merge=False, copy_files=True, columns=None):
+    """Estimate the selected CSVs, copied files, and output overhead before exporting."""
+    ids = set(participants)
+    tables = _selected_tables(data, ids, columns)
+    merged = _merge(tables, ids) if merge and tables else None
+    size, overhead = _output_size(data, ids, tables, merged, copy_files)
+    return {
+        "output_bytes": size,
+        "estimated_overhead_bytes": overhead,
+        "available_bytes": available_bytes(destination),
+    }
+
+
 def export(
     data,
     participants,
@@ -91,14 +140,10 @@ def export(
         raise ValueError("No participants selected")
     if ids - set(data.select()):
         raise ValueError("Selection includes participants outside these local inputs")
-    columns = columns or {}
-    if set(columns) - set(data.tables):
-        raise ValueError("Unknown table in column selection")
-    tables = {
-        name: _table_rows(table, ids, tuple(columns.get(name, table.columns)))
-        for name, table in data.tables.items()
-    }
+    tables = _selected_tables(data, ids, columns)
     merged = _merge(tables, ids) if merge and tables else None
+    size, overhead = _output_size(data, ids, tables, merged, copy_files)
+    require_space(destination, size + overhead)
     destination.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".hbn-export-", dir=destination.parent))
     try:

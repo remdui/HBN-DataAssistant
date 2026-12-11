@@ -57,6 +57,14 @@ def add_parser(commands):
     plan.add_argument("cohort", type=Path)
     plan.add_argument("resources", nargs="+", help="One or more catalog resource IDs")
     plan.add_argument(
+        "--destination", type=Path, help="Show new bytes and free space at this folder"
+    )
+    plan.add_argument(
+        "--probe-sizes",
+        action="store_true",
+        help="Check missing HTTP sizes without downloading data",
+    )
+    plan.add_argument(
         "--include-files", action="store_true", help="Include filenames in the output"
     )
     download = actions.add_parser(
@@ -146,6 +154,11 @@ def run(app, args):
             entry = request.summary()
             if command == "plan" and args.include_files:
                 entry["paths"] = [file.path for file in request.files]
+            if command == "plan" and (args.destination or args.probe_sizes):
+                root = args.destination or app.settings.data_dir / "downloads"
+                entry["space"] = app.study.estimate_download(
+                    request, root / request.record_id, probe_sizes=args.probe_sizes
+                )
             if command == "download":
                 path = app.study.transfer(
                     request,

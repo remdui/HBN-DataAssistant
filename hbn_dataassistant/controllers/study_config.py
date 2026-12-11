@@ -1,7 +1,9 @@
-"""Read and execute the shared JSON format for repeatable studies."""
+"""Plan and execute repeatable studies without keeping temporary inputs."""
 
-from dataclasses import replace
+from contextlib import ExitStack
+from dataclasses import dataclass, replace
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from jsonschema import ValidationError
 
@@ -9,11 +11,39 @@ from ..core.catalog.load import read_json
 from ..core.provenance import digest
 from ..core.validation import validator
 from ..research import Filter, Input
+from ..research.download_plan import DownloadPlan
 from ..research.preprocessing import numeric_columns
+from ..research.storage import available_bytes, require_space, volume_directory
 
 
-def run_study_file(study, path: Path, *, authorized, progress, cancelled) -> dict:
-    """Validate a study plan before preparing inputs or performing any transfers."""
+@dataclass(frozen=True)
+class Transfer:
+    """One planned acquisition and the inputs that will consume it."""
+
+    request: DownloadPlan
+    destination: Path
+    temporary: bool
+    inputs: tuple
+
+    def keep_until_export(self, copy_files):
+        """Raw files selected for output need their source until export finishes."""
+        return self.temporary and copy_files and any(item.kind == "files" for item in self.inputs)
+
+
+@dataclass(frozen=True)
+class StudyPlan:
+    """A validated workflow with exact source files and a separate output location."""
+
+    specification: dict
+    destination: Path
+    transfers: tuple
+    local: tuple | None
+    criteria: dict
+    output: dict
+
+
+def _read_plan(study, path, *, authorized=None):
+    """Resolve the plan's destinations, inputs and criteria before any data is fetched."""
     path = path.expanduser().resolve()
     spec = read_json(path)
     try:
@@ -21,72 +51,240 @@ def run_study_file(study, path: Path, *, authorized, progress, cancelled) -> dic
     except ValidationError as exc:
         location = ".".join(str(crumb) for crumb in exc.absolute_path) or "plan"
         raise ValueError(f"{path.name}: {location}: {exc.message}") from exc
-    plan_digest = digest(spec)
-
-    if (spec.get("downloads") or "inputs" in spec) and authorized is not True:
+    if authorized is False and (spec.get("downloads") or "inputs" in spec):
         raise ValueError(
             "Confirm authorization for the downloads and local data in this study plan"
         )
 
-    def relative_to_plan(value):
-        """Resolve relative paths next to the study plan, independent of the working directory."""
+    def absolute(value):
         return (path.parent / Path(value).expanduser()).resolve()
 
     output = dict(spec["export"])
-    destination = relative_to_plan(output.pop("destination"))
+    destination = absolute(output.pop("destination"))
     if destination.exists():
         raise FileExistsError(destination)
-
-    local = [
-        Input(**{**item, "path": str(relative_to_plan(item["path"]))})
-        for item in spec.get("inputs", ())
-    ]
+    local = (
+        tuple(Input(**{**item, "path": str(absolute(item["path"]))}) for item in spec["inputs"])
+        if "inputs" in spec
+        else None
+    )
+    if local and len({item.name.casefold() for item in local}) != len(local):
+        raise ValueError("Study input names must be unique.")
     criteria = dict(spec.get("selection", {}))
     if "cohort" in criteria:
-        criteria["cohort"] = study.application.load_cohort(
-            relative_to_plan(criteria["cohort"])
-        )
+        criteria["cohort"] = study.application.load_cohort(absolute(criteria["cohort"]))
     criteria["filters"] = [Filter(**fields) for fields in criteria.get("filters", ())]
 
     transfers = []
     destinations = {destination}
     for item in spec.get("downloads", ()):
-        folder = relative_to_plan(item["destination"])
-        if folder in destinations or destination in folder.parents:
+        folder = absolute(item["destination"])
+        if any(
+            folder == other or folder in other.parents or other in folder.parents
+            for other in destinations
+        ):
             raise ValueError(f"Each download and export needs its own destination: {folder}")
         destinations.add(folder)
-        cohort_path = relative_to_plan(item["cohort"]) if "cohort" in item else None
+        cohort_path = absolute(item["cohort"]) if "cohort" in item else None
+        temporary = item.get("temporary", False)
+        inputs = tuple(
+            source
+            for source in local or ()
+            if Path(source.path) == folder or folder in Path(source.path).parents
+        )
+        if temporary and (not inputs or folder.exists()):
+            raise ValueError(
+                "A temporary download needs an explicit study input and a new destination path."
+            )
+        selection = item.get("participant_ids")
         request = study.plan_download(
             item["record_id"],
             cohort_path=cohort_path,
-            participant_ids=item.get("participant_ids"),
+            participant_ids=selection,
+            cohort=criteria.get("cohort") if cohort_path is None and selection is None else None,
             table_only=item.get("table_only", False),
             features_only=item.get("features_only", False),
             suffixes=item.get("suffixes", ()),
         )
-        transfers.append((request, folder))
+        transfers.append(Transfer(request, folder, temporary, inputs))
+    return StudyPlan(spec, destination, tuple(transfers), local, criteria, output)
 
-    downloaded = [
-        str(
-            study.transfer(
-                request, folder, authorized=authorized, progress=progress, cancelled=cancelled
-            )
+
+def estimate_study(study, path, *, probe_sizes=False):
+    """Make an offline-first preflight report, with optional provider HEAD requests."""
+    return _space(study, _read_plan(study, path), probe_sizes=probe_sizes)
+
+
+def _space(study, plan, *, probe_sizes=False, read_local=True):
+    """Account for persistent downloads, scratch inputs and output on each volume."""
+    volumes = {}
+
+    def volume(path):
+        parent = volume_directory(path)
+        key = parent.stat().st_dev
+        return volumes.setdefault(
+            key,
+            {
+                "near": str(parent),
+                "available_bytes": available_bytes(parent),
+                "retained_download_bytes": 0,
+                "held_temporary_bytes": 0,
+                "reusable_scratch_bytes": 0,
+                "unknown_download_files": 0,
+                "estimated_output_bytes": 0,
+            },
         )
-        for request, folder in transfers
-    ]
-    data = study.prepare(
-        names=spec.get("registered_inputs"),
-        inputs=local if "inputs" in spec else None,
-        progress=progress,
-        cancelled=cancelled,
-    )
-    for step in spec.get("preprocessing", ()):
+
+    copy_files = plan.output.get("copy_files", True)
+    transfers = []
+    for transfer in plan.transfers:
+        size = study.estimate_download(
+            transfer.request, transfer.destination, probe_sizes=probe_sizes
+        )
+        disk = volume(transfer.destination)
+        known = size["known_download_bytes"]
+        disk["unknown_download_files"] += size["unknown_download_files"]
+        if not transfer.temporary:
+            disk["retained_download_bytes"] += known
+        elif transfer.keep_until_export(copy_files):
+            disk["held_temporary_bytes"] += known
+        else:
+            disk["reusable_scratch_bytes"] = max(disk["reusable_scratch_bytes"], known)
+        transfers.append(
+            {"resource": transfer.request.record_id, "temporary": transfer.temporary, **size}
+        )
+
+    output = volume(plan.destination)
+    deferred = bool(plan.transfers) or not read_local
+    if not deferred:
+        data = _prepare(study, plan, plan.local, None, lambda: False)
+        data = _preprocess(plan, data, lambda: False)
+        selected = study.select(data, **plan.criteria)
+        estimate = study.estimate_export(selected, plan.destination, **plan.output)
+        output["estimated_output_bytes"] = (
+            estimate["output_bytes"] + estimate["estimated_overhead_bytes"]
+        )
+    elif copy_files:
+        output["estimated_output_bytes"] = sum(
+            probe["known_source_bytes"]
+            for transfer, probe in zip(plan.transfers, transfers)
+            if any(item.kind == "files" for item in transfer.inputs)
+        )
+
+    for disk in volumes.values():
+        disk["estimated_peak_bytes"] = (
+            disk["retained_download_bytes"]
+            + disk["held_temporary_bytes"]
+            + max(disk["reusable_scratch_bytes"], disk["estimated_output_bytes"])
+        )
+    return {
+        "downloads": transfers,
+        "volumes": list(volumes.values()),
+        "output_destination": str(plan.destination),
+        "output_estimate_pending": deferred,
+    }
+
+
+def _prepare(study, plan, inputs, progress, cancelled):
+    """Load registered or explicitly listed inputs for this study."""
+    if inputs is None:
+        return study.prepare(
+            names=plan.specification.get("registered_inputs"),
+            progress=progress,
+            cancelled=cancelled,
+        )
+    return study.prepare(inputs=inputs, progress=progress, cancelled=cancelled)
+
+
+def _preprocess(plan, data, cancelled):
+    """Apply the same transformations in the study preview and the export."""
+    for step in plan.specification.get("preprocessing", ()):
         data = numeric_columns(data, step["input"], step["columns"], cancelled=cancelled)
-    selection = study.select(data, **criteria)
-    selection = replace(
-        selection, criteria={**selection.criteria, "study_plan_digest": plan_digest}
+    return data
+
+
+def _temporary_inputs(study, transfer, staging, progress, cancelled):
+    """Consume one acquisition before the next, reusing scratch space when possible."""
+    transfer.destination.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(
+        staging.enter_context(
+            TemporaryDirectory(prefix=".hbn-input-", dir=transfer.destination.parent)
+        )
     )
-    export_path = study.save(
-        selection, destination, **output, progress=progress, cancelled=cancelled
+    folder = stage / "data"
+    study.transfer(
+        transfer.request, folder, authorized=True, progress=progress, cancelled=cancelled
     )
-    return {**selection.summary(), "downloads": downloaded, "export": str(export_path)}
+    inputs = [
+        replace(item, path=str(folder / Path(item.path).relative_to(transfer.destination)))
+        for item in transfer.inputs
+    ]
+    return study.prepare(inputs=inputs, progress=progress, cancelled=cancelled)
+
+
+def run_study_file(study, path, *, authorized, progress, cancelled):
+    """Preflight, consume the chosen inputs, and publish the resulting dataset."""
+    plan = _read_plan(study, path, authorized=authorized is True)
+    estimate = _space(study, plan, read_local=False)
+    for disk in estimate["volumes"]:
+        require_space(disk["near"], disk["estimated_peak_bytes"])
+
+    downloads, staged = [], []
+    original = plan.local
+    with ExitStack() as retained:
+        for transfer in plan.transfers:
+            if transfer.temporary:
+                with ExitStack() as scratch:
+                    lifetime = (
+                        retained
+                        if transfer.keep_until_export(plan.output.get("copy_files", True))
+                        else scratch
+                    )
+                    staged.append(_temporary_inputs(study, transfer, lifetime, progress, cancelled))
+            else:
+                downloads.append(
+                    str(
+                        study.transfer(
+                            transfer.request,
+                            transfer.destination,
+                            authorized=authorized,
+                            progress=progress,
+                            cancelled=cancelled,
+                        )
+                    )
+                )
+        consumed = {item.name for batch in staged for item in batch.inputs}
+        remaining = (
+            tuple(item for item in original if item.name not in consumed)
+            if original is not None
+            else None
+        )
+        data = _prepare(study, plan, remaining, progress, cancelled)
+        for batch in staged:
+            data.tables.update(batch.tables)
+            data.files.update(batch.files)
+            for measurement, ids in batch.types.items():
+                data.types.setdefault(measurement, set()).update(ids)
+        if original is not None:
+            data.inputs = original
+
+        data = _preprocess(plan, data, cancelled)
+        selection = study.select(data, **plan.criteria)
+        selection = replace(
+            selection,
+            criteria={
+                **selection.criteria,
+                "study_plan_digest": digest(plan.specification),
+                "temporary_sources": [
+                    item.request.summary() for item in plan.transfers if item.temporary
+                ],
+            },
+        )
+        result = study.save(
+            selection,
+            plan.destination,
+            **plan.output,
+            progress=progress,
+            cancelled=cancelled,
+        )
+        return {**selection.summary(), "downloads": downloads, "export": str(result)}

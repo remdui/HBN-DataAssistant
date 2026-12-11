@@ -44,9 +44,15 @@ See [Contributing](CONTRIBUTING.md) to report a moved file, add a release, or ch
 
 ## The offline participant archive
 
-Use **Participants → Update archive** to collect file listings and small participant tables. Once collected, you can search them offline. The archive lives under the data folder in **Settings**. It keeps participant IDs, source versions, file locations, observed availability, and age from HBN’s public demographics table. **Source coverage** shows collections the app could check and collections still awaiting evidence.
+The software includes a reviewed public SQLite archive with participant IDs, file locations, and known file sizes. The desktop app prepares it on first launch, so you can browse it offline. **More filters → Observed in participant archive** narrows the Catalog to resources with participant evidence. The archive lives under the data folder in **Settings**. **Participants → Update archive** adds current source listings and public age information. **Source coverage** shows the collections still awaiting evidence. [Archive attribution and source terms](hbn_dataassistant/resources/participant_archive/NOTICES.md)
 
 - **Find participants first.** For example, choose an age range and require MRI and EEG, then choose the public demographics table or FreeSurfer derivatives. An archive listing confirms a participant bundle. A specific scan filter needs evidence of the scan itself.
 - **Start from data you have.** Add approved tables or files and load them in **Filters**. Use their actual columns or measurements to select participants. **Find more data** carries the selection into a download review. A shared table downloads as one file and can be filtered to your cohort locally.
 
 See [archive maintenance](CONTRIBUTING.md#maintain-the-participant-archive) for commands to rebuild the archive, preview exact filenames, and inspect an authorized archive without keeping the downloaded copy.
+
+## Review space before downloading
+
+Download and export reviews show the estimated bytes and free space at the chosen destination. Sizes the provider cannot establish are shown as unknown. Use `hbn workspace estimate study.json` for a study-wide estimate. Add `--probe-sizes` to check a bounded number of missing sizes from provider headers.
+
+For JSON study plans, set `"temporary": true` on a download consumed by an explicit study input. The app removes those bytes after reading the source, or after export if the dataset includes file copies. Ordinary downloads keep their receipts and remain reusable. [Temporary study inputs](examples/README.md#temporary-study-downloads)

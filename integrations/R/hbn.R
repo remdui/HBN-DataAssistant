@@ -62,3 +62,9 @@ hbn_run <- function(app, config, authorized = FALSE) {
   .hbn_sync_nitrc_environment()
   reticulate::py_to_r(app$study$run_file(config, authorized = authorized))
 }
+
+# Preview transfer and output disk space for a study plan.
+hbn_estimate <- function(app, config, probe_sizes = FALSE) {
+  .hbn_sync_nitrc_environment()
+  reticulate::py_to_r(app$study$estimate_file(config, probe_sizes = probe_sizes))
+}

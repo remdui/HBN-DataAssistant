@@ -229,6 +229,13 @@ class StudyController:
         transport = downloader if downloader is not None else Downloader()
         return transport.execute(request, destination, progress=progress, cancelled=cancelled)
 
+    def estimate_download(self, request, destination, *, probe_sizes=False):
+        """Report new transfer bytes and volume capacity without transferring file contents."""
+        from ..research.sizes import fill_sizes
+
+        sized = fill_sizes(request) if probe_sizes else request
+        return Downloader().estimate(request, destination, sized_plan=sized)
+
     def download(
         self,
         record_id: str,
@@ -327,6 +334,12 @@ class StudyController:
             cancelled=cancelled,
         )
 
+    def estimate_export(self, selection, destination, **options):
+        """Report space for the prepared dataset before writing its output."""
+        from ..research.export import estimate_export
+
+        return estimate_export(selection.data, selection.participant_ids, destination, **options)
+
     def run_file(self, config, *, authorized=False, progress=None, cancelled=lambda: False) -> dict:
         """Run a declarative study from a JSON file and return counts and output paths."""
         from .study_config import run_study_file
@@ -334,3 +347,9 @@ class StudyController:
         return run_study_file(
             self, Path(config), authorized=authorized, progress=progress, cancelled=cancelled
         )
+
+    def estimate_file(self, config, *, probe_sizes=False) -> dict:
+        """Preview the transfer, staged input and output space of a saved study."""
+        from .study_config import estimate_study
+
+        return estimate_study(self, Path(config), probe_sizes=probe_sizes)

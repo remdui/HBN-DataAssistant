@@ -17,6 +17,7 @@ from ..core.provenance import digest
 from ..providers.http import PUBLIC_HEADERS, open_public_https, public_opener
 from ..providers.urls import public_locator_url
 from .access import NITRC
+from .storage import download_space, require_space
 from .download_plan import (
     DownloadFile as DownloadFile,
     DownloadPlan as DownloadPlan,
@@ -56,6 +57,12 @@ class Downloader:
                 raise ValueError("Received an HTML page instead of data")
             if response.headers.get("Content-Encoding", "identity").lower() != "identity":
                 raise ValueError("Unexpected HTTP content encoding")
+            length = response.headers.get("Content-Length")
+            if length is not None:
+                length = int(length)
+                if length < 0 or (file.size is not None and length != file.size):
+                    raise ValueError("HTTP size differs from the planned file size")
+                require_space(target.parent, length)
             while block := response.read(1024**2):
                 if cancelled():
                     raise InterruptedError("Download cancelled")
@@ -64,13 +71,13 @@ class Downloader:
                 size += len(block)
                 if file.size is not None and size > file.size:
                     raise ValueError("Downloaded data exceeds observed file size")
+                if length is None and file.size is None:
+                    require_space(target.parent, len(block))
                 stream.write(block)
                 checksum.update(block)
             if size == 0 and location.access == NITRC:
                 raise ValueError("NITRC archive was empty")
-            if response.headers.get("Content-Length") and size != int(
-                response.headers["Content-Length"]
-            ):
+            if length is not None and size != length:
                 raise ValueError("Incomplete HTTP transfer")
         return self._verified_receipt(file, location, checksum.hexdigest(), size)
 
@@ -102,6 +109,7 @@ class Downloader:
         if file.checksum and not re.fullmatch(r"[a-fA-F0-9]{64}", file.checksum):
             raise ValueError("Invalid expected SHA-256")
         target = Path(target)
+        require_space(target.parent, file.size)
         target.parent.mkdir(parents=True, exist_ok=True)
         fd, name = tempfile.mkstemp(prefix=".download-", dir=target.parent)
         os.close(fd)
@@ -133,6 +141,8 @@ class Downloader:
             self.repository_cache = destination.parent / ".datalad-cache"
         receipt = destination / ".hbn-download.json"
         state = self._read_receipt(receipt, plan)
+        space = download_space(plan, destination, reusable=self._reusable(plan, destination, state))
+        require_space(destination, space["known_download_bytes"])
         atomic_json(receipt, state)
         for number, file in enumerate(plan.files, 1):
             if cancelled():
@@ -156,6 +166,27 @@ class Downloader:
             state["files"][file.path] = self.fetch(file, target, cancelled)
             atomic_json(receipt, state)
         return destination
+
+    def estimate(self, plan, destination, *, sized_plan=None):
+        """Use receipts to estimate disk use separately from the original transfer plan."""
+        destination = Path(destination).resolve()
+        state = self._read_receipt(destination / ".hbn-download.json", plan)
+        return download_space(
+            sized_plan or plan, destination, reusable=self._reusable(plan, destination, state)
+        )
+
+    def _reusable(self, plan, destination, state):
+        """Find receipt entries likely reusable, leaving checksum checks to execution."""
+        for item in plan.files:
+            old = state["files"].get(item.path)
+            target = self._target(destination, destination / ".hbn-download.json", item.path)
+            if old and target.is_file() and not target.is_symlink():
+                if (
+                    target.stat().st_size
+                    == old["size_bytes"]
+                    == (item.size if item.size is not None else old["size_bytes"])
+                ):
+                    yield item.path
 
     @staticmethod
     def _read_receipt(receipt, plan):

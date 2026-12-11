@@ -55,3 +55,21 @@ study.save(selection, "data/mri-dataset")
 ```
 
 Choose a participant with T1-weighted MRI if you use the `t1w` requirement. You can also omit that requirement to include participants with any MRI archive in the input.
+
+## Temporary study downloads
+
+Add `"temporary": true` to a download in your study plan. Its destination is a logical input path inside the plan. The app creates a temporary folder on that same volume when the study runs.
+
+```json
+{
+  "downloads": [
+    {"record_id": "metadata_r11_1", "destination": "scratch/metadata", "table_only": true, "temporary": true}
+  ],
+  "inputs": [
+    {"name": "demographics", "record_id": "metadata_r11_1", "path": "scratch/metadata/Metadata_R11.1.csv", "kind": "table", "version": "11.1", "id_column": "Identifier"}
+  ],
+  "export": {"destination": "data/demographics-example", "copy_files": false}
+}
+```
+
+Save the plan as `study.json`, then use `hbn workspace estimate study.json --probe-sizes`. The app shows estimated peak use for each destination volume. It calculates the final table size once the input has been read. After checking the source terms, run `hbn workspace run study.json --authorized`.

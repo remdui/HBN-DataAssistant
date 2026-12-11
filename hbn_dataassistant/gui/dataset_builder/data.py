@@ -26,6 +26,7 @@ from ...research import Input
 from ...research.access import LORIS, NITRC, access_gaps
 from ..provider_access import show_access_review
 from ...research.download_plan import download_records, is_public_file, is_public_table
+from ...research.storage import format_bytes
 from ...research.rbc import offers_precomputed_tables
 from ...research.tables import read_columns
 from ..catalog.picker import ResourceField
@@ -187,19 +188,19 @@ class DownloadDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.addWidget(wrapped("Choose a resource and review the files before downloading."))
         form = QFormLayout()
-        records = download_records(application.catalog)
-        if application.nitrc.signed_in:
-            records.extend(
-                record
-                for record in application.catalog.search(access=NITRC)
-                if application.nitrc.supports_release(record)
-            )
-        self.source_records = records
         self.coverage = (
             cohort.index.records_for(cohort.participant_ids, cohort.snapshots)
             if cohort and cohort.criteria.get("archive_selection")
             else {}
         )
+        records = download_records(application.catalog)
+        records.extend(
+            record
+            for record in application.catalog.search(access=NITRC)
+            if application.nitrc.supports_release(record)
+            and (application.nitrc.signed_in or record["id"] in self.coverage)
+        )
+        self.source_records = records
         self.matched_records = [record for record in records if record["id"] in self.coverage]
         self.source = ResourceField(application.catalog, self.matched_records or records)
         self.show_all = QCheckBox("Show resources with unconfirmed coverage")
@@ -258,7 +259,7 @@ class DownloadDialog(QDialog):
             return
         record = self.application.catalog.get(rid)
         native_release = record["access"] == NITRC
-        self.release_picker.setVisible(native_release)
+        self.release_picker.setVisible(native_release and self.application.nitrc.signed_in)
         direct = is_public_file(record)
         self.cohort_picker.setEnabled(not direct)
         precomputed = not direct and offers_precomputed_tables(record)
@@ -268,7 +269,9 @@ class DownloadDialog(QDialog):
             not direct or (bool(self.active_cohort) and is_public_table(record))
         )
         note = "Choose a saved cohort from Participants."
-        if native_release:
+        if native_release and not self.application.nitrc.signed_in:
+            note = "Review the archived file list. Sign in under Settings to download."
+        elif native_release:
             note = "Choose participants from this release, or use a cohort."
         elif self.active_cohort:
             if direct:
@@ -321,10 +324,13 @@ class DownloadDialog(QDialog):
             return
         ids = self.release_ids or None
         features_only = self.features_only.isChecked()
+        destination = Path(self.destination.text())
         self.plan_review = None
         self.plan_error = ""
         self.plan_worker = OperationWorker(
-            lambda _progress, _cancelled: self._plan(record_id, cohort, ids, features_only)
+            lambda _progress, _cancelled: self._plan(
+                record_id, cohort, ids, features_only, destination
+            )
         )
         self.plan_worker.completed.connect(self._plan_completed)
         self.plan_worker.failed.connect(self._plan_failed)
@@ -338,7 +344,7 @@ class DownloadDialog(QDialog):
         if self.plan_worker is None:
             super().done(result)
 
-    def _plan(self, record_id, cohort, ids, features_only):
+    def _plan(self, record_id, cohort, ids, features_only, destination):
         """Build the plan and coverage report without accessing UI controls."""
         request = self.application.study.plan_download(
             record_id, cohort=cohort, participant_ids=ids, features_only=features_only
@@ -347,7 +353,8 @@ class DownloadDialog(QDialog):
         rows = access_gaps(
             self.application, record_ids=(record_id,), cohort=cohort, participants=participants
         )
-        return request, rows, participants
+        space = self.application.study.estimate_download(request, destination, probe_sizes=True)
+        return request, rows, participants, space
 
     def _plan_completed(self, review):
         self.plan_review = review
@@ -364,47 +371,57 @@ class DownloadDialog(QDialog):
         if self.plan_review is None:
             QMessageBox.warning(self, "Cannot plan download", self.plan_error)
             return
-        self.request, rows, participants = self.plan_review
+        self.request, rows, participants, space = self.plan_review
+        record = self.application.catalog.get(self.request.record_id)
+        if space["known_download_bytes"] > space["available_bytes"]:
+            QMessageBox.warning(self, "Insufficient disk space", self._transfer_summary(space))
+            return
+        if record["access"] == NITRC and not self.application.nitrc.signed_in:
+            QMessageBox.information(
+                self,
+                "Download estimate",
+                self._transfer_summary(space, confirm=False)
+                + "\n\nSign in under Settings → Provider access to download this release.",
+            )
+            return
         if show_access_review(
             self,
             self.application,
             rows,
             title="Confirm download",
-            summary=self._transfer_summary(),
+            summary=self._transfer_summary(space),
             participants=participants,
             confirm_label="Download",
         ):
             super().accept()
 
-    def _transfer_summary(self):
+    def _transfer_summary(self, space, *, confirm=True):
         """Show expected transfer size and how much of a selected cohort is covered."""
         summary = self.request.summary()
         count = summary["files"]
         lines = [f"{count:,} {'file' if count == 1 else 'files'}"]
-        size = summary["known_bytes"]
-        if size:
-            qualifier = " (known sizes only)" if summary["unknown_sizes"] else ""
-            lines.append(f"Download size: {self._format_size(size)}{qualifier}")
-        unknown = summary["unknown_sizes"]
+        size = space["known_download_bytes"]
+        unknown = space["unknown_download_files"]
+        qualifier = " (known sizes only)" if unknown else ""
+        transfer = f"{format_bytes(size)}{qualifier}" if size or not unknown else "size unknown"
+        lines.append(f"Estimated transfer: {transfer}")
+        lines.append(f"Free space at destination: {format_bytes(space['available_bytes'])}")
+        if space["reusable_files"]:
+            lines.append(f"Files with a local receipt: {space['reusable_files']:,}")
         if unknown:
             noun = "file" if unknown == 1 else "files"
             lines.append(f"Size unavailable for {unknown:,} {noun}")
         if summary["requested_participants"]:
+            record = self.application.catalog.get(self.request.record_id)
+            coverage = "Matching participant rows" if is_public_table(record) else "Participants with files"
             lines.append(
-                f"Participants with files: {summary['participants']} of {summary['requested_participants']}"
+                f"{coverage}: {summary['participants']:,} of {summary['requested_participants']:,}"
             )
         sources = [self.application.catalog.get(rid)["name"] for rid in summary["sources"]]
         lines.append(" · ".join(sources))
-        lines.extend(("", f"Download to {self.destination.text()}?"))
+        if confirm:
+            lines.extend(("", f"Download to {self.destination.text()}?"))
         return "\n".join(lines)
-
-    @staticmethod
-    def _format_size(size):
-        """Use a unit that keeps small files visible as nonzero transfers."""
-        for unit, divisor in (("GiB", 1024**3), ("MiB", 1024**2), ("KiB", 1024)):
-            if size >= divisor:
-                return f"{size / divisor:,.2f} {unit}"
-        return f"{size:,} bytes"
 
 
 class DataPage(QWidget):
