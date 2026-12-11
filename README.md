@@ -42,6 +42,8 @@ The export includes participant IDs, your selected tables, and `provenance.json`
 
 Field lists identify their evidence and version. Public headers show the original column names. A prepared study shows the fields available to filters and export. Approved local tables and downloaded derivatives add their observed field lists as you use them.
 
+The download review uses provider sizes and earlier inspections. In **Participants**, you can preview inspected fields before loading a public table’s values for offline filtering. HBN’s public demographics table also reports session and task completion. Use the archive’s file evidence to check which recordings are actually available. [HBN MRI and EEG guide](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/MRI_EEG.html)
+
 Keep separate tables to preserve every assessment or visit. Choose **Keep only assessment rows that pass the table filters** to restrict rows in filtered tables. When you need a single analysis table, merge by participant or explicitly choose matching fields such as visit and informant. `columns.csv` traces the exported columns to their inputs and documented fields.
 
 Recording inputs create a `file_inventory.csv` with source paths, session and acquisition labels, and paths to any copies. For recognized BIDS inputs, `bids_files.tsv` identifies the selected recordings and their roots. Copies that preserve the original layout carry shared BIDS metadata for downstream tools. [Export workflow examples](examples/README.md#exports-for-different-studies)

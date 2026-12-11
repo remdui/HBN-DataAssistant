@@ -46,11 +46,22 @@ hbn archive plan cohorts/example.json metadata_r11_1 rbc_freesurfer --features-o
 hbn archive download cohorts/example.json data/study-downloads metadata_r11_1 rbc_freesurfer --features-only rbc_freesurfer --authorized
 ```
 
-Add table conditions to the search with `--filter INPUT COLUMN OP VALUE` using registered approved inputs. Use `hbn archive inspect RELEASE_ID PARTICIPANT_ID --max-mib 64 --authorized` to read native archive member names. You can give it several participant IDs and set a total transfer budget. It keeps the evidence, deletes each archive after reading it, and skips archives it already inspected for that release revision. An unknown size stops the inspection. Ordinary study downloads stay in the location you choose.
+Add table conditions to the search with `--filter INPUT COLUMN OP VALUE` using registered approved inputs. Use `hbn archive inspect RELEASE_ID PARTICIPANT_ID --max-mib 64 --authorized` to record which measurements are inside native participant archives. It skips archives already inspected for that revision and deletes each temporary copy.
+
+Use the file audit when the catalog is missing sizes or field names.
+
+```sh
+hbn archive audit metadata_r11_1 pheno_dictionary_r11 --max-mib 24 --authorized
+hbn archive audit --public-files --per-file-mib 16 --max-mib 96 --authorized
+```
+
+The audit checks published sizes first. It transfers one file at a time into the configured data folder, stops at the byte limit, and discards each raw copy. It can read CSV and TSV headers inside ZIP or tar archives without extracting them. Add `--cohort COHORT.json` for files in a collection and `--refresh` to recheck inspected files. The audit reports files it skipped and failures from individual sources. Files in an ordinary study download stay where you saved them.
 
 Some sources provide only an archive listing, report completion without file paths, or need an approved export. A failed or unsupported source is listed in `archive status`. Use an approved local export for clinical fields. Repository annex files may require DataLad and git-annex for transfer.
 
 ### Ship a new archive release
+
+After an audit, run `python -m scripts.bundle_file_evidence` to prepare the public file evidence for review. The bundle contains size observations and field names, without table rows, archive member paths, or results for restricted files. Run `python -m scripts.check_nemar_documents` to verify the exact README and changelog names in the catalog’s pinned NEMAR manifests.
 
 Refresh the public field lists with `python -m pip install 'openpyxl>=3.1,<4'` and `python -m scripts.build_catalog_fields`. The script reads public CSV and TSV headers and extracts variable names and declared types from the official Release 11 dictionary. Review reported provider errors and instrument names before committing `hbn_dataassistant/resources/catalog_fields.json`.
 
