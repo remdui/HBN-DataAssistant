@@ -14,12 +14,28 @@ from unittest.mock import patch
 from hbn_dataassistant.api import Application, Filter, Input, numeric_columns
 from hbn_dataassistant.cli import main
 from hbn_dataassistant.research.downloads import Downloader
+from hbn_dataassistant.research.input_sources import attach_download, import_kinds
 
 A = "NDARAA123ABC"
 B = "NDARBB456DEF"
 
 
 class StudyTests(unittest.TestCase):
+    def test_completed_hbn_download_is_added_with_its_source_and_reused(self):
+        study = self.app.study
+        record = self.app.catalog.get("metadata_r11_1")
+        request = study.plan_download(record["id"])
+        destination = self.root / "download"
+        destination.mkdir()
+        (destination / request.files[0].path).write_text(
+            f"Identifier,Age\n{A},11\n", encoding="utf-8"
+        )
+        item = attach_download(self.app.workspace, request, destination, "table")
+        self.assertEqual(item.id_column, "Identifier")
+        self.assertEqual(item.version, request.version)
+        self.assertEqual(attach_download(self.app.workspace, request, destination, "table"), item)
+        self.assertEqual(self.app.workspace.inputs(), [item])
+        self.assertEqual(import_kinds(self.app.catalog.get("pheno_dictionary_r11")), ())
     def test_saved_study_plan_replays_and_detects_a_changed_input(self):
         source = self.root / "assessments.csv"
         source.write_text(f"ID,Visit\n{A},baseline\n{B},followup\n", encoding="utf-8")

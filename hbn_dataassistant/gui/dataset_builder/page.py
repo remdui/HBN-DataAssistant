@@ -45,7 +45,7 @@ class ResearchPage(QWidget):
             lambda: show_access_review(
                 self,
                 self.application,
-                import_resource=lambda rid: self.data_page.add(record_id=rid),
+                import_resource=lambda rid: self.data_page.add(record_id=rid, loris=True),
             )
         )
         access_row.addWidget(details)
@@ -73,6 +73,7 @@ class ResearchPage(QWidget):
         self.status = wrapped("Ready", "muted")
         self.cancel_button = QPushButton("Cancel")
         self.cancel_button.setEnabled(False)
+        self.cancel_button.hide()
         self.cancel_button.clicked.connect(self.cancel)
         row.addWidget(self.status, 1)
         row.addWidget(self.cancel_button)
@@ -93,7 +94,9 @@ class ResearchPage(QWidget):
         self.cohort_note.setVisible(cohort is not None)
         self.clear_cohort.setVisible(cohort is not None)
         if cohort is not None:
-            self.cohort_note.setText(f"Using cohort · {cohort.count():,} participants")
+            count = cohort.count()
+            noun = "participant" if count == 1 else "participants"
+            self.cohort_note.setText(f"Using cohort · {count:,} {noun}")
             self.tabs.setCurrentWidget(self.data_page)
         self.filters.set_cohort(cohort)
 
@@ -129,7 +132,7 @@ class ResearchPage(QWidget):
         """Display the loaded inputs and enable participant filtering."""
         self.data = data
         self.filters.load(data)
-        self.status.setText("Local data loaded.")
+        self.status.setText("HBN inputs ready.")
 
     def selection(self, result):
         """Pass the current selection to the export tab."""
@@ -162,8 +165,8 @@ class ResearchPage(QWidget):
         self.data_page.local_datasets.record(
             path, self.application.catalog.get(request.record_id)["name"], downloaded=True
         )
-        if kind:
-            self.data_page.add(request=request, destination=path, kind=kind)
+        if self.data_page.use_download(request, path, kind):
+            self.status.setText(f"Download added to the study: {path}")
 
     def export(self, destination, options):
         """Write the selected files and tables using the shared export service."""
@@ -253,6 +256,7 @@ class ResearchPage(QWidget):
         self.worker.finished.connect(self.finished)
         self.tabs.setEnabled(False)
         self.cancel_button.setEnabled(True)
+        self.cancel_button.show()
         self.status.setText("Working…")
         self.busy_changed.emit(True)
         self.worker.start()
@@ -278,6 +282,7 @@ class ResearchPage(QWidget):
         self.worker = None
         self.tabs.setEnabled(True)
         self.cancel_button.setEnabled(False)
+        self.cancel_button.hide()
         self.busy_changed.emit(False)
         callback, completed = self._callback, self._completed
         if completed:

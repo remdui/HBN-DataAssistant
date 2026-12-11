@@ -328,7 +328,7 @@ def show_access_review(
     actions = QHBoxLayout()
     provider = QPushButton("Open selected resource in provider")
     check = QPushButton("Check selected release listing")
-    import_button = QPushButton("Add local data…")
+    import_button = QPushButton("Import approved LORIS CSV…")
     import_button.setEnabled(False)
 
     def import_selected():
@@ -347,7 +347,11 @@ def show_access_review(
         record = record_at(index)
         supported = record is not None and record["access"] in (NITRC, LORIS)
         provider.setEnabled(supported)
-        import_button.setEnabled(supported and getattr(dialog, "worker", None) is None)
+        import_button.setEnabled(
+            record is not None
+            and record["access"] == LORIS
+            and getattr(dialog, "worker", None) is None
+        )
         check.setEnabled(
             record is not None
             and record["access"] == NITRC

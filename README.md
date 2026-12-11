@@ -13,14 +13,14 @@ python main.py
 The desktop app runs on Windows and Linux. The launcher can install the required packages on first use.
 
 1. Open **Catalog** and choose a group such as **MRI**, **EEG and eye tracking**, or **Phenotypic assessments**. Select a row to see its measurements, provider, and access conditions.
-2. In **Participants**, choose what participants should have, then use **Choose data to download**. The file choice is independent of the search criteria. If you already have data, choose **Start from local data** and load your files or tables in the dataset builder.
+2. In **Participants**, use **Add filter** to choose required data or a field from an HBN table. Find participants, then choose which HBN data to download.
 3. Use **Keep selected rows** to work with a small subset. In **Filters**, load your inputs and search for any column to add a condition. In **Export**, search for the columns you need and save the result to a new folder.
 
-You can try the [example study](examples/README.md) with a small made-up table. It needs no HBN account or download.
+The [examples](examples/README.md) include a desktop walkthrough with public HBN data and a scripted synthetic study.
 
 The download picker shows the full catalog, including resources that need an account. For native MRI or EEG archives, the app offers NITRC sign-in when required. For LORIS tables, it offers the provider and an approved CSV import. The public demographics table is under **Phenotypic assessments → Demographics**.
 
-Open **Dataset builder → Data → Local files** to delete a download or export created by the desktop app. **Remove from study** leaves the files on disk.
+Open **Dataset builder → Data → Downloads and exports** to delete a download or export created by the desktop app. **Remove from study** leaves the files on disk.
 
 ## Provider access
 
@@ -52,10 +52,10 @@ See [Contributing](CONTRIBUTING.md) to report a moved file, add a release, or ch
 
 ## The offline participant archive
 
-The software includes a reviewed public SQLite archive with participant IDs, file locations, and known file sizes. The desktop app prepares it on first launch, so you can browse it offline. **More filters → Observed in participant archive** narrows the Catalog to resources with participant evidence. The archive lives under the data folder in **Settings**. **Participants → Update archive** adds current source listings and public age information. **Source coverage** shows the collections still awaiting evidence. [Archive attribution and source terms](hbn_dataassistant/resources/participant_archive/NOTICES.md)
+The software includes a reviewed public SQLite archive with participant IDs, file locations, and known file sizes. The desktop app prepares it on first launch, so you can browse it offline. **More filters → Observed in participant archive** narrows the Catalog to resources with participant evidence. The archive lives under the data folder in **Settings**. **Source coverage** shows the collections still awaiting evidence. [Archive attribution and source terms](hbn_dataassistant/resources/participant_archive/NOTICES.md)
 
-- **Find participants first.** For example, choose an age range and require MRI and EEG, then choose the public demographics table or FreeSurfer derivatives. An archive listing confirms a participant bundle. A specific scan filter needs evidence of the scan itself.
-- **Start from data you have.** Add approved tables or files and load them in **Filters**. Use their actual columns or measurements to select participants. **Find more data** carries the selection into a download review. A shared table downloads as one file and can be filtered to your cohort locally.
+- **Find participants first.** A data availability filter can specify a modality or a particular recording or measurement. A participant bundle establishes availability of the bundle. A scan filter uses evidence of the scan itself. Use **Participant field** to filter on any field in a supported HBN table. **Load fields from HBN** stores the selected public table for offline queries.
+- **Work with HBN data you already have.** Use **Import HBN files** for an existing HBN download or an approved LORIS export. Compatible downloads made in the app join the study automatically. Under **Filters**, **Find more data** carries the current selection into a new download review.
 
 See [archive maintenance](CONTRIBUTING.md#maintain-the-participant-archive) for commands to rebuild the archive, preview exact filenames, and inspect an authorized archive without keeping the downloaded copy.
 

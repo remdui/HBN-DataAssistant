@@ -1,16 +1,16 @@
 # Try a small study
 
-The [sample table](synthetic_measurements.csv) has three made-up participants. Keep anyone aged 8 or older who has a score. The table uses `-999` for a missing score, so only the 9-year-old should appear in the export.
-
 ## Desktop
 
-1. Open **Dataset builder → Data → Add local data**. Pick **Full phenotypic assessments** as the catalog resource. Name the input `demo` and enter `example` for the version. Choose **Participant table (CSV / TSV)** and open `examples/synthetic_measurements.csv`.
-2. Choose `SubjectID` as the participant ID column and enter `-999` in **Missing value codes**. Confirm and add the sample.
-3. In **Filters**, click **Load selected data**. Add the conditions `Age >= 8` and `Score present`. Apply the filters and export to a new folder.
+1. In **Participants**, choose **Add filter → Participant field**. Select **Participant availability and basic demographics** and load the fields. Choose a field and comparison, then find participants.
+2. Keep a few selected participants and choose the same demographics table to download. The app adds the table to the study.
+3. In **Dataset builder → Filters**, load the table. Use **Export** to choose columns and save the filtered result.
 
 ## Command line
 
 Run the study plan from the project folder.
+
+The [synthetic sample](synthetic_measurements.csv) has three made-up participants. The scripted plan selects the participant aged 8 or older with an observed score.
 
 ```sh
 python main.py workspace run examples/study.json --authorized

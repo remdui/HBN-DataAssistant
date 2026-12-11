@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
     QLineEdit,
+    QMenu,
     QMessageBox,
     QPushButton,
     QTableView,
@@ -27,6 +28,7 @@ from ...research.access import LORIS, NITRC, access_gaps
 from ..provider_access import open_provider, show_access_review
 from ...core.source_policy import PARTICIPANT_AVAILABILITY_ID_COLUMN, PARTICIPANT_AVAILABILITY_TABLE
 from ...research.download_plan import is_public_file, is_public_table
+from ...research.input_sources import attach_download, import_kinds
 from ...core.source_policy import has_public_manifest
 from ...research.storage import format_bytes
 from ...research.local_datasets import LocalDatasets
@@ -70,26 +72,21 @@ class InputDialog(QDialog):
         """Set up the form for an existing local HBN input."""
         super().__init__(parent)
         self.application = application
-        self.setWindowTitle("Add local data")
+        self.setWindowTitle("Import HBN files")
         self.resize(690, 390)
         layout = QVBoxLayout(self)
         layout.addWidget(
             wrapped(
-                "Register an existing authorized HBN file or directory. The original data will not be modified."
+                "Choose the HBN resource that supplied these files."
             )
         )
         form = QFormLayout()
         self.name = QLineEdit()
-        self.source = ResourceField(application.catalog)
+        self.source = ResourceField(
+            application.catalog, [row for row in application.catalog.search() if import_kinds(row)]
+        )
         self.version = QLineEdit()
         self.kind = QComboBox()
-        for title, value in (
-            ("Participant table (CSV / TSV)", "table"),
-            ("MRI / EEG files", "files"),
-            ("Existing FreeSurfer statistics", "freesurfer"),
-            ("RBC FreeSurfer tables", "rbc"),
-        ):
-            self.kind.addItem(title, value)
         self.path = QLineEdit()
         path_row = QHBoxLayout()
         path_row.addWidget(self.path, 1)
@@ -132,11 +129,22 @@ class InputDialog(QDialog):
         self.refresh_columns()
 
     def update_version(self):
-        """Populate the version field from the selected catalog resource."""
+        """Set the reader options and release from the selected HBN source."""
         rid = self.source.record_id
+        self.kind.clear()
         if rid:
             record = self.application.catalog.get(rid)
             self.version.setText(str(record.get("version") or record.get("release") or ""))
+            labels = {
+                "table": "Participant table (CSV / TSV)",
+                "files": "Participant file folder",
+                "freesurfer": "FreeSurfer statistics",
+                "rbc": "RBC FreeSurfer tables",
+            }
+            for kind in import_kinds(record):
+                self.kind.addItem(labels[kind], kind)
+        self.kind.setEnabled(self.kind.count() > 1)
+        self.update_fields()
 
     def refresh_columns(self):
         """Offer the actual table headers as possible participant ID columns."""
@@ -157,6 +165,8 @@ class InputDialog(QDialog):
     def update_fields(self):
         """Enable the controls that apply to the selected input type."""
         table = self.kind.currentData() == "table"
+        self.path_buttons[0].setEnabled(self.kind.currentData() not in {"files", None})
+        self.path_buttons[1].setEnabled(not table and self.kind.currentData() is not None)
         self.missing.setEnabled(table or self.kind.currentData() == "rbc")
         self.refresh_columns()
 
@@ -185,7 +195,9 @@ class InputDialog(QDialog):
         if not self.source.record_id:
             raise ValueError("Choose the catalog resource for this input.")
         if not self.path.text().strip():
-            raise ValueError("Choose a local data path")
+            raise ValueError("Choose the HBN file or folder to import.")
+        if self.kind.currentData() == "files" and not Path(self.path.text()).expanduser().is_dir():
+            raise ValueError("Choose the folder containing the HBN participant files.")
         if self.kind.currentData() == "table" and not self.identifier.value:
             raise ValueError("Choose the participant ID column from the table.")
         return Input(
@@ -509,14 +521,17 @@ class DataPage(QWidget):
         layout.setContentsMargins(15, 15, 15, 15)
         layout.setSpacing(12)
         actions = QHBoxLayout()
-        add = QPushButton("Add local data…")
-        add.setObjectName("primary")
-        add.clicked.connect(self.add)
-        actions.addWidget(add)
-        download = QPushButton("Download…")
+        download = QPushButton("Download HBN data…")
+        download.setObjectName("primary")
         download.clicked.connect(self.download)
         actions.addWidget(download)
-        local = QPushButton("Local files…")
+        imported = QPushButton("Import HBN files…")
+        menu = QMenu(imported)
+        menu.addAction("Approved LORIS table…", lambda: self.add(loris=True))
+        menu.addAction("Existing HBN files…", lambda: self.add())
+        imported.setMenu(menu)
+        actions.addWidget(imported)
+        local = QPushButton("Downloads and exports…")
         local.clicked.connect(self.open_local_files)
         actions.addWidget(local)
         actions.addStretch()
@@ -532,23 +547,25 @@ class DataPage(QWidget):
         layout.addWidget(self.empty, 1)
         self.model = RecordTableModel(
             (
-                ("name", "Input"),
+                ("source_label", "HBN resource"),
+                ("name", "Study name"),
                 ("kind", "Type"),
-                ("record_id", "Resource"),
-                ("version", "Version"),
-                ("path", "Local path"),
             ),
             self,
         )
         self.table = QTableView()
         self.table.setModel(self.model)
         self.table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
-        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.verticalHeader().hide()
+        self.table.horizontalHeader().resizeSection(1, 150)
+        self.table.horizontalHeader().resizeSection(2, 145)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.table.setShowGrid(False)
         self.table.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
         self.table.selectionModel().currentRowChanged.connect(self._selection_changed)
         layout.addWidget(self.table, 1)
+        self.input_details = wrapped("", "muted")
+        layout.addWidget(self.input_details)
         self.continue_button = QPushButton("Continue to filters")
         self.continue_button.setObjectName("primary")
         self.continue_button.clicked.connect(self.continue_requested)
@@ -566,7 +583,7 @@ class DataPage(QWidget):
             label("Add data to your study", "subheading"), alignment=Qt.AlignmentFlag.AlignHCenter
         )
         hint = wrapped(
-            "Use a local table or folder, or download a resource from the catalog.", "muted"
+            "Download HBN data or import an approved HBN export for this study.", "muted"
         )
         hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(hint)
@@ -578,6 +595,11 @@ class DataPage(QWidget):
         row = self.model.record(current)
         self.remove_button.setEnabled(row is not None)
         self.edit_button.setEnabled(bool(row and row["input_kind"] == "table"))
+        self.remove_button.setVisible(row is not None)
+        self.edit_button.setVisible(bool(row and row["input_kind"] == "table"))
+        self.input_details.setVisible(row is not None)
+        if row:
+            self.input_details.setText(f"{row['version']} · {row['path']}")
 
     def refresh(self):
         """Reload the registrations displayed in the input table."""
@@ -588,14 +610,18 @@ class DataPage(QWidget):
             "rbc": "RBC tables",
             "freesurfer": "FreeSurfer statistics",
         }
+        source_names = {record["id"]: record["name"] for record in self.application.catalog.search()}
         self.model.set_rows([
-            {**asdict(item), "kind": labels[item.kind], "input_kind": item.kind} for item in inputs
+            {
+                **asdict(item), "kind": labels[item.kind], "input_kind": item.kind,
+                "source_label": source_names.get(item.record_id, item.record_id),
+            }
+            for item in inputs
         ])
         self.table.setVisible(bool(inputs))
         self.empty.setVisible(not inputs)
-        self.continue_button.setEnabled(bool(inputs))
-        self.remove_button.setEnabled(False)
-        self.edit_button.setEnabled(False)
+        self.continue_button.setVisible(bool(inputs))
+        self._selection_changed(self.table.currentIndex(), None)
 
     def edit(self):
         """Change interpretation of a registered CSV without moving or copying it."""
@@ -627,7 +653,9 @@ class DataPage(QWidget):
         dialog = InputDialog(self.application, self)
         if loris:
             dialog.setWindowTitle("Import approved LORIS CSV")
-            dialog.source.set_records(self.application.catalog.search(access=LORIS))
+            dialog.source.set_records([
+                row for row in self.application.catalog.search(access=LORIS) if import_kinds(row)
+            ])
             dialog.source.select("loris")
             dialog.kind.setCurrentIndex(dialog.kind.findData("table"))
             dialog.kind.setEnabled(False)
@@ -646,6 +674,7 @@ class DataPage(QWidget):
                 str(destination / request.files[0].path if kind == "table" else destination)
             )
             dialog.refresh_columns()
+            dialog.authorized.setChecked(True)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             try:
                 self.application.workspace.register(dialog.item())
@@ -653,6 +682,25 @@ class DataPage(QWidget):
                 self.changed.emit()
             except (ValueError, KeyError, OSError) as exc:
                 QMessageBox.warning(self, "Input not registered", str(exc))
+
+    def use_download(self, request, destination, kind):
+        """Attach verified HBN data or ask for a column mapping when needed."""
+        if not kind:
+            return False
+        workspace = self.application.workspace
+        prior = workspace.inputs()
+        try:
+            item = attach_download(workspace, request, destination, kind)
+        except ValueError:
+            item = None
+        if item is not None:
+            if item not in prior:
+                self.refresh()
+                self.changed.emit()
+            return True
+        if kind == "table":
+            self.add(request=request, destination=destination, kind=kind)
+        return False
 
     def remove(self):
         """Remove the selected registration and refresh the input list."""
