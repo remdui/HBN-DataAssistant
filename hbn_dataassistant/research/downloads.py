@@ -1,6 +1,6 @@
 """Transfer selected files and maintain a receipt for interrupted downloads."""
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import hashlib
 import json
 import os
@@ -84,6 +84,20 @@ class Downloader:
     def _repository_transfer(self, file, location, target, cancelled):
         """Copy the selected file from a pinned DataLad checkout and verify it."""
         from ..providers.datalad import DataLad
+        from ..providers.annex import public_annex_object
+
+        annex = public_annex_object(location.repository_url, location.locator["commit"], file.path)
+        if annex is not None:
+            if file.size is not None and file.size != annex.size:
+                raise ValueError("The annex size differs from the planned file size.")
+            require_space(target.parent, annex.size)
+            receipt = self._transfer(
+                replace(file, size=annex.size), replace(location, locator=annex.locator),
+                target, cancelled,
+            )
+            annex.verify(target)
+            receipt["repository_commit"] = location.locator["commit"]
+            return receipt
 
         if self.repository_cache is None:
             raise ValueError("Configure a DataLad cache directory")

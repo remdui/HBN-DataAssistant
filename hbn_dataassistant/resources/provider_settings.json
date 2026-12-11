@@ -8,6 +8,13 @@
     }
   },
   "datalad": {
-    "github_owners": ["ReproBrainChart", "nrdg"]
+    "github_owners": ["ReproBrainChart", "nrdg"],
+    "raw_github": "https://raw.githubusercontent.com/",
+    "public_annex": {
+      "ReproBrainChart/HBN_FreeSurfer": {
+        "bucket": "fcp-indi",
+        "prefix": "data/Projects/RBC/HBN_FreeSurfer"
+      }
+    }
   }
 }

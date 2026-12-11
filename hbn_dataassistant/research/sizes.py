@@ -1,4 +1,4 @@
-"""Read provider size headers without downloading data."""
+"""Read file sizes from provider headers and pinned annex pointers."""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -8,8 +8,17 @@ from ..providers.http import PUBLIC_HEADERS, open_public_https, public_opener
 from ..providers.urls import public_locator_url
 
 
-def _head_size(location):
-    """Read the exact HTTP or S3 object's identity-encoded size when available."""
+def _head_size(candidate):
+    """Find a published size without transferring the research file."""
+    path, location = candidate
+    if location.locator["kind"] == "repository":
+        from ..providers.annex import public_annex_object
+
+        try:
+            annex = public_annex_object(location.repository_url, location.locator["commit"], path)
+            return annex.size if annex else None
+        except (OSError, ValueError):
+            return None
     headers = dict(PUBLIC_HEADERS)
     if location.locator["kind"] == "s3" and location.etag:
         headers["If-Match"] = '"' + location.etag.strip('"') + '"'
@@ -29,13 +38,13 @@ def _head_size(location):
 
 
 def fill_sizes(plan, *, max_requests=24):
-    """Probe a bounded number of unsized HTTP/S3 files, leaving other sizes unknown."""
+    """Check a bounded number of files, leaving unreported sizes unknown."""
     candidates = [
-        (offset, item.locations[0])
+        (offset, (item.path, item.locations[0]))
         for offset, item in enumerate(plan.files)
         if item.size is None
         and item.locations
-        and item.locations[0].locator["kind"] in {"http", "s3"}
+        and item.locations[0].locator["kind"] in {"http", "s3", "repository"}
     ][:max_requests]
     if not candidates:
         return plan
