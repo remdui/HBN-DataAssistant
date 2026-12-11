@@ -319,6 +319,11 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(provenance["access_coverage"], [])
             partial = access_gaps(app, participants=(A, B), prepared=local, record_ids=(instrument,))
             self.assertEqual([gap["record_id"] for gap in partial], [instrument])
+            generic = Input("phenotype", "loris", str(path), "table", "approved", "Identifiers")
+            loaded = app.study.prepare(inputs=[generic])
+            row, = access_gaps(app, participants=(A, B), prepared=loaded, record_ids=("loris",))
+            self.assertEqual(row["reason"], "local_csv_loaded_check_instruments")
+            self.assertEqual(row["observed_cohort_participants"], 1)
             record = app.catalog.get("nitrc_mri_r11")
             self.assertTrue(app.nitrc.supports_release(record))
             self.assertFalse(

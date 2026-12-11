@@ -335,7 +335,7 @@ class FiltersPage(QWidget):
             for index in range(self.model.rowCount())
         ]
         fields = (
-            ("input", "Input"), ("version", "Release or version"),
+            ("input", "Input"), ("version", "Version"),
             ("participants_with_data", "With data"), ("participants_without_data", "Without data"),
             ("records", "Rows or files"), ("participants_with_repeated_rows", "With repeated rows"),
         )
@@ -343,13 +343,16 @@ class FiltersPage(QWidget):
         dialog.setWindowTitle("Input coverage")
         dialog.resize(780, 330)
         layout = QVBoxLayout(dialog)
-        layout.addWidget(wrapped(f"Coverage among {len(ids):,} selected participants."))
+        layout.addWidget(wrapped(
+            f"Loaded data for {len(ids):,} selected participants, before export row filtering."
+        ))
         table = QTableView()
         model = RecordTableModel(fields, table)
         model.set_rows(input_coverage(self.data, ids))
         table.setModel(model)
         table.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
         table.verticalHeader().hide()
+        table.horizontalHeader().resizeSection(0, 155)
         table.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(table)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)

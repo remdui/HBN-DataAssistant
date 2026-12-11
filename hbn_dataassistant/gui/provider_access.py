@@ -227,10 +227,12 @@ def show_access_review(
     )
     table = QTableWidget(len(rows), 4, dialog)
     table.setHorizontalHeaderLabels(
-        ("Resource", "Reason", "Observed participants", "Reported release total")
+        ("Resource", "Access and coverage", "Observed count", "Release total")
     )
     table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
     table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+    table.verticalHeader().hide()
+    table.horizontalHeader().setStretchLastSection(True)
 
     def set_row(index):
         row = rows[index]
@@ -247,7 +249,8 @@ def show_access_review(
             observed = "Unknown" if listing is None else f"{listing:,} observed in listing"
         source = row["observed_count_source"]
         if source and (count is not None or listing is not None):
-            observed += "\n" + source.replace("_", " ")
+            label = "Loaded table" if source == "loaded_local_table" else source.replace("_", " ")
+            observed += "\n" + label
         reported = row["provider_reported_release_participants"]
         for col, value in enumerate(
             (

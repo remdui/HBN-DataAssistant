@@ -91,6 +91,8 @@ def access_gaps(
                 record["route"] == "manual_export" and prepared is not None and rid in local_tables
             ):
                 reason = "local_csv_loaded_check_instruments"
+                observed = local_tables[rid]
+                evidence = "loaded_local_table"
             elif rid in local_tables:
                 observed = local_tables[rid]
                 evidence = "loaded_local_table"
