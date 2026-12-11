@@ -59,6 +59,7 @@ def run_study_file(study, path: Path, *, authorized, progress, cancelled) -> dic
         request = study.plan_download(
             item["record_id"],
             cohort_path=cohort_path,
+            participant_ids=item.get("participant_ids"),
             table_only=item.get("table_only", False),
             features_only=item.get("features_only", False),
             suffixes=item.get("suffixes", ()),

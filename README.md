@@ -18,6 +18,8 @@ The desktop app runs on Windows and Linux. The launcher can install the required
 
 You can try the [example study](examples/README.md) with a small made-up table. It needs no HBN account or download.
 
+For native MRI or EEG archives, sign in under **Settings → Provider access**. Open a release in **Catalog**, then choose participants from that release in the download dialog or supply a cohort you already have. The app checks each release when you open it.
+
 ## Provider access
 
 Open **Settings → Provider access** to sign in to NITRC, register an account, or request project access. The app remembers the NITRC session in the OS credential store when available. Use **Open selected resource in provider** in the access review to obtain gated NITRC files through your browser. For clinical data, request LORIS access through HBN, export the approved CSV in LORIS, and choose **Import approved CSV…**.

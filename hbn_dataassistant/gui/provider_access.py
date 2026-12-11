@@ -29,12 +29,12 @@ DUA_URL = "https://redcap.link/HBN_DUA"
 STATUS = {
     "signed_out": "NITRC signed out",
     "credentials_rejected": "NITRC sign-in was not accepted",
-    "project_unconfirmed": "NITRC signed in · project access unconfirmed",
+    "project_unconfirmed": "NITRC signed in · access checked per release",
     "project_confirmed": "NITRC project access confirmed",
     "unavailable": "NITRC unavailable or sign-in could not be verified",
 }
 REASONS = {
-    "nitrc_sign_in_required": "NITRC sign-in and project access required for this release route",
+    "nitrc_sign_in_required": "Sign in to NITRC to check this release",
     "nitrc_project_access_unconfirmed": "NITRC project access unconfirmed",
     "nitrc_provider_unavailable": "NITRC session could not be verified",
     "use_nitrc_browser": "Download through NITRC and add the local files",

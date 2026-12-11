@@ -31,9 +31,6 @@ DASHBOARD = ACCOUNT + "/my/"
 SERVICE = "HBN-DataAssistant"
 SESSION_KEY = "nitrc-session"
 
-# Add a release ID only after completing a live download with an approved account.
-VERIFIED_RELEASES = {}
-
 
 @dataclass(frozen=True)
 class SessionStatus:
@@ -318,7 +315,9 @@ class NitrcSession:
             self.inventories.clear()
             self.status = SessionStatus("unavailable", remembered)
             raise
-        if state != "project_confirmed":
+        if state == "signed_out" or (
+            state == "project_unconfirmed" and self.status.state == "project_confirmed"
+        ):
             self.inventories.clear()
         if state == "signed_out":
             self._jar.clear()
@@ -383,10 +382,20 @@ class NitrcSession:
             self.status = SessionStatus("signed_out")
             return self.status
 
-    def verified_release(self, record):
-        return (
-            bool(record.get("target_url"))
-            and VERIFIED_RELEASES.get(record["id"]) == record["target_url"]
+    @property
+    def signed_in(self):
+        """Whether the account session was authenticated, independent of dashboard membership."""
+        return self.status.state in {"project_confirmed", "project_unconfirmed"}
+
+    def supports_release(self, record):
+        """Match a release to its exact cataloged URL and modality."""
+        reviewed = _bundled_releases().get(record["id"])
+        return bool(
+            reviewed
+            and all(
+                record.get(key) == reviewed[key]
+                for key in ("target_url", "route", "modality", "access")
+            )
         )
 
     def observe_public_membership(self, record):
@@ -406,16 +415,31 @@ class NitrcSession:
         self.public_membership[record["id"]] = frozenset(item.participant for item in archives)
 
     def discover_release(self, record):
+        """Read the exact release and accept only its recognized archive listing."""
         with self._lock:
-            if not self.verified_release(record):
-                raise ValueError("Direct access for this release is unverified. Open it in NITRC.")
-            if self._refresh(remembered=self.status.remembered).state != "project_confirmed":
-                raise ValueError("Confirmed NITRC project access is required.")
+            if not self.supports_release(record):
+                raise ValueError("This NITRC release is outside the bundled catalog.")
+            if self.signed_in:
+                try:
+                    self._refresh(remembered=self.status.remembered)
+                except (OSError, ValueError) as exc:
+                    raise OSError(
+                        "NITRC did not verify the account session. Try again shortly."
+                    ) from exc
+            else:
+                self.restore()
+            if self.status.state == "unavailable":
+                raise OSError("NITRC did not verify the account session. Try again shortly.")
+            if not self.signed_in:
+                raise ValueError("Sign in to NITRC in Settings before opening the release.")
+            self.inventories.pop(record["id"], None)
             url = _release_url(record)
             opener = self._opener_factory(_ReleaseTransport(url, self._jar), _NoRedirects())
             with opener.open(Request(url, headers=PUBLIC_HEADERS), timeout=15) as response:
                 archives = _archives(_parse(response), record["modality"])
             if not archives:
-                raise ValueError("NITRC did not return a recognized release archive listing.")
+                raise ValueError(
+                    "NITRC did not return an archive listing for this account and release."
+                )
             self.inventories[record["id"]] = archives
             return archives

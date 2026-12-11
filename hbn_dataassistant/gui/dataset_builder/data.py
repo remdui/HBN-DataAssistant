@@ -30,6 +30,7 @@ from ...research.download_plan import download_records, is_public_file, is_publi
 from ...research.rbc import offers_precomputed_tables
 from ...research.tables import read_columns
 from ..models import RecordTableModel
+from .release_picker import ReleasePicker
 from ..widgets import label, wrapped
 
 
@@ -197,17 +198,18 @@ class DownloadDialog(QDialog):
         self.setWindowTitle("Download HBN data")
         self.resize(680, 330)
         self.request = None
+        self.release_ids = ()
         self.active_cohort = cohort
         layout = QVBoxLayout(self)
         layout.addWidget(wrapped("Choose a resource and review the files before downloading."))
         form = QFormLayout()
         self.source = QComboBox()
         records = download_records(application.catalog)
-        if application.nitrc.status.state == "project_confirmed":
+        if application.nitrc.signed_in:
             records.extend(
                 record
                 for record in application.catalog.search(access=NITRC)
-                if application.nitrc.verified_release(record)
+                if application.nitrc.supports_release(record)
             )
         for record in records:
             self.source.addItem(f"{record['name']} · {record['id']}", record["id"])
@@ -230,6 +232,9 @@ class DownloadDialog(QDialog):
         form.addRow("Destination folder", path_picker(self.destination, True))
         layout.addLayout(form)
         layout.addWidget(self.features_only)
+        self.release_picker = QPushButton("Choose participants from release…")
+        self.release_picker.clicked.connect(self._choose_release_participants)
+        layout.addWidget(self.release_picker)
         layout.addWidget(self.source_note)
         layout.addWidget(self.terms)
         buttons = QDialogButtonBox(
@@ -246,6 +251,9 @@ class DownloadDialog(QDialog):
 
     def update_source(self):
         """Adapt the cohort and precomputed measurement options to the resource."""
+        self.release_ids = ()
+        self.release_picker.hide()
+        self.release_picker.setText("Choose participants from release…")
         rid = self.source.currentData()
         if not rid:
             self.cohort_picker.setEnabled(False)
@@ -253,6 +261,7 @@ class DownloadDialog(QDialog):
             self.source_note.hide()
             return
         record = self.application.catalog.get(rid)
+        self.release_picker.setVisible(record["access"] == NITRC)
         direct = is_public_file(record)
         self.cohort_picker.setEnabled(not direct)
         precomputed = not direct and offers_precomputed_tables(record)
@@ -266,6 +275,19 @@ class DownloadDialog(QDialog):
         )
         self.destination.setText(str(self.application.settings.data_dir / "downloads" / rid))
 
+    def _choose_release_participants(self):
+        dialog = ReleasePicker(
+            self.application.study,
+            self.source.currentData(),
+            self,
+            selected=self.release_ids,
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.release_ids = tuple(sorted(dialog.selected))
+            self.release_picker.setText(
+                f"Change selection · {len(self.release_ids):,} participants"
+            )
+
     def accept(self):
         """Prepare the requested plan and show its coverage before transfer."""
         try:
@@ -278,7 +300,7 @@ class DownloadDialog(QDialog):
                 raise ValueError("Choose the destination folder")
             cohort_path = self.cohort.text().strip() if self.cohort_picker.isEnabled() else None
             cohort = None
-            if self.cohort_picker.isEnabled():
+            if self.cohort_picker.isEnabled() and not self.release_ids:
                 cohort = (
                     self.application.participants.load_cohort(cohort_path)
                     if cohort_path
@@ -287,21 +309,25 @@ class DownloadDialog(QDialog):
             self.request = self.application.study.plan_download(
                 record_id,
                 cohort=cohort,
+                participant_ids=self.release_ids or None,
                 features_only=self.features_only.isChecked(),
             )
+            participants = cohort.participant_ids if cohort else self.release_ids or None
             rows = access_gaps(
                 self.application,
                 record_ids=(record_id,),
                 cohort=cohort,
-                participants=cohort.participant_ids if cohort else None,
+                participants=participants,
             )
+            if self.application.catalog.get(record_id)["access"] == NITRC:
+                rows = [row for row in rows if row["record_id"] == record_id]
             if show_access_review(
                 self,
                 self.application,
                 rows,
                 title="Confirm download",
                 summary=self._transfer_summary(),
-                participants=cohort.participant_ids if cohort else None,
+                participants=participants,
             ):
                 super().accept()
         except (ValueError, KeyError, OSError) as exc:

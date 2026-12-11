@@ -14,14 +14,17 @@ class GuiSmokeTest(unittest.TestCase):
     def test_window_and_filters(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtWidgets import QApplication
+        from PySide6.QtCore import Qt
         from hbn_dataassistant.api import Application, Input, SettingsStore
         from hbn_dataassistant.gui.dataset_builder.data import DownloadDialog
+        from hbn_dataassistant.gui.dataset_builder.release_picker import ReleasePicker
         from hbn_dataassistant.gui.window import MainWindow
         from hbn_dataassistant.gui.theme import apply_theme
         from hbn_dataassistant.participants import distribution
         qt = QApplication.instance() or QApplication([])
         with tempfile.TemporaryDirectory() as folder:
             application = Application(SettingsStore(Path(folder) / "settings.json"), catalog_dir=ROOT / "hbn_dataassistant" / "resources")
+            application.nitrc._store_factory = lambda: None
             apply_theme(qt, "light")
             with patch.object(distribution, 'BUNDLED_INDEX', Path(folder) / 'no-bundle'):
                 window = MainWindow(application)
@@ -75,6 +78,19 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertFalse(downloads.cohort.isEnabled())
             downloads.source.setCurrentIndex(downloads.source.findData("eeg_bids_r1"))
             self.assertTrue(downloads.cohort.isEnabled())
+            with patch.object(application.study.__class__, "release_participants", return_value=("NDARAA123ABC",)):
+                picker = ReleasePicker(application.study, "nitrc_mri_r11", window)
+
+                def choose_participant():
+                    if picker.list.count():
+                        picker.list.item(0).setCheckState(Qt.CheckState.Checked)
+                        picker.accept()
+                    else:
+                        picker.reject()
+
+                picker.worker.finished.connect(choose_participant)
+                self.assertEqual(picker.exec(), picker.DialogCode.Accepted)
+                self.assertEqual(picker.selected, {"NDARAA123ABC"})
             window.nav_group.button(3).click()
             self.assertEqual(window.stack.currentIndex(), 3)
             apply_theme(qt, "dark")

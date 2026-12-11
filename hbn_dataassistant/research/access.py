@@ -71,14 +71,14 @@ def access_gaps(
             elif rid in session.public_membership:
                 observed = session.public_membership[rid]
                 evidence = "public_nitrc_archive_listing"
-            if session.status.state != "project_confirmed":
+            if not session.signed_in:
                 reason = {
                     "signed_out": "nitrc_sign_in_required",
                     "credentials_rejected": "nitrc_sign_in_required",
                     "project_unconfirmed": "nitrc_project_access_unconfirmed",
                     "unavailable": "nitrc_provider_unavailable",
                 }[session.status.state]
-            elif not session.verified_release(record):
+            elif not session.supports_release(record):
                 reason = "use_nitrc_browser"
             elif observed is None:
                 reason = "release_inventory_not_checked"

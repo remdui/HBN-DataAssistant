@@ -15,6 +15,7 @@ from ..research.download_plan import (
     plan,
     table_plan,
 )
+from ..core.identity import normalize
 from ..core.provenance import digest
 from ..research.access import NITRC, access_gaps
 from ..research.downloads import Downloader
@@ -63,12 +64,24 @@ class StudyController:
         table_only: bool = False,
         features_only: bool = False,
         suffixes=(),
+        participant_ids=None,
     ) -> DownloadPlan:
         """Plan a public file or collection using a pinned cohort when needed."""
         if cohort is not None and cohort_path is not None:
             raise ValueError("Provide either a cohort or a saved cohort file")
         catalog = self.application.catalog
         record = catalog.get(record_id)
+        if participant_ids is not None:
+            if cohort is not None or cohort_path is not None or record["access"] != NITRC:
+                raise ValueError(
+                    "Explicit participant IDs apply to a NITRC release without a saved cohort."
+                )
+            if table_only or features_only or suffixes:
+                raise ValueError("Select complete NITRC archives.")
+            requested = {normalize(value) for value in participant_ids}
+            if not requested or None in requested:
+                raise ValueError("Choose at least one valid HBN participant ID.")
+            return self._plan_nitrc(record, requested, {})
         if features_only:
             if (
                 table_only
@@ -91,7 +104,7 @@ class StudyController:
             if record["access"] == NITRC:
                 if features_only or suffixes:
                     raise ValueError("Select complete NITRC archives.")
-                return self._plan_nitrc(record, cohort)
+                return self._plan_nitrc(record, set(cohort.participant_ids), cohort.snapshots)
             return plan(index, cohort, record_id, suffixes=suffixes)
         if is_public_file(record):
             return direct_file_plan(catalog, record_id)
@@ -99,9 +112,15 @@ class StudyController:
             "Select a direct public file or provide a saved participant cohort for a public collection"
         )
 
-    def _plan_nitrc(self, record, cohort):
+    def release_participants(self, record_id: str) -> tuple[str, ...]:
+        """List participants in a NITRC release without fetching archive content."""
+        record = self.application.catalog.get(record_id)
         archives = self.application.nitrc.discover_release(record)
-        requested = set(cohort.participant_ids)
+        return tuple(sorted({archive.participant for archive in archives}))
+
+    def _plan_nitrc(self, record, requested, snapshots):
+        """Select exact archive keys confirmed by the current release listing."""
+        archives = self.application.nitrc.discover_release(record)
         selected = tuple(archive for archive in archives if archive.participant in requested)
         if not selected:
             raise ValueError("No matching archives in the verified NITRC release.")
@@ -129,7 +148,7 @@ class StudyController:
             rid,
             version,
             files,
-            dict(cohort.snapshots),
+            dict(snapshots),
             tuple(sorted({item.participant for item in selected})),
             len(requested),
         )

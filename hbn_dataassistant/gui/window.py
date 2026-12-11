@@ -116,8 +116,8 @@ class MainWindow(QMainWindow):
         if not resource_action(record):
             return
         if record["access"] == NITRC and (
-            self.application.nitrc.status.state != "project_confirmed"
-            or not self.application.nitrc.verified_release(record)
+            not self.application.nitrc.signed_in
+            or not self.application.nitrc.supports_release(record)
         ):
             self.nav_group.button(3).click()
             return

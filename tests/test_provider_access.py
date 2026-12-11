@@ -156,6 +156,19 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(records, (Archive(A, f"data/Archives/HBN/MRI/Site-CBIC/sub-{A}.tar.gz"),))
         self.assertEqual(_archives(_parse(io.BytesIO(data)), "EEG"), ())
 
+    def test_signed_in_session_can_check_supported_release_without_dashboard_membership(self):
+        with TemporaryDirectory() as temporary:
+            app = Application(runtime_dir=temporary)
+            session = app.nitrc
+            session.status = SessionStatus("project_unconfirmed")
+            opener = Mock()
+            opener.open.return_value = io.BytesIO(ARCHIVE)
+            with patch.object(session, "_verify", return_value="project_unconfirmed"):
+                with patch.object(session, "_opener_factory", return_value=opener):
+                    self.assertEqual(app.study.release_participants("nitrc_mri_r11"), (A,))
+            self.assertEqual(session.status.state, "project_unconfirmed")
+            self.assertIn("nitrc_mri_r11", session.inventories)
+
 
 class CoverageTests(unittest.TestCase):
     def test_reviewed_release_transfers_only_matched_archives(self):
@@ -168,10 +181,13 @@ class CoverageTests(unittest.TestCase):
             archives = _archives(_parse(io.BytesIO(ARCHIVE)), "MRI") + (
                 Archive(B, f"data/Archives/HBN/MRI/Site-CBIC/sub-{B}.tar.gz"),
             )
-            with self.assertRaisesRegex(ValueError, "unverified"):
+            with patch.object(app.nitrc, "restore"), self.assertRaisesRegex(ValueError, "Sign in"):
                 app.study.plan_download(record["id"], cohort=cohort)
             with patch.object(app.nitrc, "discover_release", return_value=archives):
                 request = app.study.plan_download(record["id"], cohort=cohort)
+                self.assertEqual(
+                    app.study.plan_download(record["id"], participant_ids=[A]), request
+                )
                 self.assertEqual(request.participants, (A,))
                 self.assertEqual(len(request.files), 1)
                 payload = gzip.compress(b"example")
@@ -223,7 +239,11 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(row["observed_count_source"], "loaded_local_table")
             output = app.study.save(app.study.select(local), root / "study")
             self.assertIn('"access_coverage"', (output / "provenance.json").read_text())
-            self.assertFalse(app.nitrc.verified_release(app.catalog.get("nitrc_mri_r11")))
+            record = app.catalog.get("nitrc_mri_r11")
+            self.assertTrue(app.nitrc.supports_release(record))
+            self.assertFalse(
+                app.nitrc.supports_release(dict(record, target_url="https://example.org"))
+            )
 
 
 if __name__ == "__main__":

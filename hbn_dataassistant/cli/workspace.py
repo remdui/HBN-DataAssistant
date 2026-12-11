@@ -71,6 +71,11 @@ def add_parser(commands):
     download.add_argument("record_id")
     download.add_argument("destination", type=Path)
     download.add_argument(
+        "--participant",
+        action="append",
+        help="Select an HBN participant from a NITRC release; repeat",
+    )
+    download.add_argument(
         "--cohort", type=Path, help="Saved public participant cohort (required for imaging)"
     )
     download.add_argument(
@@ -95,6 +100,9 @@ def add_parser(commands):
         action="store_true",
         help="Confirm that the source terms permit this download",
     )
+    listing = sub.add_parser("list-release", help="List participants in a NITRC release")
+    listing.add_argument("record_id")
+    listing.add_argument("--ids", action="store_true", help="Include participant IDs")
 
 
 def run(app, args):
@@ -121,6 +129,11 @@ def run(app, args):
         workspace.remove(args.name)
     elif command == "download":
         return download(app, args)
+    elif command == "list-release":
+        ids = app.study.release_participants(args.record_id)
+        print(
+            json.dumps({"participants": len(ids), **({"ids": ids} if args.ids else {})}, indent=2)
+        )
     elif command == "run":
         result = app.study.run_file(args.config, authorized=args.authorized, progress=_progress)
         print(json.dumps(result, indent=2))
@@ -176,6 +189,7 @@ def download(app, args):
         table_only=args.table,
         features_only=args.features_only,
         suffixes=args.suffix,
+        participant_ids=args.participant,
     )
     print(json.dumps(request.summary(), indent=2))
     if not args.dry_run:

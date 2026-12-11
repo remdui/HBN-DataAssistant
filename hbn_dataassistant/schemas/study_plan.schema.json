@@ -16,6 +16,7 @@
           "record_id": {"$ref": "#/$defs/text"},
           "destination": {"$ref": "#/$defs/text"},
           "cohort": {"$ref": "#/$defs/text"},
+          "participant_ids": {"$ref": "#/$defs/names", "minItems": 1},
           "table_only": {"type": "boolean"},
           "features_only": {"type": "boolean"},
           "suffixes": {"$ref": "#/$defs/names"}
