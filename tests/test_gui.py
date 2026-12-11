@@ -16,7 +16,7 @@ class GuiSmokeTest(unittest.TestCase):
         from PySide6.QtWidgets import QApplication
         from PySide6.QtCore import Qt
         from hbn_dataassistant.api import Application, Input, SettingsStore
-        from hbn_dataassistant.gui.dataset_builder.data import DownloadDialog
+        from hbn_dataassistant.gui.dataset_builder.data import DownloadDialog, InputDialog
         from hbn_dataassistant.gui.dataset_builder.release_picker import ReleasePicker
         from hbn_dataassistant.gui.participant_browser.types import MeasurementDialog
         from hbn_dataassistant.gui.window import MainWindow
@@ -70,6 +70,17 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertEqual(window.research_page.tabs.count(), 3)
             path = Path(folder) / "synthetic.csv"
             path.write_text("ID,Age\nNDARAA123ABC,10\nNDARBB456DEF,9\n", encoding="utf-8")
+            form = InputDialog(application, window)
+            form.source.select("loris")
+            form.name.setText("demographics")
+            form.version.setText("synthetic")
+            form.path.setText(str(path))
+            form.refresh_columns()
+            form.authorized.setChecked(True)
+            with self.assertRaisesRegex(ValueError, "participant ID column"):
+                form.item()
+            form.identifier.select("ID")
+            self.assertEqual(form.item().id_column, "ID")
             data = application.study.prepare(
                 inputs=[Input("demographics", "loris", str(path), "table", "synthetic", "ID")]
             )

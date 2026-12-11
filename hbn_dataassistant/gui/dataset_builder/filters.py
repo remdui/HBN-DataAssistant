@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 from ...research import Filter
 from ...research.filters import OPERATORS
 from ..models import RecordTableModel
+from .columns import ColumnField
 from ..catalog.presentation import type_label
 from ..widgets import label, wrapped
 
@@ -98,7 +99,7 @@ class FiltersPage(QWidget):
         layout = QVBoxLayout(section)
         layout.addWidget(label("Table conditions", "subheading"))
         self.source = QComboBox()
-        self.column = QComboBox()
+        self.column = ColumnField("Choose column…")
         self.operator = QComboBox()
         self.operator.addItems(OPERATORS)
         self.value = QLineEdit()
@@ -184,7 +185,7 @@ class FiltersPage(QWidget):
         self.required.clear()
         self.types.clear()
         self.source.clear()
-        self.column.clear()
+        self.column.set_columns(())
         self.model.set_rows([])
         self.summary.setText("Inputs changed. Load registered data to begin.")
 
@@ -210,18 +211,17 @@ class FiltersPage(QWidget):
 
     def update_columns(self):
         """Offer the columns from the currently selected table."""
-        self.column.clear()
-        if self.data and self.source.currentText() in self.data.tables:
-            self.column.addItems(list(self.data.tables[self.source.currentText()].columns))
+        table = self.data.tables.get(self.source.currentText()) if self.data else None
+        self.column.set_columns(table.columns if table else ())
 
     def add_rule(self):
         """Add a valid condition to the pending selection criteria."""
-        if not self.column.currentText():
+        if not self.column.value:
             return
         try:
             rule = Filter(
                 self.source.currentText(),
-                self.column.currentText(),
+                self.column.value,
                 self.operator.currentText(),
                 self.value.text(),
             )

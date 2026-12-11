@@ -31,6 +31,7 @@ from ...research.tables import read_columns
 from ..catalog.picker import ResourceField
 from ..models import RecordTableModel
 from .release_picker import ReleasePicker
+from .columns import ColumnField
 from ..widgets import label, wrapped
 
 
@@ -92,9 +93,7 @@ class InputDialog(QDialog):
                 lambda checked=False, directory=directory: self.choose_input(directory)
             )
             path_row.addWidget(button)
-        self.identifier = QComboBox()
-        self.identifier.setEditable(True)
-        self.identifier.addItem("participant_id")
+        self.identifier = ColumnField("Choose ID column…")
         self.path.editingFinished.connect(self.refresh_columns)
         self.missing = QLineEdit()
         self.missing.setPlaceholderText("Optional exact codes, comma-separated")
@@ -134,22 +133,17 @@ class InputDialog(QDialog):
     def refresh_columns(self):
         """Offer the actual table headers as possible participant ID columns."""
         path = Path(self.path.text())
-        if self.kind.currentData() != "table" or not path.is_file():
-            return
-        try:
-            columns = read_columns(path)
-            previous = self.identifier.currentText()
-            self.identifier.clear()
-            self.identifier.addItems(columns)
-            if previous in columns:
-                self.identifier.setCurrentText(previous)
-        except (OSError, UnicodeError):
-            pass
+        columns = []
+        if self.kind.currentData() == "table" and path.is_file():
+            try:
+                columns = read_columns(path)
+            except (OSError, UnicodeError):
+                pass
+        self.identifier.set_columns(columns, preferred="participant_id")
 
     def update_fields(self):
         """Enable the controls that apply to the selected input type."""
         table = self.kind.currentData() == "table"
-        self.identifier.setEnabled(table)
         self.missing.setEnabled(table or self.kind.currentData() == "rbc")
         self.refresh_columns()
 
@@ -161,13 +155,15 @@ class InputDialog(QDialog):
             raise ValueError("Choose the catalog resource for this input.")
         if not self.path.text().strip():
             raise ValueError("Choose a local data path")
+        if self.kind.currentData() == "table" and not self.identifier.value:
+            raise ValueError("Choose the participant ID column from the table.")
         return Input(
             self.name.text().strip(),
             self.source.record_id,
             self.path.text().strip(),
             self.kind.currentData(),
             self.version.text().strip(),
-            self.identifier.currentText().strip(),
+            self.identifier.value,
             tuple(value.strip() for value in self.missing.text().split(",") if value.strip()),
         )
 
