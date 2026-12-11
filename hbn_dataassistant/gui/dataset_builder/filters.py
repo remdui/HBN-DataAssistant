@@ -7,11 +7,13 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFrame,
     QHBoxLayout,
+    QLayout,
     QLineEdit,
     QListWidget,
     QListWidgetItem,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QTableView,
     QVBoxLayout,
     QWidget,
@@ -41,7 +43,17 @@ class FiltersPage(QWidget):
         self.data = None
         self.cohort = None
         self.rules = []
-        layout = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea(self)
+        scroll.setAccessibleName("Participant filters")
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidgetResizable(True)
+        outer.addWidget(scroll)
+        body = QWidget()
+        scroll.setWidget(body)
+        layout = QVBoxLayout(body)
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         layout.setContentsMargins(15, 15, 15, 15)
         layout.setSpacing(11)
         layout.addLayout(self._input_choices())
@@ -49,6 +61,7 @@ class FiltersPage(QWidget):
         self.conditions.hide()
         layout.addWidget(self.conditions)
         preview = QHBoxLayout()
+        preview.setContentsMargins(15, 0, 15, 12)
         self.summary = wrapped("Load your study inputs to see matching participants.", "muted")
         preview.addWidget(self.summary, 1)
         self.coverage = QPushButton("Input coverage…")
@@ -68,7 +81,7 @@ class FiltersPage(QWidget):
         self.next.setEnabled(False)
         self.next.clicked.connect(self.continue_requested)
         preview.addWidget(self.next)
-        layout.addLayout(preview)
+        outer.addLayout(preview)
         self.model = RecordTableModel(
             (("participant_id", "Participant ID"), ("inputs", "Available inputs")),
             self,
@@ -80,6 +93,7 @@ class FiltersPage(QWidget):
         self.table.horizontalHeader().resizeSection(0, 170)
         self.table.verticalHeader().hide()
         self.table.setShowGrid(False)
+        self.table.setMinimumHeight(130)
         layout.addWidget(self.table, 1)
         self.source.currentTextChanged.connect(self.update_columns)
         self.column.changed.connect(self.update_field_summary)
@@ -141,6 +155,7 @@ class FiltersPage(QWidget):
         self.field_summary.hide()
         layout.addWidget(self.field_summary)
         self.rule_list = QListWidget()
+        self.rule_list.setMinimumHeight(48)
         self.rule_list.setMaximumHeight(70)
         self.rule_list.hide()
         layout.addWidget(self.rule_list)
