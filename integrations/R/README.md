@@ -19,7 +19,7 @@ Use `hbn_catalog(app, "EEG")` to look up resources. You can preview a public dow
 
 To use the session saved by the desktop app, install the Python package with `python -m pip install ".[nitrc]"` on the same machine and use that Python environment in `hbn_connect()`.
 
-For an automated job, provide `HBN_NITRC_USERNAME` and `HBN_NITRC_PASSWORD` through the job’s secret settings when starting R. When there is no saved session, a restricted request reports any missing variables. Public downloads and local analysis need no NITRC credentials.
+For an automated job, provide `HBN_NITRC_USERNAME` and `HBN_NITRC_PASSWORD` through the job’s secret settings when starting R. You can also set them with `Sys.setenv()` before your first NITRC request in R. When there is no saved session, a restricted request reports any missing variables. Public downloads and local analysis need no NITRC credentials.
 
 Choose a participant ID from `hbn_release_participants()`. The first `hbn_download()` call previews the size. Confirm the use terms before running the transfer.
 

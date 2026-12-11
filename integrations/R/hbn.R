@@ -15,8 +15,23 @@ hbn_catalog <- function(app, query = "") {
   reticulate::py_to_r(app$catalog$search(query))
 }
 
+# Python keeps its own environment mapping after reticulate starts it.
+.hbn_sync_nitrc_environment <- function() {
+  values <- Sys.getenv(c("HBN_NITRC_USERNAME", "HBN_NITRC_PASSWORD"), unset = NA_character_)
+  environment <- reticulate::import("os", convert = FALSE)$environ
+  for (name in names(values)) {
+    value <- values[[name]]
+    if (is.na(value)) {
+      environment$pop(name, NULL)
+    } else {
+      reticulate::py_set_item(environment, name, value)
+    }
+  }
+}
+
 # List the participant IDs available in a native NITRC release.
 hbn_release_participants <- function(app, record_id) {
+  .hbn_sync_nitrc_environment()
   ids <- reticulate::py_to_r(app$study$release_participants(record_id))
   as.character(unlist(ids, use.names = FALSE))
 }
@@ -25,6 +40,7 @@ hbn_release_participants <- function(app, record_id) {
 hbn_download <- function(app, record_id, destination = NULL, cohort = NULL,
                          table_only = FALSE, features_only = FALSE,
                          authorized = FALSE, participant_ids = NULL, progress = NULL) {
+  .hbn_sync_nitrc_environment()
   # Reticulate converts a single R string to a Python string. Pass IDs as a list.
   if (!is.null(participant_ids)) {
     participant_ids <- as.list(participant_ids)
@@ -43,5 +59,6 @@ hbn_download <- function(app, record_id, destination = NULL, cohort = NULL,
 
 # Run the CLI's JSON format and return counts and paths as an R list.
 hbn_run <- function(app, config, authorized = FALSE) {
+  .hbn_sync_nitrc_environment()
   reticulate::py_to_r(app$study$run_file(config, authorized = authorized))
 }
