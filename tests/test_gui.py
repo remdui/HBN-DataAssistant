@@ -18,6 +18,7 @@ class GuiSmokeTest(unittest.TestCase):
         from hbn_dataassistant.api import Application, Input, SettingsStore
         from hbn_dataassistant.gui.dataset_builder.data import DownloadDialog
         from hbn_dataassistant.gui.dataset_builder.release_picker import ReleasePicker
+        from hbn_dataassistant.gui.participant_browser.types import MeasurementDialog
         from hbn_dataassistant.gui.window import MainWindow
         from hbn_dataassistant.gui.theme import apply_theme
         from hbn_dataassistant.participants import distribution
@@ -56,6 +57,12 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertEqual(window.stack.currentIndex(), 1)
             self.assertIn("No participant index", window.participants_page.status.text())
             self.assertFalse(window.participants_page.search_button.isEnabled())
+            requirements = MeasurementDialog(application.catalog.section("data_types"), {"t1w"})
+            requirements.search.setText("BIDS EEG recordings")
+            group = requirements.tree.topLevelItem(0)
+            eeg = group.child(0).child(0)
+            eeg.setCheckState(0, Qt.CheckState.Checked)
+            self.assertEqual(requirements.selected, {"t1w", "bids_eeg"})
             window.participants_page.manage_index.click()
             self.assertEqual(window.participants_page.tabs.currentIndex(), 1)
             window.nav_group.button(2).click()

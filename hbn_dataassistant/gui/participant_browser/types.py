@@ -1,46 +1,165 @@
-"""A checkable measurement picker shared by cohort controls."""
+"""Choose cohort requirements from grouped HBN measurements."""
 
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QMenu, QToolButton
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
+from PySide6.QtWidgets import (
+    QDialog,
+    QDialogButtonBox,
+    QHBoxLayout,
+    QLineEdit,
+    QPushButton,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+)
 
 from ..catalog.presentation import human_label, type_label
+from ..catalog.taxonomy import FAMILIES
+from ..widgets import wrapped
 
 
-class MeasurementPicker(QToolButton):
-    """Select multiple required measurements without typing catalog IDs."""
+def _measurement_group(row):
+    """Use HBN's data families and separate recordings from derived measures."""
+    modality = row["modality"]
+    if modality == "MRI":
+        return "MRI", "Scans" if row["stage"] == "raw" else "Derived measurements"
+    if modality in {"EEG", "eye_tracking"}:
+        return "EEG and eye tracking", (
+            "Recordings"
+            if row["stage"] in {"raw", "curated_raw", "downsampled", "converted"}
+            else "Events and derived measurements"
+        )
+    if modality == "phenotype":
+        return "Phenotypic assessments", ""
+    if modality in {"actigraphy", "behavior_monitoring"}:
+        return "Behavioral monitoring", ""
+    if modality == "biological":
+        return "Biological samples", ""
+    return "Study resources", human_label(modality)
+
+
+class MeasurementDialog(QDialog):
+    """Keep checked measurements while searching and switching groups."""
+
+    def __init__(self, data_types, selected, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Choose required measurements")
+        self.resize(620, 560)
+        self.data_types = sorted(data_types, key=lambda row: type_label(row["id"]))
+        self.selected = set(selected)
+        layout = QVBoxLayout(self)
+        layout.addWidget(wrapped("Participants must have every measurement you choose."))
+        self.search = QLineEdit()
+        self.search.setAccessibleName("Search measurements")
+        self.search.setPlaceholderText("Search by measurement name")
+        layout.addWidget(self.search)
+        self.tree = QTreeWidget()
+        self.tree.setHeaderHidden(True)
+        self.tree.setAccessibleName("Measurement groups")
+        layout.addWidget(self.tree, 1)
+        footer = QHBoxLayout()
+        self.count = wrapped("", "muted")
+        footer.addWidget(self.count, 1)
+        clear = QPushButton("Clear requirements")
+        clear.clicked.connect(self._clear)
+        footer.addWidget(clear)
+        layout.addLayout(footer)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        confirm = buttons.button(QDialogButtonBox.StandardButton.Ok)
+        confirm.setText("Use requirements")
+        confirm.setObjectName("primary")
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        self.search.textChanged.connect(self._populate)
+        self.tree.itemChanged.connect(self._check)
+        self._populate()
+
+    def _populate(self):
+        """Show matching measurements without losing hidden selections."""
+        terms = self.search.text().casefold().split()
+        groups = {}
+        for row in self.data_types:
+            family, topic = _measurement_group(row)
+            text = " ".join((type_label(row["id"]), row["id"], family, topic)).casefold()
+            if all(word in text for word in terms):
+                groups.setdefault(family, {}).setdefault(topic, []).append(row)
+        with QSignalBlocker(self.tree):
+            self.tree.clear()
+            for family in FAMILIES:
+                if family not in groups:
+                    continue
+                group = QTreeWidgetItem(self.tree, [family])
+                for topic, rows in sorted(
+                    groups[family].items(),
+                    key=lambda entry: (entry[0] not in {"Scans", "Recordings"}, entry[0]),
+                ):
+                    branch = QTreeWidgetItem(group, [topic]) if topic else group
+                    for row in rows:
+                        self._add_measurement(branch, row["id"])
+            if terms:
+                self.tree.expandAll()
+        self._show_count()
+
+    def _add_measurement(self, branch, key):
+        item = QTreeWidgetItem(branch, [type_label(key)])
+        item.setData(0, Qt.ItemDataRole.UserRole, key)
+        item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+        item.setCheckState(
+            0, Qt.CheckState.Checked if key in self.selected else Qt.CheckState.Unchecked
+        )
+
+    def _check(self, item, column):
+        key = item.data(0, Qt.ItemDataRole.UserRole)
+        if key and item.checkState(0) == Qt.CheckState.Checked:
+            self.selected.add(key)
+        elif key:
+            self.selected.discard(key)
+        self._show_count()
+
+    def _clear(self):
+        self.selected.clear()
+        self._populate()
+
+    def _show_count(self):
+        names = sorted(map(type_label, self.selected))
+        short = ", ".join(names[:2])
+        more = f" and {len(names) - 2} more" if len(names) > 2 else ""
+        self.count.setText(f"{short}{more}" if names else "No requirements selected")
+        self.count.setToolTip(", ".join(names))
+
+
+class MeasurementPicker(QPushButton):
+    """Keep the cohort form short and show the group browser on request."""
 
     changed = Signal()
 
     def __init__(self, data_types):
         super().__init__()
         self.setAccessibleName("Required measurements")
-        self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        self.setMenu(QMenu(self))
-        self._options = {}
+        self._selected = set()
         self.set_types(data_types)
+        self.clicked.connect(self._choose)
 
     def set_types(self, data_types):
-        """Rebuild the menu and retain choices still present in the catalog."""
-        previous = set(self.selected())
-        self.menu().clear()
-        self._options.clear()
-        labels = {"MRI": "MRI", "EEG": "EEG", "phenotype": "Clinical"}
-        for row in sorted(data_types, key=lambda row: (row["modality"], type_label(row["id"]))):
-            modality = labels.get(row["modality"], human_label(row["modality"]))
-            action = self.menu().addAction(f"{modality} · {type_label(row['id'])}")
-            action.setCheckable(True)
-            action.setChecked(row["id"] in previous)
-            action.toggled.connect(self._selection_changed)
-            self._options[row["id"]] = action
-        self._selection_changed()
+        """Retain requirements still defined after a catalog update."""
+        self.data_types = tuple(data_types)
+        self._selected.intersection_update(row["id"] for row in self.data_types)
+        self._update()
 
     def selected(self):
         """Return the catalog IDs that all participants must match."""
-        return [key for key, action in self._options.items() if action.isChecked()]
+        return sorted(self._selected)
 
-    def _selection_changed(self):
-        """Summarize the choices on the field and list them in its tooltip."""
-        selected = self.selected()
-        self.setText(f"{len(selected)} required" if selected else "Any measurement")
-        self.setToolTip(", ".join(map(type_label, selected)) or "Choose required measurements")
+    def _choose(self):
+        dialog = MeasurementDialog(self.data_types, self._selected, self)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self._selected = dialog.selected
+            self._update()
+
+    def _update(self):
+        self.setText(
+            f"{len(self._selected)} required…" if self._selected else "Choose measurements…"
+        )
         self.changed.emit()
