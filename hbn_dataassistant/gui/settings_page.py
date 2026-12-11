@@ -39,7 +39,9 @@ class SettingsPage(QWidget):
         form.setContentsMargins(18, 18, 18, 18)
         form.setSpacing(10)
         form.addWidget(label("Storage", "subheading"))
-        self.data_path = self._path_field(form, "Download folder", "")
+        self.data_path = self._path_field(
+            form, "Research data folder", "Downloads and the offline participant archive are stored here."
+        )
         form.addSpacing(8)
         form.addWidget(label("Appearance", "subheading"))
         self.theme = QComboBox()
