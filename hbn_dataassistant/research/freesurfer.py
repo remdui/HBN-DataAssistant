@@ -8,7 +8,7 @@ import tarfile
 import zipfile
 
 from ..core.identity import path_identity
-from ..core.files import safe_relative
+from ..core.files import readable_input_file, safe_relative
 from .tables import Table
 
 STATS = {"aseg.stats", "lh.aparc.stats", "rh.aparc.stats"}
@@ -89,7 +89,7 @@ def _inputs(root, cancelled):
     for path in paths:
         if cancelled():
             raise InterruptedError("FreeSurfer extraction cancelled")
-        if not path.is_file() or path.is_symlink():
+        if not readable_input_file(root.parent if root.is_file() else root, path):
             continue
         relative = path.name if root.is_file() else path.relative_to(root).as_posix()
         if path.name in STATS:

@@ -5,18 +5,23 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
+    QDialog,
     QFileDialog,
     QHBoxLayout,
     QInputDialog,
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QMessageBox,
     QPushButton,
     QVBoxLayout,
     QWidget,
 )
 
 from ..widgets import wrapped
+from ...research.table_join import validate_join
+from .join import ObservationJoinDialog
 
 
 class ExportPage(QWidget):
@@ -32,30 +37,41 @@ class ExportPage(QWidget):
         layout.setContentsMargins(15, 15, 15, 15)
         self.summary = wrapped("Load data and apply participant filters first.", "subheading")
         layout.addWidget(self.summary)
-        self.merge = QCheckBox("Merge tables into one row per participant")
-        self.copy = QCheckBox("Copy selected imaging files into the export")
+        self.join_keys = None
+        self.table_layout = QComboBox()
+        self.table_layout.setAccessibleName("Table layout")
+        self.table_layout.addItem("Separate tables", "separate")
+        self.table_layout.addItem("Merge by participant", "participant")
+        self.table_layout.addItem("Merge by visit or informant", "observations")
+        self.table_layout.currentIndexChanged.connect(self._layout_changed)
+        self.copy = QCheckBox("Copy selected recordings and companion files")
         self.copy.setChecked(True)
         layout.addWidget(self.copy)
         self.preserve_paths = QCheckBox("Keep each input’s original folder layout")
         self.preserve_paths.setChecked(True)
         self.copy.toggled.connect(self.preserve_paths.setEnabled)
         layout.addWidget(self.preserve_paths)
-        self.file_note = wrapped("The file inventory includes references to the original files.", "muted")
+        self.file_note = wrapped("", "muted")
+        self.copy.toggled.connect(self._file_layout_changed)
+        self.preserve_paths.toggled.connect(self._file_layout_changed)
+        self._file_layout_changed()
         layout.addWidget(self.file_note)
         self.table_options = QWidget()
         table_layout = QVBoxLayout(self.table_options)
         table_layout.setContentsMargins(0, 0, 0, 0)
-        table_layout.addWidget(self.merge)
+        table_row = QHBoxLayout()
+        table_row.addWidget(self.table_layout, 1)
+        self.configure_join = QPushButton("Choose observation keys…")
+        self.configure_join.clicked.connect(self._choose_join)
+        table_row.addWidget(self.configure_join)
+        table_layout.addLayout(table_row)
         self.matching_rows = QCheckBox("Keep only assessment rows that pass the table filters")
         self.matching_rows.setToolTip(
             "Applies to tables filtered in Dataset builder. Other tables keep all rows for the selected people."
         )
         table_layout.addWidget(self.matching_rows)
-        table_layout.addWidget(
-            wrapped(
-                "A merged table requires unique participant rows in every input. Repeated visits can be exported as separate tables."
-            )
-        )
+        self.join_help = wrapped("", "muted")
+        table_layout.addWidget(self.join_help)
         table_layout.addWidget(wrapped("Table columns to include"))
         row = QHBoxLayout()
         self.search = QLineEdit()
@@ -86,6 +102,7 @@ class ExportPage(QWidget):
         actions.addStretch()
         actions.addWidget(self.button)
         layout.addLayout(actions)
+        self._layout_changed()
         self.set_selection(None, ())
 
     def set_selection(self, data, ids, *, filtered_tables=False):
@@ -110,11 +127,40 @@ class ExportPage(QWidget):
         self.button.setEnabled(bool(ids))
         self.plan.setEnabled(bool(ids))
 
+    def _file_layout_changed(self):
+        if self.copy.isChecked() and self.preserve_paths.isChecked():
+            message = "Copies of BIDS inputs keep their folder layout and shared metadata."
+        else:
+            message = "The file inventory links to the original files."
+        self.file_note.setText(message)
+
+    def _layout_changed(self):
+        mode = self.table_layout.currentData()
+        self.configure_join.setVisible(mode == "observations")
+        messages = {
+            "separate": "Keep each table’s visits and respondent rows.",
+            "participant": "Use this for tables with one row per participant.",
+            "observations": "Match corresponding fields such as visit, session, or respondent.",
+        }
+        self.join_help.setText(messages[mode])
+
+    def _choose_join(self):
+        dialog = ObservationJoinDialog(dict(self._column_layout), self.join_keys, self)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.join_keys = dialog.mapping
+            self.configure_join.setText("Edit observation keys…")
+
     def _set_columns(self, tables):
         """Retain chosen export fields when refining or reloading a cohort."""
         layout = tuple((name, table.columns) for name, table in tables.items())
         if layout == self._column_layout:
             return
+        if self.join_keys is not None:
+            try:
+                validate_join(dict(layout), self.join_keys)
+            except ValueError:
+                self.join_keys = None
+                self.configure_join.setText("Choose observation keys…")
         excluded = {
             item.data(Qt.ItemDataRole.UserRole)
             for index in range(self.columns.count())
@@ -152,13 +198,16 @@ class ExportPage(QWidget):
 
     def choose(self):
         """Choose a new output directory and request the configured export."""
+        options = self._checked_options()
+        if options is None:
+            return
         directory = QFileDialog.getExistingDirectory(self, "Choose export parent directory")
         if not directory:
             return
         name, ok = QInputDialog.getText(self, "Export dataset", "New folder name:")
         if not ok or not name.strip() or Path(name).name != name or name in (".", ".."):
             return
-        self.requested.emit(Path(directory) / name, self.options())
+        self.requested.emit(Path(directory) / name, options)
 
     def options(self):
         """Return the export settings currently shown in the form."""
@@ -170,17 +219,33 @@ class ExportPage(QWidget):
             columns.setdefault(source, [])
             if item.checkState() == Qt.CheckState.Checked:
                 columns[source].append(field)
-        return {
-            "merge": self.merge.isChecked(),
+        mode = self.table_layout.currentData() if count else "separate"
+        options = {
+            "merge": mode != "separate",
             "copy_files": self.copy.isChecked(),
             "columns": columns,
             "matching_rows": not self.matching_rows.isHidden() and self.matching_rows.isChecked(),
             "file_layout": "source" if self.preserve_paths.isChecked() else "participant",
         }
+        if mode == "observations":
+            if self.join_keys is None:
+                raise ValueError("Choose observation keys for the merged tables.")
+            options["join_keys"] = self.join_keys
+        return options
+
+    def _checked_options(self):
+        try:
+            return self.options()
+        except ValueError as exc:
+            QMessageBox.warning(self, "Check export settings", str(exc))
+            return None
 
     def choose_plan(self):
         """Select a file for the reproducible local study recipe."""
+        options = self._checked_options()
+        if options is None:
+            return
         name, _ = QFileDialog.getSaveFileName(self, "Save study plan", "study.json", "Study plan (*.json)")
         if name:
             path = Path(name)
-            self.plan_requested.emit(path if path.suffix else path.with_suffix(".json"), self.options())
+            self.plan_requested.emit(path if path.suffix else path.with_suffix(".json"), options)

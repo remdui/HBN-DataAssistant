@@ -8,6 +8,7 @@ from collections import defaultdict
 import math
 from pathlib import Path
 
+from ..core.files import readable_input_file
 from ..core.identity import path_identity
 from .tables import Table, read_table
 
@@ -52,7 +53,7 @@ def read_rbc(root, missing_codes=(), cancelled=lambda: False):
             raise InterruptedError("RBC table reading cancelled")
         if not path.name.endswith(TABLE_SUFFIXES):
             continue
-        if not path.is_file() or path.is_symlink():
+        if not readable_input_file(root.parent if root.is_file() else root, path):
             continue
         relative = path.name if root.is_file() else path.relative_to(root).as_posix()
         table = read_table(path, "subject_id", ("NaN", "n/a", *missing_codes), cancelled=cancelled)

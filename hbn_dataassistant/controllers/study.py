@@ -327,6 +327,7 @@ class StudyController:
         access_report=None,
         matching_rows=False,
         file_layout="participant",
+        join_keys=None,
         progress=None,
         cancelled=lambda: False,
     ) -> Path:
@@ -344,6 +345,8 @@ class StudyController:
             access_report=access_report,
             matching_rows=matching_rows,
             file_layout=file_layout,
+            join_keys=join_keys,
+            field_resolver=self.application.field_inventory.for_resource,
             progress=progress,
             cancelled=cancelled,
         )
@@ -354,7 +357,8 @@ class StudyController:
 
         return estimate_export(
             selection.data, selection.participant_ids, destination,
-            criteria=selection.criteria, **options,
+            criteria=selection.criteria, field_resolver=self.application.field_inventory.for_resource,
+            **options,
         )
 
     def run_file(self, config, *, authorized=False, progress=None, cancelled=lambda: False) -> dict:

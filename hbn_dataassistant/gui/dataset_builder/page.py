@@ -229,12 +229,16 @@ class ResearchPage(QWidget):
         )
         if options["matching_rows"]:
             summary += "\nOnly matching assessment rows will be kept in the filtered tables."
+        if options.get("join_keys"):
+            summary += "\nAssessment rows will be matched using the chosen observation keys."
         incomplete = sum(row["participants_without_data"] > 0 for row in space["input_coverage"])
         if incomplete:
             summary += f"\nInputs missing data for some selected participants: {incomplete:,}."
         if space["imaging_files"]:
             count = space["imaging_files"]
-            summary += f"\nFile inventory: {count:,} imaging files."
+            summary += f"\nFiles listed in the inventory · {count:,}"
+        if space["bids_files"]:
+            summary += f"\nRecordings listed for BIDS pipelines · {space['bids_files']:,}"
         if needed > space["available_bytes"]:
             QMessageBox.warning(self, "Insufficient disk space", summary)
             return

@@ -7,8 +7,9 @@ import json
 import re
 
 from ..core.archives import archive_members
-from ..core.files import atomic_json, safe_relative
+from ..core.files import atomic_json, readable_input_file, safe_relative
 from ..core.identity import path_identity, normalize, classify
+from .bids import raw_bids_version
 from .tables import Table, read_input_table
 from .filters import rules_by_table
 from .freesurfer import read_freesurfer
@@ -36,6 +37,8 @@ class Input:
             "files",
             "input_coverage",
             "file_inventory",
+            "bids_files",
+            "columns",
         } or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", self.name):
             raise ValueError("Input name must use letters, numbers, underscores or hyphens")
         if self.kind not in ("table", "freesurfer", "rbc", "files") or not self.version.strip():
@@ -49,20 +52,23 @@ def participant_files(path, cancelled=lambda: False):
     root = Path(path)
     if not root.is_dir():
         raise ValueError("Raw file inputs must be directories")
+    bids = raw_bids_version(root)
     for file in sorted(root.rglob("*")):
         if cancelled():
             raise InterruptedError("File scan cancelled")
+        relative = file.relative_to(root)
         if (
-            not file.is_file()
-            or file.is_symlink()
-            or any(part.startswith(".") for part in file.relative_to(root).parts)
+            any(part.startswith(".") for part in relative.parts)
+            or not readable_input_file(root, file)
+            or (bids and (len(relative.parts) == 1 or not relative.parts[0].startswith("sub-")))
         ):
             continue
-        relative = file.relative_to(root).as_posix()
+        relative = relative.as_posix()
         safe_relative(relative)
         if root not in file.resolve().parents:
             raise ValueError("File outside input directory")
-        if pid := path_identity(root.name + "/" + relative):
+        identity_path = relative if bids else root.name + "/" + relative
+        if pid := path_identity(identity_path):
             yield pid, relative, file
 
 

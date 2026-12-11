@@ -7,6 +7,16 @@ from pathlib import Path
 import tempfile
 
 
+def readable_input_file(root: Path, path: Path) -> bool:
+    """Allow ordinary files and retrieved annex objects inside the same input repository."""
+    if not path.is_file():
+        return False
+    if not path.is_symlink():
+        return True
+    annex = root.resolve() / ".git" / "annex" / "objects"
+    return annex in path.resolve().parents
+
+
 def safe_relative(path: str) -> None:
     """Reject paths that cannot safely be used relative to a dataset root."""
     if (

@@ -21,6 +21,107 @@ B = "NDARBB456DEF"
 
 
 class StudyTests(unittest.TestCase):
+    def test_explicit_joins_keep_informants_and_visits_distinct(self):
+        interviews = self.root / "interviews.csv"
+        scores = self.root / "scores.csv"
+        traits = self.root / "traits.csv"
+        interviews.write_text(
+            f"ID,Visit,Informant,Interview\n{A},01,parent,12\n{A},01,child,14\n",
+            encoding="utf-8",
+        )
+        scores.write_text(
+            f"ID,Timepoint,Rater,Score\n{A},01,child,42\n{A},02,parent,87\n", encoding="utf-8"
+        )
+        traits.write_text(f"ID,Age\n{A},11\n{B},12\n", encoding="utf-8")
+        study = self.app.study
+        data = study.prepare(inputs=[
+            Input(name, "loris", str(path), "table", "test", "ID")
+            for name, path in (("interviews", interviews), ("scores", scores), ("traits", traits))
+        ])
+        selection = study.select(data)
+        mapping = {"interviews": ["Visit", "Informant"], "scores": ["Timepoint", "Rater"], "traits": []}
+        output = study.save(
+            selection, self.root / "matched", merge=True, join_keys=mapping,
+            columns={"interviews": ["Interview"], "scores": ["Score"]},
+        )
+        with (output / "measurements.csv").open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(
+            [(row["participant_id"], row["observation_key_1"], row["observation_key_2"],
+              row["interviews.Interview"], row["scores.Score"], row["traits.Age"]) for row in rows],
+            [(A, "01", "child", "14", "42", "11"), (A, "01", "parent", "12", "", "11"),
+             (A, "02", "parent", "", "87", "11"), (B, "", "", "", "", "12")],
+        )
+        provenance = json.loads((output / "provenance.json").read_text())
+        self.assertEqual(provenance["observation_keys"], mapping)
+        with (output / "columns.csv").open(newline="") as stream:
+            dictionary = list(csv.DictReader(stream))
+        self.assertIn(("interviews", "Visit", "observation_key_1"), {
+            (row["input"], row["source_field"], row["output_column"]) for row in dictionary
+        })
+        with self.assertRaisesRegex(ValueError, "repeated rows"):
+            study.estimate_export(
+                selection, self.root / "ambiguous", merge=True,
+                join_keys={"interviews": ["Visit"], "scores": ["Timepoint"], "traits": []},
+            )
+
+    def test_column_guide_links_the_matching_hbn_dictionary(self):
+        source = self.root / "demographics.csv"
+        source.write_text(f"EID,Sex\n{A},1\n", encoding="utf-8")
+        record = next(row for row in self.app.catalog.search() if row.get("loris_instrument") == "Basic_Demos")
+        study = self.app.study
+        data = study.prepare(inputs=[Input("demo", record["id"], str(source), "table", "Release 11", "EID")])
+        output = study.save(study.select(data), self.root / "coded")
+        with (output / "columns.csv").open(newline="") as stream:
+            fields = {row["output_column"]: row for row in csv.DictReader(stream)}
+        self.assertEqual(fields["participant_id"]["source_field"], "EID")
+        self.assertEqual(fields["Sex"]["documented_type"], "Numeric")
+        self.assertTrue(fields["Sex"]["dictionary_version"].startswith("Release 11"))
+
+    def test_bids_handoff_keeps_context_with_portable_copies(self):
+        source = self.root / A
+        root_meta = source / "dataset_description.json"
+        source.mkdir()
+        root_meta.write_text('{"Name":"Synthetic EEG","BIDSVersion":"1.11.0"}', encoding="utf-8")
+        (source / "task-rest_eeg.json").write_text('{"PowerLineFrequency": 50}', encoding="utf-8")
+        (source / "participants.tsv").write_text(f"participant_id\nsub-{A}\nsub-{B}\n", encoding="utf-8")
+        directory = source / f"sub-{A}/ses-01/eeg"
+        directory.mkdir(parents=True)
+        annex = source / ".git/annex/objects/content"
+        annex.parent.mkdir(parents=True)
+        annex.write_bytes(b"synthetic EEG")
+        primary = directory / f"sub-{A}_ses-01_task-rest_run-01_eeg.edf"
+        primary.symlink_to(annex)
+        sidecar = directory / f"sub-{A}_ses-01_task-rest_events.tsv"
+        sidecar.write_text("onset\tduration\n1\t2\n", encoding="utf-8")
+        foreign = self.root / "external.edf"
+        foreign.write_bytes(b"unregistered source")
+        (directory / f"sub-{A}_ses-01_task-other_eeg.edf").symlink_to(foreign)
+        study = self.app.study
+        data = study.prepare(inputs=[Input("eeg", "eeg_bids_r11", str(source), "files", "test")])
+        selection = study.select(data)
+        output = study.save(selection, self.root / "handoff", copy_files=False)
+        with (output / "bids_files.tsv").open(newline="") as stream:
+            row, = csv.DictReader(stream, delimiter="\t")
+        self.assertEqual((row["subject"], row["task"], row["run"]), (A, "rest", "01"))
+        self.assertEqual(row["bids_root"], str(source))
+        self.assertEqual(row["source_path"], str(primary))
+        self.assertEqual(row["exported_bids_root"], "")
+        self.assertEqual(len(data.files["eeg"]), 2)
+        self.assertFalse((output / "files").exists())
+
+        destination = self.root / "portable"
+        budget = study.estimate_export(selection, destination, file_layout="source")
+        output = study.save(selection, destination, file_layout="source")
+        with (output / "bids_files.tsv").open(newline="") as stream:
+            row, = csv.DictReader(stream, delimiter="\t")
+        copied_root = output / row["exported_bids_root"]
+        self.assertEqual((output / row["exported_path"]).read_bytes(), annex.read_bytes())
+        self.assertEqual((copied_root / root_meta.name).read_bytes(), root_meta.read_bytes())
+        self.assertTrue((copied_root / "task-rest_eeg.json").is_file())
+        self.assertEqual((copied_root / "participants.tsv").read_text(), f"participant_id\nsub-{A}\n")
+        self.assertEqual(budget["imaging_files"], 4)
+
     def test_completed_hbn_download_is_added_with_its_source_and_reused(self):
         study = self.app.study
         record = self.app.catalog.get("metadata_r11_1")

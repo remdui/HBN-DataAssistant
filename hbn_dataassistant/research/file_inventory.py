@@ -1,4 +1,4 @@
-"""Describe selected imaging files in a form that analysis scripts can read."""
+"""Describe selected recordings and companion files for downstream analysis."""
 
 from ..core.files import safe_relative
 from ..core.identity import entities
