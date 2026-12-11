@@ -86,6 +86,15 @@ class ResourceResults(QTableView):
         if not first.isValid():
             self.changed.emit(None)
 
+    def select_resource(self, record_id):
+        """Highlight a resource that is already present in these results."""
+        for index in range(self.proxy.rowCount()):
+            row = self.proxy.index(index, 0)
+            if self.records.record(self.proxy.mapToSource(row))["id"] == record_id:
+                self.setCurrentIndex(row)
+                self.scrollTo(row)
+                return
+
     def _selection(self, current, previous):
         """Publish the complete selected row, independently of sorting."""
         self.changed.emit(self.records.record(self.proxy.mapToSource(current)))

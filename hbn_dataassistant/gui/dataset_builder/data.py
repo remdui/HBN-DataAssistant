@@ -7,7 +7,6 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QCompleter,
     QFrame,
     QHeaderView,
     QDialog,
@@ -29,6 +28,7 @@ from ..provider_access import show_access_review
 from ...research.download_plan import download_records, is_public_file, is_public_table
 from ...research.rbc import offers_precomputed_tables
 from ...research.tables import read_columns
+from ..catalog.picker import ResourceField
 from ..models import RecordTableModel
 from .release_picker import ReleasePicker
 from ..widgets import label, wrapped
@@ -56,24 +56,6 @@ def path_picker(field, directory=False):
     return picker
 
 
-def searchable(combo):
-    """Match any part of a resource name or ID when typing in a picker."""
-    combo.setEditable(True)
-    combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-    combo.completer().setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
-    combo.completer().setFilterMode(Qt.MatchFlag.MatchContains)
-    combo.completer().setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-
-
-def resource_picker(catalog):
-    """Populate a resource selector from the current catalog."""
-    combo = QComboBox()
-    for record in catalog.search():
-        combo.addItem(f"{record['name']}  ·  {record['id']}", record["id"])
-    searchable(combo)
-    return combo
-
-
 class InputDialog(QDialog):
     """Collect the file, version, and column information needed to register an input."""
 
@@ -91,7 +73,7 @@ class InputDialog(QDialog):
         )
         form = QFormLayout()
         self.name = QLineEdit()
-        self.source = resource_picker(application.catalog)
+        self.source = ResourceField(application.catalog)
         self.version = QLineEdit()
         self.kind = QComboBox()
         for title, value in (
@@ -133,7 +115,7 @@ class InputDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
         self.kind.currentIndexChanged.connect(self.update_fields)
-        self.source.currentIndexChanged.connect(self.update_version)
+        self.source.changed.connect(self.update_version)
         self.update_fields()
         self.update_version()
 
@@ -144,7 +126,7 @@ class InputDialog(QDialog):
 
     def update_version(self):
         """Populate the version field from the selected catalog resource."""
-        rid = self.source.currentData()
+        rid = self.source.record_id
         if rid:
             record = self.application.catalog.get(rid)
             self.version.setText(str(record.get("version") or record.get("release") or ""))
@@ -175,11 +157,13 @@ class InputDialog(QDialog):
         """Validate the form and construct the workspace input registration."""
         if not self.authorized.isChecked():
             raise ValueError("Confirm authorization before registering data")
+        if not self.source.record_id:
+            raise ValueError("Choose the catalog resource for this input.")
         if not self.path.text().strip():
             raise ValueError("Choose a local data path")
         return Input(
             self.name.text().strip(),
-            self.source.currentData(),
+            self.source.record_id,
             self.path.text().strip(),
             self.kind.currentData(),
             self.version.text().strip(),
@@ -203,7 +187,6 @@ class DownloadDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.addWidget(wrapped("Choose a resource and review the files before downloading."))
         form = QFormLayout()
-        self.source = QComboBox()
         records = download_records(application.catalog)
         if application.nitrc.signed_in:
             records.extend(
@@ -211,11 +194,7 @@ class DownloadDialog(QDialog):
                 for record in application.catalog.search(access=NITRC)
                 if application.nitrc.supports_release(record)
             )
-        for record in records:
-            self.source.addItem(f"{record['name']} · {record['id']}", record["id"])
-        searchable(self.source)
-        self.source.lineEdit().setPlaceholderText("Search by resource name or ID")
-        self.source.setCurrentIndex(-1)
+        self.source = ResourceField(application.catalog, records)
         self.cohort = QLineEdit()
         self.cohort.setPlaceholderText(
             f"Current cohort · {cohort.count():,} participants"
@@ -246,7 +225,7 @@ class DownloadDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
-        self.source.currentIndexChanged.connect(self.update_source)
+        self.source.changed.connect(self.update_source)
         self.update_source()
 
     def update_source(self):
@@ -254,7 +233,7 @@ class DownloadDialog(QDialog):
         self.release_ids = ()
         self.release_picker.hide()
         self.release_picker.setText("Choose participants from release…")
-        rid = self.source.currentData()
+        rid = self.source.record_id
         if not rid:
             self.cohort_picker.setEnabled(False)
             self.features_only.hide()
@@ -278,7 +257,7 @@ class DownloadDialog(QDialog):
     def _choose_release_participants(self):
         dialog = ReleasePicker(
             self.application.study,
-            self.source.currentData(),
+            self.source.record_id,
             self,
             selected=self.release_ids,
         )
@@ -293,7 +272,7 @@ class DownloadDialog(QDialog):
         try:
             if not self.terms.isChecked():
                 raise ValueError("Confirm the source conditions before downloading")
-            record_id = self.source.currentData()
+            record_id = self.source.record_id
             if not record_id:
                 raise ValueError("Choose a data resource")
             if not self.destination.text().strip():
@@ -456,21 +435,18 @@ class DataPage(QWidget):
         dialog = InputDialog(self.application, self)
         if loris:
             dialog.setWindowTitle("Import approved LORIS CSV")
-            dialog.source.clear()
-            for record in self.application.catalog.search(access=LORIS):
-                dialog.source.addItem(record["name"], record["id"])
-            dialog.source.setEditable(False)
-            dialog.source.setCurrentIndex(dialog.source.findData("loris"))
+            dialog.source.set_records(self.application.catalog.search(access=LORIS))
+            dialog.source.select("loris")
             dialog.kind.setCurrentIndex(dialog.kind.findData("table"))
             dialog.kind.setEnabled(False)
         if record_id is not None:
             record = self.application.catalog.get(record_id)
-            dialog.source.setCurrentIndex(dialog.source.findData(record_id))
+            dialog.source.select(record_id)
             dialog.kind.setCurrentIndex(
                 dialog.kind.findData("table" if record["access"] == LORIS else "files")
             )
         if request is not None:
-            dialog.source.setCurrentIndex(dialog.source.findData(request.record_id))
+            dialog.source.select(request.record_id)
             dialog.name.setText(request.record_id.replace(".", "_"))
             dialog.version.setText(request.version)
             dialog.kind.setCurrentIndex(dialog.kind.findData(kind))
@@ -498,13 +474,11 @@ class DataPage(QWidget):
         """Open the download form and send the confirmed plan to the dataset builder."""
         dialog = DownloadDialog(self.application, self, cohort=self.cohort)
         if record_id is not None:
-            index = dialog.source.findData(record_id)
-            if index < 0:
+            if not dialog.source.select(record_id):
                 QMessageBox.information(
                     self, "Download unavailable", "This resource cannot be downloaded here."
                 )
                 return
-            dialog.source.setCurrentIndex(index)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             record = self.application.catalog.get(dialog.request.record_id)
             if is_public_file(record):

@@ -79,9 +79,9 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertIs(window.research_page.data_page.cohort, cohort)
             self.assertEqual(window.research_page.selected.participant_ids, cohort.participant_ids)
             downloads = DownloadDialog(application, window)
-            downloads.source.setCurrentIndex(downloads.source.findData("metadata_r11_1"))
+            self.assertTrue(downloads.source.select("metadata_r11_1"))
             self.assertFalse(downloads.cohort.isEnabled())
-            downloads.source.setCurrentIndex(downloads.source.findData("eeg_bids_r1"))
+            self.assertTrue(downloads.source.select("eeg_bids_r1"))
             self.assertTrue(downloads.cohort.isEnabled())
             with patch.object(application.study.__class__, "release_participants", return_value=("NDARAA123ABC",)):
                 picker = ReleasePicker(application.study, "nitrc_mri_r11", window)
