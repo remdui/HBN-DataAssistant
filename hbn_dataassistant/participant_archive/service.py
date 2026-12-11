@@ -1,0 +1,308 @@
+"""Build and query the archive without keeping research downloads."""
+
+from contextlib import contextmanager, closing
+from dataclasses import asdict, replace
+import json
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+
+from ..core.archives import archive_members
+from ..core.discovery import Discovery
+from ..core.files import atomic_json
+from ..core.identity import classify, normalize, path_identity
+from ..core.repository import CatalogRepository
+from ..core.source_policy import has_public_manifest
+from ..participants import Cohort, ParticipantIndex
+from .listings import PUBLIC_AGE_SOURCE, release_listing, supports_table, table_listing
+
+
+class ParticipantArchive:
+    """A local record of HBN participants, observations and download locations."""
+
+    def __init__(self, application):
+        self.application = application
+        self.catalog = application.catalog
+        self.root = application.settings.data_dir / "participant-archive"
+        self._index = None
+
+    @property
+    def index(self):
+        """Open the archive database in the configured data directory."""
+        if self._index is None:
+            self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+            repository = CatalogRepository(self.root / "sources.sqlite3", self.catalog)
+            self._index = ParticipantIndex(repository, self.root / "snapshots")
+        return self._index
+
+    @property
+    def sources_path(self):
+        """Keep downloaded listing evidence separate from the query database."""
+        return self.root / "listings.json"
+
+    def _listings(self):
+        return (
+            json.loads(self.sources_path.read_text(encoding="utf-8"))
+            if self.sources_path.is_file()
+            else {}
+        )
+
+    def records(self):
+        """Return source records the collector can check with a supported reader."""
+        return [
+            record
+            for record in self.catalog.search()
+            if has_public_manifest(record)
+            or supports_table(record)
+            or self.application.nitrc.supports_release(record)
+        ]
+
+    def _collect(self, record, *, signed_in, progress, cancelled):
+        if has_public_manifest(record):
+            repository = self.index.repository
+            report = Discovery(self.catalog).check(
+                repository.active,
+                inventory=True,
+                targets=[record["id"]],
+                progress=progress,
+                cancelled=cancelled,
+            )
+            repository.apply(report)
+            if report.errors:
+                raise ValueError(next(iter(report.errors.values())))
+            return None
+        if supports_table(record):
+            return table_listing(record)
+        return release_listing(self.application.nitrc, record, signed_in=signed_in)
+
+    @contextmanager
+    def _writer(self):
+        """Prevent a second CLI or desktop update from overwriting source observations."""
+        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with closing(sqlite3.connect(self.root / "archive-write.sqlite3", timeout=0)) as lock:
+            try:
+                lock.execute("BEGIN IMMEDIATE")
+            except sqlite3.OperationalError as exc:
+                if getattr(exc, "sqlite_errorcode", None) != sqlite3.SQLITE_BUSY:
+                    raise
+                raise ValueError("An archive update is already running.") from exc
+            yield
+
+    def update(
+        self, *, targets=(), refresh=False, signed_in=False, progress=None, cancelled=lambda: False
+    ):
+        """Check sources independently, retaining earlier evidence if a provider fails."""
+        with self._writer():
+            return self._update(targets, refresh, signed_in, progress, cancelled)
+
+    def _update(self, targets, refresh, signed_in, progress, cancelled):
+        cache = self._listings()
+        repository = self.index.repository
+        existing = {row["target"] for row in repository.observations()}
+        available = {record["id"]: record for record in self.records()}
+        errors_path = self.root / "scan-errors.json"
+        errors = (
+            json.loads(errors_path.read_text(encoding="utf-8")) if errors_path.is_file() else {}
+        )
+        # A broad bucket listing can take far longer than a release page or a
+        # participant table. Finish those independent sources first.
+        default = sorted(
+            available, key=lambda rid: (available[rid]["route"] == "s3_prefix", rid == "raw_s3")
+        )
+        selected = tuple(dict.fromkeys(targets or default))
+        unsupported = set(selected) - available.keys()
+        if unsupported:
+            raise ValueError(f"No archive reader for {', '.join(sorted(unsupported))}.")
+        for rid in selected:
+            if cancelled():
+                raise InterruptedError("Archive update cancelled.")
+            if not refresh and rid not in errors and (rid in cache or rid + ":files" in existing):
+                continue
+            if progress:
+                progress(available[rid]["name"])
+            try:
+                result = self._collect(
+                    available[rid], signed_in=signed_in, progress=progress, cancelled=cancelled
+                )
+            except InterruptedError:
+                raise
+            except (OSError, ValueError, KeyError) as error:
+                errors[rid] = str(error)
+            else:
+                errors.pop(rid, None)
+                if result:
+                    if result["version"] == cache.get(rid, {}).get("version"):
+                        cache[rid]["checked_at"] = result["checked_at"]
+                    else:
+                        cache[rid] = result
+                    atomic_json(self.sources_path, cache)
+            atomic_json(errors_path, errors)
+        return self._rebuild(progress, cancelled)
+
+    def rebuild(self, *, progress=None, cancelled=lambda: False):
+        """Rebuild the searchable archive from local evidence without accessing providers."""
+        with self._writer():
+            return self._rebuild(progress, cancelled)
+
+    def _rebuild(self, progress, cancelled):
+        index = self.index
+        known = self._known_participants() | set(index.select(include_private=True).participant_ids)
+        cache = self._listings()
+        if any(row["target"].endswith(":files") for row in index.repository.observations()):
+            index.build(progress=progress, cancelled=cancelled)
+        if cache:
+            index.index_local((), listings=cache.values(), progress=progress, cancelled=cancelled)
+        known.update(index.select(include_private=True).participant_ids)
+        atomic_json(self.root / "known-participants.json", sorted(known))
+        return self.status()
+
+    def _known_participants(self):
+        path = self.root / "known-participants.json"
+        return set(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else set()
+
+    def status(self):
+        """Report observed coverage, missing readers and source failures."""
+        reports = self.index.status(include_private=True)
+        coverage = {}
+        for report in reports:
+            for row in report["coverage"]:
+                coverage[row["record_id"]] = row
+        path = self.root / "scan-errors.json"
+        errors = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        supported = {record["id"] for record in self.records()}
+        for rid, row in coverage.items():
+            if row["status"] in {"not_indexed_by_manifest_builder", "not_discovered", "restricted"}:
+                row["status"] = "not_checked" if rid in supported else "no_reader"
+        return {
+            "directory": str(self.root),
+            "participants": len(self._known_participants()),
+            "coverage": [
+                {
+                    "record_id": record["id"],
+                    "status": "not_checked" if record["id"] in supported else "no_reader",
+                    **coverage.get(record["id"], {}),
+                    **({"last_error": errors[record["id"]]} if record["id"] in errors else {}),
+                }
+                for record in self.catalog.search()
+                if record.get("data_type_ids") or record["id"] in supported
+            ],
+        }
+
+    def select(self, *, participant=None, require=(), modalities=(), filters=(), age=None):
+        """Combine archive availability with conditions on approved workspace tables."""
+        cohort = self.index.select(
+            participant=participant,
+            require=require,
+            include_private=True,
+            age=age,
+            age_source=PUBLIC_AGE_SOURCE if age is not None else None,
+        )
+        filters = tuple(filters)
+        available = set(cohort.participant_ids)
+        if not (require or modalities or filters or age is not None):
+            query = (participant or "").upper().removeprefix("SUB-")
+            available.update(pid for pid in self._known_participants() if query in pid)
+        if modalities:
+            types = {row["id"]: row["modality"] for row in self.catalog.section("data_types")}
+            availability = cohort.availability()
+            for modality in modalities:
+                matched = {
+                    pid
+                    for pid, row in availability.items()
+                    if any(types.get(dtype) == modality for dtype in row)
+                }
+                # A published native archive establishes availability of the bundle.
+                # A specific scan requirement still needs observed file evidence.
+                matched.update(self.index.release_members(modality, cohort.snapshots))
+                available.intersection_update(matched)
+        if filters:
+            study = self.application.study
+            data = study.prepare(names=sorted({rule.source for rule in filters}))
+            available.intersection_update(study.select(data, filters=filters).participant_ids)
+        return replace(
+            cohort,
+            participant_ids=tuple(sorted(available)),
+            criteria={
+                **cohort.criteria,
+                "archive_selection": True,
+                "age": list(age) if age is not None else None,
+                "modalities": list(modalities),
+                "table_filters": [asdict(rule) for rule in filters],
+            },
+        )
+
+    def for_local_selection(self, selection):
+        """Use participants found in local files as a cohort for further downloads."""
+        return Cohort(
+            self.index,
+            selection.participant_ids,
+            self.index.snapshots(include_private=True),
+            {**selection.criteria, "archive_selection": True},
+        )
+
+    def load_cohort(self, document):
+        """Restore the selected IDs and their file evidence as saved at selection time."""
+        if document.get("schema_version") != 1:
+            raise ValueError("Unsupported cohort schema.")
+        ids = tuple(document["participant_ids"])
+        if ids != tuple(sorted(set(ids))) or any(normalize(pid) != pid for pid in ids):
+            raise ValueError("The cohort has invalid or duplicate participant IDs.")
+        for scope, snapshot in document["snapshots"].items():
+            self.index.store.path(scope, snapshot)
+        return Cohort(self.index, ids, document["snapshots"], document["criteria"])
+
+    def inspect_release(self, record_id, participant, *, max_bytes, authorized, progress=None):
+        """Inspect one authorized archive within a byte limit and discard the transfer."""
+        if not authorized:
+            raise ValueError("Confirm the source terms before inspecting an archive.")
+        with self._writer():
+            self._inspect_release(record_id, participant, max_bytes, progress)
+            return self._rebuild(progress, lambda: False)
+
+    def _inspect_release(self, record_id, participant, max_bytes, progress):
+        record = self.catalog.get(record_id)
+        participant = normalize(participant)
+        if not participant or not self.application.nitrc.supports_release(record):
+            raise ValueError("Choose a native release and a valid HBN participant ID.")
+        study = self.application.study
+        plan = study.plan_download(record_id, participant_ids=[participant])
+        sizes = [item.size for item in plan.files]
+        if max_bytes <= 0 or any(size is None for size in sizes) or sum(sizes) > max_bytes:
+            raise ValueError("The archive size is unknown or exceeds the inspection limit.")
+        with TemporaryDirectory(prefix="inspection-", dir=self.root) as temporary:
+            study.transfer(plan, temporary, authorized=True, progress=progress)
+            members = self._read_members(participant, plan, Path(temporary))
+        self._save_members(record_id, participant, plan, members)
+
+    def _read_members(self, participant, plan, directory):
+        found = {}
+        for item in plan.files:
+            key = item.locations[0].locator["key"]
+            paths = [
+                name
+                for name, _ in archive_members(directory / item.path)
+                if path_identity(f"{participant}/{name}") == participant
+            ]
+            found[key] = sorted(set(paths))
+        return found
+
+    def _save_members(self, record_id, participant, plan, members):
+        records = self._listings()
+        listing = records.get(record_id)
+        record = self.catalog.get(record_id)
+        if not listing or listing["version"] != plan.version:
+            listing = release_listing(self.application.nitrc, record, signed_in=True)
+        if listing["version"] != plan.version:
+            raise ValueError(
+                "The release changed during inspection. Retry against the new listing."
+            )
+        for item in listing["entries"]:
+            if item["participant"] != participant or item["path"] not in members:
+                continue
+            paths = members[item["path"]]
+            allowed = record["data_type_ids"]
+            types = {classify(name, allowed)[0] for name in paths} - {None}
+            item.update(types=sorted(types), state="file_observed" if types else "membership_only")
+            item["detail"] = {"members": paths}
+        records[record_id] = listing
+        atomic_json(self.sources_path, records)

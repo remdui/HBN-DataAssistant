@@ -43,7 +43,7 @@ def run_study_file(study, path: Path, *, authorized, progress, cancelled) -> dic
     ]
     criteria = dict(spec.get("selection", {}))
     if "cohort" in criteria:
-        criteria["cohort"] = study.application.participants.load_cohort(
+        criteria["cohort"] = study.application.load_cohort(
             relative_to_plan(criteria["cohort"])
         )
     criteria["filters"] = [Filter(**fields) for fields in criteria.get("filters", ())]

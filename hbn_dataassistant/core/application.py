@@ -79,6 +79,20 @@ class Application:
 
         return Workspace(self)
 
+    @property
+    def archive(self):
+        """Open the participant archive under the configured study data folder."""
+        from ..participant_archive import ParticipantArchive
+
+        return ParticipantArchive(self)
+
+    def load_cohort(self, path):
+        """Reopen an archive cohort or one saved by an earlier release of the app."""
+        document = json.loads(Path(path).read_text(encoding="utf-8"))
+        if document.get("criteria", {}).get("archive_selection"):
+            return self.archive.load_cohort(document)
+        return self.participants.load_cohort(path)
+
     def check_updates(
         self, *, inventory=False, targets=None, progress=None, client=None, cancelled=None
     ):

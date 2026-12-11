@@ -474,6 +474,11 @@ class NitrcSession:
 
     def observe_public_membership(self, record):
         """Read published archive listings anonymously to count observed IDs."""
+        archives = self.public_release_archives(record)
+        self.public_membership[record["id"]] = frozenset(item.participant for item in archives)
+
+    def public_release_archives(self, record):
+        """Return the recognized archive links from a published release page."""
         reviewed = _bundled_releases().get(record["id"])
         if not reviewed or record.get("target_url") != reviewed["target_url"]:
             raise ValueError("This release has no bundled public listing URL.")
@@ -486,7 +491,7 @@ class NitrcSession:
             raise ValueError("The provider's public listing could not be verified.") from None
         if not archives:
             raise ValueError("No recognizable public archive links were found.")
-        self.public_membership[record["id"]] = frozenset(item.participant for item in archives)
+        return archives
 
     def _authenticate_release(self):
         """Verify the current or saved session before using credentials from the environment."""

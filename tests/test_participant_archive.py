@@ -1,0 +1,126 @@
+"""Exercise both participant workflows without a live provider or real IDs."""
+
+from io import BytesIO
+from pathlib import Path
+import tempfile
+import tarfile
+import unittest
+from unittest.mock import Mock, patch
+
+from hbn_dataassistant.api import Application, Filter, Input
+from hbn_dataassistant.core.observations import CheckResult, Observation
+from hbn_dataassistant.participant_archive.listings import release_listing, table_listing
+from hbn_dataassistant.providers.nitrc import Archive
+from hbn_dataassistant.research.download_plan import DownloadFile, DownloadPlan, Location
+
+A = "NDARAA123ABC"
+B = "NDARBB456DEF"
+MRI = "nitrc_mri_r11"
+EEG = "eeg_bids_r1"
+META = "metadata_r11_1"
+
+
+class ParticipantArchiveTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.app = Application(runtime_dir=self.root / "runtime")
+        self.archive = self.app.archive
+
+    def _seed(self):
+        path = f"sub-{A}/eeg/sub-{A}_task-rest_eeg.edf"
+        file = {
+            "relative_path": path,
+            "size_bytes": 100,
+            "locator": {"kind": "http", "url": "https://example.org/" + path},
+        }
+        eeg = self.app.catalog.get(EEG)
+        observation = Observation(
+            EEG + ":files", eeg["provider"], EEG, eeg["url"], {"version": "fixture"}, [file]
+        )
+        repo = self.archive.index.repository
+        repo.apply(CheckResult(repo.active, self.app.catalog.fingerprint, [observation]))
+        items = (Archive(A, f"data/Archives/HBN/MRI/Site-CBIC/{A}.tar.gz"),)
+        mri = self.app.catalog.get(MRI)
+        metadata = self.app.catalog.get(META)
+        client = Mock()
+        client.get.return_value = f"Identifier,Age,Extra\n{A},12,note\n{B},9,other\n".encode()
+        with (
+            patch.object(self.app.nitrc, "public_release_archives", return_value=items),
+            patch(
+                "hbn_dataassistant.participant_archive.service.table_listing",
+                side_effect=lambda r: table_listing(r, client=client),
+            ),
+        ):
+            self.archive.update(targets=(MRI, META))
+        return mri, items
+
+    def test_select_by_evidence_and_age_and_resolve_exact_files(self):
+        self._seed()
+        self.assertEqual(self.archive.status()["participants"], 2)
+        cohort = self.archive.select(modalities=["MRI", "EEG"], age=(10, 15))
+        self.assertEqual(cohort.participant_ids, (A,))
+        self.assertEqual(self.archive.select(require=["t1w"]).count(), 0)
+        self.assertEqual(
+            cohort.index.records_for(cohort.participant_ids, cohort.snapshots),
+            {EEG: 1, MRI: 1, META: 1},
+        )
+        eeg = self.app.study.plan_download(EEG, cohort=cohort)
+        self.assertEqual(len(eeg.files), 1)
+        self.assertTrue(eeg.files[0].path.endswith("_eeg.edf"))
+        metadata = self.app.study.plan_download(META, cohort=cohort, table_only=True)
+        self.assertEqual(metadata.participants, (A,))
+        self.assertEqual(len(metadata.files), 1)
+        self.assertTrue(metadata.files[0].checksum)
+        saved = self.root / "cohort.json"
+        cohort.save(saved)
+        restored = self.app.load_cohort(saved)
+        self.assertEqual(restored.participant_ids, cohort.participant_ids)
+        self.assertEqual(restored.snapshots, cohort.snapshots)
+        self.assertEqual(restored.criteria, cohort.criteria)
+
+    def test_local_table_rules_apply_to_both_ways_of_finding_participants(self):
+        self._seed()
+        local = self.root / "demo.csv"
+        local.write_text(f"ID,Score\n{A},8\n{B},3\n", encoding="utf-8")
+        item = Input("demo", "loris", str(local), "table", "fixture", "ID")
+        self.app.workspace.register(item)
+        rule = Filter("demo", "Score", ">", "5")
+        self.assertEqual(self.archive.select(filters=[rule]).participant_ids, (A,))
+        study = self.app.study
+        local_selection = study.select(study.prepare(), filters=[rule])
+        cohort = self.archive.for_local_selection(local_selection)
+        self.assertEqual(cohort.participant_ids, (A,))
+        self.assertEqual(self.app.study.plan_download(EEG, cohort=cohort).participants, (A,))
+
+    def test_inspection_discards_raw_data_and_preserves_member_evidence(self):
+        record, archives = self._seed()
+        archive = archives[0]
+        with patch.object(self.app.nitrc, "public_release_archives", return_value=archives):
+            listing = release_listing(self.app.nitrc, record)
+        relative = f"{A}/{A}.tar.gz"
+        location = Location(MRI, listing["version"], archive.locator, access=record["access"])
+        plan = DownloadPlan(
+            MRI, listing["version"], (DownloadFile(relative, 1024, None, (location,)),), {}, (A,), 1
+        )
+        stage = []
+
+        def transfer(request, destination, **_):
+            stage.append(Path(destination))
+            output = stage[-1] / request.files[0].path
+            output.parent.mkdir()
+            with tarfile.open(output, "w:gz") as stream:
+                info = tarfile.TarInfo(f"{A}/anat_T1w/image.nii.gz")
+                info.size = 3
+                stream.addfile(info, BytesIO(b"mri"))
+
+        cls = type(self.app.study)
+        with (
+            patch.object(cls, "plan_download", return_value=plan),
+            patch.object(cls, "transfer", side_effect=transfer),
+        ):
+            self.archive.inspect_release(MRI, A, authorized=True, max_bytes=2048)
+        self.assertFalse(stage[0].exists())
+        self.assertEqual(self.archive.select(require=["t1w"]).participant_ids, (A,))
+        self.assertIsNotNone(self.archive.index.snapshots(include_private=True).get("private"))

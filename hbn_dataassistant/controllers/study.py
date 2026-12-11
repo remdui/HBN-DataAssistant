@@ -13,6 +13,7 @@ from ..research.download_plan import (
     direct_file_plan,
     is_public_file,
     plan,
+    shared_file_plan,
     table_plan,
 )
 from ..core.identity import normalize
@@ -95,18 +96,21 @@ class StudyController:
                 )
             suffixes = DOWNLOAD_SUFFIXES
         if table_only:
-            return table_plan(catalog, record_id)
+            table = table_plan(catalog, record_id)
+            if cohort is None and not cohort_path:
+                return table
         if cohort is not None or cohort_path:
-            index = self.application.participants
             if cohort is None:
-                cohort = index.load_cohort(cohort_path)
+                cohort = self.application.load_cohort(cohort_path)
             elif cohort.index.repository.catalog.fingerprint != catalog.fingerprint:
                 raise ValueError("The cohort uses a different catalog")
             if record["access"] == NITRC:
                 if features_only or suffixes:
                     raise ValueError("Select complete NITRC archives.")
                 return self._plan_nitrc(record, set(cohort.participant_ids), cohort.snapshots)
-            return plan(index, cohort, record_id, suffixes=suffixes)
+            if is_public_file(record):
+                return shared_file_plan(catalog, record_id, cohort)
+            return plan(cohort.index, cohort, record_id, suffixes=suffixes)
         if is_public_file(record):
             return direct_file_plan(catalog, record_id)
         raise ValueError(

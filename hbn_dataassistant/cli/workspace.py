@@ -159,7 +159,7 @@ def _select_or_export(app, args):
 
     study = app.study
     data = study.prepare(names=args.input, progress=_progress)
-    cohort = app.participants.load_cohort(args.cohort) if args.cohort else None
+    cohort = app.load_cohort(args.cohort) if args.cohort else None
     selection = study.select(
         data,
         cohort=cohort,

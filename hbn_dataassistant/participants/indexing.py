@@ -483,7 +483,7 @@ class IndexBuilder:
             "unresolved_rows": skipped,
         }
 
-    def build_private(self, specifications, *, progress=None, cancelled=None):
+    def build_private(self, specifications, *, listings=(), progress=None, cancelled=None):
         """Index local folders, archives or tables into a separate private snapshot.
 
         Each specification identifies an HBN catalog resource and an explicit
@@ -507,6 +507,10 @@ class IndexBuilder:
                     },
                 )
                 coverage = []
+                for listing in listings:
+                    if cancelled():
+                        raise InterruptedError("Archive build cancelled")
+                    coverage.append(self._archive_listing(db, listing, cancelled))
                 for spec in specifications:
                     if cancelled():
                         raise InterruptedError("Index build cancelled")
@@ -526,6 +530,54 @@ class IndexBuilder:
                 if not db.execute("SELECT 1 FROM participants LIMIT 1").fetchone():
                     raise ValueError("No recognized participant identifiers in local inputs")
             return self.store.publish(scope, path)
+
+    def _archive_listing(self, db, listing, cancelled):
+        """Record listing or table evidence collected for the offline participant archive."""
+        record = self._record(listing["record_id"])
+        source = self._source(
+            db,
+            record,
+            record["provider"],
+            listing["version"],
+            digest(listing),
+            "archive_evidence",
+            listing["origin"],
+            {"checked_at": listing["checked_at"]},
+        )
+        files = {}
+        for item in listing["entries"]:
+            if cancelled():
+                raise InterruptedError("Archive build cancelled")
+            pid = item["participant"]
+            if normalize(pid) != pid:
+                raise ValueError("Invalid participant in archive evidence")
+            path = item["path"]
+            if path not in files:
+                files[path] = self._file(
+                    db,
+                    source,
+                    path,
+                    item["locator"],
+                    item.get("size"),
+                    item["role"],
+                    item.get("detail"),
+                )
+            self._participant(db, source, pid, pid)
+            evidence = item["state"]
+            types = set(item.get("types", ())) & record_types(record)
+            for dtype in types or ("",):
+                self._evidence(db, pid, files[path], dtype, listing["origin"], evidence)
+            for row, age in enumerate(item.get("ages", ()), 1):
+                db.execute(
+                    "INSERT INTO attributes VALUES (?,?,?,?,?)",
+                    (pid, files[path], row, "age", str(age)),
+                )
+        return {
+            "record_id": record["id"],
+            "status": listing["origin"],
+            "participants": len({item["participant"] for item in listing["entries"]}),
+            "files": len(files),
+        }
 
     def _local_files(self, db, record, root, spec, cancelled):
         # Store a metadata fingerprint, not a purported content checksum. Do not

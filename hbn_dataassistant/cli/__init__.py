@@ -68,6 +68,9 @@ def build_parser() -> argparse.ArgumentParser:
     from .workspace import add_parser as add_workspace_parser
 
     add_workspace_parser(commands)
+    from .archive import add_parser as add_archive_parser
+
+    add_archive_parser(commands)
     settings = commands.add_parser("settings", help="Inspect effective settings")
     settings.add_argument("action", choices=["show"], default="show", nargs="?")
     return parser
@@ -128,6 +131,10 @@ def run(args: argparse.Namespace) -> int:
             from .participants import run as run_participants
 
             return run_participants(app, args)
+        if args.command == "archive":
+            from .archive import run as run_archive
+
+            return run_archive(app, args)
         if args.command == "validate":
             emit_json(
                 {

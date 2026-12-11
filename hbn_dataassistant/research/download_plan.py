@@ -1,6 +1,6 @@
 """Plan public file acquisition from catalog records and saved cohorts."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from urllib.parse import urlsplit
 
 from ..core.distributions import preferred_sources
@@ -112,8 +112,8 @@ def plan(index, cohort, record_id, *, suffixes=()):
     related = set(priority) | {record_id}
     chosen, alternatives, represented = {}, {}, set()
     suffixes = tuple(suffixes)
-    for row in cohort.files():
-        if row["record_id"] not in related or not _is_public_manifest_file(row):
+    for row in cohort.files(record_ids=related):
+        if not _is_public_manifest_file(row):
             continue
         if suffixes and not row["path"].endswith(suffixes):
             continue
@@ -179,6 +179,32 @@ def table_plan(catalog, record_id):
     if not is_public_table(catalog.get(record_id)):
         raise ValueError("Select a public, directly downloadable table")
     return direct_file_plan(catalog, record_id)
+
+
+def shared_file_plan(catalog, record_id, cohort):
+    """Use observed coverage and integrity metadata when a shared file has a table listing."""
+    direct = direct_file_plan(catalog, record_id)
+    if not is_public_table(catalog.get(record_id)):
+        return direct
+    rows = [
+        row
+        for row in cohort.files(record_ids=(record_id,))
+        if row["evidence_type"] == "metadata_table"
+        and row["locator"] == direct.files[0].locations[0].locator
+    ]
+    if not rows or len({row["id"] for row in rows}) != 1:
+        return direct
+    observed = rows[0]
+    file = replace(
+        direct.files[0], size=observed["size_bytes"], checksum=observed["detail"]["sha256"]
+    )
+    return replace(
+        direct,
+        files=(file,),
+        snapshots=cohort.snapshots,
+        participants=tuple(sorted({row["participant_id"] for row in rows})),
+        requested_participants=cohort.count(),
+    )
 
 
 def direct_file_plan(catalog, record_id):

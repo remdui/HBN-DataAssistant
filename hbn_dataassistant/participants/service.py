@@ -89,10 +89,13 @@ class Cohort:
         """Read observed data types for the cohort from its pinned snapshots."""
         return self.index.availability(self.participant_ids, snapshots=self.snapshots)
 
-    def files(self, *, data_types=None):
+    def files(self, *, data_types=None, record_ids=None):
         """Iterate file evidence for the cohort, optionally limited by data type."""
         return self.index.files(
-            self.participant_ids, snapshots=self.snapshots, data_types=data_types
+            self.participant_ids,
+            snapshots=self.snapshots,
+            data_types=data_types,
+            record_ids=record_ids,
         )
 
     def download_size(self, *, data_types=None):
@@ -226,6 +229,44 @@ class ParticipantIndex:
                     for row in db.execute("SELECT * FROM sources ORDER BY record_id")
                 )
         return result
+
+    def release_members(self, modality, snapshots):
+        """Return participants listed in a native archive of the requested modality."""
+        records = {
+            record["id"]
+            for record in self.repository.catalog.search()
+            if record.get("modality") == modality and record["route"] == "nitrc_release"
+        }
+        participants = set()
+        for _, path in self._paths(snapshots):
+            with database.connect(path) as db:
+                participants.update(
+                    row[0]
+                    for row in db.execute(
+                        """SELECT DISTINCT e.participant_id, s.record_id FROM evidence e
+                        JOIN files f ON f.id=e.file_id JOIN sources s ON s.id=f.source_id
+                        WHERE s.origin='release_archive'"""
+                    )
+                    if row[1] in records
+                )
+        return participants
+
+    def records_for(self, participant_ids, snapshots):
+        """Count distinct selected participants observed in each source."""
+        members = {}
+        for _, path in self._paths(snapshots):
+            with database.connect(path) as db:
+                for batch in _id_batches(participant_ids):
+                    columns = ",".join("?" for _ in batch)
+                    rows = db.execute(
+                        f"""SELECT DISTINCT s.record_id,e.participant_id FROM evidence e
+                        JOIN files f ON f.id=e.file_id JOIN sources s ON s.id=f.source_id
+                        WHERE e.participant_id IN ({columns})""",
+                        batch,
+                    )
+                    for record_id, participant in rows:
+                        members.setdefault(record_id, set()).add(participant)
+        return {rid: len(participants) for rid, participants in members.items()}
 
     def availability(self, participant_ids=None, *, snapshots=None):
         """Return positive evidence by participant and data type."""
@@ -430,11 +471,12 @@ class ParticipantIndex:
         )
         return Cohort(self, tuple(sorted(population)), snapshots, criteria)
 
-    def files(self, participant_ids, *, snapshots=None, data_types=None):
+    def files(self, participant_ids, *, snapshots=None, data_types=None, record_ids=None):
         """Iterate associated files and their evidence for the requested participants."""
         snapshots = self.snapshots() if snapshots is None else snapshots
         batches = list(_id_batches(participant_ids))
         types = None if data_types is None else set(data_types)
+        records = tuple(sorted(set(record_ids or ())))
         for scope, path in self._paths(snapshots):
             with database.connect(path) as db:
                 for batch in batches:
@@ -444,9 +486,11 @@ class ParticipantIndex:
                         FROM evidence e JOIN files f ON f.id=e.file_id JOIN sources s ON s.id=f.source_id
                         WHERE e.participant_id IN ("""
                         + ",".join("?" for _ in batch)
-                        + ") ORDER BY f.id"
+                        + ")"
                     )
-                    for row in db.execute(sql, batch):
+                    if records:
+                        sql += " AND s.record_id IN (" + ",".join("?" for _ in records) + ")"
+                    for row in db.execute(sql + " ORDER BY f.id", (*batch, *records)):
                         if types is None or row["data_type"] in types:
                             yield {
                                 **dict(row),

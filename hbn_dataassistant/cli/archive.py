@@ -1,0 +1,142 @@
+"""Rebuild, refresh and query the offline HBN participant archive."""
+
+import json
+from pathlib import Path
+import sys
+
+
+def add_parser(commands):
+    """Expose the archive's researcher and maintainer operations."""
+    sub = commands.add_parser("archive", help="Work with the offline participant archive")
+    actions = sub.add_subparsers(dest="archive_command", required=True)
+    actions.add_parser("status", help="Show observed sources and coverage gaps")
+    actions.add_parser("rebuild", help="Rebuild from saved observations, offline")
+    update = actions.add_parser("update", help="Refresh metadata and downloadable file listings")
+    update.add_argument("--target", action="append", help="Check a catalog resource ID; repeat")
+    update.add_argument(
+        "--refresh", action="store_true", help="Recheck previously observed sources"
+    )
+    update.add_argument(
+        "--signed-in", action="store_true", help="Use your NITRC session for native listings"
+    )
+    inspect = actions.add_parser(
+        "inspect", help="Inspect and discard one participant’s native archive"
+    )
+    inspect.add_argument("record_id")
+    inspect.add_argument("participant")
+    inspect.add_argument("--max-mib", type=int, default=64)
+    inspect.add_argument("--authorized", action="store_true", required=True)
+    select = actions.add_parser("select", help="Find participants and their available sources")
+    select.add_argument("--participant")
+    select.add_argument("--modality", action="append", default=[], choices=("MRI", "EEG"))
+    select.add_argument("--require-type", action="append", default=[])
+    select.add_argument(
+        "--age",
+        nargs=2,
+        type=float,
+        metavar=("MIN", "MAX"),
+        help="Inclusive range in the HBN public metadata table",
+    )
+    select.add_argument(
+        "--filter", nargs=4, action="append", default=[], metavar=("INPUT", "COLUMN", "OP", "VALUE")
+    )
+    select.add_argument("--ids", action="store_true", help="Include participant IDs")
+    select.add_argument("--save", type=Path, help="Save a cohort for workspace download")
+    plan = actions.add_parser("plan", help="Review the exact files for a saved cohort")
+    plan.add_argument("cohort", type=Path)
+    plan.add_argument("resources", nargs="+", help="One or more catalog resource IDs")
+    plan.add_argument(
+        "--include-files", action="store_true", help="Include filenames in the output"
+    )
+    download = actions.add_parser(
+        "download", help="Download several chosen resources for one cohort"
+    )
+    download.add_argument("cohort", type=Path)
+    download.add_argument("destination", type=Path)
+    download.add_argument("resources", nargs="+", help="One or more catalog resource IDs")
+    download.add_argument("--authorized", action="store_true", required=True)
+    for action in (plan, download):
+        action.add_argument(
+            "--features-only",
+            action="append",
+            default=[],
+            metavar="RESOURCE",
+            help="Get only precomputed FreeSurfer tables for this resource; repeat",
+        )
+
+
+def run(app, args):
+    """Run an archive command without importing the desktop interface."""
+    from ..research import Filter
+
+    archive = app.archive
+    command = args.archive_command
+
+    def progress(message):
+        print(message, file=sys.stderr)
+
+    if command == "update":
+        result = archive.update(
+            targets=args.target or (),
+            refresh=args.refresh,
+            signed_in=args.signed_in,
+            progress=progress,
+        )
+    elif command == "rebuild":
+        result = archive.rebuild(progress=progress)
+    elif command == "inspect":
+        result = archive.inspect_release(
+            args.record_id,
+            args.participant,
+            max_bytes=args.max_mib * 1024**2,
+            authorized=args.authorized,
+            progress=progress,
+        )
+    elif command == "select":
+        cohort = archive.select(
+            participant=args.participant,
+            require=args.require_type,
+            modalities=args.modality,
+            age=args.age,
+            filters=[Filter(*rule) for rule in args.filter],
+        )
+        result = {
+            "participants": cohort.count(),
+            "sources": cohort.index.records_for(cohort.participant_ids, cohort.snapshots),
+        }
+        if args.ids:
+            result["ids"] = cohort.participant_ids
+        if args.save:
+            cohort.save(args.save)
+    elif command in {"plan", "download"}:
+        cohort = app.load_cohort(args.cohort)
+        resources = tuple(dict.fromkeys(args.resources))
+        features = set(args.features_only)
+        if not features <= set(resources):
+            raise ValueError(
+                "Every --features-only resource must be in the requested resource list."
+            )
+        plans = [
+            app.study.plan_download(rid, cohort=cohort, features_only=rid in features)
+            for rid in resources
+        ]
+        result = []
+        for request in plans:
+            entry = request.summary()
+            if command == "plan" and args.include_files:
+                entry["paths"] = [file.path for file in request.files]
+            if command == "download":
+                path = app.study.transfer(
+                    request,
+                    args.destination / request.record_id,
+                    authorized=args.authorized,
+                    progress=progress,
+                )
+                entry["destination"] = str(path)
+            result.append(entry)
+    else:
+        result = archive.status()
+    print(json.dumps(result, indent=2))
+    if command == "update" and any("last_error" in row for row in result["coverage"]):
+        return 2
+    return 0
