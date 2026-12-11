@@ -1,5 +1,8 @@
 """NEMAR public data plane. Archive tags are not HBN release numbers."""
 
+from functools import cache
+from importlib.resources import files
+import json
 import re
 from urllib.parse import quote, urlsplit
 
@@ -8,6 +11,26 @@ from ..core.files import safe_relative
 from .urls import NEMAR_DATA, is_public_https, nemar_dataset_api
 
 TAG = re.compile(r"v\d+\.\d+\.\d+(?:[-+][\w.-]+)?\Z")
+
+
+@cache
+def _published_members():
+    path = files("hbn_dataassistant").joinpath("resources", "nemar_published_members.json")
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def published_member(record):
+    """Return inspected manifest entries for catalog links that need resolving."""
+    if record.get("provider") == "nemar" and record.get("route") == "manifest_member":
+        return _published_members().get(record["url"])
+    return None
+
+
+def published_member_url(record, member):
+    """Keep the original dataset version when a manifest supplies a different name."""
+    path = member["path"]
+    safe_relative(path)
+    return record["url"].rsplit("/", 1)[0] + "/" + quote(path, safe="/")
 
 
 def version_tag(value):

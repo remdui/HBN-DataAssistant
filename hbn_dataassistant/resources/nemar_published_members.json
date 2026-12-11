@@ -1,0 +1,122 @@
+{
+  "https://data.nemar.org/nm000103/v2.0.0/CHANGES": {
+    "path": null,
+    "manifest": "https://data.nemar.org/nm000103/v2.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:36+00:00"
+  },
+  "https://data.nemar.org/nm000103/v2.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/nm000103/v2.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:36+00:00"
+  },
+  "https://data.nemar.org/on005505/v1.0.0/CHANGES": {
+    "path": "CHANGES",
+    "manifest": "https://data.nemar.org/on005505/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:32+00:00"
+  },
+  "https://data.nemar.org/on005505/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005505/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:32+00:00"
+  },
+  "https://data.nemar.org/on005506/v1.0.0/CHANGES": {
+    "path": "CHANGES",
+    "manifest": "https://data.nemar.org/on005506/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:32+00:00"
+  },
+  "https://data.nemar.org/on005506/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005506/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:32+00:00"
+  },
+  "https://data.nemar.org/on005507/v1.0.0/CHANGES": {
+    "path": "CHANGES",
+    "manifest": "https://data.nemar.org/on005507/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:32+00:00"
+  },
+  "https://data.nemar.org/on005507/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005507/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:32+00:00"
+  },
+  "https://data.nemar.org/on005508/v1.0.0/CHANGES": {
+    "path": "CHANGES",
+    "manifest": "https://data.nemar.org/on005508/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:32+00:00"
+  },
+  "https://data.nemar.org/on005508/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005508/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:32+00:00"
+  },
+  "https://data.nemar.org/on005509/v1.0.0/CHANGES": {
+    "path": "CHANGES",
+    "manifest": "https://data.nemar.org/on005509/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:33+00:00"
+  },
+  "https://data.nemar.org/on005509/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005509/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:33+00:00"
+  },
+  "https://data.nemar.org/on005510/v1.0.0/CHANGES": {
+    "path": "CHANGES",
+    "manifest": "https://data.nemar.org/on005510/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:34+00:00"
+  },
+  "https://data.nemar.org/on005510/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005510/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:34+00:00"
+  },
+  "https://data.nemar.org/on005511/v1.0.0/CHANGES": {
+    "path": null,
+    "manifest": "https://data.nemar.org/on005511/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:34+00:00"
+  },
+  "https://data.nemar.org/on005511/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005511/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:34+00:00"
+  },
+  "https://data.nemar.org/on005512/v1.0.0/CHANGES": {
+    "path": "CHANGES",
+    "manifest": "https://data.nemar.org/on005512/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:33+00:00"
+  },
+  "https://data.nemar.org/on005512/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005512/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:33+00:00"
+  },
+  "https://data.nemar.org/on005514/v1.0.0/CHANGES": {
+    "path": "CHANGES",
+    "manifest": "https://data.nemar.org/on005514/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:34+00:00"
+  },
+  "https://data.nemar.org/on005514/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005514/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:34+00:00"
+  },
+  "https://data.nemar.org/on005515/v1.0.0/CHANGES": {
+    "path": "CHANGES",
+    "manifest": "https://data.nemar.org/on005515/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:35+00:00"
+  },
+  "https://data.nemar.org/on005515/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005515/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:35+00:00"
+  },
+  "https://data.nemar.org/on005516/v1.0.0/CHANGES": {
+    "path": "CHANGES",
+    "manifest": "https://data.nemar.org/on005516/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:35+00:00"
+  },
+  "https://data.nemar.org/on005516/v1.0.0/README": {
+    "path": "README.md",
+    "manifest": "https://data.nemar.org/on005516/v1.0.0/manifest.json",
+    "checked_at": "2026-12-11T22:24:35+00:00"
+  }
+}

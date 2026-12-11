@@ -11,11 +11,10 @@ from urllib.error import URLError
 import tarfile
 
 from hbn_dataassistant.api import Application, Catalog, Input, Filter, export
-from hbn_dataassistant.core.catalog import PUBLIC_ACCESS
 from hbn_dataassistant.core.distributions import preferred_sources
 from hbn_dataassistant.core.discovery import CheckResult, Observation
 from hbn_dataassistant.core.source_plan import partition_listing, s3_groups
-from hbn_dataassistant.research.downloads import Downloader, DownloadFile, DownloadPlan, Location, direct_file_plan, plan, table_plan
+from hbn_dataassistant.research.downloads import Downloader, DownloadFile, DownloadPlan, Location, direct_file_plan, is_public_file, plan, table_plan
 from hbn_dataassistant.research.freesurfer import parse_stats, read_freesurfer
 from hbn_dataassistant.research.rbc import read_rbc
 from hbn_dataassistant.research.tables import read_table
@@ -206,7 +205,7 @@ class DownloadTests(unittest.TestCase):
     def test_all_cataloged_public_direct_files_can_be_planned(self):
         catalog = Catalog()
         for record in catalog.search():
-            if record['route'] in ('http_file', 'manifest_member', 's3_object') and record['access'] in PUBLIC_ACCESS:
+            if is_public_file(record):
                 rid = record['id']
                 with self.subTest(record=rid):
                     file, = direct_file_plan(catalog, rid).files
@@ -216,7 +215,13 @@ class DownloadTests(unittest.TestCase):
                         actual = f"s3://{locator['bucket']}/{locator['key']}"
                     else:
                         actual = location.locator['url']
-                    self.assertEqual(actual, record['url'])
+                    if rid.startswith("nemar_") and rid.endswith("_readme"):
+                        self.assertEqual(actual, record['url'] + ".md")
+                    else:
+                        self.assertEqual(actual, record['url'])
+
+        self.assertFalse(is_public_file(catalog.get("nemar_r7_changes")))
+        self.assertFalse(is_public_file(catalog.get("nemar_nc_changes")))
 
     def test_verified_fallback_and_resume(self):
         class Response(io.BytesIO):

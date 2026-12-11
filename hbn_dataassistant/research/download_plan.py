@@ -7,6 +7,7 @@ from ..core.distributions import preferred_sources
 from ..core.files import safe_relative
 from ..core.provenance import digest
 from ..core.source_policy import PUBLIC_ACCESS, has_public_manifest
+from ..providers.nemar import published_member, published_member_url
 from ..providers.urls import is_public_https, is_public_s3_bucket, public_locator_url
 from .bids import shared_metadata
 
@@ -164,6 +165,9 @@ def is_public_file(record):
     """Check whether one catalog record supplies an anonymous file locator."""
     if record["access"] not in PUBLIC_ACCESS:
         return False
+    member = published_member(record)
+    if member is not None and not member["path"]:
+        return False
     parts = urlsplit(record.get("url", ""))
     if record["route"] == "s3_object":
         return (
@@ -227,6 +231,8 @@ def direct_file_plan(catalog, record_id):
     if not is_public_file(record):
         raise ValueError("Select a public, directly downloadable file")
     url = record["url"]
+    if member := published_member(record):
+        url = published_member_url(record, member)
     parts = urlsplit(url)
     name = parts.path.rsplit("/", 1)[-1]
     safe_relative(name)
