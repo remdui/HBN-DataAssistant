@@ -1,5 +1,7 @@
 """Dataset builder composition root. Research operations live in the service layer."""
 
+import csv
+
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -122,17 +124,26 @@ class ResearchPage(QWidget):
         """Load selected local data without blocking the UI."""
         names = self.filters.selected_inputs()
         self._start(
-            lambda progress, cancelled: self.study.prepare(
-                names=names, progress=progress, cancelled=cancelled
-            ),
-            self.prepared,
+            lambda progress, cancelled: self._prepare_inputs(names, progress, cancelled),
+            lambda result: self.prepared(*result),
         )
 
-    def prepared(self, data):
+    def _prepare_inputs(self, names, progress, cancelled):
+        data = self.study.prepare(names=names, progress=progress, cancelled=cancelled)
+        try:
+            self.application.field_inventory.observe_prepared(data)
+        except (OSError, ValueError) as exc:
+            return data, str(exc)
+        return data, ""
+
+    def prepared(self, data, field_error=""):
         """Display the loaded inputs and enable participant filtering."""
         self.data = data
         self.filters.load(data)
-        self.status.setText("HBN inputs ready.")
+        if field_error:
+            self.status.setText(f"HBN inputs ready. Could not record catalog fields: {field_error}")
+        else:
+            self.status.setText("HBN inputs ready.")
 
     def selection(self, result):
         """Pass the current selection to the export tab."""
@@ -153,13 +164,21 @@ class ResearchPage(QWidget):
     def download(self, request, destination, kind):
         """Execute a confirmed download in the background."""
         self._start(
-            lambda progress, cancelled: self.study.transfer(
-                request, destination, authorized=True, progress=progress, cancelled=cancelled
-            ),
-            lambda path: self.downloaded(request, path, kind),
+            lambda progress, cancelled: self._download(request, destination, kind, progress, cancelled),
+            lambda result: self.downloaded(request, result[0], kind, result[1]),
         )
 
-    def downloaded(self, request, path, kind):
+    def _download(self, request, destination, kind, progress, cancelled):
+        path = self.study.transfer(
+            request, destination, authorized=True, progress=progress, cancelled=cancelled,
+        )
+        try:
+            self.application.field_inventory.observe_download(request, path, kind)
+        except (OSError, ValueError, csv.Error) as exc:
+            return path, str(exc)
+        return path, ""
+
+    def downloaded(self, request, path, kind, field_error=""):
         """Offer to register a completed download when it is a supported input."""
         self.status.setText(f"Download complete: {path}")
         self.data_page.local_datasets.record(
@@ -167,6 +186,8 @@ class ResearchPage(QWidget):
         )
         if self.data_page.use_download(request, path, kind):
             self.status.setText(f"Download added to the study: {path}")
+        if field_error:
+            self.status.setText(f"Download complete. Could not record catalog fields: {field_error}")
 
     def export(self, destination, options):
         """Write the selected files and tables using the shared export service."""

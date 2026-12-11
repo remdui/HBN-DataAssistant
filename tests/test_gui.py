@@ -16,6 +16,7 @@ class GuiSmokeTest(unittest.TestCase):
         from PySide6.QtWidgets import QApplication
         from PySide6.QtCore import Qt
         from hbn_dataassistant.api import Application, Input, SettingsStore
+        from hbn_dataassistant.gui.catalog.fields import FieldsDialog
         from hbn_dataassistant.gui.dataset_builder.data import DownloadDialog, InputDialog
         from hbn_dataassistant.gui.dataset_builder.release_picker import ReleasePicker
         from hbn_dataassistant.gui.participant_browser.types import MeasurementDialog
@@ -57,6 +58,10 @@ class GuiSmokeTest(unittest.TestCase):
             window.catalog_page.search.setText("metadata_r11_1")
             qt.processEvents()
             self.assertEqual(catalog.results.records.rowCount(), 1)
+            self.assertTrue(catalog.details.fields_button.isVisible())
+            fields = FieldsDialog(catalog.details.record, application.field_inventory.for_resource("metadata_r11_1"))
+            fields.search.setText("commercial_use")
+            self.assertEqual(fields.filter.rowCount(), 1)
             with patch.object(window.research_page.data_page, "download") as download:
                 catalog.details.action.click()
                 download.assert_called_once_with(record_id="metadata_r11_1")

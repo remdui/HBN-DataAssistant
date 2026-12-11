@@ -1,10 +1,11 @@
 """Readable resource details. Full catalog metadata is available on request."""
 
-from PySide6.QtCore import QUrl, Signal
+from PySide6.QtCore import QUrl, Qt, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
-    QFormLayout,
+    QGridLayout,
     QHBoxLayout,
+    QLayout,
     QPushButton,
     QScrollArea,
     QVBoxLayout,
@@ -12,6 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..widgets import label, show_json, wrapped
+from .fields import FieldsDialog
 from .presentation import resource_action, type_label
 
 
@@ -20,9 +22,10 @@ class ResourceDetails(QScrollArea):
 
     action_requested = Signal(str)
 
-    def __init__(self, resolver, parent=None):
+    def __init__(self, resolver, parent=None, *, field_resolver=None):
         super().__init__(parent)
         self.resolver = resolver
+        self.field_resolver = field_resolver
         self.record = None
         self.setWidgetResizable(True)
         self.setObjectName("resourceDetails")
@@ -31,27 +34,30 @@ class ResourceDetails(QScrollArea):
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(18, 19, 18, 18)
         layout.setSpacing(12)
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         self.kind = label("", "eyebrow")
         self.title = wrapped("Resource details", "detailTitle")
         self.description = wrapped("", "muted")
         for widget in (self.kind, self.title, self.description):
             layout.addWidget(widget)
         self.facts = QWidget()
-        form = QFormLayout(self.facts)
+        form = QGridLayout(self.facts)
         form.setContentsMargins(0, 8, 0, 8)
-        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.setVerticalSpacing(6)
+        form.setColumnStretch(1, 1)
         self.values = {}
-        for name in (
+        for row, name in enumerate((
             "Access",
             "Provider",
             "Release",
             "Measurements",
+            "Fields",
             "File format",
             "Archive evidence",
-        ):
+        )):
             self.values[name] = wrapped("")
-            form.addRow(label(name, "muted"), self.values[name])
+            form.addWidget(label(name, "muted"), row, 0, Qt.AlignmentFlag.AlignTop)
+            form.addWidget(self.values[name], row, 1)
         self.action = QPushButton()
         self.action.setObjectName("primary")
         self.action.clicked.connect(self._use_resource)
@@ -66,6 +72,9 @@ class ResourceDetails(QScrollArea):
         actions.addWidget(self.metadata)
         layout.addLayout(actions)
         layout.addWidget(self.facts)
+        self.fields_button = QPushButton("Browse fields…")
+        self.fields_button.clicked.connect(self._show_fields)
+        layout.addWidget(self.fields_button)
         layout.addStretch()
         self.setWidget(panel)
         self.show_record(None)
@@ -77,6 +86,7 @@ class ResourceDetails(QScrollArea):
         self.metadata.setVisible(record is not None)
         self.source.setVisible(record is not None)
         self.action.hide()
+        self.fields_button.hide()
         if record is None:
             self.kind.clear()
             self.title.setText("No matching resources")
@@ -85,11 +95,22 @@ class ResourceDetails(QScrollArea):
         self.kind.setText(record["type_label"])
         self.title.setText(record["name"])
         self.description.setText(record.get("description", ""))
+        field_sets = self.field_resolver(record["id"]) if self.field_resolver else ()
+        if len(field_sets) == 1:
+            field_summary = f"{len(field_sets[0].columns):,} recorded"
+        elif record["id"] == "pheno_dictionary_r11" and field_sets:
+            field_summary = f"{len(field_sets):,} instrument dictionaries"
+        elif field_sets:
+            field_summary = f"{len(field_sets):,} field lists"
+        else:
+            field_summary = "No field list recorded"
+        self.fields_button.setVisible(bool(field_sets or record.get("data_type_ids")))
         facts = {
             "Access": record["access_label"],
             "Provider": record["provider_label"],
             "Release": str(record.get("release") or record.get("version") or "—"),
             "Measurements": ", ".join(map(type_label, record.get("data_type_ids", ()))) or "—",
+            "Fields": field_summary,
             "File format": ", ".join(record.get("formats", ())) or "—",
             "Archive evidence": record.get("archive_evidence") or "—",
         }
@@ -105,6 +126,11 @@ class ResourceDetails(QScrollArea):
     def _use_resource(self):
         """Hand the selected resource to the dataset builder."""
         self.action_requested.emit(self.record["id"])
+
+    def _show_fields(self):
+        """Browse published and observed field names for the current resource."""
+        groups = self.field_resolver(self.record["id"]) if self.field_resolver else ()
+        FieldsDialog(self.record, groups, self).exec()
 
     def _open_source(self):
         """Open an HTTPS or HTTP source in the default browser."""

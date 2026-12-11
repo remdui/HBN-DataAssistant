@@ -12,7 +12,7 @@ python main.py
 
 The desktop app runs on Windows and Linux. The launcher can install the required packages on first use.
 
-1. Open **Catalog** and choose a group such as **MRI**, **EEG and eye tracking**, or **Phenotypic assessments**. Select a row to see its measurements, provider, and access conditions.
+1. Open **Catalog** and choose a group such as **MRI**, **EEG and eye tracking**, or **Phenotypic assessments**. Select a resource to see its measurements, provider, and access conditions. Use **Browse fields** to search its published or observed columns.
 2. In **Participants**, use **Add filter** to choose required data or a field from an HBN table. Find participants, then choose which HBN data to download.
 3. Use **Keep selected rows** to work with a small subset. In **Filters**, load your inputs and search for any column to add a condition. In **Export**, search for the columns you need and save the result to a new folder.
 
@@ -39,6 +39,8 @@ For native MRI and EEG, install with `python -m pip install ".[nitrc]"` to use a
 ## Before you use the export
 
 The export includes participant IDs, your selected tables, and `provenance.json`. Check **Input coverage** before exporting. The same counts are written to `input_coverage.csv` using the rows in your export. Use **Edit table setup** to change the identifier column or missing-value codes for a registered table. The release dictionaries are in **Catalog → Phenotypic assessments → Assessment access**.
+
+Field lists identify their evidence and version. Public headers show the original column names. A prepared study shows the fields available to filters and export. Approved local tables and downloaded derivatives add their observed field lists as you use them.
 
 Keep separate tables for repeated visits. Choose **Keep only assessment rows that pass the table filters** to restrict rows in tables filtered in **Dataset builder**. A merge uses the participant ID and requires one row per person per input. Match visits using documented visit keys in your analysis.
 

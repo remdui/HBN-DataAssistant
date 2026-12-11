@@ -44,7 +44,9 @@ class MainWindow(QMainWindow):
         layout.setSpacing(0)
         self.stack = QStackedWidget()
         self.catalog_page = CatalogPage(
-            application.catalog, resolver=lambda row: self.application.resolve(row["id"])
+            application.catalog,
+            resolver=lambda row: self.application.resolve(row["id"]),
+            field_resolver=lambda rid: self.application.field_inventory.for_resource(rid),
         )
         self.provider_access = ProviderAccess(application)
         self.settings_page = SettingsPage(
@@ -111,7 +113,10 @@ class MainWindow(QMainWindow):
         return sidebar
 
     def _show_page(self, index):
-        """Refresh the saved session status when opening Settings."""
+        """Refresh catalog evidence and provider status on navigation."""
+        if index == 0:
+            details = self.catalog_page.details
+            details.show_record(details.record)
         if index == 3:
             self.provider_access.refresh()
         self.stack.setCurrentIndex(index)
