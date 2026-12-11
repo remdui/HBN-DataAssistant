@@ -104,9 +104,15 @@ class MainWindow(QMainWindow):
             self.nav_group.addButton(button, index)
             navigation.addWidget(button)
         self.nav_group.button(0).setChecked(True)
-        self.nav_group.idClicked.connect(self.stack.setCurrentIndex)
+        self.nav_group.idClicked.connect(self._show_page)
         navigation.addStretch()
         return sidebar
+
+    def _show_page(self, index):
+        """Refresh the saved session status when opening Settings."""
+        if index == 3:
+            self.provider_access.refresh()
+        self.stack.setCurrentIndex(index)
 
     def open_resource(self, record_id):
         """Open a browser result in its existing download or local import form."""

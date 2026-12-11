@@ -22,6 +22,7 @@ class GuiSmokeTest(unittest.TestCase):
         from hbn_dataassistant.gui.window import MainWindow
         from hbn_dataassistant.gui.theme import apply_theme
         from hbn_dataassistant.participants import distribution
+        from hbn_dataassistant.providers.nitrc import SessionStatus
         qt = QApplication.instance() or QApplication([])
         with tempfile.TemporaryDirectory() as folder:
             application = Application(SettingsStore(Path(folder) / "settings.json"), catalog_dir=ROOT / "hbn_dataassistant" / "resources")
@@ -129,8 +130,15 @@ class GuiSmokeTest(unittest.TestCase):
                 picker.worker.finished.connect(choose_participant)
                 self.assertEqual(picker.exec(), picker.DialogCode.Accepted)
                 self.assertEqual(picker.selected, {"NDARAA123ABC"})
+            application.nitrc.status = SessionStatus("unavailable", remembered=True)
             window.nav_group.button(3).click()
             self.assertEqual(window.stack.currentIndex(), 3)
+            self.assertTrue(window.provider_access.retry_button.isVisible())
+            with patch.object(application.nitrc, "restore") as retry:
+                window.provider_access.retry_button.click()
+                window.provider_access.worker.wait()
+                qt.processEvents()
+                retry.assert_called_once_with()
             apply_theme(qt, "dark")
             qt.processEvents()
             window.close()
