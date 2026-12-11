@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 
 from ...core.source_policy import public_manifest_records
 from ..catalog.presentation import type_label
+from ..catalog.picker import ResourceField
 from .types import MeasurementPicker
 from ..workers import OperationWorker
 from ..widgets import TableInspector, label, wrapped, json_view
@@ -223,8 +224,12 @@ class ParticipantsPage(QWidget):
             )
         )
         row = QHBoxLayout()
-        self.target = QComboBox()
-        self._populate_manifest_targets()
+        self.target = ResourceField(
+            self.application.catalog,
+            public_manifest_records(self.application.catalog),
+            placeholder="All supported resources",
+            clearable=True,
+        )
         row.addWidget(self.target, 1)
         self.discover = QCheckBox("Discover upstream first")
         row.addWidget(self.discover)
@@ -286,10 +291,8 @@ class ParticipantsPage(QWidget):
 
     def _populate_manifest_targets(self):
         """List the public sources supported by the current catalog."""
-        self.target.clear()
-        self.target.addItem("All cached supported manifests", None)
-        for record in public_manifest_records(self.application.catalog):
-            self.target.addItem(record["name"], record["id"])
+        self.target.catalog = self.application.catalog
+        self.target.set_records(public_manifest_records(self.application.catalog))
 
     def refresh_status(self):
         """Show active index sizes and whether they use the current catalog snapshot."""
@@ -519,6 +522,7 @@ class ParticipantsPage(QWidget):
         )
         self.restore_button.setEnabled(enabled and self.history.count() > 0)
         self.private.setEnabled(enabled)
+        self.target.setEnabled(enabled)
         self.search_button.setEnabled(enabled and self._index_available)
         self.use_button.setEnabled(enabled and bool(self.cohort and self.cohort.participant_ids))
 
@@ -562,7 +566,7 @@ class ParticipantsPage(QWidget):
         """Confirm any coverage change and start the selected public index build."""
         app = self.application
         index = app.participants
-        target = self.target.currentData()
+        target = self.target.record_id
         targets = [target] if target else None
         discover = self.discover.isChecked()
         tables = self.tables.isChecked()

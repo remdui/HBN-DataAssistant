@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from ..core.discovery import supported_targets
+from .catalog.picker import ResourceField
 from .workers import OperationWorker
 from .widgets import TableInspector, wrapped, json_view
 
@@ -32,12 +33,13 @@ class UpdatesPage(QWidget):
         self.status = wrapped("", "muted")
         layout.addWidget(self.status)
         controls = QHBoxLayout()
-        self.target = QComboBox()
-        self.target.setMinimumContentsLength(15)
-        self.target.setSizeAdjustPolicy(
-            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
-        )
-        controls.addWidget(self.target, 1)
+        self.scope = QComboBox()
+        self.scope.setAccessibleName("Update scope")
+        self.scope.addItem("Portal and NEMAR", None)
+        self.scope.addItem("All supported sources", "all")
+        self.scope.addItem("One source or collection", "selected")
+        controls.addWidget(self.scope, 1)
+        self.target = ResourceField(application.catalog, ())
         self.inventory = QCheckBox("Include file inventory")
         controls.addWidget(self.inventory)
         self.check_button = QPushButton("Check for updates")
@@ -52,6 +54,11 @@ class UpdatesPage(QWidget):
         self.apply_button.setEnabled(False)
         controls.addWidget(self.apply_button)
         layout.addLayout(controls)
+        layout.addWidget(self.target)
+        self.target.hide()
+        self.scope.currentIndexChanged.connect(
+            lambda: self.target.setVisible(self.scope.currentData() == "selected")
+        )
         layout.addWidget(
             wrapped(
                 "Only public metadata is requested. File inventories can be large. "
@@ -90,12 +97,8 @@ class UpdatesPage(QWidget):
         self.report = None
         self.apply_button.setEnabled(False)
         app = self.application
-        self.target.clear()
-        self.target.addItem("Portal and NEMAR (default)", None)
-        self.target.addItem("All supported sources", "all")
-        self.target.addItem("HBN imaging release table", "portal")
-        for target in supported_targets(app.catalog)[1:]:
-            self.target.addItem(target, target)
+        self.target.catalog = app.catalog
+        self.target.set_records(self._source_choices())
         self.snapshots.clear()
         for row in app.repository.history():
             if row["baseline"] == app.catalog.fingerprint:
@@ -107,12 +110,41 @@ class UpdatesPage(QWidget):
         self.table.set_rows([{**row, "change": "stored"} for row in app.repository.observations()])
         self.detail.setPlainText(json.dumps(app.repository.status(), indent=2))
 
+    def _source_choices(self):
+        """Translate check targets to grouped catalog or documentation records."""
+        catalog = self.application.catalog
+        labels = {
+            "portal": "HBN imaging release table",
+            "source:portal": "HBN portal",
+            "source:phenotype": "Phenotypic data",
+            "source:pheno_protocol": "Phenotypic assessment protocol",
+            "source:releases": "Release information",
+            "source:open_science": "Open science resources",
+        }
+        for target in supported_targets(catalog):
+            if target == "portal" or target.startswith("source:"):
+                yield {
+                    "id": target,
+                    "name": labels.get(target, target),
+                    "category": "documentation",
+                    "provider": "hbn",
+                    "access": "public",
+                    "route": "documentation",
+                }
+            else:
+                yield catalog.get(target)
+
     def check(self):
         """Start a public source check with the selected scope and inventory mode."""
         if self.busy:
             return
-        value = self.target.currentData()
-        targets = None if value is None else [value]
+        value = self.scope.currentData()
+        targets = None
+        if value == "selected":
+            if self.target.record_id is None:
+                self.status.setText("Choose a source or collection to check.")
+                return
+            targets = [self.target.record_id]
         if value == "all":
             targets = supported_targets(self.application.catalog)
         if self.inventory.isChecked() and value == "all":
@@ -150,6 +182,7 @@ class UpdatesPage(QWidget):
         self.apply_button.setEnabled(False)
         self.restore_button.setEnabled(False)
         self.target.setEnabled(False)
+        self.scope.setEnabled(False)
         self.inventory.setEnabled(False)
         self.cancel_button.setEnabled(cancellable)
         self.busy_changed.emit(True)
@@ -186,6 +219,7 @@ class UpdatesPage(QWidget):
         self.check_button.setEnabled(True)
         self.restore_button.setEnabled(True)
         self.target.setEnabled(True)
+        self.scope.setEnabled(True)
         self.inventory.setEnabled(True)
         self.cancel_button.setEnabled(False)
         self.apply_button.setEnabled(self.report is not None)

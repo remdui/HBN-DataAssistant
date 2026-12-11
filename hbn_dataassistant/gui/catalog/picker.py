@@ -98,11 +98,20 @@ class ResourceField(QWidget):
 
     changed = Signal()
 
-    def __init__(self, catalog, records=None, parent=None):
+    def __init__(
+        self,
+        catalog,
+        records=None,
+        parent=None,
+        *,
+        placeholder="No resource selected",
+        clearable=False,
+    ):
         super().__init__(parent)
         self.catalog = catalog
+        self.placeholder = placeholder
         self.record_id = None
-        self.name = wrapped("No resource selected", "muted")
+        self.name = wrapped(self.placeholder, "muted")
         self.name.setMinimumWidth(125)
         choose = QPushButton("Choose…")
         choose.setAccessibleName("Choose catalog resource")
@@ -111,15 +120,26 @@ class ResourceField(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(self.name, 1)
         row.addWidget(choose)
+        self.clear = QPushButton("Reset")
+        self.clear.clicked.connect(self.reset)
+        self.clear.hide()
+        self.clearable = clearable
+        row.addWidget(self.clear)
         self.set_records(catalog.search() if records is None else records)
 
     def set_records(self, records):
         """Limit the available choices for this form."""
         self.records = {record["id"]: record for record in records}
         if self.record_id not in self.records:
-            self.record_id = None
-            self.name.setText("No resource selected")
-            self.changed.emit()
+            self.reset()
+
+    def reset(self):
+        """Return to the form's default scope."""
+        self.record_id = None
+        self.name.setText(self.placeholder)
+        self.name.setToolTip("")
+        self.clear.hide()
+        self.changed.emit()
 
     def select(self, record_id):
         """Set a resource chosen earlier in the catalog or another form."""
@@ -130,6 +150,7 @@ class ResourceField(QWidget):
         self.record_id = record_id
         self.name.setText(record["name"])
         self.name.setToolTip(record_id)
+        self.clear.setVisible(self.clearable)
         if previous != record_id:
             self.changed.emit()
         return True
