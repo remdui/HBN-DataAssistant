@@ -20,7 +20,8 @@ class LocalFilesDialog(QDialog):
         self.setWindowTitle("Local downloads and exports")
         self.resize(810, 410)
         layout = QVBoxLayout(self)
-        layout.addWidget(wrapped("Files created by HBN DataAssistant. Imported source files are managed separately."))
+        self.summary = wrapped("")
+        layout.addWidget(self.summary)
         self.model = RecordTableModel(
             (("name", "Dataset"), ("kind", "Type"), ("size_label", "Size"), ("path", "Folder"))
         )
@@ -28,7 +29,12 @@ class LocalFilesDialog(QDialog):
         self.table.setModel(self.model)
         self.table.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
-        self.table.horizontalHeader().setStretchLastSection(True)
+        header = self.table.horizontalHeader()
+        header.resizeSection(0, 285)
+        header.resizeSection(1, 84)
+        header.resizeSection(2, 88)
+        header.setStretchLastSection(True)
+        self.table.verticalHeader().hide()
         layout.addWidget(self.table)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
@@ -43,10 +49,14 @@ class LocalFilesDialog(QDialog):
 
     def refresh(self):
         """Update the list after deleting a dataset."""
-        self.model.set_rows([
+        rows = [
             {**entry, "path": path, "size_label": format_bytes(entry["size"])}
             for path, entry in self.library.entries().items()
-        ])
+        ]
+        self.model.set_rows(rows)
+        self.summary.setText(
+            "Files created by HBN DataAssistant." if rows else "No downloads or exports recorded."
+        )
         self.delete_button.setEnabled(False)
 
     def delete_selected(self):
