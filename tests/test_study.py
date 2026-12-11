@@ -6,6 +6,7 @@ from dataclasses import replace
 from io import BytesIO, StringIO
 import json
 from pathlib import Path
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -114,6 +115,31 @@ class StudyTests(unittest.TestCase):
         self.assertTrue((self.root / "download" / ".hbn-download.json").is_file())
         provenance = json.loads((self.root / "dataset" / "provenance.json").read_text())
         self.assertIn("study_plan_digest", provenance["criteria"])
+
+    def test_select_native_mri_by_scan_type_without_unpacking(self):
+        scans = self.root / "scans"
+        scans.mkdir()
+        archive = scans / f"sub-{A}.tar.gz"
+        with tarfile.open(archive, "w:gz") as output:
+            for name in (
+                f"{A}/anat_T1w/image.nii.gz",
+                f"{A}/ses-1_dwi.json",
+                f"{B}/anat_T2w/image.nii.gz",
+            ):
+                info = tarfile.TarInfo(name)
+                info.size = 3
+                output.addfile(info, BytesIO(b"MRI"))
+
+        study = self.app.study
+        data = study.prepare(
+            inputs=[Input("native_mri", "nitrc_mri_r11", str(scans), "files", "11")]
+        )
+        self.assertEqual(data.types, {"t1w": {A}})
+        selection = study.select(data, require_types=["t1w"])
+        self.assertEqual(selection.participant_ids, (A,))
+        output = study.save(selection, self.root / "dataset")
+        self.assertEqual(list(scans.iterdir()), [archive])
+        self.assertEqual(next(output.rglob("*.tar.gz")).read_bytes(), archive.read_bytes())
 
     def test_bad_config_reports_the_field(self):
         plan = self.root / "bad.json"

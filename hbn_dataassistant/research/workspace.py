@@ -6,6 +6,7 @@ from pathlib import Path
 import json
 import re
 
+from ..core.archives import archive_members
 from ..core.files import atomic_json, safe_relative
 from ..core.identity import path_identity, normalize, classify
 from .tables import Table, read_table
@@ -117,10 +118,14 @@ class Workspace:
         items = tuple(items)
         if len({item.name.lower() for item in items}) != len(items):
             raise ValueError("Study input names must be unique")
-        allowed = {item.name: self._check_input(item).get("data_type_ids", []) for item in items}
+        records = {item.name: self._check_input(item) for item in items}
+        allowed = {name: record.get("data_type_ids", ()) for name, record in records.items()}
         return ResearchData(
             items,
             allowed=allowed,
+            archive_inputs={
+                name for name, record in records.items() if record["route"] == "nitrc_release"
+            },
             primary_suffixes=self.application.catalog.primary_file_suffixes(),
             progress=progress,
             cancelled=cancelled,
@@ -131,7 +136,14 @@ class ResearchData:
     """A session over selected local sources, with explicit row grain."""
 
     def __init__(
-        self, inputs, *, allowed=None, primary_suffixes=None, progress=None, cancelled=lambda: False
+        self,
+        inputs,
+        *,
+        allowed=None,
+        archive_inputs=(),
+        primary_suffixes=None,
+        progress=None,
+        cancelled=lambda: False,
     ):
         """Read input tables and identify local files and data types by participant."""
         self.inputs = tuple(inputs)
@@ -156,16 +168,33 @@ class ResearchData:
                 )
             else:
                 self.files[item.name] = tuple(participant_files(item.path, cancelled=cancelled))
-                for pid, relative, _ in self.files[item.name]:
-                    dtype, _ = classify(
-                        relative, allowed.get(item.name, ()), primary_suffixes=primary_suffixes
-                    )
-                    if dtype:
-                        self.types.setdefault(dtype, set()).add(pid)
+                self._load_file_types(
+                    item.name,
+                    allowed.get(item.name, ()),
+                    item.name in archive_inputs,
+                    primary_suffixes,
+                    cancelled,
+                )
             if item.kind in ("rbc", "freesurfer"):
                 self.types.setdefault("freesurfer_stats", set()).update(
                     self.tables[item.name].participants
                 )
+
+    def _load_file_types(self, name, allowed, inspect_archives, primary_suffixes, cancelled):
+        """Recognize MRI and EEG files inside native releases without unpacking them."""
+        for participant, relative, path in self.files[name]:
+            if cancelled():
+                raise InterruptedError("Input loading cancelled")
+            dtype, _ = classify(relative, allowed, primary_suffixes=primary_suffixes)
+            if dtype:
+                self.types.setdefault(dtype, set()).add(participant)
+            if inspect_archives and relative.lower().endswith(".tar.gz"):
+                for member, _ in archive_members(path, cancelled):
+                    if path_identity(f"{participant}/{member}") != participant:
+                        continue
+                    dtype, _ = classify(member, allowed, primary_suffixes=primary_suffixes)
+                    if dtype:
+                        self.types.setdefault(dtype, set()).add(participant)
 
     def membership(self):
         """Return which participants are represented in each loaded input."""

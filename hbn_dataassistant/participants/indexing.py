@@ -10,9 +10,8 @@ import io
 import json
 import math
 from pathlib import Path
-import tarfile
-import zipfile
 
+from ..core.archives import archive_members
 from ..core.files import safe_relative, sha256
 from ..core.provenance import canonical, digest, now
 from ..core.source_policy import MANIFEST_ROUTES, PUBLIC_ACCESS, has_public_manifest
@@ -772,25 +771,6 @@ class IndexBuilder:
             "unresolved_rows": skipped,
             "variables": len(variables),
         }
-
-
-def archive_members(path):
-    """Read archive headers without extracting or trusting member paths."""
-    if path.name.lower().endswith(".zip"):
-        with zipfile.ZipFile(path) as archive:
-            for member in archive.infolist():
-                if not member.is_dir() and (member.external_attr >> 16) & 0o170000 != 0o120000:
-                    safe_relative(member.filename)
-                    yield member.filename, member.file_size
-    else:
-        with tarfile.open(path, "r|*") as archive:
-            for member in archive:
-                if member.isfile():
-                    name = member.name
-                    while name.startswith("./"):
-                        name = name[2:]
-                    safe_relative(name)
-                    yield name, member.size
 
 
 def load_dictionary(spec):
