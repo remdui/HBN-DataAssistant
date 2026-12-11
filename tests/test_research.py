@@ -1,6 +1,7 @@
 """Research workflow tests with synthetic participants and files."""
 import csv
 import hashlib
+from dataclasses import replace
 import io
 import json
 from pathlib import Path
@@ -95,6 +96,18 @@ class ResearchTests(unittest.TestCase):
         self.assertFalse((self.root / 'cancelled').exists())
         with self.assertRaises(InterruptedError):
             self.workspace.prepare(cancelled=lambda: True)
+
+    def test_editing_table_setup_preserves_the_original_csv(self):
+        source = self.file("scores.csv", f"ID,Score\n{A},-999\n{B},12\n")
+        original = source.read_bytes()
+        item = Input("scores", "loris", str(source), "table", "r11", "ID")
+        self.workspace.register(item)
+        with self.assertRaisesRegex(ValueError, "ID column"):
+            self.workspace.update_table(replace(item, id_column="wrong"))
+        self.assertEqual(self.workspace.inputs(), [item])
+        self.workspace.update_table(replace(item, missing_codes=("-999",)))
+        self.assertEqual(self.workspace.prepare().select(filters=[Filter("scores", "Score", "missing")]), (A,))
+        self.assertEqual(source.read_bytes(), original)
 
     def test_bad_ids_and_reserved_names(self):
         path = self.file('wrong.csv','ID,Age\nP1,12\n')

@@ -45,6 +45,11 @@ def resource_topics(record, data_types):
             ("Phenotypic assessments", "Demographics"),
             ("Study resources", "Participant tables and metadata"),
         )
+    if record["id"] == "pheno_dictionary_r11":
+        return (
+            ("Phenotypic assessments", "Assessment access"),
+            ("Study resources", "Protocols and documentation"),
+        )
     if category in {"phenotype", "phenotype_instrument", "phenotype_domain"}:
         domain = record.get("domain") or record["id"].removeprefix("pheno_domain_")
         return (("Phenotypic assessments", DOMAINS.get(domain, "Assessment access")),)

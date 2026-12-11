@@ -38,7 +38,13 @@ For native MRI and EEG, install with `python -m pip install ".[nitrc]"` to use a
 
 ## Before you use the export
 
-The export includes participant IDs, your selected tables, and a `provenance.json` file that records the inputs and filters. Keep separate tables if a participant has multiple visits. A merged export needs one row per participant in each input. A shared ID links records to the same person, while matching visits requires separate work.
+The export includes participant IDs, your selected tables, and `provenance.json`. Check **Input coverage** before exporting. The same counts are written to `input_coverage.csv` using the rows in your export. Use **Edit table setup** to change the identifier column or missing-value codes for a registered table. The release dictionaries are in **Catalog → Phenotypic assessments → Assessment access**.
+
+Keep separate tables for repeated visits. Choose **Keep only assessment rows that pass the table filters** to restrict rows in tables filtered in **Dataset builder**. A merge uses the participant ID and requires one row per person per input. Match visits using documented visit keys in your analysis.
+
+Imaging inputs create a `file_inventory.csv` with source paths, session and acquisition labels present in the filenames, and paths to any copies. For a BIDS pipeline, use the original dataset and its metadata alongside the exported selection.
+
+Use **Save study plan** to repeat the export with `hbn workspace run study.json --authorized`. The plan records local input paths, the selected participants, and fingerprints for the loaded tables. Keep it with your study files.
 
 Participant availability depends on what has been indexed. An unknown entry means there is no evidence in the loaded index. Obtain restricted clinical tables through your approved access and keep them on approved storage.
 

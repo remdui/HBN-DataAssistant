@@ -93,12 +93,14 @@ class InputDialog(QDialog):
         self.path = QLineEdit()
         path_row = QHBoxLayout()
         path_row.addWidget(self.path, 1)
+        self.path_buttons = []
         for title, directory in (("File…", False), ("Folder…", True)):
             button = QPushButton(title)
             button.clicked.connect(
                 lambda checked=False, directory=directory: self.choose_input(directory)
             )
             path_row.addWidget(button)
+            self.path_buttons.append(button)
         self.identifier = ColumnField("Choose ID column…")
         self.path.editingFinished.connect(self.refresh_columns)
         self.missing = QLineEdit()
@@ -157,6 +159,24 @@ class InputDialog(QDialog):
         table = self.kind.currentData() == "table"
         self.missing.setEnabled(table or self.kind.currentData() == "rbc")
         self.refresh_columns()
+
+    def edit_table(self, item):
+        """Open an existing table’s version, identifier column and missing-code settings."""
+        self.setWindowTitle("Edit table setup")
+        self.source.select(item.record_id)
+        self.source.setEnabled(False)
+        self.name.setText(item.name)
+        self.name.setReadOnly(True)
+        self.path.setText(item.path)
+        self.path.setReadOnly(True)
+        for button in self.path_buttons:
+            button.setEnabled(False)
+        self.kind.setEnabled(False)
+        self.version.setText(item.version)
+        self.missing.setText(", ".join(item.missing_codes))
+        self.refresh_columns()
+        self.identifier.select(item.id_column)
+        self.authorized.setChecked(True)
 
     def item(self):
         """Validate the form and construct the workspace input registration."""
@@ -500,6 +520,9 @@ class DataPage(QWidget):
         local.clicked.connect(self.open_local_files)
         actions.addWidget(local)
         actions.addStretch()
+        self.edit_button = QPushButton("Edit table setup…")
+        self.edit_button.clicked.connect(self.edit)
+        actions.addWidget(self.edit_button)
         self.remove_button = QPushButton("Remove from study")
         self.remove_button.setToolTip("Keep the original files on disk.")
         self.remove_button.clicked.connect(self.remove)
@@ -551,8 +574,10 @@ class DataPage(QWidget):
         return card
 
     def _selection_changed(self, current, previous):
-        """Enable removal only when the table has a selected input."""
-        self.remove_button.setEnabled(current.isValid())
+        """Enable actions appropriate to the selected registration."""
+        row = self.model.record(current)
+        self.remove_button.setEnabled(row is not None)
+        self.edit_button.setEnabled(bool(row and row["input_kind"] == "table"))
 
     def refresh(self):
         """Reload the registrations displayed in the input table."""
@@ -563,11 +588,30 @@ class DataPage(QWidget):
             "rbc": "RBC tables",
             "freesurfer": "FreeSurfer statistics",
         }
-        self.model.set_rows([{**asdict(item), "kind": labels[item.kind]} for item in inputs])
+        self.model.set_rows([
+            {**asdict(item), "kind": labels[item.kind], "input_kind": item.kind} for item in inputs
+        ])
         self.table.setVisible(bool(inputs))
         self.empty.setVisible(not inputs)
         self.continue_button.setEnabled(bool(inputs))
         self.remove_button.setEnabled(False)
+        self.edit_button.setEnabled(False)
+
+    def edit(self):
+        """Change interpretation of a registered CSV without moving or copying it."""
+        row = self.model.record(self.table.currentIndex())
+        if row is None:
+            return
+        item = next(item for item in self.application.workspace.inputs() if item.name == row["name"])
+        dialog = InputDialog(self.application, self)
+        dialog.edit_table(item)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            try:
+                self.application.workspace.update_table(dialog.item())
+                self.refresh()
+                self.changed.emit()
+            except (ValueError, KeyError, OSError) as exc:
+                QMessageBox.warning(self, "Table setup unchanged", str(exc))
 
     def add(
         self,

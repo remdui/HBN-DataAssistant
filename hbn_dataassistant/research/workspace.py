@@ -106,6 +106,18 @@ class Workspace:
         """Remove a registration while leaving the source data in place."""
         atomic_json(self.path, [asdict(item) for item in self.inputs() if item.name != name])
 
+    def update_table(self, item):
+        """Validate revised table settings before replacing the registered input."""
+        inputs = self.inputs()
+        current = next((source for source in inputs if source.name == item.name), None)
+        if current is None or current.kind != "table" or item.kind != "table":
+            raise ValueError("Choose a registered participant table.")
+        if (item.path, item.record_id) != (current.path, current.record_id):
+            raise ValueError("Register a new input to change the source table.")
+        self._check_input(item)
+        read_input_table(item)
+        atomic_json(self.path, [asdict(item if source == current else source) for source in inputs])
+
     def prepare(self, names=None, *, progress=None, cancelled=lambda: False):
         """Read selected inputs and make them available for filtering."""
         items = self.inputs()
