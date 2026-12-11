@@ -15,17 +15,28 @@ hbn_catalog <- function(app, query = "") {
   reticulate::py_to_r(app$catalog$search(query))
 }
 
+# List the participant IDs available in a native NITRC release.
+hbn_release_participants <- function(app, record_id) {
+  ids <- reticulate::py_to_r(app$study$release_participants(record_id))
+  as.character(unlist(ids, use.names = FALSE))
+}
+
 # A dry run returns the transfer summary. A transfer returns the local folder.
 hbn_download <- function(app, record_id, destination = NULL, cohort = NULL,
                          table_only = FALSE, features_only = FALSE,
-                         authorized = FALSE) {
+                         authorized = FALSE, participant_ids = NULL, progress = NULL) {
+  # Reticulate converts a single R string to a Python string. Pass IDs as a list.
+  if (!is.null(participant_ids)) {
+    participant_ids <- as.list(participant_ids)
+  }
   plan <- app$study$plan_download(record_id, cohort_path = cohort,
                                   table_only = table_only,
-                                  features_only = features_only)
+                                  features_only = features_only,
+                                  participant_ids = participant_ids)
   if (is.null(destination)) {
     return(reticulate::py_to_r(plan$summary()))
   }
-  result <- app$study$transfer(plan, destination, authorized = authorized)
+  result <- app$study$transfer(plan, destination, authorized = authorized, progress = progress)
   builtins <- reticulate::import_builtins(convert = TRUE)
   builtins$str(result)
 }

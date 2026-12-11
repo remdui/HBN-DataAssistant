@@ -14,3 +14,22 @@ read.csv(file.path(result$export, "measurements.csv"))
 Use the Python executable from the environment where you installed the package. On Windows, a project environment usually uses `.venv/Scripts/python.exe`. If you already ran the study from the command line, change the output folder in `examples/study.json` first.
 
 Use `hbn_catalog(app, "EEG")` to look up resources. You can preview a public download with `hbn_download(app, "nemar_r6_participants", table_only = TRUE)`.
+
+## Native MRI
+
+To use the session saved by the desktop app, install the Python package with `python -m pip install ".[nitrc]"` on the same machine and use that Python environment in `hbn_connect()`.
+
+For an automated job, provide `HBN_NITRC_USERNAME` and `HBN_NITRC_PASSWORD` through the job’s secret settings when starting R. When there is no saved session, a restricted request reports any missing variables. Public downloads and local analysis need no NITRC credentials.
+
+Choose a participant ID from `hbn_release_participants()`. The first `hbn_download()` call previews the size. Confirm the use terms before running the transfer.
+
+```r
+release <- "nitrc_mri_r11"
+ids <- hbn_release_participants(app, release)
+participant <- "NDARAA123ABC" # Replace with the ID you need from ids.
+hbn_download(app, release, participant_ids = participant)
+folder <- hbn_download(app, release, "data/mri-r11",
+                       participant_ids = participant, authorized = TRUE)
+```
+
+Repeat the download with the same participant selection and destination to reuse the verified archive. Keep the `.hbn-download.json` receipt in that folder. To filter and export, use `hbn_run()` with a [study plan](../../examples/study.json) that has a `files` input pointing to the download folder. Set `require_types` to `["t1w"]` in the plan’s `selection` to keep participants with T1-weighted MRI.
