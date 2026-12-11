@@ -1,0 +1,1897 @@
+{
+  "assessment_list_apr2026": {
+    "ea8ec5c4e1d23eff0f21a22a57b28030a2764dfbbc4657de3c7b43c91f675ff6": {
+      "checked_at": "2026-12-11T22:20:30+00:00",
+      "version": "url-f1d74333ecc1cd38",
+      "size_bytes": 51772,
+      "sha256": "6d6871757fe77180221e4deb04367670929df34a095f74f3555f7691080e7b8d",
+      "evidence": "measured_download",
+      "format": ".xlsx"
+    }
+  },
+  "assessment_list_jan2019": {
+    "e47cde4ad0135b83b28c235681c56526ae0ced1e8520ebf058de8db31cc5b45f": {
+      "checked_at": "2026-12-11T22:20:27+00:00",
+      "version": "url-6cd1d046986d9e93",
+      "size_bytes": 37483,
+      "sha256": "89796561d34224a81b904417fbbadaa4184d48bdcae31d1290100a43a5bdba59",
+      "evidence": "measured_download",
+      "format": ".xlsx"
+    }
+  },
+  "coins_instructions": {
+    "c7a4fac82189c6abe8812d730718c53643d047afee5b6f45ff8305939d3b13de": {
+      "checked_at": "2026-12-11T22:18:30+00:00",
+      "version": "url-917638a7aa5b79dc",
+      "size_bytes": 183676,
+      "sha256": "3ad4200df3bc5f3be1bb856381457909f340cb8e3437346d0070cca311fe453b",
+      "evidence": "measured_download",
+      "format": ".pdf"
+    }
+  },
+  "diagnosis_protocol": {
+    "4267190209aa89d4516e13cc28e2107ea15ca1b0e2dc0300e07becc08417fd24": {
+      "checked_at": "2026-12-11T22:18:32+00:00",
+      "version": "url-e562b8ef412798f8",
+      "size_bytes": 162025,
+      "sha256": "63c6030ad187b3e95b2f49d3f68045c787b578acbb92caa6ef8712a1ec047876",
+      "evidence": "measured_download",
+      "format": ".pdf"
+    }
+  },
+  "eeg_250hz_participant_list": {
+    "e33e472b8b17f1d94e01b81d74e60f6d0e3450b08edc10b17c53365bab847d37": {
+      "checked_at": "2026-12-11T22:31:10+00:00",
+      "version": "url-6a406b85fdbb3be5",
+      "size_bytes": 1692,
+      "sha256": "8db275266664ebce42ba778746ec5034feae79de1068dccebdda1a32d91693ab",
+      "evidence": "measured_download",
+      "format": ".csv",
+      "header_present": false,
+      "participant_list_rows": 121
+    }
+  },
+  "eeg_bdf_r10_full": {
+    "6453f4a907c3b6c8694e920e61ab7201e9a169071dad6d61ecf420a5fddb2bc6": {
+      "checked_at": "2026-12-11T22:18:52+00:00",
+      "version": "url-6943070f70213c64",
+      "size_bytes": 24120267246,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r10_mini": {
+    "8caaf3cc73abce9aba9133f7a8e6260a82d3eb001f7efb3c6bbe2e57de30f51d": {
+      "checked_at": "2026-12-11T22:18:51+00:00",
+      "version": "url-54f98182347bab82",
+      "size_bytes": 2259593294,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r11_full": {
+    "7135dfa92327aece67c754f01a0e244123ef5af89492bf13226546a153c28f20": {
+      "checked_at": "2026-12-11T22:18:54+00:00",
+      "version": "url-91e25d7ea1c30521",
+      "size_bytes": 32284404667,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r11_mini": {
+    "f87ef4f41095c6cb27c3dbbb3b90e9304d195b4bdd3ac689c21055f203063795": {
+      "checked_at": "2026-12-11T22:18:53+00:00",
+      "version": "url-1149a5af4b7b6ce0",
+      "size_bytes": 1995671645,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r1_full": {
+    "0882c4d445044c9ad7b29974683881df0eb77fa1ff9d9d4b22b290c6ca869803": {
+      "checked_at": "2026-12-11T22:18:37+00:00",
+      "version": "url-34e18f53cfaca94f",
+      "size_bytes": 15678547812,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r1_mini": {
+    "3d5530e39c31d9eaf4622c1476cb229e3845ee7ebe9dab7507aca7adfb692a7b": {
+      "checked_at": "2026-12-11T22:18:36+00:00",
+      "version": "url-e40a2b8a143b7e14",
+      "size_bytes": 2719561648,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r2_full": {
+    "03a8d47431c6003bcac613ca20b94cdd4f87e91970916e827695811155b1e039": {
+      "checked_at": "2026-12-11T22:18:38+00:00",
+      "version": "url-a6b41c090a5f68ac",
+      "size_bytes": 17023146425,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r2_mini": {
+    "b19dc7e510a52da278c3d72bbf93ac2de63e13d8855cd667fd5f2b56f8ce1561": {
+      "checked_at": "2026-12-11T22:18:37+00:00",
+      "version": "url-f2bdc6a006a8c8fd",
+      "size_bytes": 2974364440,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r3_full": {
+    "b93cf6a97e5f4de3c8ad29101d4d5d5fca5b529c2b696846093332167dd0e3b6": {
+      "checked_at": "2026-12-11T22:18:40+00:00",
+      "version": "url-7621966f888c64c4",
+      "size_bytes": 21080694624,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r3_mini": {
+    "af32726b0e0dc3a516755549dbb72b1c06d15f71e9743e3bf133c447156db694": {
+      "checked_at": "2026-12-11T22:18:39+00:00",
+      "version": "url-02631f24de664450",
+      "size_bytes": 2683247006,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r4_full": {
+    "a49aac8f50350ee032204b9d6046258f8b13cd3c89d4aa5a6519345e69d275d2": {
+      "checked_at": "2026-12-11T22:18:42+00:00",
+      "version": "url-d28561a772c3a0c9",
+      "size_bytes": 34582150584,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r4_mini": {
+    "ae1f356af8110a9d97c5f7bc5f09b2a538b20d25c682d129aab633c9668e8a88": {
+      "checked_at": "2026-12-11T22:18:41+00:00",
+      "version": "url-789c5f7d04891545",
+      "size_bytes": 2348428102,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r5_full": {
+    "99d655edf63252b31ca14b353c4ecf17c7e691ab8bf35b06a968051967efc7c2": {
+      "checked_at": "2026-12-11T22:18:44+00:00",
+      "version": "url-2dc11ab8d4e69938",
+      "size_bytes": 33446849297,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r5_mini": {
+    "c1560de7d7bed49873730f90b7e90b19190fb5c648a5d865729f89ead3882ab0": {
+      "checked_at": "2026-12-11T22:18:43+00:00",
+      "version": "url-b84669373924d946",
+      "size_bytes": 2216421535,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r6_full": {
+    "667cec01dfd7d6ab76cb2c5937d71a3f2847d71e386f264ef49dfea5bb8e6f7f": {
+      "checked_at": "2026-12-11T22:18:46+00:00",
+      "version": "url-4f8b8b5b32c0f760",
+      "size_bytes": 13128693132,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r6_mini": {
+    "1f65b7985ca7411b1ca9944b4db08c90fd454a4abf07fc518762731fa40cf1cd": {
+      "checked_at": "2026-12-11T22:18:45+00:00",
+      "version": "url-15f0103661f20c9c",
+      "size_bytes": 2091922063,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r7_full": {
+    "23afca2698f0497af4baeaff82737094c12864c8b9a6a71af7193fabbcc3634f": {
+      "checked_at": "2026-12-11T22:18:47+00:00",
+      "version": "url-b53b9e6e4fd66eb7",
+      "size_bytes": 35821526984,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r7_mini": {
+    "7517c7d482e25a9e1429a28be7f86cc82b4819e0999227a3055a54fff16284d8": {
+      "checked_at": "2026-12-11T22:18:46+00:00",
+      "version": "url-ea40c173e5a7db7b",
+      "size_bytes": 2157572611,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r8_full": {
+    "28aa476eee9410868770dea21c290b7db0e7dd178a682706626036725dd13f23": {
+      "checked_at": "2026-12-11T22:18:49+00:00",
+      "version": "url-bc9e29a00b0b9a41",
+      "size_bytes": 23879914958,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r8_mini": {
+    "de50508be7a8c7c3df8adc8f428f5d551e3b40799572039e4a672b25e7effad5": {
+      "checked_at": "2026-12-11T22:18:48+00:00",
+      "version": "url-e28f4231e4b3752a",
+      "size_bytes": 2307631864,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r9_full": {
+    "6ac6eb6fa7ac39f7b11975953006c467306cf882e8dea4f29c70714a23ccf95c": {
+      "checked_at": "2026-12-11T22:18:51+00:00",
+      "version": "url-076a1c3bf7383e86",
+      "size_bytes": 28220073641,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_bdf_r9_mini": {
+    "6d35c49c80e7c6be500209b50ea07b599c9bc0dee83388ce8652b6667dc2ec11": {
+      "checked_at": "2026-12-11T22:18:50+00:00",
+      "version": "url-f721c32a9dda09b4",
+      "size_bytes": 2306043374,
+      "evidence": "provider_reported"
+    }
+  },
+  "eeg_montage": {
+    "9b1ed598fd421fe95f9a0a6f01f02a767e790ce294ab2f7da2ad1e77f162fad3": {
+      "checked_at": "2026-12-11T22:18:01+00:00",
+      "version": "url-72272d78506c405d",
+      "size_bytes": 5448,
+      "sha256": "fbd90a66c524ac34de5b73ff7e6ec4df4c639ee83f91bd460532218b467c6664",
+      "evidence": "measured_download",
+      "format": ".sfp"
+    }
+  },
+  "eeg_readme": {
+    "3eafa3876c7d41eae309d849defc79786c7a7e3491eb12187ba11d224b59459d": {
+      "checked_at": "2026-12-11T22:17:59+00:00",
+      "version": "url-c42de0dd06119da3",
+      "size_bytes": 14384,
+      "sha256": "c1536d6db255a75925196907d1976203218c0b230f90f90274f9c813d9002bcb",
+      "evidence": "measured_download",
+      "format": ".zip",
+      "members": 9,
+      "unpacked_bytes": 39214,
+      "formats": {
+        ".txt": 7,
+        ".mat": 1,
+        ".xls": 1
+      },
+      "measurements": {},
+      "fields": {},
+      "headers_read": 0,
+      "header_failures": 0,
+      "member_scan_complete": true
+    }
+  },
+  "metadata_r11_1": {
+    "bb4c1f21f942bc359ee3282d47f33515d900408930304ae368699ff743476bc5": {
+      "checked_at": "2026-12-11T22:25:46+00:00",
+      "version": "url-1d09e69dc4d18b38",
+      "size_bytes": 1603558,
+      "sha256": "d80f83fc074339a3a0d4ce0130230f970d6215fee8457301e2eff6588cc68221",
+      "evidence": "measured_download",
+      "format": ".csv",
+      "fields": {
+        "Participant or measurement table": [
+          "Identifier",
+          "Phenotypic_release_number",
+          "Pheno_collected",
+          "MRI_collected",
+          "EEG_collected",
+          "Sex",
+          "Age",
+          "EHQ_Total",
+          "Commercial_Use",
+          "Enroll Year",
+          "Participant_status",
+          "MRI_Site",
+          "MRI.acq-HCP_T1w",
+          "MRI.acq-VNav_T1w",
+          "MRI.acq-VNav_T2w",
+          "MRI.acq-VNavNorm_T1w",
+          "MRI.acq-VNavNorm_T2w",
+          "MRI.task-rest_run-1_bold",
+          "MRI.task-rest_run-2_bold",
+          "MRI.task-movieDM_bold",
+          "MRI.task-movieTP_bold",
+          "MRI.task-peer_run-1_bold",
+          "MRI.task-peer_run-3_bold",
+          "MRI.acq-64dir_dwi",
+          "MRI.acq-64dirTRACEW_dwi",
+          "MRI.dir-AP_acq-dwi_epi",
+          "MRI.dir-PA_acq-dwi_epi",
+          "MRI.dir-AP_acq-fMRI_epi",
+          "MRI.dir-PA_acq-fMRI_epi",
+          "MRI.task-movieDM_run-01_bold",
+          "MRI.task-movieDM_run-02_bold",
+          "MRI.task-movieDM_run-03_bold",
+          "MRI.task-rest_run-1_run-01_bold",
+          "MRI.task-peer_run-1_run-01_bold",
+          "MRI.task-rest_run-1_run-02_bold",
+          "MRI.task-peer_run-1_run-02_bold",
+          "MRI.task-rest_run-2_run-01_bold",
+          "MRI.task-rest_run-2_run-02_bold",
+          "MRI.dir-AP_acq-fMRI_run-03_epi",
+          "MRI.dir-AP_acq-fMRI_run-04_epi",
+          "MRI.task-movieTP_run-01_bold",
+          "MRI.task-movieTP_run-02_bold",
+          "MRI.task-peer_run-3_run-01_bold",
+          "MRI.task-peer_run-3_run-02_bold",
+          "MRI.dir-AP_acq-dwi_run-01_epi",
+          "MRI.dir-PA_acq-dwi_run-01_epi",
+          "MRI.dir-AP_acq-dwi_run-02_epi",
+          "MRI.dir-AP_acq-dwi_run-03_epi",
+          "MRI.dir-PA_acq-dwi_run-02_epi",
+          "MRI.acq-64dirTRACEW_run-01_dwi",
+          "MRI.acq-64dirTRACEW_run-02_dwi",
+          "MRI.task-peer_run-1_run-03_bold",
+          "MRI.acq-64dir_run-01_dwi",
+          "MRI.acq-64dir_run-02_dwi",
+          "MRI.dir-PA_acq-fMRI_run-01_epi",
+          "MRI.dir-AP_acq-fMRI_run-01_epi",
+          "MRI.dir-PA_acq-fMRI_run-02_epi",
+          "MRI.dir-AP_acq-fMRI_run-02_epi",
+          "MRI.acq-HCP_T2w",
+          "MRI.MT-off_PD",
+          "MRI.MT-on_PD",
+          "MRI.task-peer_run-2_bold",
+          "MRI.acq-HCP_run-01_T1w",
+          "MRI.acq-HCP_run-02_T1w",
+          "MRI.acq-HCP_run-03_T1w",
+          "MRI.acq-HCP_run-04_T1w",
+          "MRI.acq-HCP_run-01_T2w",
+          "MRI.acq-HCP_run-02_T2w",
+          "MRI.acq-VNav_run-01_T1w",
+          "MRI.acq-VNav_run-02_T1w",
+          "MRI.acq-VNav_run-04_T1w",
+          "MRI.acq-VNav_run-04_T2w",
+          "MRI.acq-VNavNorm_run-01_T1w",
+          "MRI.acq-VNavNorm_run-02_T1w",
+          "MRI.acq-VNavNorm_run-03_T1w",
+          "MRI.acq-VNavNorm_run-04_T1w",
+          "MRI.acq-VNavNorm_run-01_T2w",
+          "MRI.acq-VNavNorm_run-02_T2w",
+          "MRI.task-movieDM_run-04_bold",
+          "MRI.task-movieDM_run-05_bold",
+          "MRI.task-peer_run-1_run-04_bold",
+          "MRI.task-peer_run-1_run-05_bold",
+          "MRI.task-peer_run-1_run-06_bold",
+          "MRI.task-peer_run-3_run-03_bold",
+          "MRI.acq-64dir_run-03_dwi",
+          "MRI.acq-dwi_run-01_epi",
+          "MRI.acq-dwi_run-02_epi",
+          "MRI.acq-dwi_run-03_epi",
+          "MRI.acq-fMRI_run-01_epi",
+          "MRI.acq-fMRI_run-02_epi",
+          "MRI.acq-fMRI_run-03_epi",
+          "MRI.acq-fMRI_run-04_epi",
+          "MRI.acq-fMRI_run-05_epi",
+          "MRI.acq-fMRI_run-06_epi",
+          "MRI.dir-AP_dir-AP_acq-dwi_epi",
+          "MRI.dir-AP_dir-AP_acq-dwi_run-03_epi",
+          "MRI.dir-AP_dir-AP_acq-dwi_run-05_epi",
+          "MRI.dir-AP_dir-AP_acq-fMRI_epi",
+          "MRI.dir-AP_dir-AP_acq-fMRI_run-04_epi",
+          "MRI.dir-AP_dir-AP_acq-fMRI_run-05_epi",
+          "MRI.dir-AP_dir-AP_dir-AP_acq-dwi_run-03_epi",
+          "MRI.dir-PA_acq-dwi_run-03_epi",
+          "MRI.dir-PA_acq-dwi_run-04_epi",
+          "MRI.dir-PA_dir-PA_acq-dwi_epi",
+          "MRI.dir-PA_dir-PA_acq-dwi_run-03_epi",
+          "MRI.dir-PA_dir-PA_acq-dwi_run-04_epi",
+          "MRI.dir-PA_dir-PA_acq-dwi_run-06_epi",
+          "MRI.dir-PA_dir-PA_acq-fMRI_run-03_epi",
+          "MRI.dir-PA_dir-PA_acq-fMRI_run-04_epi",
+          "MRI.dir-PA_dir-PA_dir-PA_acq-dwi_run-03_epi",
+          "EEG.release_number",
+          "EEG.net_size",
+          "EEG.head_dec",
+          "EEG.nasion_inion_dec",
+          "EEG.ear_ear_dec",
+          "EEG.high_impedance",
+          "EEG.impedance_break",
+          "EEG.RestingState",
+          "EEG.DespicableMe",
+          "EEG.FunwithFractals",
+          "EEG.ThePresent",
+          "EEG.DiaryOfAWimpyKid",
+          "EEG.contrastChangeDetection_1",
+          "EEG.contrastChangeDetection_2",
+          "EEG.contrastChangeDetection_3",
+          "EEG.surroundSupp_1",
+          "EEG.surroundSupp_2",
+          "EEG.seqLearning6target",
+          "EEG.seqLearning8target",
+          "EEG.symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 4855,
+      "unresolved_rows": 7,
+      "malformed_rows": 0
+    }
+  },
+  "mri_protocol_cbic_current": {
+    "ea748e33bb3606e939df340701ac7ab892c505d3048fe6706171b0f0c8505d00": {
+      "checked_at": "2026-12-11T22:18:19+00:00",
+      "version": "url-a5a4f9ea432625d0",
+      "size_bytes": 179434,
+      "sha256": "524ced8d2e740f22dfe1788ff631030413ff77ef649d7fa86f88a76015ec17c3",
+      "evidence": "measured_download",
+      "format": ".pdf"
+    }
+  },
+  "mri_protocol_cbic_original": {
+    "6c2270edf1d56b2078e1eb926628ecdcbba5d63baf07126ede70718f4cb3828d": {
+      "checked_at": "2026-12-11T22:18:21+00:00",
+      "version": "url-623fdd85cab37fcc",
+      "size_bytes": 168534,
+      "sha256": "c82b7911415859f227425b216fecee1707583577adb9d64add9c29e17ad958c7",
+      "evidence": "measured_download",
+      "format": ".pdf"
+    }
+  },
+  "mri_protocol_rubic": {
+    "6bee2c1e201c77f9f5ed6e231394a6084dad461590349c2d9df2146279deff99": {
+      "checked_at": "2026-12-11T22:18:17+00:00",
+      "version": "url-f479a0e7d584b0b6",
+      "size_bytes": 199851,
+      "sha256": "39e4852e6566364f8f7d75614233b8dba6a750aedb0dd478d852321cc5c52798",
+      "evidence": "measured_download",
+      "format": ".pdf"
+    }
+  },
+  "mri_protocol_si": {
+    "07af8a2d64443ee7208ebcfa41e71e2667f142154e9aa8aa7c6b2df45a48b2af": {
+      "checked_at": "2026-12-11T22:18:15+00:00",
+      "version": "url-3430eb1d2b9ee254",
+      "size_bytes": 1225475,
+      "sha256": "88a9f33f1852ebbaff921682baa5117f42a06a726a296f912b19d9f69f3cba00",
+      "evidence": "measured_download",
+      "format": ".pdf"
+    }
+  },
+  "mriqc_anatomical": {
+    "d6b8185118b51cb84483bf9c70097b4c0ff5b0e37ff64432102bc8d9f2c9f373": {
+      "checked_at": "2026-12-11T22:31:18+00:00",
+      "version": "url-4c7b31235d9262a8",
+      "size_bytes": 8406111,
+      "sha256": "2fe8dd6d71fba04fd540dc5c1298ce61c34924b324dd0e6994f3d6d9955b3966",
+      "evidence": "measured_download",
+      "format": ".csv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "site",
+          "acquisition",
+          "image_type",
+          "cjv",
+          "cnr",
+          "efc",
+          "fber",
+          "fwhm_avg",
+          "fwhm_x",
+          "fwhm_y",
+          "fwhm_z",
+          "icvs_csf",
+          "icvs_gm",
+          "icvs_wm",
+          "inu_med",
+          "inu_range",
+          "qi_1",
+          "qi_2",
+          "rpve_csf",
+          "rpve_gm",
+          "rpve_wm",
+          "size_x",
+          "size_y",
+          "size_z",
+          "snr_csf",
+          "snr_gm",
+          "snr_total",
+          "snr_wm",
+          "snrd_csf",
+          "snrd_gm",
+          "snrd_total",
+          "snrd_wm",
+          "spacing_x",
+          "spacing_y",
+          "spacing_z",
+          "summary_bg_k",
+          "summary_bg_mad",
+          "summary_bg_mean",
+          "summary_bg_median",
+          "summary_bg_n",
+          "summary_bg_p05",
+          "summary_bg_p95",
+          "summary_bg_stdv",
+          "summary_csf_k",
+          "summary_csf_mad",
+          "summary_csf_mean",
+          "summary_csf_median",
+          "summary_csf_n",
+          "summary_csf_p05",
+          "summary_csf_p95",
+          "summary_csf_stdv",
+          "summary_gm_k",
+          "summary_gm_mad",
+          "summary_gm_mean",
+          "summary_gm_median",
+          "summary_gm_n",
+          "summary_gm_p05",
+          "summary_gm_p95",
+          "summary_gm_stdv",
+          "summary_wm_k",
+          "summary_wm_mad",
+          "summary_wm_mean",
+          "summary_wm_median",
+          "summary_wm_n",
+          "summary_wm_p05",
+          "summary_wm_p95",
+          "summary_wm_stdv",
+          "tpm_overlap_csf",
+          "tpm_overlap_gm",
+          "tpm_overlap_wm",
+          "wm2max"
+        ]
+      },
+      "hbn_participant_rows": 13586,
+      "unresolved_rows": 13,
+      "malformed_rows": 0
+    }
+  },
+  "mriqc_functional": {
+    "6da9136170d1a91c00e8aebdab60f675d76736008a737f766ec00523142f9bd8": {
+      "checked_at": "2026-12-11T22:31:22+00:00",
+      "version": "url-a8ea1494092fefcf",
+      "size_bytes": 7938976,
+      "sha256": "2c166e80b2c54f6e8b15a877cee6453f26d34e1ce086dce1d0b228025306c9ce",
+      "evidence": "measured_download",
+      "format": ".csv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "site",
+          "task",
+          "run",
+          "aor",
+          "aqi",
+          "dummy_trs",
+          "dvars_nstd",
+          "dvars_std",
+          "dvars_vstd",
+          "efc",
+          "fber",
+          "fd_mean",
+          "fd_num",
+          "fd_perc",
+          "fwhm_avg",
+          "fwhm_x",
+          "fwhm_y",
+          "fwhm_z",
+          "gcor",
+          "gsr_x",
+          "gsr_y",
+          "size_t",
+          "size_x",
+          "size_y",
+          "size_z",
+          "snr",
+          "spacing_tr",
+          "spacing_x",
+          "spacing_y",
+          "spacing_z",
+          "summary_bg_k",
+          "summary_bg_mad",
+          "summary_bg_mean",
+          "summary_bg_median",
+          "summary_bg_n",
+          "summary_bg_p05",
+          "summary_bg_p95",
+          "summary_bg_stdv",
+          "summary_fg_k",
+          "summary_fg_mad",
+          "summary_fg_mean",
+          "summary_fg_median",
+          "summary_fg_n",
+          "summary_fg_p05",
+          "summary_fg_p95",
+          "summary_fg_stdv",
+          "tsnr"
+        ]
+      },
+      "hbn_participant_rows": 19436,
+      "unresolved_rows": 27,
+      "malformed_rows": 0
+    }
+  },
+  "nemar_nc_dataset_description": {
+    "8c9321b84b55a38576d13499b3808351270c07896ceb792cdaafcda2f00edd78": {
+      "checked_at": "2026-12-11T22:19:10+00:00",
+      "version": "url-5b644905e2214389",
+      "size_bytes": 1371,
+      "sha256": "245a14561e3173bbdf2cc8c21002a610a70fa3329067a9d226a217d7884330d0",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_nc_manifest": {
+    "993501813155973b93480a47cc4b289d3b5f78d1f278729c4b61f4ce49f87f5d": {
+      "checked_at": "2026-12-11T22:19:08+00:00",
+      "version": "url-b216dde28417cc3a",
+      "size_bytes": 8988817,
+      "sha256": "1f50477475a6e74e55c4d50748794ef4312079da8bf083c2223502eaa599e87f",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_nc_participants": {
+    "4ecd7c05bbcdd7190682984291f49b0cf534588f46075db749c3363a9ad44567": {
+      "checked_at": "2026-12-11T22:19:09+00:00",
+      "version": "url-57463a90b79b3b30",
+      "size_bytes": 98092,
+      "sha256": "cc7b86441a5f6e64a5fa09d7ce9836365f95e24bcf837615b8212b175cba8cba",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 447,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_nc_participants_dictionary": {
+    "42c6ab44e5525d3a0cb7e7b86cce1e88d5b3d4c18e480bece368d758ca77fd3c": {
+      "checked_at": "2026-12-11T22:20:16+00:00",
+      "version": "url-4b7bedcfa3f7cb99",
+      "size_bytes": 2784,
+      "sha256": "b0e849029830794aa2aeee597cfbb7dad78831fef4f150a6138da56ed745f581",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_nc_readme": {
+    "4ed4b1ef3fdb721643205701d62f11c47909e34ad7ae6d083bdf3142a8574ded": {
+      "checked_at": "2026-12-11T22:25:07+00:00",
+      "version": "url-12b2abe0c303894a",
+      "size_bytes": 2445,
+      "sha256": "54c86ee127d95f4d9922ee78c036399221f53f8669d507b6c8e13eda9da6aeec",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r10_changes": {
+    "202b7afee9fb26ad5eeba9c94a85e2a9aa618424c0e76adedb5f7d0340a487db": {
+      "checked_at": "2026-12-11T22:20:13+00:00",
+      "version": "url-3255900e87f4c73d",
+      "size_bytes": 45,
+      "sha256": "599123acb839a735bfab24503f1016e7598893368c5498a34d7c2a3f1c6e195b",
+      "evidence": "measured_download",
+      "format": "(no extension)"
+    }
+  },
+  "nemar_r10_dataset_description": {
+    "d832a7f9351a73d2f67aee5f3137aabc0e9be7a648c54dbaa12cda2464196caf": {
+      "checked_at": "2026-12-11T22:20:10+00:00",
+      "version": "url-f236b268f897823e",
+      "size_bytes": 1396,
+      "sha256": "7e2581ea6cbed3a82c8d7d12186ba9a8872fe8796288023394b7360d06ed3dd1",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r10_manifest": {
+    "90f28401ff7c60b1bca6ac6222aee1a44bc4dc89a71f6b48aaae26a866226b5b": {
+      "checked_at": "2026-12-11T22:20:08+00:00",
+      "version": "url-52414fc6800d773f",
+      "size_bytes": 4218738,
+      "sha256": "4e29081967e9f0020e5ce505f81d8cf5814cbcd15ccb80118b9bf0524953d700",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r10_participants": {
+    "bcbf973519a4296629a69499a1ae2c72227c3e1acada294537724ea862917490": {
+      "checked_at": "2026-12-11T22:20:09+00:00",
+      "version": "url-1824cc9480c36f8e",
+      "size_bytes": 107379,
+      "sha256": "6c3db9f9c2b1c644068c29306369d53249e0ea105531ac4529a8c5e3586fb819",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 533,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_r10_participants_dictionary": {
+    "d70b1cc4a4c12e285eac29c351fa142eef6a50f5e8101b4d2bc4510ca9da987d": {
+      "checked_at": "2026-12-11T22:20:11+00:00",
+      "version": "url-5aafb714fd136585",
+      "size_bytes": 2920,
+      "sha256": "1f4097f4835e7c39ab8ef69c410c8d63e884a791d7e2f13d00e1cce98bd0bbce",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r10_readme": {
+    "100334f3cd45aca897b8a1b04fe37e68b8fd981fc1d709b115455ac602b6ad07": {
+      "checked_at": "2026-12-11T22:25:05+00:00",
+      "version": "url-4e57664e8d665147",
+      "size_bytes": 6907,
+      "sha256": "0186b58bf8fff59c0dc5712ab108fa8f255849317ad7cdc3effbea1592f056b3",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r11_changes": {
+    "3362ec0ed8550a54b5ed948039be5835a0f01d13acac285a54bc9893b74477ab": {
+      "checked_at": "2026-12-11T22:20:15+00:00",
+      "version": "url-9e116af8dc7bb87e",
+      "size_bytes": 45,
+      "sha256": "d0ce8bb6371a27a02aa4ced985d53ce7b341c18964801eb5681fbc6600373e97",
+      "evidence": "measured_download",
+      "format": "(no extension)"
+    }
+  },
+  "nemar_r11_dataset_description": {
+    "e9f941009c07f333ded00205f38f18c6bcc8da77e37d056b2238a1a080e074eb": {
+      "checked_at": "2026-12-11T22:19:06+00:00",
+      "version": "url-c49bc60bd775c540",
+      "size_bytes": 1396,
+      "sha256": "881bfc61d184faa67cf7f9dc514575808e0caa46baba8d394ae3028ee1056243",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r11_manifest": {
+    "58fff28e92e63a1fb180210fe72fffdc9a5757ee3b602338577dcf42e3ecdfab": {
+      "checked_at": "2026-12-11T22:19:04+00:00",
+      "version": "url-fb8fbbba05ae5dba",
+      "size_bytes": 5806530,
+      "sha256": "c6c357fbb694df88b57a5b050fba068f26c207c1217d58fdea0d807a38571d46",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r11_participants": {
+    "419ec595c33a4273eb9dec7cedf51bafdf1da4e88695a2837f5fc9fbe87a2220": {
+      "checked_at": "2026-12-11T22:19:05+00:00",
+      "version": "url-46a83eae7e3f1267",
+      "size_bytes": 86402,
+      "sha256": "4aad50b02e37cd0f5320623d177c4dd2937463a2bba459dee03aa4fbfb213d65",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 430,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_r11_participants_dictionary": {
+    "11ea845c1bca504f84678c1fd2d94a43080031b99395592dad2e7663e71943f2": {
+      "checked_at": "2026-12-11T22:20:13+00:00",
+      "version": "url-ea77c903475de2d9",
+      "size_bytes": 2920,
+      "sha256": "1f4097f4835e7c39ab8ef69c410c8d63e884a791d7e2f13d00e1cce98bd0bbce",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r11_readme": {
+    "a0fa089fc174d854fa0f53ecdc30336699365680753eb56c89d7cfeda07b7c01": {
+      "checked_at": "2026-12-11T22:25:06+00:00",
+      "version": "url-396c9ee4e6e1c54d",
+      "size_bytes": 6907,
+      "sha256": "ac0d0d52376edf292c7c9883076df414d6774d1f22f136a20cdada80ce3fb586",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r1_changes": {
+    "4c841009fbbc5e8a7445df2c3bba247484d38608859209bdba03fac5ce5a4028": {
+      "checked_at": "2026-12-11T22:19:16+00:00",
+      "version": "url-a7b5236fde69977d",
+      "size_bytes": 63,
+      "sha256": "a0203d973eec128c16a1ad35a0848d20cd67ba4e7359ea41960352a885a2cdea",
+      "evidence": "measured_download",
+      "format": "(no extension)"
+    }
+  },
+  "nemar_r1_dataset_description": {
+    "a581da276cc11b4a9b7a00fe0201991e24de2fb18f92956a8aff1c6ed15a5e62": {
+      "checked_at": "2026-12-11T22:18:57+00:00",
+      "version": "url-9d6e2aa8c57bc293",
+      "size_bytes": 1373,
+      "sha256": "243df8eb50d97df48eac10f482abaf2c4fa0f250d2b82bc96e6f8cb850a78d80",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r1_manifest": {
+    "a11d57f9de03515713483a7941c4cd824c06365c7d965a8cf7d86887fd2fe834": {
+      "checked_at": "2026-12-11T22:18:56+00:00",
+      "version": "url-a0e02d0fb9bc5549",
+      "size_bytes": 2305119,
+      "sha256": "5447d1cccd7db5f20cecb34d3b3275ba49af450ec819578be8c3c56c7200a145",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r1_participants": {
+    "13f5ae803a4439652f3a747e30e524346bd05fdd5bb7e7e8a4648d1259103d72": {
+      "checked_at": "2026-12-11T22:18:57+00:00",
+      "version": "url-35c7dd442214e107",
+      "size_bytes": 28928,
+      "sha256": "fcc7266cc8714c0df3909aa72aa75f75cd86c7d6af5bb0df1d59088582195b3b",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 136,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_r1_participants_dictionary": {
+    "8070545c926b53704db731c5115e3b495c9c5ffbddd8b1045919352f2b6fb277": {
+      "checked_at": "2026-12-11T22:19:14+00:00",
+      "version": "url-103821b519ed3491",
+      "size_bytes": 2784,
+      "sha256": "b0e849029830794aa2aeee597cfbb7dad78831fef4f150a6138da56ed745f581",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r1_readme": {
+    "62aa4d62a9eea2f2b7280abee5d0ddf52d8f74ca3b57511d36fe965b7272719d": {
+      "checked_at": "2026-12-11T22:24:58+00:00",
+      "version": "url-654417d0aea04ba3",
+      "size_bytes": 6906,
+      "sha256": "76216a634388588c6dc53243d8e81537120635d6c866ebeb58db996a3998cf04",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r2_changes": {
+    "cc7eae9f8cec098db0dfcc0bd494c12d80776363d104dd2b93a3ae23662f14a7": {
+      "checked_at": "2026-12-11T22:19:18+00:00",
+      "version": "url-8fd128b98f074356",
+      "size_bytes": 63,
+      "sha256": "711e90c5e91c3021144276f0ab94b18211f18159bb9d4c2786b2a9083af651e9",
+      "evidence": "measured_download",
+      "format": "(no extension)"
+    }
+  },
+  "nemar_r2_dataset_description": {
+    "0b5babb3ef3f20f94083ce5217e52f9798d8cf8dd5bf8b813ce952b530d7e870": {
+      "checked_at": "2026-12-11T22:19:02+00:00",
+      "version": "url-512ddf605cf5ae72",
+      "size_bytes": 1373,
+      "sha256": "f24c43d522d235493a5f24971050db689ba377dd9d1b1b58fc5cd80adbefde2f",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r2_manifest": {
+    "a1c99a7b9a6f2ea8bcd67b4a66d53dab6188043623ead2848fe487a3bebe1a5c": {
+      "checked_at": "2026-12-11T22:19:01+00:00",
+      "version": "url-318c1540538020ce",
+      "size_bytes": 2411945,
+      "sha256": "8a7e5a70c5732fd38be57389d6dc63b0d41240707c57a2cc6660bfa2ed6e3f1c",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r2_participants": {
+    "41bc5a5bff6ec860e92ead6161549c4214d89a300586762a7ebb9ebe53dcd012": {
+      "checked_at": "2026-12-11T22:19:02+00:00",
+      "version": "url-0ee33a123baad0df",
+      "size_bytes": 31921,
+      "sha256": "adcbecc4245804a5a3e7c74bba9f024dee39d67be8e512cc66c967ff51a199df",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 150,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_r2_participants_dictionary": {
+    "6ab12b3ed97938bc330aa19f54d8c03645ae4e89560e0a298697d2bb7d73b3f0": {
+      "checked_at": "2026-12-11T22:19:16+00:00",
+      "version": "url-b5835743401d6738",
+      "size_bytes": 2784,
+      "sha256": "b0e849029830794aa2aeee597cfbb7dad78831fef4f150a6138da56ed745f581",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r2_readme": {
+    "8579712a56b4b5658a9af774775cb2cd2d7013b34ec49e951a67a8890e8451bf": {
+      "checked_at": "2026-12-11T22:25:00+00:00",
+      "version": "url-c756ecc574afea86",
+      "size_bytes": 6906,
+      "sha256": "5da88aff4951d0e80b64aaca2d84ea4defb2837676e698f31f8bdb8a82ad6c80",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r3_changes": {
+    "209c1fa6e6b3438dd3caa90bcd72d8f4fef80c9ba9b6389da11b414ef95adfdd": {
+      "checked_at": "2026-12-11T22:19:24+00:00",
+      "version": "url-424af460f7d59a4d",
+      "size_bytes": 63,
+      "sha256": "711e90c5e91c3021144276f0ab94b18211f18159bb9d4c2786b2a9083af651e9",
+      "evidence": "measured_download",
+      "format": "(no extension)"
+    }
+  },
+  "nemar_r3_dataset_description": {
+    "a2a80317791555ed1bf6ecd961119a37fea3be7bd0768bf62aebb62c2cad3c57": {
+      "checked_at": "2026-12-11T22:19:21+00:00",
+      "version": "url-3bf308bb260e8d24",
+      "size_bytes": 1373,
+      "sha256": "bcb55cab3da6d9b83b3a42681cfcd9f97ba196d5fcd3369fc088239ade4fe843",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r3_manifest": {
+    "40e0c598f4a263a16b51dd7fca8329eef12b8164679a2d2beb3e7bc433864e1f": {
+      "checked_at": "2026-12-11T22:19:20+00:00",
+      "version": "url-6a961e02e1e8d7db",
+      "size_bytes": 3107593,
+      "sha256": "d13706cf868dbcfa76c9d0462638c27e62ebd39bdc3a2aac0dfc956d8a42b942",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r3_participants": {
+    "4638084114a7aedb17c59f8a71cff577de288df1daed853db9340f6cbec26257": {
+      "checked_at": "2026-12-11T22:19:21+00:00",
+      "version": "url-01452ea0c61ae896",
+      "size_bytes": 38438,
+      "sha256": "474889a9e61adc356323222cd6bb9077b93399bfa5b7cce5177a523b9e91cc74",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 184,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_r3_participants_dictionary": {
+    "398c98ba20193d9368d4c939dfb2811bbaa9b8d70f1a57a2468dded9c285ff0a": {
+      "checked_at": "2026-12-11T22:19:22+00:00",
+      "version": "url-e469c83d7e0c78fd",
+      "size_bytes": 2784,
+      "sha256": "b0e849029830794aa2aeee597cfbb7dad78831fef4f150a6138da56ed745f581",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r3_readme": {
+    "117f1467aeae26450b7600d2044aff761da36e35fafcd7514549e752aa2ef951": {
+      "checked_at": "2026-12-11T22:25:00+00:00",
+      "version": "url-b67a30ffed38dc43",
+      "size_bytes": 6906,
+      "sha256": "08d315b4d715b3527aacd0ddd7967a5fe7675e9375958ce4ee0702b08d979544",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r4_changes": {
+    "bdaa573270d15721775de74e8a200c91450d0cab22757451742e846b82cdd2ee": {
+      "checked_at": "2026-12-11T22:19:30+00:00",
+      "version": "url-2465291b9755b12b",
+      "size_bytes": 63,
+      "sha256": "711e90c5e91c3021144276f0ab94b18211f18159bb9d4c2786b2a9083af651e9",
+      "evidence": "measured_download",
+      "format": "(no extension)"
+    }
+  },
+  "nemar_r4_dataset_description": {
+    "63bf69a0efd23bd6c9d808bdd2b769a4ff8e7f0d16d34d93c30c610484aa1018": {
+      "checked_at": "2026-12-11T22:19:27+00:00",
+      "version": "url-32ff6cc4be8bf3f3",
+      "size_bytes": 1395,
+      "sha256": "ee76180a1f10cb99969ebd68ba11ffe3dcab824e067da167872c02ec68fede9b",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r4_manifest": {
+    "493fa3f8185c8b8f67d505adcc6de7b28da0b60e775e0a334d0f9024a8852f8f": {
+      "checked_at": "2026-12-11T22:19:26+00:00",
+      "version": "url-683f26f088ae33b9",
+      "size_bytes": 5728666,
+      "sha256": "58cc66596bcba999b4f34d7c8b008063f835a801b651d2e8aecc0df3ee1c2c15",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r4_participants": {
+    "5cd6aeab9a0c3174b31a4cee25ced97d6042458f300192ca310929ea0b2789dd": {
+      "checked_at": "2026-12-11T22:19:26+00:00",
+      "version": "url-ab657e5a721e646d",
+      "size_bytes": 69947,
+      "sha256": "15281e2fb3756f3a8093d1e08dd11200fde1b86952333d74d5b381487284c5b5",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 324,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_r4_participants_dictionary": {
+    "9df5fe5acdefef578ad0d01e25fe9536fd8d22d39e8d176882643946d0074460": {
+      "checked_at": "2026-12-11T22:19:28+00:00",
+      "version": "url-2e67081fe611ee15",
+      "size_bytes": 2784,
+      "sha256": "b0e849029830794aa2aeee597cfbb7dad78831fef4f150a6138da56ed745f581",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r4_readme": {
+    "f7ef13e403da41a2b961e17c3bda30d5a8960511f4669415e7aee0150c4b5f63": {
+      "checked_at": "2026-12-11T22:25:01+00:00",
+      "version": "url-133060439b3eefad",
+      "size_bytes": 6906,
+      "sha256": "523ef91a2646bc699a424829aecbee86d38cf0a30d17047d10bcbfec45ef2a9d",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r5_changes": {
+    "4b4b6d866fcdf59df210602e9cea23b904aacfb310106d80d4a0bdd21a5aae3d": {
+      "checked_at": "2026-12-11T22:19:36+00:00",
+      "version": "url-2b6b9ebbc80e9e75",
+      "size_bytes": 63,
+      "sha256": "711e90c5e91c3021144276f0ab94b18211f18159bb9d4c2786b2a9083af651e9",
+      "evidence": "measured_download",
+      "format": "(no extension)"
+    }
+  },
+  "nemar_r5_dataset_description": {
+    "9636c6585e6136f6981c9fb2fa86d7f0a8943c1c342f2c58ffdbb0737325a9de": {
+      "checked_at": "2026-12-11T22:19:33+00:00",
+      "version": "url-35c7b2afc4082a10",
+      "size_bytes": 1373,
+      "sha256": "fc33d78bfd3459cc46e6c7e714a0401873b7e2bf76159f83569ec0ee51ba89c4",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r5_manifest": {
+    "d07a857ab5822205b277c986ac3fad504b844fcce572521589f2680a9474fdf5": {
+      "checked_at": "2026-12-11T22:19:32+00:00",
+      "version": "url-a92c3c8a3b5c3766",
+      "size_bytes": 5700726,
+      "sha256": "d1508ff418923e8799513c81d61d15a7d1c1dfcae083c39d645f20ae7a3a9921",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r5_participants": {
+    "ffc818f62567f04a9754e08fb6a12533f90620a4c3476311db1b0771091cf099": {
+      "checked_at": "2026-12-11T22:19:33+00:00",
+      "version": "url-2e0f6df0c4b33121",
+      "size_bytes": 71164,
+      "sha256": "1d7dd58a8e4035bff0c5b211eaf505b9e4e2865b8f4b0615d819200956a62cb0",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 330,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_r5_participants_dictionary": {
+    "db9465ab6c4071c9f882008f381ee1b840ed3e3794d67acd7011d21b73f7d9f8": {
+      "checked_at": "2026-12-11T22:19:34+00:00",
+      "version": "url-320acd177ddcfb82",
+      "size_bytes": 2784,
+      "sha256": "b0e849029830794aa2aeee597cfbb7dad78831fef4f150a6138da56ed745f581",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r5_readme": {
+    "9ba4425cf0719725e53059cbbf8da3e680b3046a928a95c8574d0d2e667dd065": {
+      "checked_at": "2026-12-11T22:25:02+00:00",
+      "version": "url-c26f0c6cc75ff39b",
+      "size_bytes": 6906,
+      "sha256": "fb5cc5299507d8c7ffc2d04b489011d8a45d5a0a7397847ac364a24e9dbd280c",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r6_changes": {
+    "8ff74a27ed34ef16b66c9b6ca42d7b981994a43986eb5e7f6116bc5e430f379a": {
+      "checked_at": "2026-12-11T22:19:42+00:00",
+      "version": "url-d9eca6cbfecd0e8b",
+      "size_bytes": 63,
+      "sha256": "711e90c5e91c3021144276f0ab94b18211f18159bb9d4c2786b2a9083af651e9",
+      "evidence": "measured_download",
+      "format": "(no extension)"
+    }
+  },
+  "nemar_r6_dataset_description": {
+    "f7f85f019da9c727408da3060ccd583c227e3284eb5de49dcd4f05a4122e00a0": {
+      "checked_at": "2026-12-11T22:19:40+00:00",
+      "version": "url-ec32d303260f24e4",
+      "size_bytes": 1395,
+      "sha256": "e9798835f1de8af6a1f96b2c33e0d977292ad003952f5d100dbea11ed55daacb",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r6_manifest": {
+    "066d838346604e74d077c8ca3dafdb6afd8022558640ae2b63af45fc032a1e44": {
+      "checked_at": "2026-12-11T22:19:39+00:00",
+      "version": "url-4f9ee5ba22a423c5",
+      "size_bytes": 2103704,
+      "sha256": "7da1db0c39c01c57595b8865bb55f2d5e5d651a19f8855f857f6d10a68024794",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r6_participants": {
+    "dd1201e85604938c606350b402993646cb4d6affce39f9bb420418e8a194a2e9": {
+      "checked_at": "2026-12-11T22:19:40+00:00",
+      "version": "url-ace6ac026c70dee3",
+      "size_bytes": 29575,
+      "sha256": "b1cca99977a9ce682269974f66962b65f4a0bb166564ab8ad6dc02a74f5c0658",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 135,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_r6_participants_dictionary": {
+    "22442cb651b96ea7e5b71e0f2a988b4171766451777174d285d301bef918e599": {
+      "checked_at": "2026-12-11T22:19:41+00:00",
+      "version": "url-b4f1013e712eca84",
+      "size_bytes": 2784,
+      "sha256": "b0e849029830794aa2aeee597cfbb7dad78831fef4f150a6138da56ed745f581",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r6_readme": {
+    "aed4a69b36d7b69c87c3ffd3532e2d78d0ce34e4d50385a47853ea4ea3af6c0d": {
+      "checked_at": "2026-12-11T22:25:03+00:00",
+      "version": "url-f34b414ff08bf8f8",
+      "size_bytes": 6906,
+      "sha256": "d9a4f6a076023c9eaef13500c607752f9eb6ad1e9ca9219acdbd900adefba02f",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r7_dataset_description": {
+    "cd38b59ea45ac5081bcc3bd614aa647ed178f0f485ed528ac888479000ee3419": {
+      "checked_at": "2026-12-11T22:19:46+00:00",
+      "version": "url-de88c2c42fb9b234",
+      "size_bytes": 1395,
+      "sha256": "da9044a3c3a93f22384bd91214de55930f9e752f6712de40b376a6dd1feb1a34",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r7_manifest": {
+    "8123bbc88f5d9f3b38874135a1392d2dc2f5d73914e955ddfdf4cdc3fa9aa88e": {
+      "checked_at": "2026-12-11T22:19:44+00:00",
+      "version": "url-a99ae341d366995d",
+      "size_bytes": 5285095,
+      "sha256": "c546b2b02f67980d3ec06fa0a8f4a30c992cbbe2b49b25a8ce4b9b3ece55bc59",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r7_participants": {
+    "ba5368dab82c2e8dcc89f47dfc05d5643864834592a27f4e65f7251e20b4af94": {
+      "checked_at": "2026-12-11T22:19:45+00:00",
+      "version": "url-424a4a193f83e67d",
+      "size_bytes": 84150,
+      "sha256": "de02d31af700f59b7f21861376412919d8cdeb6b77d5f58c5effe7f1944556db",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 381,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_r7_participants_dictionary": {
+    "e1688a8da4183365262e00389a7c0b7c939d9be7196167f6ffcc42961674aa56": {
+      "checked_at": "2026-12-11T22:19:48+00:00",
+      "version": "url-d01c805ba329c9d6",
+      "size_bytes": 2784,
+      "sha256": "b0e849029830794aa2aeee597cfbb7dad78831fef4f150a6138da56ed745f581",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r7_readme": {
+    "e2f2b7bbf3af2b5f4789a543f2cddc13478c3055addd92bae16283af8401ee05": {
+      "checked_at": "2026-12-11T22:25:03+00:00",
+      "version": "url-cd708759013e43bb",
+      "size_bytes": 6906,
+      "sha256": "dadebcdad7c168ad29f107b00332870244a831a0e0b3d4e3ddb5324327a43151",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r8_changes": {
+    "e808e7a1458e0ce7f9bf60f6b2215301b0c55c14e1de2633606d5a620d0b7ee6": {
+      "checked_at": "2026-12-11T22:19:56+00:00",
+      "version": "url-527d7a3da814c8ec",
+      "size_bytes": 63,
+      "sha256": "711e90c5e91c3021144276f0ab94b18211f18159bb9d4c2786b2a9083af651e9",
+      "evidence": "measured_download",
+      "format": "(no extension)"
+    }
+  },
+  "nemar_r8_dataset_description": {
+    "1305e0ab653d4475a6e4ab9f66bdd353acdd49f2633781eb41c8e93d8ae0fe27": {
+      "checked_at": "2026-12-11T22:19:53+00:00",
+      "version": "url-c291df92b4779c6e",
+      "size_bytes": 1395,
+      "sha256": "491f3662c391ad57fa813770a1afcaf494aa4938e9627bd9f5f2cee27417ebd1",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r8_manifest": {
+    "fd66eeb644b733643f157449698c6deea03261bba095c170c00f5aca5fb2da80": {
+      "checked_at": "2026-12-11T22:19:52+00:00",
+      "version": "url-4879b272e4c3c637",
+      "size_bytes": 3976134,
+      "sha256": "0cb5ffe6ef4a62c0d31620c9f13b9f39e9317269df2c3fb96a672ee88c06631b",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r8_participants": {
+    "f85d71cc1531278007864c18f6a498c164418c61da7111179cf25f34e7d57f78": {
+      "checked_at": "2026-12-11T22:19:53+00:00",
+      "version": "url-b94ba15c565efebe",
+      "size_bytes": 56195,
+      "sha256": "87083777ed438a713010c123e1780d612792c7783fc50e7a62d800526b9e9054",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 257,
+      "unresolved_rows": 0
+    }
+  },
+  "nemar_r8_participants_dictionary": {
+    "2dc54aee3a2bfe0d616b27746e3b568e9f2656a2a73a287968af4285173ca749": {
+      "checked_at": "2026-12-11T22:19:54+00:00",
+      "version": "url-5ca53c7de5cbc496",
+      "size_bytes": 2784,
+      "sha256": "b0e849029830794aa2aeee597cfbb7dad78831fef4f150a6138da56ed745f581",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r8_readme": {
+    "d9d597f37571a73886117093197c6abcdcc5ce43b8d1dd705b032a9469a7df25": {
+      "checked_at": "2026-12-11T22:25:04+00:00",
+      "version": "url-54e8e97f5a7c6cc6",
+      "size_bytes": 6906,
+      "sha256": "3779e96073d6486d03616b7a33091e540a3895bb2429f4e6c7aaa11d6dd3cf02",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "nemar_r9_changes": {
+    "a9c8ed7faf1f6e17bfbbf0c1336926b27ec8ec4767d58ac2ba33d019f51e9022": {
+      "checked_at": "2026-12-11T22:20:04+00:00",
+      "version": "url-ea8cdb124472b406",
+      "size_bytes": 63,
+      "sha256": "711e90c5e91c3021144276f0ab94b18211f18159bb9d4c2786b2a9083af651e9",
+      "evidence": "measured_download",
+      "format": "(no extension)"
+    }
+  },
+  "nemar_r9_dataset_description": {
+    "db5347a87a336de8cb4f28c19fde9277df2e170450b92a22e2c442ffb1b6e5a7": {
+      "checked_at": "2026-12-11T22:20:01+00:00",
+      "version": "url-8623f9b24cc79228",
+      "size_bytes": 1395,
+      "sha256": "a2037e8757b643bc53cfa551aa2c6ec22529d9b123206e2ec5d7373499c35391",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r9_manifest": {
+    "92ab29d7114ea7bae66594a97abcfe1fc706e2dd395f2b8aa6abbcc29b77560a": {
+      "checked_at": "2026-12-11T22:19:59+00:00",
+      "version": "url-e450054786c0809c",
+      "size_bytes": 4946347,
+      "sha256": "bc60c363fba16036b407799d5f4b35924574250ed8aa1fe6d2ebc3c5639c398c",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r9_participants": {
+    "10dcaca38498b875d0a8452946415bda113757cedd3d6d8b0cd1cbffee87c2b1": {
+      "checked_at": "2026-12-11T22:19:59+00:00",
+      "version": "url-d3f03c36034dc07d",
+      "size_bytes": 64256,
+      "sha256": "3602173ea41a81efe9fa6bbce97c00a49d8d779925fd19cbe6c48ce499960a38",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
+        ]
+      },
+      "hbn_participant_rows": 293,
+      "unresolved_rows": 2
+    }
+  },
+  "nemar_r9_participants_dictionary": {
+    "0acf21f7dd961d8509fa48953371643bb73372dc9fc82c8fb437ee7b1492689a": {
+      "checked_at": "2026-12-11T22:20:01+00:00",
+      "version": "url-1eed577f2fa7603a",
+      "size_bytes": 2784,
+      "sha256": "b0e849029830794aa2aeee597cfbb7dad78831fef4f150a6138da56ed745f581",
+      "evidence": "measured_download",
+      "format": ".json"
+    }
+  },
+  "nemar_r9_readme": {
+    "f9bebf7dfd6a87e0797243054775c7e51bc8a3b909ad47b78a1fd0a5dd676020": {
+      "checked_at": "2026-12-11T22:25:05+00:00",
+      "version": "url-70052802ae5eaf96",
+      "size_bytes": 6906,
+      "sha256": "c8b22283fb9d097cfe3ce9a208a87c404508a2ffdb2d5edf1653bbdb47f1961c",
+      "evidence": "measured_download",
+      "format": ".md"
+    }
+  },
+  "official_download_script": {
+    "8e51156a7726e9e6d0d57d27a55413fa4f8c5b356e92d8082fd3844e4da7ecf7": {
+      "checked_at": "2026-12-11T22:25:43+00:00",
+      "version": "url-f63af8a1a10847a8",
+      "size_bytes": 1010987,
+      "sha256": "73ee9f3612c8b43f0cff8992875c867adaa5122c3767b656b130d1174b68b3ed",
+      "evidence": "measured_download",
+      "format": ".zip",
+      "members": 10,
+      "unpacked_bytes": 30981213,
+      "formats": {
+        ".docx": 2,
+        ".sh": 2,
+        ".csv": 4,
+        ".py": 2
+      },
+      "measurements": {},
+      "fields": {
+        "CSV tables in archive": [
+          "subject",
+          "site",
+          "age",
+          "sex",
+          "filepath"
+        ]
+      },
+      "headers_read": 1,
+      "header_failures": 3,
+      "member_scan_complete": true
+    }
+  },
+  "pheno_dictionary_r11": {
+    "ba9f404dcc30e1999598452ca65f4a0073f3eb224e794bf7618eb145d4c9dd7d": {
+      "checked_at": "2026-12-11T22:17:57+00:00",
+      "version": "url-e36a680884bbee71",
+      "size_bytes": 2277807,
+      "sha256": "c27a61691ff677e6909c7b63c8bbbac808e77f297550b77647c4e92d5b856616",
+      "evidence": "measured_download",
+      "format": ".zip",
+      "members": 130,
+      "unpacked_bytes": 3763965,
+      "formats": {
+        ".xlsx": 129,
+        ".docx": 1
+      },
+      "measurements": {},
+      "fields": {},
+      "headers_read": 0,
+      "header_failures": 0,
+      "member_scan_complete": true
+    }
+  },
+  "pod2_afq_counts": {
+    "52873e892b093d3e6df5780f8c37ea9a4d1c740a788d58d73dae830b2ff90e2a": {
+      "checked_at": "2026-12-11T22:19:13+00:00",
+      "version": "url-347cbb1b1f8b3dbc",
+      "size_bytes": 396048,
+      "sha256": "e5666cc551b19d781c48cd8df0757f6da0b25d1b1a48de7ca27b7edde5da8627",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "participant_id",
+          "site",
+          "ARC_L_n_streamlines",
+          "ARC_L_n_streamlines_clean",
+          "ARC_R_n_streamlines",
+          "ARC_R_n_streamlines_clean",
+          "ATR_L_n_streamlines",
+          "ATR_L_n_streamlines_clean",
+          "ATR_R_n_streamlines",
+          "ATR_R_n_streamlines_clean",
+          "AntFrontal_n_streamlines",
+          "AntFrontal_n_streamlines_clean",
+          "CGC_L_n_streamlines",
+          "CGC_L_n_streamlines_clean",
+          "CGC_R_n_streamlines",
+          "CGC_R_n_streamlines_clean",
+          "CST_L_n_streamlines",
+          "CST_L_n_streamlines_clean",
+          "CST_R_n_streamlines",
+          "CST_R_n_streamlines_clean",
+          "IFO_L_n_streamlines",
+          "IFO_L_n_streamlines_clean",
+          "IFO_R_n_streamlines",
+          "IFO_R_n_streamlines_clean",
+          "ILF_L_n_streamlines",
+          "ILF_L_n_streamlines_clean",
+          "ILF_R_n_streamlines",
+          "ILF_R_n_streamlines_clean",
+          "Motor_n_streamlines",
+          "Motor_n_streamlines_clean",
+          "Occipital_n_streamlines",
+          "Occipital_n_streamlines_clean",
+          "Orbital_n_streamlines",
+          "Orbital_n_streamlines_clean",
+          "PostParietal_n_streamlines",
+          "PostParietal_n_streamlines_clean",
+          "SLF_L_n_streamlines",
+          "SLF_L_n_streamlines_clean",
+          "SLF_R_n_streamlines",
+          "SLF_R_n_streamlines_clean",
+          "SupFrontal_n_streamlines",
+          "SupFrontal_n_streamlines_clean",
+          "SupParietal_n_streamlines",
+          "SupParietal_n_streamlines_clean",
+          "Temporal_n_streamlines",
+          "Temporal_n_streamlines_clean",
+          "UNC_L_n_streamlines",
+          "UNC_L_n_streamlines_clean",
+          "UNC_R_n_streamlines",
+          "UNC_R_n_streamlines_clean"
+        ]
+      },
+      "hbn_participant_rows": 1875,
+      "unresolved_rows": 4
+    }
+  },
+  "pod2_afq_profiles": {
+    "9a40d38de7cc03ed9480bf7c7c7b943fe95f77be3797333986ec692ae8f4d938": {
+      "checked_at": "2026-12-11T22:19:13+00:00",
+      "version": "url-bc324dae5a040336",
+      "size_bytes": 542987465,
+      "evidence": "provider_reported"
+    }
+  },
+  "pod2_qc_table": {
+    "9dafedb71ec0c9890259e40af725d05dce957d95cd9af7f924eb0308c251f232": {
+      "checked_at": "2026-12-11T22:19:11+00:00",
+      "version": "url-b2ad9e94f8c19f03",
+      "size_bytes": 210607,
+      "sha256": "594d355ca77734f32ba9a9dff613c226ffb67a837f148fe3188894d2911a3a0c",
+      "evidence": "measured_download",
+      "format": ".tsv",
+      "fields": {
+        "Participant or measurement table": [
+          "subject_id",
+          "scan_site_id",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "expert_qc_score",
+          "xgb_qc_score",
+          "xgb_qsiprep_qc_score",
+          "dl_qc_score",
+          "site_variant"
+        ]
+      },
+      "hbn_participant_rows": 2130,
+      "unresolved_rows": 4
+    }
+  },
+  "r1_eeg_additions": {
+    "aa72a13f64fb59f634f94407fe4cb543cb6313e330c68af4e40c2ed7bed0067f": {
+      "checked_at": "2026-12-11T22:20:20+00:00",
+      "version": "url-df0421ece257f3e6",
+      "size_bytes": 1677,
+      "sha256": "b7b511338b86b23eb55f4554c3c59b846a3b07f2f9785e9c491ac86fa802b350",
+      "evidence": "measured_download",
+      "format": ".txt"
+    }
+  },
+  "r1_eeg_deletions": {
+    "b47cfd21c008dd11c2c086bebcb414a0d7c096080ea4da29e183908e5e61adac": {
+      "checked_at": "2026-12-11T22:20:24+00:00",
+      "version": "url-0df2b68ecda685b7",
+      "size_bytes": 351,
+      "sha256": "60667752a321e479e7087bc68ab5ce354ce8db031c6237313c285f19c47c0233",
+      "evidence": "measured_download",
+      "format": ".txt"
+    }
+  },
+  "r1_mri_additions": {
+    "806059bc6ce01de0a10116163adfea881bdb56c6528fb977013dec765ce1843d": {
+      "checked_at": "2026-12-11T22:20:22+00:00",
+      "version": "url-b946e378fd5a8dcf",
+      "size_bytes": 104,
+      "sha256": "6fcaeef560028f567b0edcb30aa1a1ebe3e2414d867cc2af689f7fe96a5c2d65",
+      "evidence": "measured_download",
+      "format": ".txt"
+    }
+  },
+  "script_despicable": {
+    "28e81c0b062a97a673ec3eb0d92ba4ad77d14fabfdc9f0dc40bc62db5195fe86": {
+      "checked_at": "2026-12-11T22:18:26+00:00",
+      "version": "url-ea053fc50f5f882b",
+      "size_bytes": 5433,
+      "sha256": "6c307d386400f008c0ede11e0857fd36df79201a660b998d8c4ca31e7998451a",
+      "evidence": "measured_download",
+      "format": ".py"
+    }
+  },
+  "script_peer": {
+    "3366a31d7f2002a6d9a1c469ab79ee4597d9bc2e3b647fb4e40deaabce77210d": {
+      "checked_at": "2026-12-11T22:18:28+00:00",
+      "version": "url-0138a6294779f7ab",
+      "size_bytes": 12404,
+      "sha256": "000ccb5291ad754a949b2d8ee18bc663db4e638ad000c052c51ab0d9e841a1de",
+      "evidence": "measured_download",
+      "format": ".zip",
+      "members": 10,
+      "unpacked_bytes": 41119,
+      "formats": {
+        "(no extension)": 1,
+        ".ds_store": 1,
+        ".psyexp": 2,
+        ".py": 2,
+        ".pyc": 2,
+        ".csv": 2
+      },
+      "measurements": {},
+      "fields": {
+        "CSV tables in archive": [
+          "pos_x",
+          "pos_y"
+        ]
+      },
+      "headers_read": 1,
+      "header_failures": 1,
+      "member_scan_complete": true
+    }
+  },
+  "script_present": {
+    "e859c8836ecfa516698b27c0b294c84990c43c29a7c24e2ba8c6cc9fd0adea3c": {
+      "checked_at": "2026-12-11T22:18:24+00:00",
+      "version": "url-bf36c09785ae6972",
+      "size_bytes": 12318,
+      "sha256": "229401bab3e40036bc9d1db37f10f1efe9195b9520ccfaf28370648bf2c72b7c",
+      "evidence": "measured_download",
+      "format": ".py"
+    }
+  }
+}

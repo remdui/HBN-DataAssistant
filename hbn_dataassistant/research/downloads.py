@@ -35,11 +35,33 @@ from .download_plan import (
 class Downloader:
     """Execute a download plan and verify the bytes before saving each file."""
 
-    def __init__(self, opener=None, timeout=60, repository_cache=None):
-        """Configure the HTTP transport and the optional DataLad checkout cache."""
+    def __init__(self, opener=None, timeout=60, repository_cache=None, *, byte_limit=None):
+        """Configure transport and an optional cumulative limit for temporary inspections."""
         self.opener = opener or public_opener()
         self.timeout = timeout
         self.repository_cache = repository_cache
+        self.byte_limit = byte_limit
+        self.bytes_received = 0
+
+    def _blocks(self, response, length):
+        """Stop a bounded inspection when its transfer budget is exhausted."""
+        limit = self.byte_limit
+        if limit is not None and length is not None and length > limit - self.bytes_received:
+            raise ValueError("File exceeds the remaining inspection byte budget")
+        start = self.bytes_received
+        while True:
+            block_size = 1024**2
+            if limit is not None:
+                block_size = min(block_size, limit - self.bytes_received)
+                if block_size == 0:
+                    if length == self.bytes_received - start:
+                        return
+                    raise ValueError("Transfer stopped at the inspection byte limit")
+            block = response.read(block_size)
+            if not block:
+                return
+            self.bytes_received += len(block)
+            yield block
 
     def _transfer(self, file, location, target, cancelled):
         """Dispatch to the adapter for this location and record the result."""
@@ -64,7 +86,7 @@ class Downloader:
                 if length < 0 or (file.size is not None and length != file.size):
                     raise ValueError("HTTP size differs from the planned file size")
                 require_space(target.parent, length)
-            while block := response.read(1024**2):
+            for block in self._blocks(response, length):
                 if cancelled():
                     raise InterruptedError("Download cancelled")
                 if size == 0 and location.access == NITRC and not block.startswith(b"\x1f\x8b"):
@@ -100,6 +122,8 @@ class Downloader:
             receipt["repository_commit"] = location.locator["commit"]
             return receipt
 
+        if self.byte_limit is not None:
+            raise ValueError("No direct annex object for a size-limited inspection")
         if self.repository_cache is None:
             raise ValueError("Configure a DataLad cache directory")
         source = DataLad(self.repository_cache).get(

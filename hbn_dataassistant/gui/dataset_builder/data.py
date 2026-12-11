@@ -489,7 +489,7 @@ class DownloadDialog(QDialog):
             lines.append(f"Files with a local receipt: {space['reusable_files']:,}")
         if unknown:
             noun = "file" if unknown == 1 else "files"
-            lines.append(f"Size unavailable for {unknown:,} {noun}")
+            lines.append(f"No source or inspection size for {unknown:,} {noun}")
         if summary["requested_participants"]:
             record = self.application.catalog.get(self.request.record_id)
             coverage = "Matching participant rows" if is_public_table(record) else "Participants with files"

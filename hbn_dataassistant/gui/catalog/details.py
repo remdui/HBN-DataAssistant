@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
 )
 
 from ..widgets import label, show_json, wrapped
+from ...providers.nemar import published_member
+from ...research.storage import format_bytes
 from .fields import FieldsDialog
 from .presentation import resource_action, type_label
 
@@ -22,10 +24,11 @@ class ResourceDetails(QScrollArea):
 
     action_requested = Signal(str)
 
-    def __init__(self, resolver, parent=None, *, field_resolver=None):
+    def __init__(self, resolver, parent=None, *, field_resolver=None, file_evidence=None):
         super().__init__(parent)
         self.resolver = resolver
         self.field_resolver = field_resolver
+        self.file_evidence = file_evidence
         self.record = None
         self.setWidgetResizable(True)
         self.setObjectName("resourceDetails")
@@ -46,17 +49,21 @@ class ResourceDetails(QScrollArea):
         form.setVerticalSpacing(6)
         form.setColumnStretch(1, 1)
         self.values = {}
+        self.fact_labels = {}
         for row, name in enumerate((
+            "File size",
             "Access",
             "Provider",
             "Release",
             "Measurements",
             "Fields",
             "File format",
+            "Contents",
             "Archive evidence",
         )):
             self.values[name] = wrapped("")
-            form.addWidget(label(name, "muted"), row, 0, Qt.AlignmentFlag.AlignTop)
+            self.fact_labels[name] = label(name, "muted")
+            form.addWidget(self.fact_labels[name], row, 0, Qt.AlignmentFlag.AlignTop)
             form.addWidget(self.values[name], row, 1)
         self.action = QPushButton()
         self.action.setObjectName("primary")
@@ -94,7 +101,11 @@ class ResourceDetails(QScrollArea):
             return
         self.kind.setText(record["type_label"])
         self.title.setText(record["name"])
-        self.description.setText(record.get("description", ""))
+        member = published_member(record)
+        description = record.get("description", "")
+        if member is not None and not member["path"]:
+            description = "The published dataset manifest has no copy of this document."
+        self.description.setText(description)
         field_sets = self.field_resolver(record["id"]) if self.field_resolver else ()
         if len(field_sets) == 1:
             field_summary = f"{len(field_sets[0].columns):,} recorded"
@@ -105,6 +116,22 @@ class ResourceDetails(QScrollArea):
         else:
             field_summary = "No field list recorded"
         self.fields_button.setVisible(bool(field_sets or record.get("data_type_ids")))
+        observation = self.file_evidence(record) if self.file_evidence else None
+        if observation and observation.get("header_present") is False:
+            field_summary = "No column header in the source"
+            if count := observation.get("participant_list_rows"):
+                field_summary = f"{count:,} participant IDs in a list without a header"
+        size = format_bytes(observation["size_bytes"]) if observation else ""
+        size_note = ""
+        if observation and observation.get("checked_at"):
+            source = "Measured from the download" if observation.get("sha256") else "Reported by the provider"
+            size_note = f"{source} on {observation['checked_at'][:10]}"
+        self.values["File size"].setToolTip(size_note)
+        formats = observation.get("formats", {}) if observation else {}
+        contents = ", ".join(f"{count:,} {kind.lstrip('.').upper()}" for kind, count in sorted(formats.items()))
+        for name, value in (("File size", size), ("Contents", contents)):
+            self.values[name].setVisible(bool(value))
+            self.fact_labels[name].setVisible(bool(value))
         facts = {
             "Access": record["access_label"],
             "Provider": record["provider_label"],
@@ -112,6 +139,8 @@ class ResourceDetails(QScrollArea):
             "Measurements": ", ".join(map(type_label, record.get("data_type_ids", ()))) or "—",
             "Fields": field_summary,
             "File format": ", ".join(record.get("formats", ())) or "—",
+            "File size": size,
+            "Contents": contents,
             "Archive evidence": record.get("archive_evidence") or "—",
         }
         for key, text in facts.items():

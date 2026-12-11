@@ -109,7 +109,7 @@ class CatalogPage(QWidget):
 
     action_requested = Signal(str)
 
-    def __init__(self, catalog, resolver, parent=None, *, field_resolver=None):
+    def __init__(self, catalog, resolver, parent=None, *, field_resolver=None, file_evidence=None):
         super().__init__(parent)
         self.archive_coverage = {}
         layout = QVBoxLayout(self)
@@ -129,7 +129,7 @@ class CatalogPage(QWidget):
 
         layout.addWidget(self._search_panel())
         self.results = ResourceResults()
-        self.details = ResourceDetails(resolver, field_resolver=field_resolver)
+        self.details = ResourceDetails(resolver, field_resolver=field_resolver, file_evidence=file_evidence)
         self.details.setMinimumWidth(255)
         self.results.changed.connect(self.details.show_record)
         self.details.action_requested.connect(self.action_requested)

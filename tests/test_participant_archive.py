@@ -60,7 +60,7 @@ class ParticipantArchiveTest(unittest.TestCase):
         with (
             patch.object(self.app.nitrc, "public_release_archives", return_value=items),
             patch(
-                "hbn_dataassistant.participant_archive.service.table_listing",
+                "hbn_dataassistant.participant_archive.field_tables.table_listing",
                 side_effect=lambda r, **options: table_listing(r, client=client, **options),
             ),
         ):
@@ -137,7 +137,7 @@ class ParticipantArchiveTest(unittest.TestCase):
         relative = f"{A}/{A}.tar.gz"
         location = Location(MRI, listing["version"], archive.locator, access=record["access"])
         plan = DownloadPlan(
-            MRI, listing["version"], (DownloadFile(relative, 1024, None, (location,)),), {}, (A,), 1
+            MRI, listing["version"], (DownloadFile(relative, None, None, (location,)),), {}, (A,), 1
         )
         stage = []
 
@@ -157,6 +157,7 @@ class ParticipantArchiveTest(unittest.TestCase):
         ):
             self.archive.inspect_release(MRI, A, authorized=True, max_bytes=2048)
         self.assertFalse(stage[0].exists())
+        self.assertGreater(self.archive._listings()[MRI]["entries"][0]["size"], 0)
         self.assertEqual(self.archive.select(require=["t1w"]).participant_ids, (A,))
         self.assertIsNotNone(self.archive.index.snapshots(include_private=True).get("private"))
 

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .load import BUNDLED_CATALOG, read_json
 from ..files import atomic_json
-from ...participant_archive.listings import supports_table
+from ...research.download_plan import is_public_file
 from ...research.rbc import REGIONAL_STATS_SUFFIX, WHOLE_BRAIN_SUFFIX
 from ...research.tables import read_columns
 
@@ -35,10 +35,11 @@ def _published():
 class FieldInventory:
     """Keep schema metadata separate from participant records and from the catalog baseline."""
 
-    def __init__(self, catalog, directory, field_tables):
+    def __init__(self, catalog, directory, field_tables, audit=None):
         self.catalog = catalog
         self.directory = Path(directory)
         self.field_tables = field_tables
+        self.audit = audit
 
     def _entries(self, record_id):
         path = self.directory / f"{record_id}.json"
@@ -49,6 +50,8 @@ class FieldInventory:
         record = self.catalog.get(record_id)
         published = _published()
         sets = [FieldSet(**entry) for entry in self._entries(record_id)]
+        if self.audit:
+            sets.extend(self._inspected_fields(record))
         for entry in published.get("tables", {}).get(record_id, ()):
             matches = any(
                 tuple(group.columns) == tuple(entry["columns"]) and (
@@ -59,7 +62,7 @@ class FieldInventory:
             )
             if entry["source"] == record["url"] and not matches:
                 sets.append(FieldSet(**entry))
-        if supports_table(record):
+        if self.field_tables.supports(record):
             cached = self.field_tables.source_columns(record_id)
             if cached and not any(
                 tuple(group.columns) == cached and group.source == record["url"] for group in sets
@@ -82,6 +85,21 @@ class FieldInventory:
                     "Documented fields", documented, record.get("url", ""),
                 ))
         return sets
+
+    def _inspected_fields(self, record):
+        if is_public_file(record):
+            direct = self.audit.direct_observation(record)
+            observations = (direct,) if direct else ()
+        else:
+            observations = self.audit.store.records(record["id"]).values()
+        fields = {}
+        for observed in observations:
+            for title, columns in observed.get("fields", {}).items():
+                fields.setdefault((title, observed["version"]), {}).update(dict.fromkeys(columns))
+        return [
+            FieldSet(title, version, "Observed file inspection", tuple(columns), record.get("url", ""))
+            for (title, version), columns in fields.items()
+        ]
 
     def _record(self, record_id, groups):
         if not groups:

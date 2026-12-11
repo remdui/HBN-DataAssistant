@@ -37,6 +37,16 @@ def add_parser(commands):
     )
     inspect.add_argument("--max-mib", type=int, default=64)
     inspect.add_argument("--authorized", action="store_true", required=True)
+    audit = actions.add_parser("audit", help="Inspect downloadable files and discard the raw copies")
+    audit.add_argument("resources", nargs="*", help="Catalog resource IDs")
+    bulk = audit.add_mutually_exclusive_group()
+    bulk.add_argument("--public-tables", action="store_true", help="Include every listed public CSV or TSV")
+    bulk.add_argument("--public-files", action="store_true", help="Include every direct public file")
+    audit.add_argument("--cohort", type=Path, help="Inspect a saved cohort for collection resources")
+    audit.add_argument("--max-mib", type=int, default=64, help="Total transfer budget")
+    audit.add_argument("--per-file-mib", type=int, default=16, help="Per-file transfer budget")
+    audit.add_argument("--refresh", action="store_true", help="Reinspect files with existing evidence")
+    audit.add_argument("--authorized", action="store_true", required=True)
     select = actions.add_parser("select", help="Find participants and their available sources")
     select.add_argument("--participant")
     select.add_argument("--modality", action="append", default=[], choices=("MRI", "EEG"))
@@ -121,6 +131,13 @@ def run(app, args):
             authorized=args.authorized,
             progress=progress,
         )
+    elif command == "audit":
+        result = app.file_audit.run(
+            args.resources, public_tables=args.public_tables, public_files=args.public_files,
+            cohort=app.load_cohort(args.cohort) if args.cohort else None,
+            max_bytes=args.max_mib * 1024**2, per_file_bytes=args.per_file_mib * 1024**2,
+            authorized=args.authorized, refresh=args.refresh, progress=progress,
+        )
     elif command == "select":
         cohort = archive.select(
             participant=args.participant,
@@ -172,5 +189,7 @@ def run(app, args):
         result = archive.initialize(progress=progress)
     print(json.dumps(result, indent=2))
     if command == "update" and any("last_error" in row for row in result["coverage"]):
+        return 2
+    if command == "audit" and any(row["status"] in {"failed", "unavailable"} for row in result["results"]):
         return 2
     return 0

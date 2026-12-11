@@ -405,7 +405,8 @@ class StudyTests(unittest.TestCase):
         study = self.app.study
         preview = study.estimate_file(config)
         self.assertTrue(preview["output_estimate_pending"])
-        self.assertEqual(preview["downloads"][0]["unknown_download_files"], 1)
+        self.assertEqual(preview["downloads"][0]["unknown_download_files"], 0)
+        self.assertGreater(preview["downloads"][0]["known_download_bytes"], 0)
         self.assertFalse((self.root / "output").exists())
         self.assertFalse((self.root / "scratch").exists())
 

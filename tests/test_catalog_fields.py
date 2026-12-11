@@ -13,11 +13,12 @@ class CatalogFieldTests(unittest.TestCase):
         with TemporaryDirectory() as runtime:
             app = Application(runtime_dir=runtime)
             for record in app.catalog.search():
-                if is_public_table(record):
+                if is_public_table(record) and record["id"] != "eeg_250hz_participant_list":
                     with self.subTest(resource=record["id"]):
                         self.assertTrue(app.field_inventory.for_resource(record["id"]))
             demographics = app.field_inventory.for_resource("metadata_r11_1")
             self.assertTrue(any("Commercial_Use" in group.columns for group in demographics))
+            self.assertFalse(app.field_inventory.for_resource("eeg_250hz_participant_list"))
             dictionary = app.field_inventory.for_resource("pheno_dictionary_r11")
             self.assertTrue(any(group.title == "Basic_Demos" and "Sex" in group.columns for group in dictionary))
             reference = app.field_inventory.for_resource("rbc_freesurfer")

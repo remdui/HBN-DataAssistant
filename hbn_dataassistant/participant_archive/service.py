@@ -14,10 +14,11 @@ from ..core.identity import classify, normalize, path_identity
 from ..core.repository import CatalogRepository
 from ..core.source_policy import has_public_manifest
 from ..participants import Cohort, ParticipantIndex
+from ..research.downloads import Downloader
 from ..research.filters import rules_by_table
 from . import release
 from .field_tables import FieldTables, PUBLIC_SOURCE_PREFIX
-from .listings import PUBLIC_AGE_SOURCE, release_listing, supports_table, table_listing
+from .listings import PUBLIC_AGE_SOURCE, release_listing
 
 
 class ParticipantArchive:
@@ -28,7 +29,7 @@ class ParticipantArchive:
         self.catalog = application.catalog
         self.root = application.settings.data_dir / "participant-archive"
         self._index = None
-        self.field_tables = FieldTables(self.catalog, self.root)
+        self.field_tables = FieldTables(self.catalog, self.root, audit=application.file_audit)
 
     @property
     def index(self):
@@ -92,7 +93,7 @@ class ParticipantArchive:
             record
             for record in self.catalog.search()
             if has_public_manifest(record)
-            or supports_table(record)
+            or self.field_tables.supports(record)
             or self.application.nitrc.supports_release(record)
         ]
 
@@ -110,8 +111,8 @@ class ParticipantArchive:
             if report.errors:
                 raise ValueError(next(iter(report.errors.values())))
             return None
-        if supports_table(record):
-            return table_listing(record, cache=self.field_tables.store)
+        if self.field_tables.supports(record):
+            return self.field_tables.download(record["id"])
         return release_listing(self.application.nitrc, record, signed_in=signed_in)
 
     @contextmanager
@@ -186,6 +187,24 @@ class ParticipantArchive:
             if self.needs_initialization():
                 return self._initialize(progress, cancelled)
             return self._rebuild(progress, cancelled)
+
+    def observe_public_tables(self, listings, *, progress=None, cancelled=lambda: False):
+        """Publish membership from inspected public tables without keeping their raw files."""
+        with self._writer():
+            saved = self._listings()
+            changed = False
+            for listing in listings:
+                rid = listing["record_id"]
+                if saved.get(rid, {}).get("version") != listing["version"]:
+                    saved[rid] = listing
+                    changed = True
+            if not changed:
+                return
+            atomic_json(self.sources_path, saved)
+            if self.needs_initialization():
+                self._initialize(progress, cancelled)
+            else:
+                self._rebuild(progress, cancelled)
 
     def _rebuild(self, progress, cancelled, *, snapshots=None):
         index = self.index
@@ -372,18 +391,21 @@ class ParticipantArchive:
             if listing.get("version") == plan.version and "members" in item.get("detail", {})
         }
         pending = [item for item in plan.files if item.locations[0].locator["key"] not in inspected]
-        sizes = [item.size for item in pending]
-        if max_bytes <= 0 or any(size is None for size in sizes) or sum(sizes) > max_bytes:
-            raise ValueError("The archive size is unknown or exceeds the inspection limit.")
+        if max_bytes <= 0 or sum(item.size or 0 for item in pending) > max_bytes:
+            raise ValueError("The planned archives exceed the inspection byte limit.")
+        transport = Downloader(byte_limit=max_bytes)
         for item in pending:
             participant = item.path.split("/", 1)[0]
             request = replace(
                 plan, files=(item,), participants=(participant,), requested_participants=1
             )
             with TemporaryDirectory(prefix="inspection-", dir=self.root) as temporary:
-                study.transfer(request, temporary, authorized=True, progress=progress)
+                study.transfer(
+                    request, temporary, authorized=True, progress=progress, downloader=transport,
+                )
                 members = self._read_members(participant, request, Path(temporary))
-            self._save_members(record_id, participant, request, members)
+                size = (Path(temporary) / item.path).stat().st_size
+            self._save_members(record_id, participant, request, members, size)
 
     def _read_members(self, participant, plan, directory):
         found = {}
@@ -397,7 +419,7 @@ class ParticipantArchive:
             found[key] = sorted(set(paths))
         return found
 
-    def _save_members(self, record_id, participant, plan, members):
+    def _save_members(self, record_id, participant, plan, members, size):
         records = self._listings()
         listing = records.get(record_id)
         record = self.catalog.get(record_id)
@@ -414,6 +436,7 @@ class ParticipantArchive:
             allowed = record["data_type_ids"]
             types = {classify(name, allowed)[0] for name in paths} - {None}
             item.update(types=sorted(types), state="file_observed" if types else "membership_only")
+            item["size"] = size
             item["detail"] = {"members": paths}
         records[record_id] = listing
         atomic_json(self.sources_path, records)

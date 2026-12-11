@@ -182,7 +182,17 @@ class Application:
         """Read published and observed field lists for the desktop catalog."""
         from .catalog.fields import FieldInventory
 
-        return FieldInventory(self.catalog, self.runtime_dir / "catalog-fields", self.archive.field_tables)
+        return FieldInventory(
+            self.catalog, self.runtime_dir / "catalog-fields",
+            self.archive.field_tables, audit=self.file_audit,
+        )
+
+    @property
+    def file_audit(self):
+        """Inspect files and read their on-volume evidence."""
+        from ..participant_archive.audit import FileAudit
+
+        return FileAudit(self)
 
     def resolve(self, record_id):
         """Explain a resource's access terms, distribution options, and observations."""
@@ -194,6 +204,17 @@ class Application:
         result["observations"] = [
             row for row in self.repository.observations() if row["record_id"] == record_id
         ]
+        from ..research.download_plan import is_public_file
+        from ..providers.nemar import published_member, published_member_url
+
+        record = self.catalog.get(record_id)
+        if member := published_member(record):
+            result["published_manifest_member"] = member
+            if member["path"]:
+                result["source_url"] = published_member_url(record, member)
+        if is_public_file(record):
+            if evidence := self.file_audit.direct_observation(record):
+                result["file_inspection"] = evidence
         return result
 
     @property

@@ -770,17 +770,6 @@
         ]
       }
     ],
-    "eeg_250hz_participant_list": [
-      {
-        "title": "Public table",
-        "version": "Header d38a1daef7aa",
-        "evidence": "Verified public header",
-        "source": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/_eeg/HBN250Hz_Participants.csv",
-        "columns": [
-          "NDARAA773LUW"
-        ]
-      }
-    ],
     "pod2_afq_profiles": [
       {
         "title": "Public table",

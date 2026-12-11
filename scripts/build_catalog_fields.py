@@ -14,6 +14,7 @@ from hbn_dataassistant.api import Application
 from hbn_dataassistant.core.catalog.fields import FIELD_MANIFEST
 from hbn_dataassistant.core.catalog.load import read_json
 from hbn_dataassistant.core.files import atomic_json
+from hbn_dataassistant.core.identity import TOKEN
 from hbn_dataassistant.providers.http import HTTPClient, PUBLIC_HEADERS, open_public_https, public_opener
 from hbn_dataassistant.providers.urls import public_locator_url
 from hbn_dataassistant.research.download_plan import direct_file_plan, is_public_table
@@ -38,6 +39,8 @@ def published_header(catalog, record):
     fields = next(csv.reader([raw.decode("utf-8-sig")], delimiter=delimiter, strict=True))
     if not any(fields):
         raise ValueError("No field names were present in the header.")
+    if any(TOKEN.search(field.upper()) for field in fields):
+        raise ValueError("The first row contains participant IDs and has no verified header.")
     fields = [name or f"(unnamed column {index})" for index, name in enumerate(fields, 1)]
     return {
         "title": "Public table",

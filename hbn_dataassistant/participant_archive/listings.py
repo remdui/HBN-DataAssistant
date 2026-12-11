@@ -50,14 +50,16 @@ def release_listing(session, record, *, signed_in=False):
     }
 
 
-def table_listing(record, *, client=None, cache=None):
+def table_listing(record, *, client=None, cache=None, raw=None, headerless_ids=False):
     """Read a small table in memory and retain its GUIDs and source location."""
     url = record["url"]
-    raw = (client or HTTPClient(timeout=10, max_bytes=TABLE_LIMIT)).get(url)
+    if raw is None:
+        raw = (client or HTTPClient(timeout=10, max_bytes=TABLE_LIMIT)).get(url)
     name = PurePosixPath(urlsplit(url).path).name
     rows = csv.DictReader(
         StringIO(raw.decode("utf-8-sig"), newline=""),
         delimiter="\t" if name.endswith(".tsv") else ",",
+        fieldnames=("participant_id",) if headerless_ids else None,
     )
     identifier = identifier_column(rows.fieldnames or [])
     participants = {}
@@ -68,6 +70,8 @@ def table_listing(record, *, client=None, cache=None):
             ages = participants.setdefault(participant, set())
             if record["id"] == PUBLIC_AGE_SOURCE and (age := _age(row.get("Age"))) is not None:
                 ages.add(age)
+        elif headerless_ids:
+            raise ValueError("Participant ID list contains an unresolved identifier.")
     if not participants:
         raise ValueError("No recognized HBN participant IDs in the metadata table.")
     if cache:
@@ -85,7 +89,7 @@ def table_listing(record, *, client=None, cache=None):
                 "locator": {"kind": "http", "url": url},
                 "size": len(raw),
                 "role": "table",
-                "types": ["participant_metadata"],
+                "types": ["participant_metadata"] if "participant_metadata" in record.get("data_type_ids", ()) else [],
                 "state": "row_observed",
                 "ages": sorted(participants[pid]),
                 "detail": {"sha256": checksum},

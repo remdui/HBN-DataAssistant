@@ -18,6 +18,7 @@ from ..research.download_plan import (
 )
 from ..core.identity import normalize
 from ..core.provenance import digest
+from ..providers.nemar import published_member
 from ..providers.nitrc import ARCHIVE_BUCKET, Archive, archive_sizes
 from ..research.access import NITRC, access_gaps
 from ..research.downloads import Downloader
@@ -73,6 +74,9 @@ class StudyController:
             raise ValueError("Provide either a cohort or a saved cohort file")
         catalog = self.application.catalog
         record = catalog.get(record_id)
+        member = published_member(record)
+        if member is not None and not member["path"]:
+            raise ValueError("This document is absent from the published dataset manifest.")
         if participant_ids is not None:
             if cohort is not None or cohort_path is not None or record["access"] != NITRC:
                 raise ValueError(
@@ -234,6 +238,7 @@ class StudyController:
         from ..research.sizes import fill_sizes
 
         sized = fill_sizes(request) if probe_sizes else request
+        sized = self.application.file_audit.store.estimate(sized)
         return Downloader().estimate(request, destination, sized_plan=sized)
 
     def download(

@@ -47,6 +47,7 @@ class MainWindow(QMainWindow):
             application.catalog,
             resolver=lambda row: self.application.resolve(row["id"]),
             field_resolver=lambda rid: self.application.field_inventory.for_resource(rid),
+            file_evidence=lambda row: self.application.file_audit.direct_observation(row),
         )
         self.provider_access = ProviderAccess(application)
         self.settings_page = SettingsPage(

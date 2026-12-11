@@ -30,6 +30,7 @@ class ConditionDialog(QDialog):
         self.download_error = ""
         self.worker = None
         self.rule = None
+        self.needs_values = False
         self.setWindowTitle("Participant field filter")
         self.resize(690, 300)
         layout = QFormLayout(self)
@@ -81,11 +82,14 @@ class ConditionDialog(QDialog):
         fields = ()
         message = ""
         public = isinstance(source, str)
+        self.needs_values = False
         try:
             if public:
-                fields = self.fields.fields(source.removeprefix(PUBLIC_SOURCE_PREFIX))
-                if not fields:
-                    message = "Load this public table once to use its fields in offline searches."
+                record_id = source.removeprefix(PUBLIC_SOURCE_PREFIX)
+                self.needs_values = not self.fields.has_values(record_id)
+                fields = self.fields.fields(record_id)
+                if self.needs_values:
+                    message = "Load the public table once to apply this filter offline."
             elif source is not None and source.kind != "table":
                 fields = self.derived_fields.get(source.name, ())
                 if not fields:
@@ -101,8 +105,9 @@ class ConditionDialog(QDialog):
         self.status.setText(message)
         self.status.setVisible(bool(message))
         derived = source is not None and not public and source.kind != "table"
-        self.load_fields.setText("Load fields from HBN" if public else "Read local HBN fields")
-        self.load_fields.setVisible((public or derived) and not fields)
+        self.load_fields.setText("Load table from HBN" if public else "Read local HBN fields")
+        self.load_fields.setVisible(self.needs_values or (derived and not fields))
+        self._enable_filter()
 
     def _download(self):
         source = self.source.currentData()
@@ -152,11 +157,12 @@ class ConditionDialog(QDialog):
             self.value.clear()
 
     def _enable_filter(self):
-        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(bool(self.column.value))
+        enabled = bool(self.column.value) and not self.needs_values
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(enabled)
 
     def accept(self):
         """Check the selected field and comparison before applying the filter."""
-        if not self.column.value:
+        if not self.column.value or self.needs_values:
             return
         try:
             self.rule = Filter(

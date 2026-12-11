@@ -64,13 +64,18 @@ def read_input_table(item, *, cancelled=lambda: False):
     )
 
 
-def read_table(path, id_column, missing_codes=(), cancelled=lambda: False, *, skip_unresolved=False):
+def read_table(
+    path, id_column, missing_codes=(), cancelled=lambda: False, *,
+    skip_unresolved=False, headerless_ids=False,
+):
     """Normalize HBN IDs and missing codes, retaining repeated rows and recording omissions."""
     path = Path(path)
     missing = {"", *missing_codes}
     checksum = sha256(path)
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        reader = csv.DictReader(stream, delimiter=_delimiter(path))
+        reader = csv.DictReader(
+            stream, delimiter=_delimiter(path), fieldnames=(id_column,) if headerless_ids else None,
+        )
         fields = reader.fieldnames or []
         if id_column not in fields or len(set(fields)) != len(fields) or "" in fields:
             raise ValueError(f"Invalid or ambiguous ID column in {path.name}")
@@ -79,7 +84,7 @@ def read_table(path, id_column, missing_codes=(), cancelled=lambda: False, *, sk
             raise ValueError("participant_id is reserved for the normalized identifier")
         rows = []
         unresolved = 0
-        for number, row in enumerate(reader, 2):
+        for number, row in enumerate(reader, 1 if headerless_ids else 2):
             if cancelled():
                 raise InterruptedError("Table read cancelled")
             if None in row or None in row.values():
