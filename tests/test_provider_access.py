@@ -5,6 +5,7 @@ import gzip
 import json
 from http.cookiejar import Cookie
 import io
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -17,6 +18,8 @@ from hbn_dataassistant.providers.nitrc import (
     ACCOUNT,
     DASHBOARD,
     LOGIN,
+    NITRC_PASSWORD_ENV,
+    NITRC_USERNAME_ENV,
     SESSION_KEY,
     SERVICE,
     SessionStatus,
@@ -55,6 +58,37 @@ class Store:
 
 
 class SessionTests(unittest.TestCase):
+    def test_headless_release_reports_missing_credentials(self):
+        with TemporaryDirectory() as temporary, patch.dict(os.environ, clear=True):
+            app = Application(runtime_dir=temporary)
+            app.nitrc._store_factory = lambda: None
+            with self.assertRaisesRegex(ValueError, f"{NITRC_USERNAME_ENV} and {NITRC_PASSWORD_ENV}"):
+                app.study.release_participants("nitrc_mri_r11")
+            os.environ[NITRC_USERNAME_ENV] = "example-user"
+            with self.assertRaisesRegex(ValueError, f"set {NITRC_PASSWORD_ENV}"):
+                app.study.release_participants("nitrc_mri_r11")
+
+    def test_headless_release_uses_environment_without_saving_session(self):
+        with TemporaryDirectory() as temporary:
+            app = Application(runtime_dir=temporary)
+            session = app.nitrc
+            store = Store()
+            session._store_factory = lambda: store
+            opener = Mock()
+            opener.open.return_value = io.BytesIO(ARCHIVE)
+            credentials = {NITRC_USERNAME_ENV: "example-user", NITRC_PASSWORD_ENV: "example-pass"}
+            with (
+                patch.dict(os.environ, credentials),
+                patch.object(session, "_open", side_effect=lambda *a, **kw: io.BytesIO(FORM)) as login,
+                patch.object(session, "_verify", return_value="project_confirmed"),
+                patch.object(session, "_opener_factory", return_value=opener),
+            ):
+                self.assertEqual(app.study.release_participants("nitrc_mri_r11"), (A,))
+            self.assertIn(b"form_loginname=example-user", login.call_args.kwargs["data"])
+            self.assertIn(b"form_pw=example-pass", login.call_args.kwargs["data"])
+            self.assertEqual(session.status, SessionStatus("project_confirmed"))
+            self.assertIsNone(store.get_password(SERVICE, SESSION_KEY))
+
     def test_outage_and_unexpected_login_page_preserve_saved_session(self):
         store = Store()
         store.set_password(SERVICE, SESSION_KEY, "[]")
@@ -202,7 +236,11 @@ class CoverageTests(unittest.TestCase):
             archives = _archives(_parse(io.BytesIO(ARCHIVE)), "MRI") + (
                 Archive(B, f"data/Archives/HBN/MRI/Site-CBIC/sub-{B}.tar.gz"),
             )
-            with patch.object(app.nitrc, "restore"), self.assertRaisesRegex(ValueError, "Sign in"):
+            with (
+                patch.dict(os.environ, clear=True),
+                patch.object(app.nitrc, "restore"),
+                self.assertRaisesRegex(ValueError, "Sign in"),
+            ):
                 app.study.plan_download(record["id"], cohort=cohort)
             payload = gzip.compress(b"example")
             with patch.object(app.nitrc, "discover_release", return_value=archives):

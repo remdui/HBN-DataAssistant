@@ -6,6 +6,7 @@ from functools import cache
 from http.cookiejar import Cookie, CookieJar
 from html.parser import HTMLParser
 import json
+import os
 import re
 from socket import gaierror
 import ssl
@@ -34,6 +35,8 @@ SERVICE = "HBN-DataAssistant"
 SESSION_KEY = "nitrc-session"
 ARCHIVE_BUCKET = "fcp-indi"
 SIGN_IN_SERVICE = "NITRC’s sign-in service"
+NITRC_USERNAME_ENV = "HBN_NITRC_USERNAME"
+NITRC_PASSWORD_ENV = "HBN_NITRC_PASSWORD"
 
 
 @dataclass(frozen=True)
@@ -380,11 +383,12 @@ class NitrcSession:
             self.status = SessionStatus(state, remembered)
         return self.status
 
-    def sign_in(self, username, password):
+    def sign_in(self, username, password, *, remember=True):
+        """Authenticate with NITRC and optionally save the session in the OS credential store."""
         with self._lock:
             if not username.strip() or not password:
                 raise ValueError("Enter your NITRC login name and password.")
-            if self.status.remembered and not self._forget():
+            if remember and self.status.remembered and not self._forget():
                 raise OSError("Clear the saved NITRC session before signing in again.")
             self._jar.clear()
             self.inventories.clear()
@@ -421,9 +425,24 @@ class NitrcSession:
                 return self.status
             if self.status.state == "signed_out":
                 self.status = SessionStatus("credentials_rejected")
-            else:
+            elif remember:
                 self.status = SessionStatus(self.status.state, self._remember())
             return self.status
+
+    def _sign_in_from_environment(self):
+        """Read headless credentials only when a restricted release needs them."""
+        username = os.environ.get(NITRC_USERNAME_ENV, "").strip()
+        password = os.environ.get(NITRC_PASSWORD_ENV, "")
+        missing = [
+            name
+            for name, value in ((NITRC_USERNAME_ENV, username), (NITRC_PASSWORD_ENV, password))
+            if not value
+        ]
+        if missing:
+            raise ValueError(
+                f"Sign in to NITRC in Settings or set {' and '.join(missing)} in your environment."
+            )
+        self.sign_in(username, password, remember=False)
 
     def sign_out(self):
         with self._lock:
@@ -469,24 +488,33 @@ class NitrcSession:
             raise ValueError("No recognizable public archive links were found.")
         self.public_membership[record["id"]] = frozenset(item.participant for item in archives)
 
+    def _authenticate_release(self):
+        """Verify the current or saved session before using credentials from the environment."""
+        if self.signed_in:
+            try:
+                self._refresh(remembered=self.status.remembered)
+            except (OSError, ValueError):
+                return
+        else:
+            self.restore()
+        if not self.signed_in and not self.status.remembered:
+            self._sign_in_from_environment()
+
     def discover_release(self, record):
         """Read the exact release and accept only its recognized archive listing."""
         with self._lock:
             if not self.supports_release(record):
                 raise ValueError("This NITRC release is outside the bundled catalog.")
-            if self.signed_in:
-                try:
-                    self._refresh(remembered=self.status.remembered)
-                except (OSError, ValueError):
-                    pass
-            else:
-                self.restore()
+            self._authenticate_release()
             if self.status.state == "unavailable":
                 raise OSError(
                     self.status.notice or "NITRC sign-in could not be verified. Try again shortly."
                 )
             if not self.signed_in:
-                raise ValueError("Sign in to NITRC in Settings before opening the release.")
+                raise ValueError(
+                    f"NITRC did not accept the sign-in. Check {NITRC_USERNAME_ENV} and "
+                    f"{NITRC_PASSWORD_ENV}, or sign in again in Settings."
+                )
             self.inventories.pop(record["id"], None)
             url = _release_url(record)
             opener = self._opener_factory(_ReleaseTransport(url, self._jar), _NoRedirects())

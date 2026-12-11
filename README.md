@@ -1,6 +1,6 @@
 # HBN-DataAssistant
 
-HBN-DataAssistant helps you put together a dataset for a study using the [Healthy Brain Network](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Data.html). You can look for participants with the data you need, download selected public files, and combine them with tables you already have permission to use.
+HBN-DataAssistant helps you put together a dataset for a study using the [Healthy Brain Network](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Data.html). You can look for participants with the data you need, download selected files, and combine them with tables you already have permission to use.
 
 ## Open the app
 
@@ -22,7 +22,7 @@ For native MRI or EEG archives, sign in under **Settings → Provider access**. 
 
 ## Provider access
 
-Open **Settings → Provider access** to sign in to NITRC, register an account, or request project access. The app remembers the NITRC session in the OS credential store when available. Use **Open selected resource in provider** in the access review to obtain gated NITRC files through your browser. For clinical data, request LORIS access through HBN, export the approved CSV in LORIS, and choose **Import approved CSV…**.
+Open **Settings → Provider access** to sign in to NITRC, register an account, or request project access. The app remembers the NITRC session in the OS credential store when available. The command line and Python can use that same session. For clinical data, request LORIS access through HBN, export the approved CSV in LORIS, and choose **Import approved CSV…**.
 
 **Dataset builder → Data access details…** lists restricted resources and clinical inputs to obtain. Cohort, download, and export reviews show which counts came from a provider’s release table and which came from matching participant IDs. Select a NITRC release and choose **Check selected release listing** to count IDs from its public archive listing when available. A release total does not establish how many additional files a study would gain.
 
@@ -31,6 +31,8 @@ Open **Settings → Provider access** to sign in to NITRC, register an account, 
 - **Command line.** Run `python main.py catalog list --query EEG` to search or `python main.py workspace --help` to see the study commands.
 - **Python.** Install from this folder with `python -m pip install .`. The [Python example](examples/run_study.py) shows how to load a table, apply filters, and save the result.
 - **R.** The [R setup guide](integrations/R/README.md) shows how to use the Python package from R and open the exported CSV.
+
+For native MRI and EEG, install with `python -m pip install ".[nitrc]"` to use a saved desktop session from a command-line or Python environment on the same machine. On a server or in an automated job, provide `HBN_NITRC_USERNAME` and `HBN_NITRC_PASSWORD` through your job’s secret settings. The app uses those credentials when it needs a NITRC session and keeps that session in memory. Restricted commands name any missing variables when there is no saved session. Public downloads and local analysis need no NITRC credentials. See the [one-participant MRI example](examples/README.md#native-mri-from-the-command-line-or-python).
 
 ## Before you use the export
 

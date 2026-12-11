@@ -65,9 +65,7 @@ def add_parser(commands):
     study.add_argument(
         "--authorized", action="store_true", help="Confirm use of data in the study plan"
     )
-    download = sub.add_parser(
-        "download", help="Download a public file or selected participant files"
-    )
+    download = sub.add_parser("download", help="Download a file or selected participants’ archives")
     download.add_argument("record_id")
     download.add_argument("destination", type=Path)
     download.add_argument(
@@ -76,7 +74,7 @@ def add_parser(commands):
         help="Select an HBN participant from a NITRC release; repeat",
     )
     download.add_argument(
-        "--cohort", type=Path, help="Saved public participant cohort (required for imaging)"
+        "--cohort", type=Path, help="Saved participant cohort for a collection or release"
     )
     download.add_argument(
         "--table", action="store_true", help="Download a directly listed CSV or TSV"
@@ -100,7 +98,14 @@ def add_parser(commands):
         action="store_true",
         help="Confirm that the source terms permit this download",
     )
-    listing = sub.add_parser("list-release", help="List participants in a NITRC release")
+    listing = sub.add_parser(
+        "list-release",
+        help="List participants in a NITRC release",
+        description=(
+            "Use a saved NITRC session or set HBN_NITRC_USERNAME and HBN_NITRC_PASSWORD. "
+            "Use --ids to include participant IDs."
+        ),
+    )
     listing.add_argument("record_id")
     listing.add_argument("--ids", action="store_true", help="Include participant IDs")
 
