@@ -154,6 +154,9 @@ class ResearchPage(QWidget):
     def downloaded(self, request, path, kind):
         """Offer to register a completed download when it is a supported input."""
         self.status.setText(f"Download complete: {path}")
+        self.data_page.local_datasets.record(
+            path, self.application.catalog.get(request.record_id)["name"], downloaded=True
+        )
         if kind:
             self.data_page.add(request=request, destination=path, kind=kind)
 
@@ -206,8 +209,13 @@ class ResearchPage(QWidget):
                 progress=progress,
                 cancelled=cancelled,
             ),
-            lambda path: self.status.setText(f"Dataset exported: {path}"),
+            self.exported,
         )
+
+    def exported(self, path):
+        """Record the new output so researchers can remove it from Local files."""
+        self.data_page.local_datasets.record(path, path.name)
+        self.status.setText(f"Dataset exported: {path}")
 
     def _start(self, operation, callback):
         """Start one research operation and connect progress and completion signals."""

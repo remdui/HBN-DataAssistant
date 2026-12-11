@@ -14,11 +14,13 @@ The desktop app runs on Windows and Linux. The launcher can install the required
 
 1. Open **Catalog** and choose a group such as **MRI**, **EEG and eye tracking**, or **Phenotypic assessments**. Select a row to see its measurements, provider, and access conditions.
 2. In **Participants**, choose what participants should have, then use **Choose data to download**. The file choice is independent of the search criteria. If you already have data, choose **Start from local data** and load your files or tables in the dataset builder.
-3. In **Filters**, load your inputs and set your criteria. In **Export**, choose the columns you need and save the result to a new folder.
+3. Use **Keep selected rows** to work with a small subset. In **Filters**, load your inputs and search for any column to add a condition. In **Export**, search for the columns you need and save the result to a new folder.
 
 You can try the [example study](examples/README.md) with a small made-up table. It needs no HBN account or download.
 
-For native MRI or EEG archives, sign in under **Settings → Provider access**. Open a release in **Catalog**, then choose participants from that release in the download dialog or supply a cohort you already have. The app checks each release when you open it.
+The download picker shows the full catalog, including resources that need an account. For native MRI or EEG archives, the app offers NITRC sign-in when required. For LORIS tables, it offers the provider and an approved CSV import. The public demographics table is under **Phenotypic assessments → Demographics**.
+
+Open **Dataset builder → Data → Local files** to delete a download or export created by the desktop app. **Remove from study** leaves the files on disk.
 
 ## Provider access
 

@@ -29,11 +29,13 @@ from ...core.source_policy import PARTICIPANT_AVAILABILITY_ID_COLUMN, PARTICIPAN
 from ...research.download_plan import is_public_file, is_public_table
 from ...core.source_policy import has_public_manifest
 from ...research.storage import format_bytes
+from ...research.local_datasets import LocalDatasets
 from ...research.rbc import offers_precomputed_tables
 from ...research.tables import read_columns
 from ..catalog.picker import ResourceField
 from ..models import RecordTableModel
 from .release_picker import ReleasePicker
+from .local_files import LocalFilesDialog
 from .columns import ColumnField
 from ..widgets import label, wrapped
 from ..workers import OperationWorker
@@ -477,6 +479,7 @@ class DataPage(QWidget):
         super().__init__()
         self.application = application
         self.cohort = None
+        self.local_datasets = LocalDatasets(application.runtime_dir)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(15, 15, 15, 15)
         layout.setSpacing(12)
@@ -488,8 +491,12 @@ class DataPage(QWidget):
         download = QPushButton("Download…")
         download.clicked.connect(self.download)
         actions.addWidget(download)
+        local = QPushButton("Local files…")
+        local.clicked.connect(self.open_local_files)
+        actions.addWidget(local)
         actions.addStretch()
-        self.remove_button = QPushButton("Remove input")
+        self.remove_button = QPushButton("Remove from study")
+        self.remove_button.setToolTip("Keep the original files on disk.")
         self.remove_button.clicked.connect(self.remove)
         actions.addWidget(self.remove_button)
         layout.addLayout(actions)
@@ -603,6 +610,14 @@ class DataPage(QWidget):
         row = self.model.record(self.table.currentIndex())
         if row:
             self.application.workspace.remove(row["name"])
+            self.refresh()
+            self.changed.emit()
+
+    def open_local_files(self):
+        """Manage app-created files independently of imported research inputs."""
+        dialog = LocalFilesDialog(self.local_datasets, self.application.workspace, self)
+        dialog.exec()
+        if dialog.changed:
             self.refresh()
             self.changed.emit()
 
