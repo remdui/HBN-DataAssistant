@@ -31,7 +31,7 @@ STATUS = {
     "credentials_rejected": "NITRC sign-in was not accepted",
     "project_unconfirmed": "NITRC signed in · access checked per release",
     "project_confirmed": "NITRC project access confirmed",
-    "unavailable": "NITRC unavailable or sign-in could not be verified",
+    "unavailable": "NITRC sign-in could not be verified.",
 }
 REASONS = {
     "nitrc_sign_in_required": "Sign in to NITRC to check this release",
@@ -52,6 +52,11 @@ REASONS = {
 
 def open_provider(url):
     QDesktopServices.openUrl(QUrl(url))
+
+
+def nitrc_status_message(status):
+    """Prefer the provider's specific connectivity or session notice."""
+    return status.notice or STATUS[status.state]
 
 
 class ProviderAccess(QWidget):
@@ -141,7 +146,7 @@ class ProviderAccess(QWidget):
 
     def refresh(self):
         status = self.session.status
-        message = STATUS[status.state]
+        message = nitrc_status_message(status)
         if status.state in ("project_confirmed", "project_unconfirmed"):
             message += (
                 " · session remembered"
@@ -150,6 +155,8 @@ class ProviderAccess(QWidget):
             )
         if status.state == "signed_out" and status.remembered:
             message += " · retry sign-out to clear the saved session"
+        elif status.state == "unavailable" and status.remembered:
+            message += " Your saved sign-in is still available."
         self.status.setText("Checking NITRC access…" if self.busy else message)
         self.sign_in_button.setEnabled(not self.busy)
         self.retry_button.setVisible(status.state == "unavailable" and status.remembered)

@@ -130,10 +130,14 @@ class GuiSmokeTest(unittest.TestCase):
                 picker.worker.finished.connect(choose_participant)
                 self.assertEqual(picker.exec(), picker.DialogCode.Accepted)
                 self.assertEqual(picker.selected, {"NDARAA123ABC"})
-            application.nitrc.status = SessionStatus("unavailable", remembered=True)
+            application.nitrc.status = SessionStatus(
+                "unavailable", remembered=True, notice="NITRC sign-in returned a server error (HTTP 503)."
+            )
             window.nav_group.button(3).click()
             self.assertEqual(window.stack.currentIndex(), 3)
             self.assertTrue(window.provider_access.retry_button.isVisible())
+            self.assertIn("HTTP 503", window.provider_access.status.text())
+            self.assertIn("Your saved sign-in is still available.", window.provider_access.status.text())
             with patch.object(application.nitrc, "restore") as retry:
                 window.provider_access.retry_button.click()
                 window.provider_access.worker.wait()

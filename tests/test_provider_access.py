@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
 from hbn_dataassistant.api import Application
@@ -55,6 +55,25 @@ class Store:
 
 
 class SessionTests(unittest.TestCase):
+    def test_outage_and_unexpected_login_page_preserve_saved_session(self):
+        store = Store()
+        store.set_password(SERVICE, SESSION_KEY, "[]")
+        session = NitrcSession(store_factory=lambda: store)
+        offline = URLError(TimeoutError())
+        outage = HTTPError(DASHBOARD, 503, "Service Unavailable", {}, None)
+        for error, notice in ((offline, "Could not reach"), (outage, "HTTP 503")):
+            with self.subTest(notice=notice), patch.object(session, "_open", side_effect=error):
+                status = session.restore()
+                self.assertEqual(status.state, "unavailable")
+                self.assertTrue(status.remembered)
+                self.assertIn(notice, status.notice)
+                self.assertEqual(store.get_password(SERVICE, SESSION_KEY), "[]")
+        maintenance = io.BytesIO(b"<h1>Maintenance</h1>")
+        maintenance.geturl = lambda: LOGIN
+        with patch.object(session, "_open", return_value=maintenance):
+            self.assertEqual(session.restore().state, "unavailable")
+            self.assertEqual(store.get_password(SERVICE, SESSION_KEY), "[]")
+
     def test_remember_restore_expire_and_remove_session(self):
         store = Store()
         session = NitrcSession(store_factory=lambda: store)
@@ -101,7 +120,9 @@ class SessionTests(unittest.TestCase):
         with patch.object(session, "_open", side_effect=provider):
             session.sign_in("example", "example-password")
         with patch.object(other, "_verify", return_value="signed_out"):
-            self.assertEqual(other.restore().state, "signed_out")
+            status = other.restore()
+            self.assertEqual(status.state, "signed_out")
+            self.assertIn("Sign in again", status.notice)
         self.assertIsNone(store.get_password(SERVICE, SESSION_KEY))
 
     def test_revocation_removes_inventory_and_failed_signout_can_be_retried(self):

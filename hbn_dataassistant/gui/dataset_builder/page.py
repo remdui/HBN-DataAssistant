@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from ...research.access import registered_loris_inputs
-from ..provider_access import STATUS, show_access_review
+from ..provider_access import nitrc_status_message, show_access_review
 from ..workers import OperationWorker
 from .data import DataPage
 from .filters import FiltersPage
@@ -96,9 +96,8 @@ class ResearchPage(QWidget):
 
     def refresh_access(self):
         local = len(registered_loris_inputs(self.application))
-        self.access_status.setText(
-            f"{STATUS[self.application.nitrc.status.state]} · LORIS local exports: {local:,}"
-        )
+        nitrc = nitrc_status_message(self.application.nitrc.status)
+        self.access_status.setText(f"{nitrc} · LORIS local exports: {local:,}")
 
     @property
     def busy(self):

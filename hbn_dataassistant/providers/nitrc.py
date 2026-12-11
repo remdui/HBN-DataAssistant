@@ -7,9 +7,10 @@ from http.cookiejar import Cookie, CookieJar
 from html.parser import HTMLParser
 import json
 import re
+from socket import gaierror
 import ssl
 from threading import RLock
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import (
     HTTPRedirectHandler,
@@ -32,12 +33,30 @@ DASHBOARD = ACCOUNT + "/my/"
 SERVICE = "HBN-DataAssistant"
 SESSION_KEY = "nitrc-session"
 ARCHIVE_BUCKET = "fcp-indi"
+SIGN_IN_SERVICE = "NITRC’s sign-in service"
 
 
 @dataclass(frozen=True)
 class SessionStatus:
+    """The account state plus any explanation from its last verification."""
+
     state: str
     remembered: bool = False
+    notice: str = ""
+
+
+def _service_notice(error, service):
+    """Describe a failed request without exposing URLs, cookies, or account details."""
+    if isinstance(error, HTTPError):
+        if 500 <= error.code < 600:
+            return f"{service} returned a server error (HTTP {error.code}). Try again shortly."
+        if error.code == 429:
+            return f"{service} is limiting requests. Try again shortly."
+        return ""
+    cause = error.reason if isinstance(error, URLError) else error
+    if isinstance(cause, (TimeoutError, ConnectionError, gaierror)):
+        return f"Could not reach {service}. Try again shortly."
+    return ""
 
 
 @dataclass(frozen=True)
@@ -270,7 +289,9 @@ class NitrcSession:
         with self._open(DASHBOARD) as response:
             path = urlsplit(response.geturl()).path.rstrip("/")
             if path == "/account/login.php":
-                return "signed_out"
+                if _parse(response).login_form:
+                    return "signed_out"
+                raise ValueError("NITRC did not return its usual sign-in form")
             if path != "/my":
                 raise ValueError("Unexpected NITRC account response")
             page = _parse(response)
@@ -333,15 +354,16 @@ class NitrcSession:
             try:
                 return self._refresh(remembered=True)
             except (OSError, ValueError):
-                self.status = SessionStatus("unavailable", True)
                 return self.status
 
     def _refresh(self, *, remembered=False):
         try:
             state = self._verify()
-        except (OSError, ValueError):
+        except (OSError, ValueError) as error:
             self.inventories.clear()
-            self.status = SessionStatus("unavailable", remembered)
+            self.status = SessionStatus(
+                "unavailable", remembered, _service_notice(error, SIGN_IN_SERVICE)
+            )
             raise
         if state == "signed_out" or (
             state == "project_unconfirmed" and self.status.state == "project_confirmed"
@@ -350,7 +372,10 @@ class NitrcSession:
         if state == "signed_out":
             self._jar.clear()
             pending = remembered and not self._forget()
-            self.status = SessionStatus("signed_out", pending)
+            notice = (
+                "NITRC ended the saved session. Sign in again to continue." if remembered else ""
+            )
+            self.status = SessionStatus("signed_out", pending, notice)
         else:
             self.status = SessionStatus(state, remembered)
         return self.status
@@ -388,9 +413,11 @@ class NitrcSession:
                 with self._open(action, data=urlencode(fields).encode()):
                     pass
                 self._refresh()
-            except (OSError, ValueError):
+            except (OSError, ValueError) as error:
                 self._jar.clear()
-                self.status = SessionStatus("unavailable")
+                self.status = SessionStatus(
+                    "unavailable", notice=_service_notice(error, SIGN_IN_SERVICE)
+                )
                 return self.status
             if self.status.state == "signed_out":
                 self.status = SessionStatus("credentials_rejected")
@@ -450,21 +477,27 @@ class NitrcSession:
             if self.signed_in:
                 try:
                     self._refresh(remembered=self.status.remembered)
-                except (OSError, ValueError) as exc:
-                    raise OSError(
-                        "NITRC did not verify the account session. Try again shortly."
-                    ) from exc
+                except (OSError, ValueError):
+                    pass
             else:
                 self.restore()
             if self.status.state == "unavailable":
-                raise OSError("NITRC did not verify the account session. Try again shortly.")
+                raise OSError(
+                    self.status.notice or "NITRC sign-in could not be verified. Try again shortly."
+                )
             if not self.signed_in:
                 raise ValueError("Sign in to NITRC in Settings before opening the release.")
             self.inventories.pop(record["id"], None)
             url = _release_url(record)
             opener = self._opener_factory(_ReleaseTransport(url, self._jar), _NoRedirects())
-            with opener.open(Request(url, headers=PUBLIC_HEADERS), timeout=15) as response:
-                archives = _archives(_parse(response), record["modality"])
+            try:
+                with opener.open(Request(url, headers=PUBLIC_HEADERS), timeout=15) as response:
+                    archives = _archives(_parse(response), record["modality"])
+            except OSError as error:
+                notice = _service_notice(error, "the NITRC release page")
+                if not notice:
+                    raise
+                raise OSError(notice) from error
             if not archives:
                 raise ValueError(
                     "NITRC did not return an archive listing for this account and release."
