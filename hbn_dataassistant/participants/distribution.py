@@ -118,7 +118,7 @@ def export_index(index, directory, approvals, *, snapshot=None):
     return manifest
 
 
-def import_index(index, manifest_path, *, max_bytes=8 * 1024**3):
+def import_index(index, manifest_path, *, max_bytes=8 * 1024**3, activate=True):
     """Install a reviewed public snapshot, without touching private databases."""
     manifest_path = Path(manifest_path)
     if manifest_path.stat().st_size > 16 * 1024**2:
@@ -194,7 +194,7 @@ def import_index(index, manifest_path, *, max_bytes=8 * 1024**3):
                     and source["commercial_use"] != "prohibited"
                 ):
                     raise ValueError("Index weakens a curated commercial-use restriction")
-        snapshot = index.store.publish("public_candidate", path)
+        snapshot = index.store.publish("public_candidate", path, activate=activate)
         # Retain attribution and the license review beside the installed DB.
         atomic_json(
             index.store.folder("public_candidate") / (snapshot + ".manifest.json"), manifest

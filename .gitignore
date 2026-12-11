@@ -26,3 +26,6 @@ index-release/
 !hbn_dataassistant/resources/participant_index/hbn-participant-index.manifest.json
 !hbn_dataassistant/resources/participant_index/hbn-participant-index.sqlite3.gz
 !hbn_dataassistant/resources/participant_index/hbn-participant-index.sqlite3.gz.sha256
+!hbn_dataassistant/resources/participant_archive/hbn-participant-index.manifest.json
+!hbn_dataassistant/resources/participant_archive/hbn-participant-index.sqlite3.gz
+!hbn_dataassistant/resources/participant_archive/hbn-participant-index.sqlite3.gz.sha256

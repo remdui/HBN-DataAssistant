@@ -29,7 +29,7 @@ Set `QT_QPA_PLATFORM=offscreen` if you run the desktop tests without a display.
 
 ## Maintain the participant archive
 
-The archive uses the data folder from Settings. The repository holds the readers and commands. Generated participant evidence remains in the local data folder. Published sources, restricted listings and approved clinical exports can have different access terms.
+The archive uses the data folder from Settings. The repository holds the readers, commands, and reviewed public release. Locally collected evidence stays in the data folder. Published sources, restricted listings and approved clinical exports can have different access terms.
 
 ```sh
 hbn archive update
@@ -46,6 +46,12 @@ hbn archive plan cohorts/example.json metadata_r11_1 rbc_freesurfer --features-o
 hbn archive download cohorts/example.json data/study-downloads metadata_r11_1 rbc_freesurfer --features-only rbc_freesurfer --authorized
 ```
 
-Add table conditions to the search with `--filter INPUT COLUMN OP VALUE` using registered approved inputs. Native archives can be inspected with `hbn archive inspect RELEASE_ID PARTICIPANT_ID --max-mib 64 --authorized`. Inspection reads the archive member names, keeps the evidence and deletes the temporary archive. An unknown size stops that inspection. Ordinary study downloads stay in the location you choose.
+Add table conditions to the search with `--filter INPUT COLUMN OP VALUE` using registered approved inputs. Use `hbn archive inspect RELEASE_ID PARTICIPANT_ID --max-mib 64 --authorized` to read native archive member names. You can give it several participant IDs and set a total transfer budget. It keeps the evidence, deletes each archive after reading it, and skips archives it already inspected for that release revision. An unknown size stops the inspection. Ordinary study downloads stay in the location you choose.
 
 Some sources provide only an archive listing, report completion without file paths, or need an approved export. A failed or unsupported source is listed in `archive status`. Use an approved local export for clinical fields. Repository annex files may require DataLad and git-annex for transfer.
+
+### Ship a new archive release
+
+After collecting the selected sources, run `hbn archive stage-release CANDIDATE_DIR`. Review the generated source list and make a separate approvals file for the exact observations you can redistribute. Then run `hbn archive bundle CANDIDATE_DIR RELEASE_DIR --approvals APPROVALS.json` and place the checked release files under [the bundled archive](hbn_dataassistant/resources/participant_archive/). Keep the source notices and manifest with the SQLite archive.
+
+Increase `knowledge_generation` in [archive_release.json](hbn_dataassistant/resources/archive_release.json) when a release requires installations to rebuild their archive. On the next start the app verifies the packaged SQLite snapshot and rebuilds cached local evidence before switching to the new generation. A version bump alone leaves the active archive in place. The archive retains immutable snapshots so saved cohorts still have their original file evidence.

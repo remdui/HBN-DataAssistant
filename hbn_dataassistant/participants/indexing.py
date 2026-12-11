@@ -215,6 +215,7 @@ class IndexBuilder:
         client=None,
         progress=None,
         cancelled=None,
+        activate=True,
     ):
         """Index stored public manifests; no network or data downloads.
 
@@ -325,7 +326,7 @@ class IndexBuilder:
                     raise ValueError(message)
                 if cancelled():
                     raise InterruptedError("Index build cancelled")
-            return self.store.publish(scope, path)
+            return self.store.publish(scope, path, activate=activate)
 
     def _index_manifest(self, db, snapshot, record, observation, status, cancelled):
         """Record one cached inventory and identify its optional participant table."""
@@ -483,7 +484,9 @@ class IndexBuilder:
             "unresolved_rows": skipped,
         }
 
-    def build_private(self, specifications, *, listings=(), progress=None, cancelled=None):
+    def build_private(
+        self, specifications, *, listings=(), progress=None, cancelled=None, activate=True
+    ):
         """Index local folders, archives or tables into a separate private snapshot.
 
         Each specification identifies an HBN catalog resource and an explicit
@@ -529,7 +532,7 @@ class IndexBuilder:
                 )
                 if not db.execute("SELECT 1 FROM participants LIMIT 1").fetchone():
                     raise ValueError("No recognized participant identifiers in local inputs")
-            return self.store.publish(scope, path)
+            return self.store.publish(scope, path, activate=activate)
 
     def _archive_listing(self, db, listing, cancelled):
         """Record listing or table evidence collected for the offline participant archive."""

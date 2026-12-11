@@ -234,7 +234,7 @@ class SnapshotStore:
         finally:
             Path(name).unlink(missing_ok=True)
 
-    def publish(self, scope, temporary):
+    def publish(self, scope, temporary, *, activate=True):
         """Verify a staged database and activate it by its content hash."""
         with connect(temporary) as db:
             if validate(db)["scope"] != scope:
@@ -246,7 +246,8 @@ class SnapshotStore:
                 raise ValueError("Existing snapshot is damaged")
         else:
             os.replace(temporary, path)
-        self.restore(scope, snapshot)
+        if activate:
+            atomic_json(self.folder(scope) / "active.json", {"snapshot": snapshot})
         return snapshot
 
     def restore(self, scope, snapshot):

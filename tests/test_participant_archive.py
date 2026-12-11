@@ -10,6 +10,8 @@ from unittest.mock import Mock, patch
 from hbn_dataassistant.api import Application, Filter, Input
 from hbn_dataassistant.core.observations import CheckResult, Observation
 from hbn_dataassistant.participant_archive.listings import release_listing, table_listing
+from hbn_dataassistant.participant_archive import release
+from hbn_dataassistant.participants import ParticipantIndex, distribution
 from hbn_dataassistant.providers.nitrc import Archive
 from hbn_dataassistant.research.download_plan import DownloadFile, DownloadPlan, Location
 
@@ -27,6 +29,9 @@ class ParticipantArchiveTest(unittest.TestCase):
         self.root = Path(temporary.name)
         self.app = Application(runtime_dir=self.root / "runtime")
         self.archive = self.app.archive
+        bundle = patch.object(release, "BUNDLED_ARCHIVE", self.root / "bundled-release")
+        bundle.start()
+        self.addCleanup(bundle.stop)
 
     def _seed(self):
         path = f"sub-{A}/eeg/sub-{A}_task-rest_eeg.edf"
@@ -124,3 +129,44 @@ class ParticipantArchiveTest(unittest.TestCase):
         self.assertFalse(stage[0].exists())
         self.assertEqual(self.archive.select(require=["t1w"]).participant_ids, (A,))
         self.assertIsNotNone(self.archive.index.snapshots(include_private=True).get("private"))
+
+    def test_seed_bootstraps_offline_and_a_generation_change_rebuilds_atomically(self):
+        self._seed()
+        candidate = ParticipantIndex(self.archive.index.repository, self.root / "seed-candidate")
+        candidate.build(targets=[EEG])
+        approvals = distribution.review_template(candidate)
+        for approval in approvals.values():
+            approval.update(
+                approved=True,
+                license="fixture",
+                reference="fixture",
+                attribution="fixture",
+                reviewer="fixture",
+                reviewed_at="2026-01-01",
+            )
+        distribution.export_index(candidate, release.BUNDLED_ARCHIVE, approvals)
+        other = Application(runtime_dir=self.root / "clean").archive
+        self.assertTrue(other.needs_initialization())
+        with patch(
+            "hbn_dataassistant.core.discovery.Discovery.check",
+            side_effect=AssertionError("network"),
+        ):
+            initialized = other.initialize()
+            self.assertEqual(initialized["participants"], 1)
+            first = other.index.snapshots(include_private=True)
+            self.assertIn("bundled", first)
+            self.assertFalse(other.needs_initialization())
+            cohort = other.select(require=["bids_eeg"])
+            self.assertEqual(cohort.participant_ids, (A,))
+            self.assertEqual(
+                len(other.application.study.plan_download(EEG, cohort=cohort).files), 1
+            )
+            with patch.object(release, "generation", return_value=2):
+                self.assertTrue(other.needs_initialization())
+                with patch.object(other, "_rebuild", side_effect=OSError("failed")):
+                    with self.assertRaises(OSError):
+                        other.initialize()
+                self.assertEqual(other.index.snapshots(include_private=True), first)
+                self.assertEqual(other.status()["knowledge_generation"], 1)
+                self.assertEqual(other.initialize()["knowledge_generation"], 2)
+                self.assertFalse(other.needs_initialization())

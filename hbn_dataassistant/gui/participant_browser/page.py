@@ -169,6 +169,9 @@ class ParticipantsPage(QWidget):
                 for row in self.report.get("coverage", ())
             )
         )
+        self.age_button.setToolTip(
+            "" if self.age_button.isEnabled() else "Update the archive to add the public age table."
+        )
         self.cohort = None
         self.model.set_rows([])
         self.save.setEnabled(False)
@@ -182,6 +185,9 @@ class ParticipantsPage(QWidget):
         """Enable table conditions when the workspace has approved tables."""
         self.add_condition.setEnabled(
             any(item.kind == "table" for item in self.application.workspace.inputs())
+        )
+        self.add_condition.setToolTip(
+            "" if self.add_condition.isEnabled() else "Add an approved local participant table first."
         )
 
     def choose_measurements(self):
@@ -388,11 +394,23 @@ class ParticipantsPage(QWidget):
             updating=True,
         )
 
+    def prepare_archive(self):
+        """Prepare the bundled archive in the background on first launch or upgrade."""
+        archive = self.application.archive
+        if archive.needs_initialization():
+            self.start(
+                lambda progress, cancelled: archive.initialize(
+                    progress=progress, cancelled=cancelled
+                ),
+                self._updated,
+                message="Preparing the offline participant archive…",
+            )
+
     def _updated(self, _report):
         self.refresh()
         self.index_changed.emit()
 
-    def start(self, operation, callback, *, updating=False):
+    def start(self, operation, callback, *, updating=False, message=None):
         """Run source checks or participant queries away from the interface."""
         if self.busy:
             return
@@ -407,7 +425,9 @@ class ParticipantsPage(QWidget):
         self.use.setEnabled(False)
         self.cancel.setVisible(updating)
         self.busy_changed.emit(True)
-        self.result.setText("Checking HBN sources…" if updating else "Finding participants…")
+        self.result.setText(
+            message or ("Checking HBN sources…" if updating else "Finding participants…")
+        )
         self.worker.start()
 
     def cancel_update(self):

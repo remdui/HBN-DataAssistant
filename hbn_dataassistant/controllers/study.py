@@ -18,7 +18,7 @@ from ..research.download_plan import (
 )
 from ..core.identity import normalize
 from ..core.provenance import digest
-from ..providers.nitrc import ARCHIVE_BUCKET, archive_sizes
+from ..providers.nitrc import ARCHIVE_BUCKET, Archive, archive_sizes
 from ..research.access import NITRC, access_gaps
 from ..research.downloads import Downloader
 from ..research.export import export
@@ -107,6 +107,10 @@ class StudyController:
             if record["access"] == NITRC:
                 if features_only or suffixes:
                     raise ValueError("Select complete NITRC archives.")
+                if cohort.criteria.get("archive_selection") is True:
+                    cached = self._cached_release(record, cohort)
+                    if cached is not None:
+                        return cached
                 return self._plan_nitrc(record, set(cohort.participant_ids), cohort.snapshots)
             if is_public_file(record):
                 return shared_file_plan(catalog, record_id, cohort)
@@ -129,9 +133,41 @@ class StudyController:
         selected = tuple(archive for archive in archives if archive.participant in requested)
         if not selected:
             raise ValueError("No matching archives in the verified NITRC release.")
-        rid = record["id"]
         version = _nitrc_revision(record, archives)
-        sizes = archive_sizes(selected)
+        return self._native_plan(
+            record["id"], version, selected, archive_sizes(selected), requested, snapshots
+        )
+
+    def _cached_release(self, record, cohort):
+        """Plan from observed archive keys, leaving account verification to transfer time."""
+        rid = record["id"]
+        rows = [
+            row
+            for row in cohort.files(record_ids=(rid,))
+            if row["evidence_type"] == "release_archive"
+        ]
+        if not rows:
+            return None
+        versions = {row["version"] for row in rows}
+        if len(versions) != 1:
+            raise ValueError("The cohort has more than one revision of this release.")
+        sizes_by_key = {
+            row["locator"]["key"]: row["size_bytes"]
+            for row in cohort.files(record_ids=("archive_s3",))
+            if row["locator"].get("bucket") == ARCHIVE_BUCKET
+        }
+        sizes = {}
+        for row in rows:
+            item = Archive(row["participant_id"], row["locator"]["key"])
+            sizes[item] = sizes_by_key.get(item.key, row["size_bytes"])
+        selected = sorted(sizes, key=lambda archive: archive.key)
+        return self._native_plan(
+            rid, versions.pop(), selected, sizes, cohort.participant_ids, cohort.snapshots
+        )
+
+    @staticmethod
+    def _native_plan(rid, version, selected, sizes, requested, snapshots):
+        """Translate observed archive locations to an exact transfer plan."""
         files = tuple(
             DownloadFile(
                 f"{item.participant}/{PurePosixPath(item.key).name}",

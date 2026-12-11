@@ -1,0 +1,967 @@
+{
+  "schema_version": 1,
+  "snapshot": "a53e09f903c87ae5cb83d5e17fde890b861bef325c8ffd7c309df443a917994e",
+  "catalog_snapshot": "e1deae7d4bd94446f3a4ee93c95ea6060a63f143259aaec02db7d75fb10713a8",
+  "catalog_baseline": "d7ba9f5c318d6dcf6816a76c27bbf8e3fae014d9d60eb0616fcaf7a6f58c021f",
+  "created_at": "2026-12-11T20:10:54+00:00",
+  "counts": {
+    "participants": 6155,
+    "files": 139142,
+    "sources": 14
+  },
+  "coverage": [
+    {
+      "record_id": "metadata_r11_1",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "pheno_dictionary_r11",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "mriqc_anatomical",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "mriqc_functional",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "coins",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "latest_check_at": "2026-12-11T19:46:15+00:00",
+      "latest_check_error": "URLError: <urlopen error _ssl.c:984: The handshake operation timed out>",
+      "record_id": "raw_s3",
+      "status": "not_selected",
+      "target": "raw_s3:files"
+    },
+    {
+      "files": 10872,
+      "linked_files": 10845,
+      "record_id": "archive_s3",
+      "status": "indexed",
+      "target": "archive_s3:files",
+      "typed_files": 0
+    },
+    {
+      "record_id": "nitrc_eeg_r1",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r1",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 5409,
+      "linked_files": 5368,
+      "record_id": "eeg_bids_r1",
+      "status": "indexed",
+      "target": "eeg_bids_r1:files",
+      "typed_files": 2684
+    },
+    {
+      "record_id": "eeg_bdf_r1_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r1_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_eeg_r2",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r2",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 5661,
+      "linked_files": 5620,
+      "record_id": "eeg_bids_r2",
+      "status": "indexed",
+      "target": "eeg_bids_r2:files",
+      "typed_files": 2810
+    },
+    {
+      "record_id": "eeg_bdf_r2_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r2_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_eeg_r3",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r3",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 7290,
+      "linked_files": 7248,
+      "record_id": "eeg_bids_r3",
+      "status": "indexed",
+      "target": "eeg_bids_r3:files",
+      "typed_files": 3624
+    },
+    {
+      "record_id": "eeg_bdf_r3_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r3_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_eeg_r4",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r4",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 13409,
+      "linked_files": 13368,
+      "record_id": "eeg_bids_r4",
+      "status": "indexed",
+      "target": "eeg_bids_r4:files",
+      "typed_files": 6684
+    },
+    {
+      "record_id": "eeg_bdf_r4_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r4_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_eeg_r5",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r5",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 13345,
+      "linked_files": 13304,
+      "record_id": "eeg_bids_r5",
+      "status": "indexed",
+      "target": "eeg_bids_r5:files",
+      "typed_files": 6652
+    },
+    {
+      "record_id": "eeg_bdf_r5_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r5_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_eeg_r6",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r6",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 4949,
+      "linked_files": 4908,
+      "record_id": "eeg_bids_r6",
+      "status": "indexed",
+      "target": "eeg_bids_r6:files",
+      "typed_files": 2454
+    },
+    {
+      "record_id": "eeg_bdf_r6_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r6_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_eeg_r7",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r7",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 12440,
+      "linked_files": 12400,
+      "record_id": "eeg_bids_r7",
+      "status": "indexed",
+      "target": "eeg_bids_r7:files",
+      "typed_files": 6200
+    },
+    {
+      "record_id": "eeg_bdf_r7_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r7_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_eeg_r8",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r8",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 9321,
+      "linked_files": 9280,
+      "record_id": "eeg_bids_r8",
+      "status": "indexed",
+      "target": "eeg_bids_r8:files",
+      "typed_files": 4640
+    },
+    {
+      "record_id": "eeg_bdf_r8_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r8_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_eeg_r9",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r9",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 11581,
+      "linked_files": 11472,
+      "record_id": "eeg_bids_r9",
+      "status": "indexed",
+      "target": "eeg_bids_r9:files",
+      "typed_files": 5736
+    },
+    {
+      "record_id": "eeg_bdf_r9_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r9_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_eeg_r10",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r10",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 10099,
+      "linked_files": 10064,
+      "record_id": "eeg_bids_r10",
+      "status": "indexed",
+      "target": "eeg_bids_r10:files",
+      "typed_files": 5032
+    },
+    {
+      "record_id": "eeg_bdf_r10_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r10_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_eeg_r11",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "nitrc_mri_r11",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 13623,
+      "linked_files": 13588,
+      "record_id": "eeg_bids_r11",
+      "status": "indexed",
+      "target": "eeg_bids_r11:files",
+      "typed_files": 6794
+    },
+    {
+      "record_id": "eeg_bdf_r11_mini",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_bdf_r11_full",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "files": 21142,
+      "linked_files": 21112,
+      "record_id": "eeg_bids_nc",
+      "status": "indexed",
+      "target": "eeg_bids_nc:files",
+      "typed_files": 7044
+    },
+    {
+      "latest_check_at": "2026-12-11T19:43:56+00:00",
+      "latest_check_error": "ValueError: Repository tree is incomplete; use DataLad for this collection",
+      "record_id": "rbc_bids",
+      "status": "not_selected",
+      "target": "rbc_bids:files"
+    },
+    {
+      "record_id": "rbc_freesurfer",
+      "status": "not_selected",
+      "target": "rbc_freesurfer:files"
+    },
+    {
+      "latest_check_at": "2026-12-11T19:57:06+00:00",
+      "latest_check_error": "ValueError: Repository tree is incomplete; use DataLad for this collection",
+      "record_id": "rbc_cpac",
+      "status": "not_selected",
+      "target": "rbc_cpac:files"
+    },
+    {
+      "latest_check_at": "2026-12-11T19:56:59+00:00",
+      "latest_check_error": "ValueError: Repository tree is incomplete; use DataLad for this collection",
+      "record_id": "rbc_fmriprep_anat",
+      "status": "not_selected",
+      "target": "rbc_fmriprep_anat:files"
+    },
+    {
+      "latest_check_at": "2026-12-11T19:57:02+00:00",
+      "latest_check_error": "ValueError: Repository tree is incomplete; use DataLad for this collection",
+      "record_id": "rbc_fmriprep_func",
+      "status": "not_selected",
+      "target": "rbc_fmriprep_func:files"
+    },
+    {
+      "latest_check_at": "2026-12-11T19:43:48+00:00",
+      "latest_check_error": "ValueError: Repository tree is incomplete; use DataLad for this collection",
+      "record_id": "rbc_freesurfer_post",
+      "status": "not_selected",
+      "target": "rbc_freesurfer_post:files"
+    },
+    {
+      "latest_check_at": "2026-12-11T19:57:16+00:00",
+      "latest_check_error": "ValueError: Repository tree is incomplete; use DataLad for this collection",
+      "record_id": "rbc_xcp_d",
+      "status": "not_selected",
+      "target": "rbc_xcp_d:files"
+    },
+    {
+      "record_id": "legacy_freesurfer_version6.0.0",
+      "status": "not_selected",
+      "target": "legacy_freesurfer_version6.0.0:files"
+    },
+    {
+      "record_id": "legacy_cpac_preprocessed_derivatives",
+      "status": "not_selected",
+      "target": "legacy_cpac_preprocessed_derivatives:files"
+    },
+    {
+      "record_id": "pod2_curated",
+      "status": "not_selected",
+      "target": "pod2_curated:files"
+    },
+    {
+      "record_id": "pod2_qsiprep",
+      "status": "not_selected",
+      "target": "pod2_qsiprep:files"
+    },
+    {
+      "record_id": "pod2_afq",
+      "status": "not_selected",
+      "target": "pod2_afq:files"
+    },
+    {
+      "record_id": "pod2_dlqc",
+      "status": "not_selected",
+      "target": "pod2_dlqc:files"
+    },
+    {
+      "record_id": "pod2_qc_table",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "pod2_afq_counts",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "pod2_afq_profiles",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "pod2_repo_all",
+      "status": "not_selected",
+      "target": "pod2_repo_all:files"
+    },
+    {
+      "record_id": "pod2_repo_qsiprep",
+      "status": "not_selected",
+      "target": "pod2_repo_qsiprep:files"
+    },
+    {
+      "record_id": "pod2_repo_afq",
+      "status": "not_selected",
+      "target": "pod2_repo_afq:files"
+    },
+    {
+      "record_id": "challenge_internet",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "challenge_sleep",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "challenge_behavior",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "challenge_wids",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "challenge_eeg",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "challenge_wids_university",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "openneuro_eeg_r1",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r1",
+      "status": "not_selected",
+      "target": "eeg_s3_r1:files"
+    },
+    {
+      "record_id": "openneuro_eeg_r2",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r2",
+      "status": "not_selected",
+      "target": "eeg_s3_r2:files"
+    },
+    {
+      "record_id": "openneuro_eeg_r3",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r3",
+      "status": "not_selected",
+      "target": "eeg_s3_r3:files"
+    },
+    {
+      "record_id": "openneuro_eeg_r4",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r4",
+      "status": "not_selected",
+      "target": "eeg_s3_r4:files"
+    },
+    {
+      "record_id": "openneuro_eeg_r5",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r5",
+      "status": "not_selected",
+      "target": "eeg_s3_r5:files"
+    },
+    {
+      "record_id": "openneuro_eeg_r6",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r6",
+      "status": "not_selected",
+      "target": "eeg_s3_r6:files"
+    },
+    {
+      "record_id": "openneuro_eeg_r7",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r7",
+      "status": "not_selected",
+      "target": "eeg_s3_r7:files"
+    },
+    {
+      "record_id": "openneuro_eeg_r8",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r8",
+      "status": "not_selected",
+      "target": "eeg_s3_r8:files"
+    },
+    {
+      "record_id": "openneuro_eeg_r9",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r9",
+      "status": "not_selected",
+      "target": "eeg_s3_r9:files"
+    },
+    {
+      "record_id": "openneuro_eeg_r10",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r10",
+      "status": "not_selected",
+      "target": "eeg_s3_r10:files"
+    },
+    {
+      "record_id": "openneuro_eeg_r11",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "eeg_s3_r11",
+      "status": "not_selected",
+      "target": "eeg_s3_r11:files"
+    },
+    {
+      "record_id": "eeg_s3_nc",
+      "status": "not_selected",
+      "target": "eeg_s3_nc:files"
+    },
+    {
+      "record_id": "assessment_temporal_discounting_task_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_wechsler_adult_intelligence_scale_abbreviated_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_wechsler_intelligence_scale_for_children_remote_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_parent",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_affective_reactivity_index_self_report_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_child_flourishing_scale_parent",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_grit_scale_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_general_self_efficacy_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_parent_mental_health_screen_parent",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_positive_behavior_scale_parent",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_adverse_childhood_experiences_scale_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_adverse_childhood_experiences_scale_parent",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_body_composition_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_mcmaster_pediatric_migraine_questionnaire_parent",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_traumatic_brain_injury_parent",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_alcohol_use_disorders_identification_test_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_internet_use_questionnaire_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_internet_use_questionnaire_parent",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_electro_encephalography_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_functional_magnetic_resonance_imaging_child",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_clinical_diagnosis_clinician",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_clinician",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "assessment_siblings_unknown",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_basic_demos",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_preint",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_preint_devhx",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_preint_lang",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_remotetask",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_ace_boxed",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_ace_brt",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_ace_flanker",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_ace_saat",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_ace_spatial_span_b",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_ace_spatial_span_f",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_nih_scores",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_nih",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_fitness_aerobic",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_fitness_edurance",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_fga",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_fgc",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_physical",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "loris_export_ffq",
+      "status": "not_indexed_by_manifest_builder"
+    },
+    {
+      "record_id": "metadata_r11_1",
+      "status": "public_table_rows",
+      "unresolved_rows": 7,
+      "valid_rows": 4855
+    }
+  ],
+  "archive": "hbn-participant-index.sqlite3.gz",
+  "archive_sha256": "8fd1a43add191f79ea188f3fd6e6cd460285663a4688ffffa9afd1a8e29fbdba",
+  "archive_bytes": 48587815,
+  "database_bytes": 204025856,
+  "approvals": {
+    "9e4e377d0ffbaebd061e1a4ed45543f2b7d144d96689c8579c77349bf0ce14d1": {
+      "approved": true,
+      "evidence_id": "b58fb27d9d5d427043a4ef353679e7af25e1a102fa998e1c34b8141efed04c1c",
+      "license": "CC-BY-4.0 or CC-BY-NC-SA-4.0 per participant",
+      "reference": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/MRI_EEG.html",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Child Mind Institute Healthy Brain Network and FCP-INDI",
+      "commercial_use": "unknown"
+    },
+    "3f6a7d89f12e275f5efcda9250dc51795546fd1212f2c3bbdc0b6a476858c545": {
+      "approved": true,
+      "evidence_id": "56ccbf931ca15f67f14a1ebc83c7838e6b68226238cfbbb7238b538e3b461fdc",
+      "license": "CC-BY-NC-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/nm000103",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.nm000103",
+      "commercial_use": "prohibited"
+    },
+    "1fc99da0d8746499f22151d2853a0bb6477973b7059ed378e3b61d2e063c1d15": {
+      "approved": true,
+      "evidence_id": "ebb30b5d5c23caae2df1b4b63fdaadc034af2673b5b37030fd55cd11f1ca9e01",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005505",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005505",
+      "commercial_use": "unknown"
+    },
+    "5cf4e3ed0a18f4d104c34e6551474d068576b6fbbdb974e591cceb96e14a5fdd": {
+      "approved": true,
+      "evidence_id": "15457a19e5b040f9fdce0f3997ea166a8b0c51d6a2fec8815da11ba4b705a2a6",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005515",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005515",
+      "commercial_use": "unknown"
+    },
+    "e13d9068d9162d4e02389cba6209bb2451b1511569fa2761d178431b7e32ea8c": {
+      "approved": true,
+      "evidence_id": "711e3564a0f7454743fe02b075635fdfce9063df92c905b9956abfa9a63382b8",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005516",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005516",
+      "commercial_use": "unknown"
+    },
+    "e147f39b5293e986ea8ffcf672a5a27390422c2f02ac91957baac0a0782d0d95": {
+      "approved": true,
+      "evidence_id": "c130a3c954fe836a9fcb3a33f89fd2e2c8557e593d1720c30abd9c0045e0351a",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005506",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005506",
+      "commercial_use": "unknown"
+    },
+    "a374ed1a2f7bec4c773db14a5549aab4f35afee3570463915c1e751936a353c8": {
+      "approved": true,
+      "evidence_id": "8f7af083a8c9c5d12b5a325b1c7d70c36f04991a16d0b7c3272b354f1f7e29e3",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005507",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005507",
+      "commercial_use": "unknown"
+    },
+    "606552b222768e0ec729cb0f03a8b0c04a21382fb535e84997513d6736a6aaac": {
+      "approved": true,
+      "evidence_id": "7981887296a28e330b317288275eef1fec997c8b639952e1a663e75a5c82cb13",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005508",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005508",
+      "commercial_use": "unknown"
+    },
+    "19b064e36b7c80b9ed98fb218cd5d4c8817c48f9fec039b7340204b0dcbf29a9": {
+      "approved": true,
+      "evidence_id": "dc2974a1c01aa4b3df07c876d4f6ef96b79aa053b3eeee168b40e5fc4f5ef6be",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005509",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005509",
+      "commercial_use": "unknown"
+    },
+    "6799768e9aa57cd6b54e4c67048f56aeb2e48fa337a0adaef308009d3dbf56d5": {
+      "approved": true,
+      "evidence_id": "3ab7bc6aa04078befa53de0a8e0ff7fd1e35edc0bd0789e27442ad2cb8eee5d2",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005510",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005510",
+      "commercial_use": "unknown"
+    },
+    "e2311888c148513eec66987f31520e2174e75b1b73b2c7e6fbea4023d7c44458": {
+      "approved": true,
+      "evidence_id": "1c260173c3148f13941a12e99ad9f6f66137fbd85bf11eea1805b241accc05ee",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005511",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005511",
+      "commercial_use": "unknown"
+    },
+    "529a1b10d6b1d84f8780b344fb7abfb18a45d9821f16a8d21d9bc81b4378a38e": {
+      "approved": true,
+      "evidence_id": "a5ed2ca9de4dc14c258c91ba9ea02623deed4d59194414a699b3443eb0f64a43",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005512",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005512",
+      "commercial_use": "unknown"
+    },
+    "399f8a4a40d4272b85d6dbe299d46fd3e2af45799c144bfe8b66862c78fbb6a4": {
+      "approved": true,
+      "evidence_id": "b68778b2de903635931d207e3c4bd4163f173304a07aa648d952ad07f4844847",
+      "license": "CC-BY-SA 4.0",
+      "reference": "https://www.nemar.org/dataset/on005514",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005514",
+      "commercial_use": "unknown"
+    },
+    "39628c04140c6c1108fab82ff9d555e42e2b89061f307fd351c5a743840dc94c": {
+      "approved": true,
+      "evidence_id": "64b0786fc13831e8e51c31340648dd63b0f8a407f0cc035de5451f03f06fe62a",
+      "license": "CC-BY-4.0 or CC-BY-NC-SA-4.0 per participant",
+      "reference": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/MRI_EEG.html",
+      "reviewer": "HBN DataAssistant source metadata review",
+      "reviewed_at": "2026-12-11",
+      "attribution": "Child Mind Institute Healthy Brain Network and FCP-INDI",
+      "commercial_use": "unknown"
+    }
+  },
+  "source_versions": [
+    {
+      "id": "19b064e36b7c80b9ed98fb218cd5d4c8817c48f9fec039b7340204b0dcbf29a9",
+      "record_id": "eeg_bids_r5",
+      "version": "v1.0.0",
+      "evidence_id": "dc2974a1c01aa4b3df07c876d4f6ef96b79aa053b3eeee168b40e5fc4f5ef6be"
+    },
+    {
+      "id": "1fc99da0d8746499f22151d2853a0bb6477973b7059ed378e3b61d2e063c1d15",
+      "record_id": "eeg_bids_r1",
+      "version": "v1.0.0",
+      "evidence_id": "ebb30b5d5c23caae2df1b4b63fdaadc034af2673b5b37030fd55cd11f1ca9e01"
+    },
+    {
+      "id": "39628c04140c6c1108fab82ff9d555e42e2b89061f307fd351c5a743840dc94c",
+      "record_id": "metadata_r11_1",
+      "version": "sha256-d80f83fc074339a3a0d4ce0130230f970d6215fee8457301e2eff6588cc68221",
+      "evidence_id": "64b0786fc13831e8e51c31340648dd63b0f8a407f0cc035de5451f03f06fe62a"
+    },
+    {
+      "id": "399f8a4a40d4272b85d6dbe299d46fd3e2af45799c144bfe8b66862c78fbb6a4",
+      "record_id": "eeg_bids_r9",
+      "version": "v1.0.0",
+      "evidence_id": "b68778b2de903635931d207e3c4bd4163f173304a07aa648d952ad07f4844847"
+    },
+    {
+      "id": "3f6a7d89f12e275f5efcda9250dc51795546fd1212f2c3bbdc0b6a476858c545",
+      "record_id": "eeg_bids_nc",
+      "version": "v2.0.0",
+      "evidence_id": "56ccbf931ca15f67f14a1ebc83c7838e6b68226238cfbbb7238b538e3b461fdc"
+    },
+    {
+      "id": "529a1b10d6b1d84f8780b344fb7abfb18a45d9821f16a8d21d9bc81b4378a38e",
+      "record_id": "eeg_bids_r8",
+      "version": "v1.0.0",
+      "evidence_id": "a5ed2ca9de4dc14c258c91ba9ea02623deed4d59194414a699b3443eb0f64a43"
+    },
+    {
+      "id": "5cf4e3ed0a18f4d104c34e6551474d068576b6fbbdb974e591cceb96e14a5fdd",
+      "record_id": "eeg_bids_r10",
+      "version": "v1.0.0",
+      "evidence_id": "15457a19e5b040f9fdce0f3997ea166a8b0c51d6a2fec8815da11ba4b705a2a6"
+    },
+    {
+      "id": "606552b222768e0ec729cb0f03a8b0c04a21382fb535e84997513d6736a6aaac",
+      "record_id": "eeg_bids_r4",
+      "version": "v1.0.0",
+      "evidence_id": "7981887296a28e330b317288275eef1fec997c8b639952e1a663e75a5c82cb13"
+    },
+    {
+      "id": "6799768e9aa57cd6b54e4c67048f56aeb2e48fa337a0adaef308009d3dbf56d5",
+      "record_id": "eeg_bids_r6",
+      "version": "v1.0.0",
+      "evidence_id": "3ab7bc6aa04078befa53de0a8e0ff7fd1e35edc0bd0789e27442ad2cb8eee5d2"
+    },
+    {
+      "id": "9e4e377d0ffbaebd061e1a4ed45543f2b7d144d96689c8579c77349bf0ce14d1",
+      "record_id": "archive_s3",
+      "version": "listing-b58fb27d9d5d427043a4ef353679e7af25e1a102fa998e1c34b8141efed04c1c",
+      "evidence_id": "b58fb27d9d5d427043a4ef353679e7af25e1a102fa998e1c34b8141efed04c1c"
+    },
+    {
+      "id": "a374ed1a2f7bec4c773db14a5549aab4f35afee3570463915c1e751936a353c8",
+      "record_id": "eeg_bids_r3",
+      "version": "v1.0.0",
+      "evidence_id": "8f7af083a8c9c5d12b5a325b1c7d70c36f04991a16d0b7c3272b354f1f7e29e3"
+    },
+    {
+      "id": "e13d9068d9162d4e02389cba6209bb2451b1511569fa2761d178431b7e32ea8c",
+      "record_id": "eeg_bids_r11",
+      "version": "v1.0.0",
+      "evidence_id": "711e3564a0f7454743fe02b075635fdfce9063df92c905b9956abfa9a63382b8"
+    },
+    {
+      "id": "e147f39b5293e986ea8ffcf672a5a27390422c2f02ac91957baac0a0782d0d95",
+      "record_id": "eeg_bids_r2",
+      "version": "v1.0.0",
+      "evidence_id": "c130a3c954fe836a9fcb3a33f89fd2e2c8557e593d1720c30abd9c0045e0351a"
+    },
+    {
+      "id": "e2311888c148513eec66987f31520e2174e75b1b73b2c7e6fbea4023d7c44458",
+      "record_id": "eeg_bids_r7",
+      "version": "v1.0.0",
+      "evidence_id": "1c260173c3148f13941a12e99ad9f6f66137fbd85bf11eea1805b241accc05ee"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import re
 
 from PySide6.QtCore import QSignalBlocker, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QFrame,
     QHBoxLayout,
@@ -110,6 +111,7 @@ class CatalogPage(QWidget):
 
     def __init__(self, catalog, resolver, parent=None):
         super().__init__(parent)
+        self.archive_coverage = {}
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 22, 26, 18)
         layout.setSpacing(14)
@@ -189,6 +191,10 @@ class CatalogPage(QWidget):
         extra.setContentsMargins(0, 0, 0, 0)
         self.provider = self._combo("Provider", extra)
         self.kind = self._combo("Resource format", extra)
+        self.observed = QCheckBox("Observed in participant archive")
+        self.observed.setEnabled(False)
+        self.observed.toggled.connect(self.refresh_results)
+        extra.addWidget(self.observed)
         extra.addStretch(1)
         self.extra_filters.hide()
         more.toggled.connect(self.extra_filters.setVisible)
@@ -241,14 +247,20 @@ class CatalogPage(QWidget):
             self.search.text(), provider=self.provider.currentData(), kind=self.kind.currentData()
         ):
             entry, memberships = self.entries[record["id"]]
+            evidence = self.archive_coverage.get(record["id"])
+            if self.observed.isChecked() and evidence is None:
+                continue
             if not topic_matches(path, memberships):
                 continue
             if release is not None and str(record.get("release")) != release:
                 continue
             if matches_access(record, access):
-                records.append(entry)
+                records.append({**entry, "archive_evidence": evidence})
         self.results.set_rows(records)
-        self.result_count.setText(f"{len(records):,} resources")
+        count = f"{len(records):,} {'resource' if len(records) == 1 else 'resources'}"
+        if self.observed.isChecked():
+            count += " · With participant evidence"
+        self.result_count.setText(count)
 
     def reset_filters(self):
         """Return to the full catalog without intermediate refreshes."""
@@ -256,9 +268,29 @@ class CatalogPage(QWidget):
             self.search.clear()
             self.release.setCurrentIndex(0)
             self.access.setCurrentIndex(0)
-        with QSignalBlocker(self.provider), QSignalBlocker(self.kind):
+        with (
+            QSignalBlocker(self.provider),
+            QSignalBlocker(self.kind),
+            QSignalBlocker(self.observed),
+        ):
             self.provider.setCurrentIndex(0)
             self.kind.setCurrentIndex(0)
+            self.observed.setChecked(False)
         with QSignalBlocker(self.topics):
             self.topics.select_all()
+        self.refresh_results()
+
+    def set_archive_coverage(self, coverage):
+        """Let the catalog narrow resources to sources with observed participant evidence."""
+        labels = {
+            "release_archive": "Participant archives listed",
+            "public_table_rows": "Participant rows observed",
+            "metadata_table": "Participant rows observed",
+        }
+        self.archive_coverage = {
+            row["record_id"]: labels.get(row["status"], "Participant files observed")
+            for row in coverage
+            if row["status"] in labels or row.get("linked_files", 0)
+        }
+        self.observed.setEnabled(bool(self.archive_coverage))
         self.refresh_results()

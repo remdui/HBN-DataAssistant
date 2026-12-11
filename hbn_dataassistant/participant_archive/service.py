@@ -14,6 +14,7 @@ from ..core.identity import classify, normalize, path_identity
 from ..core.repository import CatalogRepository
 from ..core.source_policy import has_public_manifest
 from ..participants import Cohort, ParticipantIndex
+from . import release
 from .listings import PUBLIC_AGE_SOURCE, release_listing, supports_table, table_listing
 
 
@@ -32,8 +33,43 @@ class ParticipantArchive:
         if self._index is None:
             self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
             repository = CatalogRepository(self.root / "sources.sqlite3", self.catalog)
-            self._index = ParticipantIndex(repository, self.root / "snapshots")
+            self._index = ParticipantIndex(
+                repository,
+                self.root / "snapshots",
+                bundled_directory=self.root / "bundled",
+                snapshot_selector=lambda: self._state().get("snapshots"),
+            )
         return self._index
+
+    def _state(self):
+        path = self.root / "active-archive.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+    def needs_initialization(self):
+        """Detect a new installation or a release that explicitly changes the knowledge format."""
+        state = self._state()
+        return (
+            state.get("generation") != release.generation()
+            or state.get("catalog") != self.catalog.fingerprint
+        )
+
+    def initialize(self, *, progress=None, cancelled=lambda: False):
+        """Install the offline seed and rebuild local evidence once per required generation."""
+        if not self.needs_initialization():
+            return self.status()
+        with self._writer():
+            return self._initialize(progress, cancelled)
+
+    def _initialize(self, progress, cancelled):
+        if not self.needs_initialization():
+            return self.status()
+        if progress:
+            progress("Preparing the offline participant archive…")
+        snapshots = self.index.snapshots(include_private=True)
+        seed = release.install_seed(self.index, snapshots.pop("bundled", None))
+        if seed:
+            snapshots["bundled"] = seed
+        return self._rebuild(progress, cancelled, snapshots=snapshots)
 
     @property
     def sources_path(self):
@@ -93,6 +129,8 @@ class ParticipantArchive:
     ):
         """Check sources independently, retaining earlier evidence if a provider fails."""
         with self._writer():
+            if self.needs_initialization():
+                self._initialize(progress, cancelled)
             return self._update(targets, refresh, signed_in, progress, cancelled)
 
     def _update(self, targets, refresh, signed_in, progress, cancelled):
@@ -142,21 +180,46 @@ class ParticipantArchive:
     def rebuild(self, *, progress=None, cancelled=lambda: False):
         """Rebuild the searchable archive from local evidence without accessing providers."""
         with self._writer():
+            if self.needs_initialization():
+                return self._initialize(progress, cancelled)
             return self._rebuild(progress, cancelled)
 
-    def _rebuild(self, progress, cancelled):
+    def _rebuild(self, progress, cancelled, *, snapshots=None):
         index = self.index
-        known = self._known_participants() | set(index.select(include_private=True).participant_ids)
-        cache = self._listings()
+        current = index.snapshots(include_private=True)
+        next_snapshots = dict(current if snapshots is None else snapshots)
+        known = self._known_participants() | set(
+            index.select(include_private=True, snapshots=current).participant_ids
+        )
+        supported = {record["id"] for record in self.records()}
+        cache = {rid: listing for rid, listing in self._listings().items() if rid in supported}
         if any(row["target"].endswith(":files") for row in index.repository.observations()):
-            index.build(progress=progress, cancelled=cancelled)
+            next_snapshots["public_candidate"] = index.build(
+                progress=progress, cancelled=cancelled, activate=False
+            )
+        elif self._state().get("catalog", self.catalog.fingerprint) != self.catalog.fingerprint:
+            next_snapshots.pop("public_candidate", None)
         if cache:
-            index.index_local((), listings=cache.values(), progress=progress, cancelled=cancelled)
-        known.update(index.select(include_private=True).participant_ids)
-        atomic_json(self.root / "known-participants.json", sorted(known))
+            next_snapshots["private"] = index.index_local(
+                (), listings=cache.values(), progress=progress, cancelled=cancelled, activate=False
+            )
+        if cancelled():
+            raise InterruptedError("Archive preparation cancelled.")
+        known.update(index.select(include_private=True, snapshots=next_snapshots).participant_ids)
+        atomic_json(
+            self.root / "active-archive.json",
+            {
+                "generation": release.generation(),
+                "catalog": self.catalog.fingerprint,
+                "snapshots": next_snapshots,
+                "known_participants": sorted(known),
+            },
+        )
         return self.status()
 
     def _known_participants(self):
+        if (participants := self._state().get("known_participants")) is not None:
+            return set(participants)
         path = self.root / "known-participants.json"
         return set(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else set()
 
@@ -164,9 +227,15 @@ class ParticipantArchive:
         """Report observed coverage, missing readers and source failures."""
         reports = self.index.status(include_private=True)
         coverage = {}
-        for report in reports:
+        for report in sorted(reports, key=lambda report: report["scope"] != "bundled"):
             for row in report["coverage"]:
-                coverage[row["record_id"]] = row
+                if row["record_id"] not in coverage or row["status"] not in (
+                    "not_indexed_by_manifest_builder",
+                    "not_discovered",
+                    "restricted",
+                    "not_selected",
+                ):
+                    coverage[row["record_id"]] = row
         path = self.root / "scan-errors.json"
         errors = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
         supported = {record["id"] for record in self.records()}
@@ -176,6 +245,7 @@ class ParticipantArchive:
         return {
             "directory": str(self.root),
             "participants": len(self._known_participants()),
+            "knowledge_generation": self._state().get("generation"),
             "coverage": [
                 {
                     "record_id": record["id"],
@@ -190,6 +260,8 @@ class ParticipantArchive:
 
     def select(self, *, participant=None, require=(), modalities=(), filters=(), age=None):
         """Combine archive availability with conditions on approved workspace tables."""
+        if self.needs_initialization():
+            self.initialize()
         cohort = self.index.select(
             participant=participant,
             require=require,
@@ -233,6 +305,8 @@ class ParticipantArchive:
 
     def for_local_selection(self, selection):
         """Use participants found in local files as a cohort for further downloads."""
+        if self.needs_initialization():
+            self.initialize()
         return Cohort(
             self.index,
             selection.participant_ids,
@@ -248,31 +322,53 @@ class ParticipantArchive:
         if ids != tuple(sorted(set(ids))) or any(normalize(pid) != pid for pid in ids):
             raise ValueError("The cohort has invalid or duplicate participant IDs.")
         for scope, snapshot in document["snapshots"].items():
-            self.index.store.path(scope, snapshot)
+            self.index.snapshot_path(scope, snapshot)
         return Cohort(self.index, ids, document["snapshots"], document["criteria"])
 
     def inspect_release(self, record_id, participant, *, max_bytes, authorized, progress=None):
         """Inspect one authorized archive within a byte limit and discard the transfer."""
+        return self.inspect_releases(
+            record_id, [participant], max_bytes=max_bytes, authorized=authorized, progress=progress
+        )
+
+    def inspect_releases(self, record_id, participants, *, max_bytes, authorized, progress=None):
+        """Inspect chosen native archives one at a time under a cumulative transfer budget."""
         if not authorized:
             raise ValueError("Confirm the source terms before inspecting an archive.")
         with self._writer():
-            self._inspect_release(record_id, participant, max_bytes, progress)
+            self._inspect_release(record_id, participants, max_bytes, progress)
             return self._rebuild(progress, lambda: False)
 
-    def _inspect_release(self, record_id, participant, max_bytes, progress):
+    def _inspect_release(self, record_id, participants, max_bytes, progress):
         record = self.catalog.get(record_id)
-        participant = normalize(participant)
-        if not participant or not self.application.nitrc.supports_release(record):
+        participants = {normalize(participant) for participant in participants}
+        if (
+            not participants
+            or None in participants
+            or not self.application.nitrc.supports_release(record)
+        ):
             raise ValueError("Choose a native release and a valid HBN participant ID.")
         study = self.application.study
-        plan = study.plan_download(record_id, participant_ids=[participant])
-        sizes = [item.size for item in plan.files]
+        plan = study.plan_download(record_id, participant_ids=sorted(participants))
+        listing = self._listings().get(record_id, {})
+        inspected = {
+            item["path"]
+            for item in listing.get("entries", ())
+            if listing.get("version") == plan.version and "members" in item.get("detail", {})
+        }
+        pending = [item for item in plan.files if item.locations[0].locator["key"] not in inspected]
+        sizes = [item.size for item in pending]
         if max_bytes <= 0 or any(size is None for size in sizes) or sum(sizes) > max_bytes:
             raise ValueError("The archive size is unknown or exceeds the inspection limit.")
-        with TemporaryDirectory(prefix="inspection-", dir=self.root) as temporary:
-            study.transfer(plan, temporary, authorized=True, progress=progress)
-            members = self._read_members(participant, plan, Path(temporary))
-        self._save_members(record_id, participant, plan, members)
+        for item in pending:
+            participant = item.path.split("/", 1)[0]
+            request = replace(
+                plan, files=(item,), participants=(participant,), requested_participants=1
+            )
+            with TemporaryDirectory(prefix="inspection-", dir=self.root) as temporary:
+                study.transfer(request, temporary, authorized=True, progress=progress)
+                members = self._read_members(participant, request, Path(temporary))
+            self._save_members(record_id, participant, request, members)
 
     def _read_members(self, participant, plan, directory):
         found = {}

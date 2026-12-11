@@ -30,6 +30,10 @@ hbn_dataassistant = [
     "resources/records/*.json",
     "resources/participant_index/*.json",
     "resources/participant_index/*.gz",
+    "resources/participant_archive/*.json",
+    "resources/participant_archive/*.gz",
+    "resources/participant_archive/*.sha256",
+    "resources/participant_archive/*.md",
     "schemas/*.json",
 ]
 

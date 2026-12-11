@@ -41,7 +41,14 @@ class ResourceDetails(QScrollArea):
         form.setContentsMargins(0, 8, 0, 8)
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self.values = {}
-        for name in ("Access", "Provider", "Release", "Measurements", "File format"):
+        for name in (
+            "Access",
+            "Provider",
+            "Release",
+            "Measurements",
+            "File format",
+            "Archive evidence",
+        ):
             self.values[name] = wrapped("")
             form.addRow(label(name, "muted"), self.values[name])
         self.action = QPushButton()
@@ -83,6 +90,7 @@ class ResourceDetails(QScrollArea):
             "Release": str(record.get("release") or record.get("version") or "—"),
             "Measurements": ", ".join(map(type_label, record.get("data_type_ids", ()))) or "—",
             "File format": ", ".join(record.get("formats", ())) or "—",
+            "Archive evidence": record.get("archive_evidence") or "—",
         }
         for key, text in facts.items():
             self.values[key].setText(text)

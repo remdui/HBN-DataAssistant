@@ -76,7 +76,7 @@ def _location(catalog, row):
 def _is_public_manifest_file(row):
     """Limit cohort downloads to retrievable public files from observed manifests."""
     return (
-        row["index_scope"] == "public_candidate"
+        row["index_scope"] in ("public_candidate", "bundled")
         and row["access"] in PUBLIC_ACCESS
         and row["locator"]["kind"] in ("s3", "http", "repository")
         and row["evidence_type"] == "manifest_path"
@@ -189,9 +189,12 @@ def shared_file_plan(catalog, record_id, cohort):
     rows = [
         row
         for row in cohort.files(record_ids=(record_id,))
-        if row["evidence_type"] == "metadata_table"
+        if row["evidence_type"] in ("metadata_table", "public_table_row")
         and row["locator"] == direct.files[0].locations[0].locator
     ]
+    local = [row for row in rows if row["index_scope"] == "private"]
+    if local:
+        rows = local
     if not rows or len({row["id"] for row in rows}) != 1:
         return direct
     observed = rows[0]

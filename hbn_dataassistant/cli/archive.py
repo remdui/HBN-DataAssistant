@@ -11,6 +11,15 @@ def add_parser(commands):
     actions = sub.add_subparsers(dest="archive_command", required=True)
     actions.add_parser("status", help="Show observed sources and coverage gaps")
     actions.add_parser("rebuild", help="Rebuild from saved observations, offline")
+    stage = actions.add_parser(
+        "stage-release", help="Prepare a public archive candidate and review form"
+    )
+    stage.add_argument("destination", type=Path)
+    stage.add_argument("--target", action="append", default=[])
+    bundle = actions.add_parser("bundle", help="Package a reviewed public archive")
+    bundle.add_argument("candidate", type=Path)
+    bundle.add_argument("destination", type=Path)
+    bundle.add_argument("--approvals", type=Path, required=True)
     update = actions.add_parser("update", help="Refresh metadata and downloadable file listings")
     update.add_argument("--target", action="append", help="Check a catalog resource ID; repeat")
     update.add_argument(
@@ -23,7 +32,9 @@ def add_parser(commands):
         "inspect", help="Inspect and discard one participant’s native archive"
     )
     inspect.add_argument("record_id")
-    inspect.add_argument("participant")
+    inspect.add_argument(
+        "participant", nargs="+", help="One or more participant IDs in the release"
+    )
     inspect.add_argument("--max-mib", type=int, default=64)
     inspect.add_argument("--authorized", action="store_true", required=True)
     select = actions.add_parser("select", help="Find participants and their available sources")
@@ -84,8 +95,18 @@ def run(app, args):
         )
     elif command == "rebuild":
         result = archive.rebuild(progress=progress)
+    elif command == "stage-release":
+        from ..participant_archive.release import stage_public_release
+
+        result = stage_public_release(
+            archive, args.destination, targets=args.target, progress=progress
+        )
+    elif command == "bundle":
+        from ..participant_archive.release import bundle_public_release
+
+        result = bundle_public_release(archive, args.candidate, args.destination, args.approvals)
     elif command == "inspect":
-        result = archive.inspect_release(
+        result = archive.inspect_releases(
             args.record_id,
             args.participant,
             max_bytes=args.max_mib * 1024**2,
@@ -135,7 +156,7 @@ def run(app, args):
                 entry["destination"] = str(path)
             result.append(entry)
     else:
-        result = archive.status()
+        result = archive.initialize(progress=progress)
     print(json.dumps(result, indent=2))
     if command == "update" and any("last_error" in row for row in result["coverage"]):
         return 2

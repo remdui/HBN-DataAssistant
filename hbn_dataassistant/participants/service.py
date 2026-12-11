@@ -164,10 +164,14 @@ class Cohort:
 class ParticipantIndex:
     """Build and query local indexes of participant-level availability."""
 
-    def __init__(self, repository, directory):
+    def __init__(self, repository, directory, *, bundled_directory=None, snapshot_selector=None):
         """Open the store and use the catalog's data types for future queries."""
         self.repository = repository
         self.store = database.SnapshotStore(directory)
+        self.bundled_store = (
+            database.SnapshotStore(bundled_directory) if bundled_directory else None
+        )
+        self.snapshot_selector = snapshot_selector
         self.builder = IndexBuilder(repository, self.store)
         self.types = {row["id"] for row in repository.catalog.section("data_types")}
 
@@ -181,6 +185,12 @@ class ParticipantIndex:
 
     def snapshots(self, *, include_private=False):
         """Return active snapshot IDs, with private scope included on request."""
+        if self.snapshot_selector is not None and (chosen := self.snapshot_selector()) is not None:
+            return {
+                scope: snapshot
+                for scope, snapshot in chosen.items()
+                if include_private or scope != "private"
+            }
         scopes = ("public_candidate", "private") if include_private else ("public_candidate",)
         return {scope: snapshot for scope in scopes if (snapshot := self.store.active(scope))}
 
@@ -195,7 +205,13 @@ class ParticipantIndex:
     def _paths(self, snapshots):
         """Resolve a pinned set of scope and snapshot pairs to database paths."""
         for scope, snapshot in snapshots.items():
-            yield scope, self.store.path(scope, snapshot)
+            yield scope, self.snapshot_path(scope, snapshot)
+
+    def snapshot_path(self, scope, snapshot):
+        """Resolve public release evidence separately from user-collected evidence."""
+        if scope == "bundled" and self.bundled_store is not None:
+            return self.bundled_store.path("public_candidate", snapshot)
+        return self.store.path(scope, snapshot)
 
     def status(self, *, include_private=False):
         """Report aggregate counts and coverage for active snapshots."""
@@ -206,6 +222,7 @@ class ParticipantIndex:
                 result.append(
                     {
                         **info,
+                        "scope": scope,
                         "snapshot": path.stem,
                         "catalog_is_current": info["catalog_snapshot"] == self.repository.active,
                         "participants": db.execute("SELECT count(*) FROM participants").fetchone()[
@@ -245,9 +262,11 @@ class ParticipantIndex:
                     for row in db.execute(
                         """SELECT DISTINCT e.participant_id, s.record_id FROM evidence e
                         JOIN files f ON f.id=e.file_id JOIN sources s ON s.id=f.source_id
-                        WHERE s.origin='release_archive'"""
+                        WHERE s.origin='release_archive' OR
+                        (s.record_id='archive_s3' AND f.role='archive' AND f.path LIKE ?)""",
+                        (modality + "/%",),
                     )
-                    if row[1] in records
+                    if row[1] in records or row[1] == "archive_s3"
                 )
         return participants
 
@@ -477,6 +496,14 @@ class ParticipantIndex:
         batches = list(_id_batches(participant_ids))
         types = None if data_types is None else set(data_types)
         records = tuple(sorted(set(record_ids or ())))
+        superseded = set()
+        if "bundled" in snapshots and "public_candidate" in snapshots:
+            with database.connect(
+                self.snapshot_path("public_candidate", snapshots["public_candidate"])
+            ) as db:
+                superseded = {
+                    row[0] for row in db.execute("SELECT DISTINCT record_id FROM sources")
+                }
         for scope, path in self._paths(snapshots):
             with database.connect(path) as db:
                 for batch in batches:
@@ -491,6 +518,8 @@ class ParticipantIndex:
                     if records:
                         sql += " AND s.record_id IN (" + ",".join("?" for _ in records) + ")"
                     for row in db.execute(sql + " ORDER BY f.id", (*batch, *records)):
+                        if scope == "bundled" and row["record_id"] in superseded:
+                            continue
                         if types is None or row["data_type"] in types:
                             yield {
                                 **dict(row),

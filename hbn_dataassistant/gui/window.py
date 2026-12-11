@@ -53,6 +53,7 @@ class MainWindow(QMainWindow):
         )
         self.updates_page = UpdatesPage(application)
         self.participants_page = ParticipantsPage(application)
+        self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
         self.research_page = ResearchPage(application)
         self.provider_access.changed.connect(self.research_page.refresh_access)
         self.research_page.data_page.changed.connect(self.provider_access.refresh)
@@ -188,7 +189,7 @@ class MainWindow(QMainWindow):
     def index_changed(self):
         """Refresh the status after the participant index changes."""
         self.updates_page.refresh()
-        self.catalog_page.refresh_results()
+        self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
         self.update_status()
 
     def snapshot_changed(self):
@@ -209,6 +210,8 @@ class MainWindow(QMainWindow):
         self.catalog_page.set_catalog(self.application.catalog)
         self.updates_page.refresh()
         self.participants_page.refresh()
+        self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
+        QTimer.singleShot(0, self.participants_page.prepare_archive)
         self.settings_page.set_settings(settings)
         self.settings_page.status.setText("Settings saved; catalog validated successfully.")
         self.update_status()
@@ -259,4 +262,5 @@ def launch(application) -> int:
     apply_theme(app, application.settings.theme)
     window = MainWindow(application)
     window.show()
+    QTimer.singleShot(0, window.participants_page.prepare_archive)
     return app.exec()
