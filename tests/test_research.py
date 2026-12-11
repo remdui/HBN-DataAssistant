@@ -15,7 +15,7 @@ from hbn_dataassistant.core.catalog import PUBLIC_ACCESS
 from hbn_dataassistant.core.distributions import preferred_sources
 from hbn_dataassistant.core.discovery import CheckResult, Observation
 from hbn_dataassistant.core.source_plan import partition_listing, s3_groups
-from hbn_dataassistant.research.downloads import Downloader, DownloadFile, Location, direct_file_plan, plan, table_plan
+from hbn_dataassistant.research.downloads import Downloader, DownloadFile, DownloadPlan, Location, direct_file_plan, plan, table_plan
 from hbn_dataassistant.research.freesurfer import parse_stats, read_freesurfer
 from hbn_dataassistant.research.rbc import read_rbc
 from hbn_dataassistant.research.tables import read_table
@@ -234,7 +234,6 @@ class DownloadTests(unittest.TestCase):
         locations = (Location('primary','v1',{'kind':'http','url':'https://primary.example/file'}),
                      Location('backup','v1',{'kind':'http','url':'https://backup.example/file'}))
         checksum = hashlib.sha256(b'abc').hexdigest()
-        from hbn_dataassistant.research.downloads import DownloadPlan
         request = DownloadPlan('primary','v1',(DownloadFile('file',3,checksum,locations),),{},())
         with tempfile.TemporaryDirectory() as temp:
             destination = Path(temp)
@@ -256,6 +255,36 @@ class DownloadTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 downloader.fetch(bad,destination/'other')
             self.assertFalse((destination/'other').exists())
+
+    def test_existing_bids_download_only_fetches_added_context(self):
+        class LocalDownloader(Downloader):
+            def __init__(self):
+                super().__init__()
+                self.transfers = []
+
+            def fetch(self, file, target, cancelled):
+                self.transfers.append(file.path)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b'abc')
+                return {"sha256": hashlib.sha256(b'abc').hexdigest(), "size_bytes": 3}
+
+        location = Location("eeg", "r11", {"kind": "http", "url": "https://data.example/file"})
+        recording = DownloadFile(f"sub-{A}/eeg/sub-{A}_task-rest_eeg.edf", 3, None, (location,))
+        description = DownloadFile("dataset_description.json", 3, None, (location,))
+        sidecar = DownloadFile("task-rest_eeg.json", 3, None, (location,))
+        previous = DownloadPlan("eeg", "r11", (recording,), {"source": "pinned"}, (A,), 1)
+        expanded = replace(previous, files=(description, recording, sidecar))
+
+        with tempfile.TemporaryDirectory() as destination:
+            downloader = LocalDownloader()
+            downloader.execute(previous, destination)
+            self.assertEqual(downloader.estimate(expanded, destination)["known_download_bytes"], 6)
+            changed = replace(expanded, snapshots={"source": "other"})
+            with self.assertRaisesRegex(ValueError, "different download plan"):
+                downloader.execute(changed, destination)
+            downloader.execute(expanded, destination)
+            downloader.execute(expanded, destination)
+            self.assertEqual(downloader.transfers, [recording.path, description.path, sidecar.path])
 
 
 if __name__ == '__main__':

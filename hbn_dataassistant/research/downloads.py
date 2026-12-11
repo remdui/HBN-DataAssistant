@@ -17,6 +17,7 @@ from ..core.provenance import digest
 from ..providers.http import PUBLIC_HEADERS, open_public_https, public_opener
 from ..providers.urls import public_locator_url
 from .access import NITRC
+from .bids import shared_metadata
 from .storage import download_space, require_space
 from .download_plan import (
     DownloadFile as DownloadFile,
@@ -203,19 +204,27 @@ class Downloader:
                     yield item.path
 
     @staticmethod
-    def _read_receipt(receipt, plan):
-        """Identify a resumed plan using the same digest as earlier receipts."""
+    def _receipt_plan(plan):
+        """Normalize transfer details that can be unavailable on retry."""
         review = asdict(plan)
         for file in review["files"]:
             if file["locations"] and all(loc["access"] == NITRC for loc in file["locations"]):
                 # HEAD metadata may be unavailable on retry. It is still enforced on transfer.
                 file["size"] = None
+        return review
+
+    @classmethod
+    def _read_receipt(cls, receipt, plan):
+        """Resume the same plan, including older BIDS plans without shared metadata."""
+        review = cls._receipt_plan(plan)
         plan_id = digest(review)
         if receipt.exists():
             saved = json.loads(receipt.read_text(encoding="utf-8"))
-            if saved["plan"] != plan_id:
+            if saved["plan"] == plan_id:
+                return saved
+            if saved["plan"] != cls._legacy_bids_plan_id(review):
                 raise ValueError("Destination contains a different download plan")
-            return saved
+            return {**saved, "plan": plan_id}
         return {
             "plan": plan_id,
             "record_id": plan.record_id,
@@ -224,6 +233,16 @@ class Downloader:
             "participants": list(plan.participants),
             "files": {},
         }
+
+    @staticmethod
+    def _legacy_bids_plan_id(review):
+        """Compute the old identity with only recognized root BIDS companions omitted."""
+        if not review["participants"] or not any(
+            file["path"] == "dataset_description.json" for file in review["files"]
+        ):
+            return None
+        recordings = tuple(file for file in review["files"] if not shared_metadata(file["path"]))
+        return digest({**review, "files": recordings}) if recordings else None
 
     @staticmethod
     def _target(destination, receipt, path):

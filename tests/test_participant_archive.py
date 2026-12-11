@@ -33,7 +33,7 @@ class ParticipantArchiveTest(unittest.TestCase):
         bundle.start()
         self.addCleanup(bundle.stop)
 
-    def _seed(self):
+    def _seed(self, *, bids_context=False):
         path = f"sub-{A}/eeg/sub-{A}_task-rest_eeg.edf"
         file = {
             "relative_path": path,
@@ -41,8 +41,14 @@ class ParticipantArchiveTest(unittest.TestCase):
             "locator": {"kind": "http", "url": "https://example.org/" + path},
         }
         eeg = self.app.catalog.get(EEG)
+        files = [file]
+        if bids_context:
+            files.extend({
+                "relative_path": name, "size_bytes": 100,
+                "locator": {"kind": "http", "url": "https://example.org/" + name},
+            } for name in ("dataset_description.json", "task-rest_eeg.json", "participants.tsv"))
         observation = Observation(
-            EEG + ":files", eeg["provider"], EEG, eeg["url"], {"version": "fixture"}, [file]
+            EEG + ":files", eeg["provider"], EEG, eeg["url"], {"version": "fixture"}, files
         )
         repo = self.archive.index.repository
         repo.apply(CheckResult(repo.active, self.app.catalog.fingerprint, [observation]))
@@ -60,6 +66,18 @@ class ParticipantArchiveTest(unittest.TestCase):
         ):
             self.archive.update(targets=(MRI, META))
         return mri, items
+
+    def test_bids_download_includes_root_metadata_from_the_pinned_release(self):
+        self._seed(bids_context=True)
+        cohort = self.archive.select(require=["bids_eeg"])
+        study = self.app.study
+        request = study.plan_download(EEG, cohort=cohort)
+        paths = {file.path for file in request.files}
+        self.assertIn("dataset_description.json", paths)
+        self.assertIn("task-rest_eeg.json", paths)
+        self.assertNotIn("participants.tsv", paths)
+        subset = study.plan_download(EEG, cohort=cohort, suffixes=[".edf"])
+        self.assertEqual(len(subset.files), 1)
 
     def test_select_by_evidence_and_age_and_resolve_exact_files(self):
         self._seed()

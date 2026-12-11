@@ -8,6 +8,7 @@ from ..core.files import safe_relative
 from ..core.provenance import digest
 from ..core.source_policy import PUBLIC_ACCESS, has_public_manifest
 from ..providers.urls import is_public_https, is_public_s3_bucket, public_locator_url
+from .bids import shared_metadata
 
 
 @dataclass(frozen=True)
@@ -131,6 +132,16 @@ def plan(index, cohort, record_id, *, suffixes=()):
         raise ValueError(
             "Multiple source revisions selected; pin one participant index snapshot first"
         )
+    version = versions.pop()
+    scope = next(iter(chosen.values()))["index_scope"]
+    record = catalog.get(record_id)
+    if not suffixes and record["category"] in {"mri_bids", "eeg_bids", "eye_tracking"}:
+        context = [
+            row for row in index.manifest_root_files(record_id, version, scope, cohort.snapshots)
+            if _is_public_manifest_file(row) and shared_metadata(row["path"])
+        ]
+        if any(row["path"] == "dataset_description.json" for row in context):
+            chosen.update({row["id"]: row for row in context})
     files = tuple(
         _plan_file(
             catalog, row, alternatives.get(row["detail"].get("sha256"), {}).values(), priority
@@ -141,7 +152,7 @@ def plan(index, cohort, record_id, *, suffixes=()):
         raise ValueError("Conflicting paths within selected source")
     return DownloadPlan(
         record_id,
-        versions.pop(),
+        version,
         files,
         dict(cohort.snapshots),
         tuple(sorted(represented)),

@@ -533,6 +533,23 @@ class ParticipantIndex:
                                 "quality_status": "unknown",
                             }
 
+    def manifest_root_files(self, record_id, version, scope, snapshots):
+        """Read dataset-level paths from the same public manifest as the selected recordings."""
+        if scope not in {"public_candidate", "bundled"}:
+            return
+        with database.connect(self.snapshot_path(scope, snapshots[scope])) as db:
+            for row in db.execute(
+                """SELECT DISTINCT f.*,s.record_id,s.provider,s.version,s.access,s.commercial_use
+                FROM files f JOIN sources s ON s.id=f.source_id
+                WHERE s.record_id=? AND s.version=? AND s.origin='manifest' AND f.path NOT LIKE '%/%'
+                ORDER BY f.path""",
+                (record_id, version),
+            ):
+                yield {
+                    **dict(row), "locator": json.loads(row["locator"]), "detail": json.loads(row["detail"]),
+                    "index_scope": scope, "evidence_type": "manifest_path",
+                }
+
     def participant(self, participant_id, *, snapshots=None):
         """Inspect one participant's observed data, acquisitions, and use evidence."""
         pid = normalize(participant_id)
