@@ -87,6 +87,13 @@ class GuiSmokeTest(unittest.TestCase):
             window.research_page.prepared(data)
             self.assertEqual(window.research_page.selected.participant_ids, ("NDARAA123ABC", "NDARBB456DEF"))
             self.assertTrue(window.research_page.exports.button.isEnabled())
+            filters = window.research_page.filters
+            filters.column.select("Age")
+            filters.value.setText("8")
+            filters.operator.setCurrentText("present")
+            filters.add_rule()
+            self.assertEqual(filters.rule_list.item(0).text(), "demographics · Age is present")
+            self.assertEqual(filters.rules[0].value, "")
             window.research_page.filters.mark_dirty()
             self.assertFalse(window.research_page.exports.button.isEnabled())
             from hbn_dataassistant.api import Cohort

@@ -113,9 +113,7 @@ class FiltersPage(QWidget):
         ):
             widget.setAccessibleName(name)
             row.addWidget(widget, 1)
-        self.operator.currentTextChanged.connect(
-            lambda operation: self.value.setEnabled(operation not in ("present", "missing"))
-        )
+        self.operator.currentTextChanged.connect(self._set_comparison)
         add = QPushButton("Add condition")
         add.clicked.connect(self.add_rule)
         row.addWidget(add)
@@ -136,6 +134,13 @@ class FiltersPage(QWidget):
         actions.addWidget(apply)
         layout.addLayout(actions)
         return section
+
+    def _set_comparison(self, operation):
+        """Only show a comparison value when the condition uses one."""
+        needs_value = operation not in {"present", "missing"}
+        self.value.setEnabled(needs_value)
+        if not needs_value:
+            self.value.clear()
 
     def set_cohort(self, cohort):
         """Limit local results to the cohort carried over from Participants."""
@@ -226,9 +231,12 @@ class FiltersPage(QWidget):
                 self.value.text(),
             )
             self.rules.append(rule)
-            self.rule_list.addItem(
-                f"{rule.source} · {rule.column} {rule.operator} {rule.value}".strip()
+            comparison = (
+                f"is {rule.operator}"
+                if rule.operator in {"present", "missing"}
+                else f"{rule.operator} {rule.value}"
             )
+            self.rule_list.addItem(f"{rule.source} · {rule.column} {comparison}")
             self.rule_list.show()
             self.remove_rule_button.show()
             self.mark_dirty()
