@@ -20,6 +20,22 @@ B = "NDARBB456DEF"
 
 
 class StudyTests(unittest.TestCase):
+    def test_export_estimate_counts_provenance(self):
+        source = self.root / "fields.csv"
+        columns = [f"field_with_a_long_name_{index}" for index in range(500)]
+        with source.open("w", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["ID", *columns])
+            writer.writerow([A, *(["7"] * len(columns))])
+        study = self.app.study
+        data = study.prepare(inputs=[Input("fields", "loris", str(source), "table", "test", "ID")])
+        selection = study.select(data)
+        destination = self.root / "wide-output"
+        access = study.export_access_gaps(selection)
+        estimate = study.estimate_export(selection, destination, access_report=access)
+        study.save(selection, destination, access_report=access)
+        self.assertEqual(estimate["output_bytes"], sum(file.stat().st_size for file in destination.iterdir()))
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

@@ -90,7 +90,7 @@ class _ByteCounter:
         self.size += len(text.encode("utf-8"))
 
 
-def _output_size(data, ids, tables, merged, copy_files):
+def _output_size(data, ids, tables, merged, copy_files, provenance):
     counter = _ByteCounter()
     write_csv(counter, ("participant_id",), ({"participant_id": pid} for pid in ids))
     for fields, rows in (merged,) if merged else tables.values():
@@ -102,15 +102,44 @@ def _output_size(data, ids, tables, merged, copy_files):
                 if participant in ids:
                     file_bytes += source.stat().st_size
                     count += 1
-    return counter.size + file_bytes, 8192 + 4096 * (count + len(tables))
+    metadata_bytes = len(_provenance_json(provenance).encode("utf-8"))
+    return counter.size + file_bytes + metadata_bytes, 4096 * (count + len(tables) + 2)
 
 
-def estimate_export(data, participants, destination, *, merge=False, copy_files=True, columns=None):
+def _provenance(data, ids, tables, merged, criteria, access_report):
+    """Build the same metadata for the estimate and the finished dataset."""
+    document = {
+        "created_at": now(),
+        "inputs": [asdict(item) for item in data.inputs],
+        "table_provenance": {name: table.provenance for name, table in data.tables.items()},
+        "participant_count": len(ids),
+        "criteria": criteria or {},
+        "merged": bool(merged),
+        "columns": {name: list(fields) for name, (fields, _) in tables.items()},
+        "files": [],
+        "join": "participant_id; no visit matching",
+        "notice": "Local research dataset. Check source licenses and access restrictions before sharing.",
+    }
+    if access_report is not None:
+        document["access_coverage"] = access_report
+    return document
+
+
+def _provenance_json(document):
+    """Serialize provenance exactly as it is written to disk."""
+    return json.dumps(document, indent=2) + "\n"
+
+
+def estimate_export(
+    data, participants, destination, *, merge=False, copy_files=True,
+    columns=None, criteria=None, access_report=None,
+):
     """Estimate the selected CSVs, copied files, and output overhead before exporting."""
     ids = set(participants)
     tables = _selected_tables(data, ids, columns)
     merged = _merge(tables, ids) if merge and tables else None
-    size, overhead = _output_size(data, ids, tables, merged, copy_files)
+    provenance = _provenance(data, ids, tables, merged, criteria, access_report)
+    size, overhead = _output_size(data, ids, tables, merged, copy_files, provenance)
     return {
         "output_bytes": size,
         "estimated_overhead_bytes": overhead,
@@ -142,7 +171,8 @@ def export(
         raise ValueError("Selection includes participants outside these local inputs")
     tables = _selected_tables(data, ids, columns)
     merged = _merge(tables, ids) if merge and tables else None
-    size, overhead = _output_size(data, ids, tables, merged, copy_files)
+    provenance = _provenance(data, ids, tables, merged, criteria, access_report)
+    size, overhead = _output_size(data, ids, tables, merged, copy_files, provenance)
     require_space(destination, size + overhead)
     destination.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".hbn-export-", dir=destination.parent))
@@ -164,22 +194,9 @@ def export(
         )
         if cancelled():
             raise InterruptedError("Export cancelled")
-        provenance = {
-            "created_at": now(),
-            "inputs": [asdict(item) for item in data.inputs],
-            "table_provenance": {name: table.provenance for name, table in data.tables.items()},
-            "participant_count": len(ids),
-            "criteria": criteria or {},
-            "merged": bool(merged),
-            "columns": {name: list(fields) for name, (fields, _) in tables.items()},
-            "files": manifest,
-            "join": "participant_id; no visit matching",
-            "notice": "Local research dataset. Check source licenses and access restrictions before sharing.",
-        }
-        if access_report is not None:
-            provenance["access_coverage"] = access_report
+        provenance["files"] = manifest
         (stage / "provenance.json").write_text(
-            json.dumps(provenance, indent=2) + "\n", encoding="utf-8"
+            _provenance_json(provenance), encoding="utf-8"
         )
         if destination.exists():
             raise FileExistsError(destination)

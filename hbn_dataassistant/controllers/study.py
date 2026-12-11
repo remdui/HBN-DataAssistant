@@ -338,7 +338,10 @@ class StudyController:
         """Report space for the prepared dataset before writing its output."""
         from ..research.export import estimate_export
 
-        return estimate_export(selection.data, selection.participant_ids, destination, **options)
+        return estimate_export(
+            selection.data, selection.participant_ids, destination,
+            criteria=selection.criteria, **options,
+        )
 
     def run_file(self, config, *, authorized=False, progress=None, cancelled=lambda: False) -> dict:
         """Run a declarative study from a JSON file and return counts and output paths."""

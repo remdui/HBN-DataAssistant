@@ -164,11 +164,14 @@ class ResearchPage(QWidget):
             return
         options = dict(merge=merge, copy_files=copy, columns=columns)
         self._start(
-            lambda _progress, _cancelled: (
-                self.study.export_access_gaps(selection),
-                self.study.estimate_export(selection, destination, **options),
-            ),
+            lambda _progress, _cancelled: self._export_estimate(selection, destination, options),
             lambda result: self._review_export(selection, destination, options, *result),
+        )
+
+    def _export_estimate(self, selection, destination, options):
+        access = self.study.export_access_gaps(selection)
+        return access, self.study.estimate_export(
+            selection, destination, access_report=access, **options
         )
 
     def _review_export(self, selection, destination, options, rows, space):

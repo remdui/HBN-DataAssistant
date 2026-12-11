@@ -6,7 +6,9 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
+    QHBoxLayout,
     QInputDialog,
+    QLineEdit,
     QListWidget,
     QListWidgetItem,
     QPushButton,
@@ -43,6 +45,17 @@ class ExportPage(QWidget):
             )
         )
         table_layout.addWidget(wrapped("Table columns to include"))
+        row = QHBoxLayout()
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("Search output columns")
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(self.filter_columns)
+        row.addWidget(self.search, 1)
+        for caption, checked in (("Select shown", True), ("Clear shown", False)):
+            action = QPushButton(caption)
+            action.clicked.connect(lambda _checked=False, enabled=checked: self.check_shown(enabled))
+            row.addWidget(action)
+        table_layout.addLayout(row)
         self.columns = QListWidget()
         table_layout.addWidget(self.columns, 1)
         layout.addWidget(self.table_options, 1)
@@ -80,6 +93,22 @@ class ExportPage(QWidget):
             else "Load data and apply participant filters first."
         )
         self.button.setEnabled(bool(ids))
+        self.filter_columns()
+
+    def filter_columns(self):
+        """Find fields by table name, atlas, region or measurement."""
+        terms = self.search.text().casefold().split()
+        for index in range(self.columns.count()):
+            item = self.columns.item(index)
+            item.setHidden(not all(term in item.text().casefold() for term in terms))
+
+    def check_shown(self, checked):
+        """Change only the visible subset of columns."""
+        state = Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked
+        for index in range(self.columns.count()):
+            item = self.columns.item(index)
+            if not item.isHidden():
+                item.setCheckState(state)
 
     def choose(self):
         """Choose a new output directory and request the configured export."""
