@@ -71,19 +71,22 @@ class ResourceResults(QTableView):
         self.setColumnHidden(1, event.size().width() < 325)
         self.setColumnHidden(2, event.size().width() < 500)
         super().resizeEvent(event)
+        self.scrollTo(self.currentIndex())
 
     def set_rows(self, rows):
         """Keep the current resource selected whenever it still matches."""
         current = self.records.record(self.proxy.mapToSource(self.currentIndex()))
         record_id = current["id"] if current else None
         self.records.set_rows(rows)
-        first = self.proxy.index(0, 0)
+        selected = self.proxy.index(0, 0)
         for i, record in enumerate(rows):
             if record["id"] == record_id:
-                first = self.proxy.mapFromSource(self.records.index(i, 0))
+                selected = self.proxy.mapFromSource(self.records.index(i, 0))
                 break
-        self.setCurrentIndex(first)
-        if not first.isValid():
+        self.setCurrentIndex(selected)
+        if selected.isValid():
+            self.scrollTo(selected)
+        else:
             self.changed.emit(None)
 
     def select_resource(self, record_id):
