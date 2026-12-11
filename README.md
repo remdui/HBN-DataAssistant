@@ -12,8 +12,8 @@ python main.py
 
 The desktop app runs on Windows and Linux. The launcher can install the required packages on first use.
 
-1. Open **Catalog** to find a resource. Use **Participants** to check which participants have the measurements you need and save a cohort for a collection download.
-2. In **Dataset builder → Data**, download a public resource or add a file you already have. For a table, choose the column that contains the participant ID.
+1. Open **Catalog** and choose a group such as **MRI**, **EEG**, or **Clinical**. Select a row to see its measurements, provider, and access conditions.
+2. Use **Participants** to choose required measurements and find a cohort. Click **Use in dataset builder** to carry it forward. In **Dataset builder → Data**, download a resource or add a file you already have. For a table, choose the column that holds the participant ID.
 3. In **Filters**, load your inputs and set your criteria. In **Export**, choose the columns you need and save the result to a new folder.
 
 You can try the [example study](examples/README.md) with a small made-up table. It needs no HBN account or download.

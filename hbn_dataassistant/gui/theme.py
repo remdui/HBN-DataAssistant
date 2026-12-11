@@ -1,70 +1,114 @@
-"""Small semantic stylesheet; no platform-specific layout assumptions."""
+"""Palette and widget roles shared by the desktop views."""
 
 from PySide6.QtGui import QColor, QPalette
 
 
 def apply_theme(app, theme: str) -> None:
-    """Apply the selected palette and shared widget styles."""
+    """Apply the shared layout styles with either a light or dark palette."""
     dark = theme == "dark"
-    bg, panel, text, muted, border, accent, hover, selected = (
-        ("#161e28", "#202b39", "#e6edf5", "#a5b4c6", "#39495b", "#7cbbe5", "#2c3b4e", "#334b64")
-        if dark
-        else (
-            "#f4f6f9",
-            "#ffffff",
-            "#182b3e",
-            "#53677b",
-            "#d8e0e9",
-            "#245f91",
-            "#e9f1f8",
-            "#dcebf7",
+    if dark:
+        bg, panel, text, muted, border, accent, hover, selected = (
+            "#171f24",
+            "#202b31",
+            "#e7f2ef",
+            "#a9bcb7",
+            "#3b4b50",
+            "#85d6bf",
+            "#2d3e42",
+            "#284b46",
         )
-    )
+    else:
+        bg, panel, text, muted, border, accent, hover, selected = (
+            "#f3f5f2",
+            "#ffffff",
+            "#172d2c",
+            "#4d655f",
+            "#d4dfd9",
+            "#176451",
+            "#edf5f0",
+            "#e0f0e8",
+        )
     app.setStyle("Fusion")
     palette = QPalette()
-    for role, value in (
-        (QPalette.ColorRole.Window, bg),
-        (QPalette.ColorRole.WindowText, text),
-        (QPalette.ColorRole.Base, panel),
-        (QPalette.ColorRole.AlternateBase, bg),
-        (QPalette.ColorRole.Text, text),
-        (QPalette.ColorRole.Button, panel),
-        (QPalette.ColorRole.ButtonText, text),
-        (QPalette.ColorRole.Highlight, selected),
-        (QPalette.ColorRole.HighlightedText, text),
-        (QPalette.ColorRole.PlaceholderText, muted),
-        (QPalette.ColorRole.Link, accent),
-        (QPalette.ColorRole.ToolTipBase, panel),
-        (QPalette.ColorRole.ToolTipText, text),
-    ):
-        palette.setColor(role, QColor(value))
+    for role, value in {
+        "Window": bg,
+        "WindowText": text,
+        "Base": panel,
+        "AlternateBase": bg,
+        "Text": text,
+        "Button": panel,
+        "ButtonText": text,
+        "Highlight": selected,
+        "HighlightedText": text,
+        "PlaceholderText": muted,
+        "Link": accent,
+        "ToolTipBase": panel,
+        "ToolTipText": text,
+    }.items():
+        palette.setColor(getattr(QPalette.ColorRole, role), QColor(value))
     app.setPalette(palette)
     app.setStyleSheet(
         f"""
-        QWidget {{ color: {text}; font-size: 13px; }}
-        QMainWindow, QWidget#page {{ background: {bg}; }}
-        QFrame#sidebar, QFrame#card, QFrame#inspector {{ background: {panel}; border: 1px solid {border}; border-radius: 8px; }}
-        QFrame#sidebar {{ border-radius: 0px; }}
-        QLabel#brand {{ font-size: 18px; font-weight: 700; }}
-        QLabel#heading {{ font-size: 25px; font-weight: 700; }}
-        QLabel#subheading {{ font-size: 15px; font-weight: 600; }}
+        QWidget {{ font-size: 13px; }}
+        QFrame#sidebar {{ background: #122c2a; }}
+        QLabel#brand {{ color: #b6e4d3; font-size: 26px; font-weight: 750; }}
+        QLabel#brandSubtitle {{ color: #ffffff; font-size: 15px; font-weight: 650; }}
+        QLabel#sidebarNote {{ color: #bad1c9; padding-left: 4px; }}
+        QLabel#heading {{ font-size: 31px; font-weight: 720; }}
+        QLabel#detailTitle {{ font-size: 23px; font-weight: 700; }}
+        QLabel#subheading {{ font-size: 17px; font-weight: 650; }}
+        QLabel#eyebrow {{ color: {accent}; font-weight: 650; }}
         QLabel#muted {{ color: {muted}; }}
-        QLabel#metric {{ color: {accent}; font-size: 25px; font-weight: 700; }}
-        QPushButton {{ background: {panel}; border: 1px solid {border}; border-radius: 5px; padding: 8px 13px; }}
-        QPushButton:hover {{ background: {hover}; }}
+        QFrame#card, QFrame#inspector, QScrollArea#resourceDetails {{
+            background: {panel}; border: 1px solid {border}; border-radius: 9px;
+        }}
+        QWidget#detailPanel {{ background: {panel}; }}
+        QPushButton, QToolButton {{
+            background: {panel}; border: 1px solid {border}; border-radius: 6px; padding: 8px 12px;
+        }}
+        QPushButton:hover, QToolButton:hover {{ background: {hover}; }}
+        QPushButton:focus, QToolButton:focus {{ border: 1px solid {accent}; }}
         QPushButton:disabled {{ color: {muted}; background: {bg}; }}
-        QPushButton#primary {{ background: {accent}; color: {'#142333' if dark else '#ffffff'}; border-color: {accent}; font-weight: 600; }}
-        QPushButton#nav {{ text-align: left; padding: 12px; border: 1px solid transparent; font-weight: 600; }}
-        QPushButton#nav:checked {{ background: {selected}; color: {text}; border: 1px solid {border}; }}
-        QLineEdit, QComboBox {{ background: {panel}; border: 1px solid {border}; border-radius: 5px; padding: 7px; min-height: 18px; }}
-        QLineEdit:focus, QComboBox:focus {{ border: 1px solid {accent}; }}
-        QTableView, QPlainTextEdit, QTextBrowser {{ background: {panel}; border: 1px solid {border}; border-radius: 4px; selection-background-color: {selected}; selection-color: {text}; }}
+        QPushButton#primary {{
+            background: {accent}; color: {'#102c24' if dark else '#ffffff'};
+            border-color: {accent}; font-weight: 650;
+        }}
+        QPushButton#primary:focus {{ border: 2px solid {text}; }}
+        QPushButton#primary:disabled {{ background: {bg}; color: {muted}; border-color: {border}; }}
+        QPushButton#nav {{
+            color: #e4eee9; text-align: left; padding: 11px 12px;
+            background: transparent; border: 1px solid transparent;
+        }}
+        QPushButton#nav:hover {{ background: #203d38; }}
+        QPushButton#nav:checked {{ background: #31574e; color: #ffffff; font-weight: 650; }}
+        QPushButton#nav:focus {{ border-color: #b6e4d3; }}
+        QPushButton#category {{ border-color: transparent; padding: 7px 12px; }}
+        QPushButton#category:checked {{ background: {selected}; color: {accent}; font-weight: 650; }}
+        QPushButton#category:focus {{ border-color: {accent}; }}
+        QLineEdit, QComboBox {{
+            background: {panel}; border: 1px solid {border}; border-radius: 6px;
+            padding: 7px 9px; min-height: 19px;
+        }}
+        QComboBox {{ padding-right: 22px; }}
+        QLineEdit:focus, QComboBox:focus {{ border-color: {accent}; }}
+        QTableView, QListWidget, QPlainTextEdit, QTextBrowser {{
+            background: {panel}; border: 1px solid {border}; border-radius: 6px;
+            selection-background-color: {selected}; selection-color: {text};
+        }}
         QTableView {{ gridline-color: {border}; alternate-background-color: {bg}; }}
-        QHeaderView::section {{ background: {bg}; color: {muted}; padding: 8px; border: 0; border-bottom: 1px solid {border}; font-weight: 600; }}
-        QTabWidget::pane {{ border: 1px solid {border}; background: {panel}; }}
-        QTabBar::tab {{ padding: 9px 14px; color: {muted}; }}
-        QTabBar::tab:selected {{ border-bottom: 2px solid {accent}; color: {text}; font-weight: 600; }}
-        QSplitter::handle {{ background: {bg}; width: 7px; }}
-        QStatusBar {{ background: {panel}; color: {muted}; }}
+        QTableView::item {{ padding-left: 9px; }}
+        QHeaderView::section {{
+            background: {bg}; color: {muted}; padding: 8px;
+            border: none; border-bottom: 1px solid {border}; font-weight: 650;
+        }}
+        QTabWidget::pane {{ border: 1px solid {border}; border-radius: 7px; background: {panel}; }}
+        QTabBar::tab {{
+            padding: 8px 13px; color: {muted}; border: 1px solid transparent;
+            border-radius: 6px; margin-right: 4px; margin-bottom: 4px;
+        }}
+        QTabBar::tab:hover {{ background: {hover}; }}
+        QTabBar::tab:selected {{ background: {selected}; color: {accent}; font-weight: 650; }}
+        QSplitter::handle {{ background: transparent; width: 10px; }}
+        QStatusBar {{ background: {bg}; color: {muted}; }}
     """
     )

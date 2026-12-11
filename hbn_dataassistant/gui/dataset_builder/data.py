@@ -3,10 +3,13 @@
 from dataclasses import asdict
 from pathlib import Path
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QCompleter,
+    QFrame,
+    QHeaderView,
     QDialog,
     QDialogButtonBox,
     QFileDialog,
@@ -23,12 +26,11 @@ from PySide6.QtWidgets import (
 from ...research import Input
 from ...research.access import LORIS, NITRC, access_gaps
 from ..provider_access import show_access_review
-from ...core.distributions import preferred_sources
 from ...research.download_plan import download_records, is_public_file, is_public_table
 from ...research.rbc import offers_precomputed_tables
 from ...research.tables import read_columns
 from ..models import RecordTableModel
-from ..widgets import wrapped
+from ..widgets import label, wrapped
 
 
 def _choose_path(field, directory=False):
@@ -53,13 +55,21 @@ def path_picker(field, directory=False):
     return picker
 
 
+def searchable(combo):
+    """Match any part of a resource name or ID when typing in a picker."""
+    combo.setEditable(True)
+    combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+    combo.completer().setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
+    combo.completer().setFilterMode(Qt.MatchFlag.MatchContains)
+    combo.completer().setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+
+
 def resource_picker(catalog):
     """Populate a resource selector from the current catalog."""
     combo = QComboBox()
     for record in catalog.search():
         combo.addItem(f"{record['name']}  ·  {record['id']}", record["id"])
-    combo.setEditable(True)
-    combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+    searchable(combo)
     return combo
 
 
@@ -180,17 +190,16 @@ class InputDialog(QDialog):
 class DownloadDialog(QDialog):
     """Choose an anonymous source or saved cohort and review the transfer size."""
 
-    def __init__(self, application, parent=None):
+    def __init__(self, application, parent=None, *, cohort=None):
         """Set up the source, cohort, and download destination controls."""
         super().__init__(parent)
         self.application = application
         self.setWindowTitle("Download HBN data")
         self.resize(680, 330)
         self.request = None
+        self.active_cohort = cohort
         layout = QVBoxLayout(self)
-        layout.addWidget(
-            wrapped("Download a public catalog file or files for a saved participant cohort.")
-        )
+        layout.addWidget(wrapped("Choose a resource and review the files before downloading."))
         form = QFormLayout()
         self.source = QComboBox()
         records = download_records(application.catalog)
@@ -202,8 +211,15 @@ class DownloadDialog(QDialog):
             )
         for record in records:
             self.source.addItem(f"{record['name']} · {record['id']}", record["id"])
+        searchable(self.source)
+        self.source.lineEdit().setPlaceholderText("Search by resource name or ID")
+        self.source.setCurrentIndex(-1)
         self.cohort = QLineEdit()
-        self.cohort.setPlaceholderText("Cohort file saved from Participants")
+        self.cohort.setPlaceholderText(
+            f"Current cohort · {cohort.count():,} participants"
+            if cohort
+            else "Choose a saved cohort"
+        )
         self.destination = QLineEdit(str(application.settings.data_dir / "downloads"))
         self.features_only = QCheckBox("Only precomputed FreeSurfer tables (much smaller)")
         self.terms = QCheckBox("I have checked the source access and use conditions.")
@@ -219,7 +235,9 @@ class DownloadDialog(QDialog):
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
-        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Review download")
+        review_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
+        review_button.setText("Review download")
+        review_button.setObjectName("primary")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -230,20 +248,22 @@ class DownloadDialog(QDialog):
         """Adapt the cohort and precomputed measurement options to the resource."""
         rid = self.source.currentData()
         if not rid:
+            self.cohort_picker.setEnabled(False)
+            self.features_only.hide()
+            self.source_note.hide()
             return
         record = self.application.catalog.get(rid)
         direct = is_public_file(record)
         self.cohort_picker.setEnabled(not direct)
         precomputed = not direct and offers_precomputed_tables(record)
-        self.features_only.setEnabled(precomputed)
+        self.features_only.setVisible(precomputed)
         self.features_only.setChecked(precomputed)
         self.source_note.setVisible(not direct)
-        if not direct:
-            self.source_note.setText(
-                "Preferred distribution / candidates: "
-                + ", ".join(preferred_sources(self.application.catalog, rid))
-                + ". Alternatives are used only when exact file equality is established."
-            )
+        self.source_note.setText(
+            "Using the current cohort. Browse to use a different one."
+            if self.active_cohort
+            else "Choose a saved cohort from Participants."
+        )
         self.destination.setText(str(self.application.settings.data_dir / "downloads" / rid))
 
     def accept(self):
@@ -257,7 +277,13 @@ class DownloadDialog(QDialog):
             if not self.destination.text().strip():
                 raise ValueError("Choose the destination folder")
             cohort_path = self.cohort.text().strip() if self.cohort_picker.isEnabled() else None
-            cohort = self.application.participants.load_cohort(cohort_path) if cohort_path else None
+            cohort = None
+            if self.cohort_picker.isEnabled():
+                cohort = (
+                    self.application.participants.load_cohort(cohort_path)
+                    if cohort_path
+                    else self.active_cohort
+                )
             self.request = self.application.study.plan_download(
                 record_id,
                 cohort=cohort,
@@ -302,30 +328,32 @@ class DataPage(QWidget):
     """Show registered workspace inputs and provide import and download actions."""
 
     changed = Signal()
+    continue_requested = Signal()
     download_requested = Signal(object, object, str)
 
     def __init__(self, application):
         """Set up the input list and its editing controls."""
         super().__init__()
         self.application = application
+        self.cohort = None
         layout = QVBoxLayout(self)
-        layout.addWidget(
-            wrapped(
-                "Download selected public resources or register local HBN data. Only registered inputs are used in your research dataset."
-            )
-        )
+        layout.setContentsMargins(15, 15, 15, 15)
+        layout.setSpacing(12)
         actions = QHBoxLayout()
-        for text, callback in (
-            ("Download…", self.download),
-            ("Add local data…", self.add),
-            ("Remove selected input", self.remove),
-            ("Refresh", self.refresh),
-        ):
-            button = QPushButton(text)
-            button.clicked.connect(callback)
-            actions.addWidget(button)
+        add = QPushButton("Add local data…")
+        add.setObjectName("primary")
+        add.clicked.connect(self.add)
+        actions.addWidget(add)
+        download = QPushButton("Download…")
+        download.clicked.connect(self.download)
+        actions.addWidget(download)
         actions.addStretch()
+        self.remove_button = QPushButton("Remove input")
+        self.remove_button.clicked.connect(self.remove)
+        actions.addWidget(self.remove_button)
         layout.addLayout(actions)
+        self.empty = self._empty_state()
+        layout.addWidget(self.empty, 1)
         self.model = RecordTableModel(
             (
                 ("name", "Input"),
@@ -340,12 +368,53 @@ class DataPage(QWidget):
         self.table.setModel(self.model)
         self.table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
         self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        self.table.setShowGrid(False)
+        self.table.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
+        self.table.selectionModel().currentRowChanged.connect(self._selection_changed)
         layout.addWidget(self.table, 1)
+        self.continue_button = QPushButton("Continue to filters")
+        self.continue_button.setObjectName("primary")
+        self.continue_button.clicked.connect(self.continue_requested)
+        layout.addWidget(self.continue_button, alignment=Qt.AlignmentFlag.AlignRight)
         self.refresh()
+
+    def _empty_state(self):
+        """Show the two ways to start when the workspace has no inputs."""
+        card = QFrame()
+        card.setObjectName("card")
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.addStretch()
+        layout.addWidget(
+            label("Add data to your study", "subheading"), alignment=Qt.AlignmentFlag.AlignHCenter
+        )
+        hint = wrapped(
+            "Use a local table or folder, or download a resource from the catalog.", "muted"
+        )
+        hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(hint)
+        layout.addStretch()
+        return card
+
+    def _selection_changed(self, current, previous):
+        """Enable removal only when the table has a selected input."""
+        self.remove_button.setEnabled(current.isValid())
 
     def refresh(self):
         """Reload the registrations displayed in the input table."""
-        self.model.set_rows([asdict(item) for item in self.application.workspace.inputs()])
+        inputs = self.application.workspace.inputs()
+        labels = {
+            "table": "Participant table",
+            "files": "Participant files",
+            "rbc": "RBC tables",
+            "freesurfer": "FreeSurfer statistics",
+        }
+        self.model.set_rows([{**asdict(item), "kind": labels[item.kind]} for item in inputs])
+        self.table.setVisible(bool(inputs))
+        self.empty.setVisible(not inputs)
+        self.continue_button.setEnabled(bool(inputs))
+        self.remove_button.setEnabled(False)
 
     def add(
         self,
@@ -399,9 +468,17 @@ class DataPage(QWidget):
             self.refresh()
             self.changed.emit()
 
-    def download(self):
+    def download(self, checked=False, *, record_id=None):
         """Open the download form and send the confirmed plan to the dataset builder."""
-        dialog = DownloadDialog(self.application, self)
+        dialog = DownloadDialog(self.application, self, cohort=self.cohort)
+        if record_id is not None:
+            index = dialog.source.findData(record_id)
+            if index < 0:
+                QMessageBox.information(
+                    self, "Download unavailable", "This resource cannot be downloaded here."
+                )
+                return
+            dialog.source.setCurrentIndex(index)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             record = self.application.catalog.get(dialog.request.record_id)
             if is_public_file(record):

@@ -6,6 +6,7 @@ from PySide6.QtGui import QDesktopServices, QFontDatabase
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
+    QDialog,
     QFrame,
     QHeaderView,
     QHBoxLayout,
@@ -46,13 +47,30 @@ def json_view():
     return edit
 
 
+def show_json(parent, value):
+    """Open technical metadata on demand and provide a copy action."""
+    dialog = QDialog(parent)
+    dialog.setWindowTitle("Technical details")
+    dialog.resize(720, 570)
+    layout = QVBoxLayout(dialog)
+    text = json_view()
+    text.setPlainText(json.dumps(value, indent=2, ensure_ascii=False))
+    layout.addWidget(text)
+    copy = QPushButton("Copy JSON")
+    copy.clicked.connect(lambda: QApplication.clipboard().setText(text.toPlainText()))
+    layout.addWidget(copy, alignment=Qt.AlignmentFlag.AlignRight)
+    dialog.exec()
+
+
 class TableInspector(QWidget):
     """Sortable table with a selected-record inspector, usable by multiple tabs."""
 
-    def __init__(self, columns, resolver=lambda row: row, parent=None):
+    def __init__(self, columns, resolver=lambda row: row, parent=None, *, summary=None):
         """Pair a sortable record table with an inspector panel."""
         super().__init__(parent)
         self.resolver = resolver
+        self.summary = summary
+        self._selected = None
         self.model = RecordTableModel(columns, self)
         self.proxy = QSortFilterProxyModel(self)
         self.proxy.setSourceModel(self.model)
@@ -66,6 +84,7 @@ class TableInspector(QWidget):
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setAlternatingRowColors(True)
         self.table.setWordWrap(False)
+        self.table.setShowGrid(False)
         self.table.verticalHeader().hide()
         self.table.verticalHeader().setDefaultSectionSize(32)
         header = self.table.horizontalHeader()
@@ -82,9 +101,9 @@ class TableInspector(QWidget):
         self.title = wrapped("Select a record", "subheading")
         self.description = wrapped("Select a row to inspect the registered metadata.", "muted")
         self.json = json_view()
-        self.copy = QPushButton("Copy JSON")
+        self.copy = QPushButton("Technical details…" if summary else "Copy JSON")
         self.open = QPushButton("Open source")
-        self.copy.clicked.connect(self._copy)
+        self.copy.clicked.connect(self._technical if summary else self._copy)
         self.open.clicked.connect(self._open)
         actions = QHBoxLayout()
         actions.addWidget(self.copy)
@@ -92,13 +111,18 @@ class TableInspector(QWidget):
         detail.addWidget(self.title)
         detail.addWidget(self.description)
         detail.addLayout(actions)
-        detail.addWidget(self.json, 1)
+        if summary:
+            self.open.hide()
+            detail.addStretch()
+            header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        else:
+            detail.addWidget(self.json, 1)
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.addWidget(self.table)
         splitter.addWidget(self.inspector)
         splitter.setStretchFactor(0, 3)
-        splitter.setStretchFactor(1, 2)
-        splitter.setSizes([650, 400])
+        splitter.setStretchFactor(1, 1 if summary else 2)
+        splitter.setSizes([740, 290] if summary else [650, 400])
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(splitter)
@@ -120,6 +144,7 @@ class TableInspector(QWidget):
         self.title.setText("No record selected")
         self.description.setText("Select a row to inspect the registered metadata.")
         self.json.clear()
+        self._selected = None
         self._url = None
         self.copy.setEnabled(False)
         self.open.setEnabled(False)
@@ -129,6 +154,12 @@ class TableInspector(QWidget):
         row = self.model.record(self.proxy.mapToSource(current))
         if row is None:
             self.clear_detail()
+            return
+        self._selected = row
+        if self.summary:
+            self.title.setText(str(row.get("id", "Details")))
+            self.description.setText(self.summary(row))
+            self.copy.setEnabled(True)
             return
         detail = self.resolver(row)
         self.title.setText(str(row.get("name") or row.get("id") or row.get("release") or "Details"))
@@ -145,6 +176,16 @@ class TableInspector(QWidget):
                     self._url = url
                     break
         self.open.setEnabled(self._url is not None)
+
+    def _technical(self):
+        """Resolve the selected record only when technical details are requested."""
+        if self._selected is not None:
+            try:
+                details = self.resolver(self._selected)
+            except (OSError, KeyError, ValueError) as exc:
+                QMessageBox.warning(self, "Details unavailable", str(exc))
+                return
+            show_json(self, details)
 
     def _copy(self):
         """Copy the current record details to the clipboard."""

@@ -17,11 +17,13 @@ from PySide6.QtWidgets import (
 from .. import __version__
 from ..core.catalog import CatalogError
 from ..core.settings import SettingsError
-from .catalog_page import CatalogPage
+from .catalog.browser import CatalogPage
+from .catalog.presentation import resource_action
+from ..research.access import LORIS, NITRC
 from .settings_page import SettingsPage
 from .provider_access import ProviderAccess
 from .updates_page import UpdatesPage
-from .participants_page import ParticipantsPage
+from .participant_browser.page import ParticipantsPage
 from .dataset_builder.page import ResearchPage
 from .theme import apply_theme
 from .widgets import label, wrapped
@@ -41,19 +43,10 @@ class MainWindow(QMainWindow):
         layout = QHBoxLayout(root)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        sidebar = QFrame()
-        sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(205)
-        navigation = QVBoxLayout(sidebar)
-        navigation.setContentsMargins(16, 23, 16, 16)
-        navigation.setSpacing(8)
-        navigation.addWidget(label("HBN", "brand"))
-        navigation.addWidget(label("DataAssistant", "brand"))
-        navigation.addWidget(wrapped("Research data workspace", "muted"))
-        navigation.addSpacing(23)
-        navigation.addWidget(label("WORKSPACE", "muted"))
         self.stack = QStackedWidget()
-        self.catalog_page = CatalogPage(application.catalog)
+        self.catalog_page = CatalogPage(
+            application.catalog, resolver=lambda row: self.application.resolve(row["id"])
+        )
         self.provider_access = ProviderAccess(application)
         self.settings_page = SettingsPage(
             application.settings, application.store.path, provider_access=self.provider_access
@@ -65,14 +58,14 @@ class MainWindow(QMainWindow):
         self.research_page.data_page.changed.connect(self.provider_access.refresh)
         self.research_page.data_page.changed.connect(self.research_page.refresh_access)
         self.provider_access.import_requested.connect(self.import_loris)
-        self.research_page.provider_settings_requested.connect(self.open_provider_settings)
         QTimer.singleShot(0, lambda: self.provider_access.start(application.nitrc.restore))
-        self.catalog_page.tabs.addTab(self.updates_page, "Updates")
-        self.catalog_page.resources.resolver = lambda row: self.application.resolve(row["id"])
+        self.catalog_page.reference.tabs.addTab(self.updates_page, "Updates")
+        self.catalog_page.action_requested.connect(self.open_resource)
         self.updates_page.busy_changed.connect(self.discovery_busy)
         self.participants_page.busy_changed.connect(self.participants_busy)
         self.research_page.busy_changed.connect(self.research_busy)
         self.participants_page.index_changed.connect(self.index_changed)
+        self.participants_page.use_requested.connect(self.open_cohort)
         self.updates_page.snapshot_changed.connect(self.snapshot_changed)
         self.stack.addWidget(self.catalog_page)
         self.stack.addWidget(self.participants_page)
@@ -81,6 +74,28 @@ class MainWindow(QMainWindow):
         settings_scroll.setWidgetResizable(True)
         settings_scroll.setWidget(self.settings_page)
         self.stack.addWidget(settings_scroll)
+        layout.addWidget(self._navigation())
+        layout.addWidget(self.stack, 1)
+        self.setCentralWidget(root)
+        self.settings_page.save_requested.connect(self.apply_settings)
+        self.settings_page.reload_requested.connect(self.reload_catalog)
+        self.update_status()
+        if application.settings.check_on_startup:
+            self.catalog_page.reference.tabs.setCurrentWidget(self.updates_page)
+            self.catalog_page.reference.show()
+            QTimer.singleShot(0, self.updates_page.check)
+
+    def _navigation(self):
+        """Keep the four main study areas within reach."""
+        sidebar = QFrame()
+        sidebar.setObjectName("sidebar")
+        sidebar.setFixedWidth(184)
+        navigation = QVBoxLayout(sidebar)
+        navigation.setContentsMargins(14, 24, 14, 18)
+        navigation.setSpacing(7)
+        navigation.addWidget(label("HBN", "brand"))
+        navigation.addWidget(label("DataAssistant", "brandSubtitle"))
+        navigation.addSpacing(25)
         self.nav_group = QButtonGroup(self)
         for index, name in enumerate(("Catalog", "Participants", "Dataset builder", "Settings")):
             button = QPushButton(name)
@@ -88,24 +103,36 @@ class MainWindow(QMainWindow):
             button.setCheckable(True)
             self.nav_group.addButton(button, index)
             navigation.addWidget(button)
-            if index == 0:
-                button.setChecked(True)
+        self.nav_group.button(0).setChecked(True)
         self.nav_group.idClicked.connect(self.stack.setCurrentIndex)
-        navigation.addStretch(1)
-        navigation.addWidget(wrapped("Local research workspace", "muted"))
-        navigation.addWidget(label(f"Version {__version__}", "muted"))
-        layout.addWidget(sidebar)
-        layout.addWidget(self.stack, 1)
-        self.setCentralWidget(root)
-        self.settings_page.save_requested.connect(self.apply_settings)
-        self.settings_page.reload_requested.connect(self.reload_catalog)
-        self.update_status()
-        if application.settings.check_on_startup:
-            self.catalog_page.tabs.setCurrentWidget(self.updates_page)
-            QTimer.singleShot(0, self.updates_page.check)
+        navigation.addStretch()
+        return sidebar
 
-    def open_provider_settings(self):
-        self.nav_group.button(3).click()
+    def open_resource(self, record_id):
+        """Open a browser result in its existing download or local import form."""
+        if self.research_page.busy or self.participants_page.busy or self.updates_page.busy:
+            return
+        record = self.application.catalog.get(record_id)
+        if not resource_action(record):
+            return
+        if record["access"] == NITRC and (
+            self.application.nitrc.status.state != "project_confirmed"
+            or not self.application.nitrc.verified_release(record)
+        ):
+            self.nav_group.button(3).click()
+            return
+        self.nav_group.button(2).click()
+        self.research_page.tabs.setCurrentWidget(self.research_page.data_page)
+        page = self.research_page.data_page
+        if record["access"] == LORIS:
+            page.add(record_id=record_id, loris=True)
+        else:
+            page.download(record_id=record_id)
+
+    def open_cohort(self, cohort):
+        """Continue a participant selection in the dataset builder."""
+        self.nav_group.button(2).click()
+        self.research_page.set_cohort(cohort)
 
     def import_loris(self):
         self.nav_group.button(2).click()
@@ -113,10 +140,11 @@ class MainWindow(QMainWindow):
         self.research_page.data_page.add(loris=True)
 
     def update_status(self):
-        """Display the current catalog version and active snapshot."""
-        summary = self.application.catalog.summary
-        self.statusBar().showMessage(
-            f"Catalog {summary.version}  |  {summary.records} resources  |  Offline validation passed  |  Snapshot {self.application.repository.active[:12]}"
+        """Keep snapshot identifiers available in the status bar tooltip."""
+        self.statusBar().showMessage("Local workspace")
+        self.statusBar().setToolTip(
+            f"Catalog {self.application.catalog.summary.version} · "
+            f"Snapshot {self.application.repository.active[:12]}"
         )
 
     def discovery_busy(self, busy):
@@ -157,6 +185,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Settings not applied", str(exc))
             return
         apply_theme(QApplication.instance(), settings.theme)
+        self.research_page.set_cohort(None)
         self.catalog_page.set_catalog(self.application.catalog)
         self.updates_page.refresh()
         self.participants_page.refresh()
@@ -176,6 +205,7 @@ class MainWindow(QMainWindow):
                 f"The previous validated catalog remains active.\n\n{exc}",
             )
             return
+        self.research_page.set_cohort(None)
         self.catalog_page.set_catalog(self.application.catalog)
         self.updates_page.refresh()
         self.participants_page.refresh()

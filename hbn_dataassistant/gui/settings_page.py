@@ -32,23 +32,14 @@ class SettingsPage(QWidget):
         layout.setContentsMargins(24, 20, 24, 16)
         layout.setSpacing(14)
         layout.addWidget(label("Settings", "heading"))
-        layout.addWidget(wrapped("Local configuration for HBN-DataAssistant.", "muted"))
+        layout.addWidget(wrapped("Storage, appearance and provider access.", "muted"))
         panel = QFrame()
         panel.setObjectName("card")
         form = QVBoxLayout(panel)
         form.setContentsMargins(18, 18, 18, 18)
         form.setSpacing(10)
         form.addWidget(label("Storage", "subheading"))
-        self.catalog_path = self._path_field(
-            form,
-            "Catalog directory",
-            "Contains catalog.json (legacy data_catalog.json is also supported). Schemas are bundled with the application.",
-        )
-        self.data_path = self._path_field(
-            form,
-            "Data directory",
-            "Reserved for future downloads and derived data. No data will be downloaded or created in this version.",
-        )
+        self.data_path = self._path_field(form, "Download folder", "")
         form.addSpacing(8)
         form.addWidget(label("Appearance", "subheading"))
         self.theme = QComboBox()
@@ -57,52 +48,59 @@ class SettingsPage(QWidget):
         self.theme.addItem("Dark", "dark")
         self.theme.setMaximumWidth(250)
         form.addWidget(self.theme)
-        self.startup_check = QCheckBox("Check public catalog updates on startup")
-        form.addWidget(self.startup_check)
-        form.addWidget(wrapped("Optional; changes are not applied automatically.", "muted"))
-        form.addWidget(label("Participant index release URL"))
-        self.index_url = QLineEdit()
-        self.index_url.setPlaceholderText("Optional trusted HTTPS manifest URL")
-        form.addWidget(self.index_url)
-        form.addWidget(
-            wrapped(
-                "Used for manual release checks in Participants. A bundled reviewed index is installed on first use, if available.",
-                "muted",
-            )
-        )
-        form.addSpacing(8)
-        form.addWidget(wrapped(f"Runtime directory: {Path(config_file).parent}", "muted"))
-        form.addWidget(
-            wrapped(
-                "To change this directory, restart with --runtime-dir or set HBN_RUNTIME_DIR.",
-                "muted",
-            )
-        )
         layout.addWidget(panel)
         if provider_access is not None:
             layout.addWidget(provider_access)
+        advanced_button = QPushButton("Catalog and index settings")
+        advanced_button.setCheckable(True)
+        layout.addWidget(advanced_button)
+        advanced = self._catalog_options(config_file)
+        advanced_button.toggled.connect(advanced.setVisible)
+        advanced.hide()
+        layout.addWidget(advanced)
         buttons = QHBoxLayout()
-        save = QPushButton("Validate & save settings")
+        save = QPushButton("Save settings")
         save.setObjectName("primary")
         save.clicked.connect(self._save)
-        reload = QPushButton("Reload active catalog")
-        reload.clicked.connect(self.reload_requested.emit)
-        revert = QPushButton("Revert unsaved changes")
+        revert = QPushButton("Reset edits")
         revert.clicked.connect(lambda: self.set_settings(self._active))
-        buttons.addWidget(save)
-        buttons.addWidget(reload)
-        buttons.addWidget(revert)
         buttons.addStretch(1)
+        buttons.addWidget(revert)
+        buttons.addWidget(save)
         layout.addLayout(buttons)
-        self.status = wrapped("Changes are applied only after successful validation.", "muted")
+        self.status = wrapped("", "muted")
         layout.addWidget(self.status)
         layout.addStretch(1)
         self.set_settings(settings)
 
+    def _catalog_options(self, config_file):
+        """Keep catalog paths and update settings available for maintainers."""
+        panel = QFrame()
+        panel.setObjectName("card")
+        form = QVBoxLayout(panel)
+        form.setContentsMargins(18, 14, 18, 14)
+        self.catalog_path = self._path_field(
+            form, "Catalog folder", "Choose a folder containing catalog.json."
+        )
+        self.startup_check = QCheckBox("Check for catalog updates on startup")
+        form.addWidget(self.startup_check)
+        form.addWidget(label("Participant index release URL"))
+        self.index_url = QLineEdit()
+        self.index_url.setPlaceholderText("Optional HTTPS release manifest")
+        form.addWidget(self.index_url)
+        form.addWidget(
+            wrapped(f"Workspace files are stored in {Path(config_file).parent}", "muted")
+        )
+        reload = QPushButton("Reload catalog")
+        reload.clicked.connect(self.reload_requested)
+        form.addWidget(reload)
+        return panel
+
     def _path_field(self, layout, title, description):
         """Add a folder input with an adjacent browse button."""
         layout.addWidget(label(title))
-        layout.addWidget(wrapped(description, "muted"))
+        if description:
+            layout.addWidget(wrapped(description, "muted"))
         row = QHBoxLayout()
         edit = QLineEdit()
         edit.setAccessibleName(title)

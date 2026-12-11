@@ -3,24 +3,28 @@
 import json
 from pathlib import Path
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QFileDialog,
     QFormLayout,
+    QFrame,
     QHBoxLayout,
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
-from ..core.source_policy import public_manifest_records
-from .workers import OperationWorker
-from .widgets import TableInspector, label, wrapped, json_view
+from ...core.source_policy import public_manifest_records
+from ..catalog.presentation import type_label
+from .types import MeasurementPicker
+from ..workers import OperationWorker
+from ..widgets import TableInspector, label, wrapped, json_view
 
 
 class ParticipantsPage(QWidget):
@@ -28,6 +32,7 @@ class ParticipantsPage(QWidget):
 
     busy_changed = Signal(bool)
     index_changed = Signal()
+    use_requested = Signal(object)
 
     def __init__(self, application):
         """Set up the explorer and maintenance tabs for the current runtime."""
@@ -41,14 +46,15 @@ class ParticipantsPage(QWidget):
         layout.setContentsMargins(26, 22, 26, 18)
         layout.addWidget(label("Participants", "heading"))
         layout.addWidget(
-            wrapped(
-                "Explore observed HBN membership and construct reproducible cohorts. "
-                "Unknown coverage is not evidence that data are absent.",
-                "muted",
-            )
+            wrapped("Find participants with the measurements your study needs.", "muted")
         )
+        index_row = QHBoxLayout()
         self.status = wrapped("", "muted")
-        layout.addWidget(self.status)
+        index_row.addWidget(self.status, 1)
+        self.manage_index = QPushButton("Index and coverage")
+        self.manage_index.clicked.connect(lambda: self.tabs.setCurrentIndex(1))
+        index_row.addWidget(self.manage_index)
+        layout.addLayout(index_row)
         self.tabs = QTabWidget()
         layout.addWidget(self.tabs, 1)
         self._explorer()
@@ -64,25 +70,71 @@ class ParticipantsPage(QWidget):
         """Build the cohort criteria form and participant results table."""
         page = QWidget()
         layout = QVBoxLayout(page)
-        form = QFormLayout()
-        self.query = QLineEdit()
-        self.query.setPlaceholderText("NDAR…")
-        form.addRow("Participant ID", self.query)
-        self.required = QLineEdit()
-        self.required.setPlaceholderText("e.g. t1w, bids_eeg")
-        self.type_picker = QComboBox()
-        self.type_picker.addItem("Add a required data type…", None)
-        for row in self.application.catalog.section("data_types"):
-            self.type_picker.addItem(f"{row['id']} · {row['modality']}", row["id"])
-        self.type_picker.activated.connect(self.add_type)
         row = QHBoxLayout()
-        row.addWidget(self.required, 2)
-        row.addWidget(self.type_picker, 1)
-        form.addRow("Require all data types", row)
+        self.query = QLineEdit()
+        self.query.setAccessibleName("Participant ID")
+        self.query.setPlaceholderText("Participant ID (optional)")
+        self.query.returnPressed.connect(self.search)
+        self.type_picker = MeasurementPicker(self.application.catalog.section("data_types"))
+        self.requirement_note = wrapped("", "muted")
+        self.type_picker.changed.connect(self._show_requirements)
+        self.search_button = QPushButton("Find participants")
+        self.search_button.setObjectName("primary")
+        self.search_button.clicked.connect(self.search)
+        self.more = QPushButton("More filters")
+        self.more.setCheckable(True)
+        row.addWidget(self.query, 1)
+        row.addWidget(self.type_picker)
+        row.addWidget(self.more)
+        row.addWidget(self.search_button)
+        layout.addLayout(row)
+        layout.addWidget(self.requirement_note)
+        self._show_requirements()
+        advanced = self._advanced_filters()
+        self.more.toggled.connect(advanced.setVisible)
+        advanced.hide()
+        layout.addWidget(advanced)
+        self.result = wrapped("Find participants to start a cohort.", "muted")
+        layout.addWidget(self.result)
+        self.table = TableInspector(
+            (("id", "Participant ID"), ("mri", "MRI"), ("eeg", "EEG"), ("clinical", "Clinical")),
+            resolver=self.inspect,
+            summary=self._participant_summary,
+        )
+        layout.addWidget(self.table, 1)
+        self.empty_result = QFrame()
+        self.empty_result.setObjectName("card")
+        empty_layout = QVBoxLayout(self.empty_result)
+        self.empty_message = wrapped("", "subheading")
+        self.empty_message.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        empty_layout.addWidget(self.empty_message, alignment=Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.empty_result, 1)
+        layout.addLayout(self._cohort_actions())
+        self.tabs.addTab(page, "Find participants")
+
+    def _show_results(self, count, message):
+        """Replace an empty grid with a next step or a no-match message."""
+        self.table.setVisible(bool(count))
+        self.result.setVisible(bool(count))
+        self.empty_result.setVisible(not count)
+        self.empty_message.setText(message)
+
+    def _show_requirements(self):
+        """Keep selected measurements visible when the picker is closed."""
+        values = self.type_picker.selected()
+        self.requirement_note.setText(
+            "Requires all of " + ", ".join(map(type_label, values)) if values else ""
+        )
+        self.requirement_note.setVisible(bool(values))
+
+    def _advanced_filters(self):
+        """Keep source-specific and acquisition filters off the main form."""
+        panel = QWidget()
+        form = QFormLayout(panel)
         self.acquisition_type = QComboBox()
         self.acquisition_type.addItem("Any acquisition", None)
         for dtype in ("t1w", "t2w", "bold", "dwi", "native_eeg", "bids_eeg"):
-            self.acquisition_type.addItem(dtype, dtype)
+            self.acquisition_type.addItem(type_label(dtype), dtype)
         self.task = QLineEdit()
         self.task.setPlaceholderText("Exact task entity, e.g. rest")
         self.release = QLineEdit()
@@ -115,41 +167,49 @@ class ParticipantsPage(QWidget):
         for field in (self.sex, self.site, self.attribute_source):
             row.addWidget(field)
         form.addRow("Optional attributes", row)
-        layout.addLayout(form)
-        controls = QHBoxLayout()
         self.private = QCheckBox("Include authorized local index")
         self.private.toggled.connect(lambda _: self.refresh())
-        controls.addWidget(self.private)
-        self.reported = QCheckBox("Accept reported availability flags")
-        controls.addWidget(self.reported)
-        self.search_button = QPushButton("Select cohort")
-        self.search_button.clicked.connect(self.search)
-        controls.addWidget(self.search_button)
-        self.save_button = QPushButton("Save cohort…")
-        self.save_button.clicked.connect(self.save_cohort)
-        controls.addWidget(self.save_button)
+        form.addRow(self.private)
+        self.reported = QCheckBox("Include availability reported by source tables")
+        form.addRow(self.reported)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(panel)
+        scroll.setMaximumHeight(210)
+        return scroll
+
+    def _cohort_actions(self):
+        """Group actions that open, share, or carry a cohort into the builder."""
+        controls = QHBoxLayout()
         self.load_button = QPushButton("Open cohort…")
         self.load_button.clicked.connect(self.load_cohort)
-        controls.addWidget(self.load_button)
         self.export_button = QPushButton("Export availability…")
         self.export_button.clicked.connect(self.export_availability)
+        self.save_button = QPushButton("Save cohort…")
+        self.save_button.clicked.connect(self.save_cohort)
+        self.use_button = QPushButton("Use in dataset builder")
+        self.use_button.setObjectName("primary")
+        self.use_button.clicked.connect(self._use_cohort)
+        controls.addWidget(self.load_button)
         controls.addWidget(self.export_button)
-        layout.addLayout(controls)
-        self.result = wrapped("No cohort selected.", "muted")
-        layout.addWidget(self.result)
-        self.table = TableInspector(
-            (
-                ("id", "Participant"),
-                ("mri", "MRI"),
-                ("eeg", "EEG"),
-                ("derivatives", "Derivatives"),
-                ("clinical", "Clinical"),
-                ("types", "Observed types"),
-            ),
-            resolver=self.inspect,
+        controls.addStretch()
+        controls.addWidget(self.save_button)
+        controls.addWidget(self.use_button)
+        return controls
+
+    def _use_cohort(self):
+        """Pass the pinned cohort to the builder without an intermediate file."""
+        if self.cohort is not None and self.cohort.participant_ids:
+            self.use_requested.emit(self.cohort)
+
+    @staticmethod
+    def _participant_summary(row):
+        """List observed measurements in the default participant inspector."""
+        return (
+            "Available measurements:\n" + "\n".join(row["types"])
+            if row["types"]
+            else "No measurements confirmed in this index."
         )
-        layout.addWidget(self.table, 1)
-        self.tabs.addTab(page, "Explorer & cohorts")
 
     def _maintenance(self):
         """Build controls for index creation, release installation, and history."""
@@ -217,42 +277,36 @@ class ParticipantsPage(QWidget):
         self.report = json_view()
         self.report.setMaximumHeight(145)
         layout.addWidget(self.report)
-        self.tabs.addTab(page, "Index & coverage")
+        self.tabs.addTab(page, "Index and coverage")
 
     @staticmethod
     def comma_values(field):
         """Read a comma-separated form field and skip blank entries."""
         return [v.strip() for v in field.text().split(",") if v.strip()]
 
-    def add_type(self, *_):
-        """Add the selected data type to the cohort requirements."""
-        dtype = self.type_picker.currentData()
-        if dtype:
-            current = self.comma_values(self.required)
-            if dtype not in current:
-                self.required.setText(", ".join([*current, dtype]))
-        self.type_picker.setCurrentIndex(0)
-
     def _populate_manifest_targets(self):
         """List the public sources supported by the current catalog."""
         self.target.clear()
         self.target.addItem("All cached supported manifests", None)
         for record in public_manifest_records(self.application.catalog):
-            self.target.addItem(record["id"], record["id"])
+            self.target.addItem(record["name"], record["id"])
 
     def refresh_status(self):
         """Show active index sizes and whether they use the current catalog snapshot."""
         status = self.application.participants.status(include_private=self.private.isChecked())
+        self._index_available = bool(status)
+        self.search_button.setEnabled(self._index_available and not self.busy)
         if not status:
-            self.status.setText(
-                "No participant index installed. Build from catalog manifests or import a reviewed release."
-            )
+            self.status.setText("No participant index is installed.")
+            self.manage_index.setText("Set up participant index")
         else:
+            self.manage_index.setText("Index and coverage")
+            scopes = {"public_candidate": "Public index", "private": "Local index"}
             self.status.setText(
-                "  |  ".join(
-                    f"{s['scope']}: {s['participants']:,} participants · {s['snapshot'][:10]}"
-                    + (" · older catalog snapshot" if not s["catalog_is_current"] else "")
-                    for s in status
+                " · ".join(
+                    f"{scopes.get(entry['scope'], 'Index')}: {entry['participants']:,} participants"
+                    + (" (earlier catalog)" if not entry["catalog_is_current"] else "")
+                    for entry in status
                 )
             )
         return status
@@ -261,10 +315,7 @@ class ParticipantsPage(QWidget):
         """Reload coverage and history and clear stale cohort results."""
         if self._catalog_baseline != self.application.catalog.fingerprint:
             self._catalog_baseline = self.application.catalog.fingerprint
-            self.type_picker.clear()
-            self.type_picker.addItem("Add a required data type…", None)
-            for row in self.application.catalog.section("data_types"):
-                self.type_picker.addItem(f"{row['id']} · {row['modality']}", row["id"])
+            self.type_picker.set_types(self.application.catalog.section("data_types"))
             self._populate_manifest_targets()
         status = self.refresh_status()
         self.coverage.set_rows(
@@ -283,9 +334,15 @@ class ParticipantsPage(QWidget):
         self.restore_button.setEnabled(self.history.count() > 0)
         self.cohort = None
         self.table.set_rows([])
-        self.result.setText("Select a cohort to inspect participant availability.")
+        prompt = (
+            "Choose your measurements and find participants."
+            if status
+            else "Set up a participant index to search by measurement."
+        )
+        self._show_results(0, prompt)
         self.save_button.setEnabled(False)
         self.export_button.setEnabled(False)
+        self.use_button.setEnabled(False)
 
     def inspect(self, row):
         """Show the selected participant's evidence from the cohort's snapshots."""
@@ -305,12 +362,12 @@ class ParticipantsPage(QWidget):
 
     def search(self):
         """Read cohort criteria and run the index query in the background."""
-        if self.busy:
+        if self.busy or not self._index_available:
             return
         try:
             criteria = {
                 "participant": self.query.text().strip() or None,
-                "require": self.comma_values(self.required),
+                "require": self.type_picker.selected(),
                 "records": self.comma_values(self.resources),
                 "variables": [v.split(":", 1) for v in self.comma_values(self.variables)],
                 "age": [float(v) for v in self.comma_values(self.age)] or None,
@@ -344,40 +401,40 @@ class ParticipantsPage(QWidget):
         """Display the result and enable actions that need a pinned cohort."""
         self.cohort, availability = result
         self.refresh_status()
-        groups = {
-            "mri": {"t1w", "t2w", "bold", "dwi", "fmap"},
-            "eeg": {"native_eeg", "bids_eeg", "eeg_downsampled", "eeg_zarr"},
-            "derivatives": {
-                "freesurfer_stats",
-                "freesurfer_surfaces",
-                "func_timeseries",
-                "func_connectivity",
-                "dwi_preproc",
-                "tractography",
-                "tract_profiles",
-            },
-            "clinical": {"phenotype", "diagnoses"},
+        modalities = {
+            entry["id"]: entry["modality"]
+            for entry in self.application.catalog.section("data_types")
         }
         rows = []
         for pid, available in availability.items():
-            row = {"id": pid, "types": list(available)}
-            for group, types in groups.items():
-                row[group] = ", ".join(sorted(types & available.keys())) or "Unknown"
+            measurements = {
+                key: type_label(key)
+                + (" (reported)" if set(states) == {"reported_available"} else "")
+                for key, states in available.items()
+            }
+            row = {"id": pid, "types": sorted(measurements.values())}
+            for column, modality in (("mri", "MRI"), ("eeg", "EEG"), ("clinical", "phenotype")):
+                names = sorted(
+                    text for key, text in measurements.items() if modalities.get(key) == modality
+                )
+                row[column] = ", ".join(names) or "Unknown"
             rows.append(row)
         self.table.set_rows(rows)
-        self.result.setText(
-            f"{self.cohort.count():,} participants · pinned index snapshot(s): "
-            + ", ".join(v[:12] for v in self.cohort.snapshots.values())
+        count = self.cohort.count()
+        self.result.setText(f"{count:,} matching participants")
+        self._show_results(
+            count, "No participants matched. Try fewer filters or check index coverage."
         )
         self.save_button.setEnabled(bool(self.cohort.snapshots))
         self.export_button.setEnabled(bool(self.cohort.snapshots))
+        self.use_button.setEnabled(bool(count))
 
     def save_cohort(self):
         """Save the current selection so it can be reopened or used for downloads."""
         if self.cohort is None:
             return
-        from ..research.access import access_gaps
-        from .provider_access import show_access_review
+        from ...research.access import access_gaps
+        from ..provider_access import show_access_review
 
         cohort = self.cohort
         rows = access_gaps(self.application, participants=cohort.participant_ids, cohort=cohort)
@@ -462,6 +519,8 @@ class ParticipantsPage(QWidget):
         )
         self.restore_button.setEnabled(enabled and self.history.count() > 0)
         self.private.setEnabled(enabled)
+        self.search_button.setEnabled(enabled and self._index_available)
+        self.use_button.setEnabled(enabled and bool(self.cohort and self.cohort.participant_ids))
 
     def completed(self, result):
         """Pass a worker result to the handler for the current operation."""

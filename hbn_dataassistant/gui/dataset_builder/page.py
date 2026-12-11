@@ -1,14 +1,8 @@
 """Dataset builder composition root. Research operations live in the service layer."""
 
-from pathlib import Path
-
-from PySide6.QtCore import Signal, Qt
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
-    QCheckBox,
-    QFileDialog,
     QHBoxLayout,
-    QListWidget,
-    QListWidgetItem,
     QMessageBox,
     QPushButton,
     QTabWidget,
@@ -21,85 +15,14 @@ from ..provider_access import STATUS, show_access_review
 from ..workers import OperationWorker
 from .data import DataPage
 from .filters import FiltersPage
+from .export_page import ExportPage
 from ..widgets import label, wrapped
-
-
-class ExportPage(QWidget):
-    """Choose columns, table layout, and file copies for a prepared selection."""
-
-    requested = Signal(object, bool, bool, object)
-
-    def __init__(self):
-        """Set up export options and keep export disabled until there is a selection."""
-        super().__init__()
-        layout = QVBoxLayout(self)
-        self.summary = wrapped("Load data and apply participant filters first.")
-        layout.addWidget(self.summary)
-        self.merge = QCheckBox("Merge tables into one row per participant")
-        self.copy = QCheckBox("Copy selected participant files into subfolders")
-        self.copy.setChecked(True)
-        layout.addWidget(self.merge)
-        layout.addWidget(self.copy)
-        layout.addWidget(
-            wrapped(
-                "A merged table requires unique participant rows in every input. Repeated visits can be exported as separate tables."
-            )
-        )
-        layout.addWidget(wrapped("Table columns to include"))
-        self.columns = QListWidget()
-        layout.addWidget(self.columns, 1)
-        self.button = QPushButton("Export dataset…")
-        self.button.setEnabled(False)
-        self.button.clicked.connect(self.choose)
-        layout.addWidget(self.button)
-
-    def set_selection(self, data, ids):
-        """Refresh available columns and show how many participants will be exported."""
-        self.columns.clear()
-        if data:
-            for name, table in data.tables.items():
-                for column in table.columns:
-                    if column == "participant_id":
-                        continue
-                    item = QListWidgetItem(f"{name} · {column}")
-                    item.setData(Qt.ItemDataRole.UserRole, (name, column))
-                    item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                    item.setCheckState(Qt.CheckState.Checked)
-                    self.columns.addItem(item)
-        self.summary.setText(
-            f"{len(ids):,} participants selected."
-            if data
-            else "Load data and apply participant filters first."
-        )
-        self.button.setEnabled(bool(ids))
-
-    def choose(self):
-        """Choose a new output directory and request the configured export."""
-        directory = QFileDialog.getExistingDirectory(self, "Choose export parent directory")
-        if not directory:
-            return
-        from PySide6.QtWidgets import QInputDialog
-
-        name, ok = QInputDialog.getText(self, "Export dataset", "New folder name:")
-        if not ok or not name.strip() or Path(name).name != name or name in (".", ".."):
-            return
-        columns = {}
-        for index in range(self.columns.count()):
-            item = self.columns.item(index)
-            source, field = item.data(Qt.ItemDataRole.UserRole)
-            columns.setdefault(source, [])
-            if item.checkState() == Qt.CheckState.Checked:
-                columns[source].append(field)
-        self.requested.emit(
-            Path(directory) / name, self.merge.isChecked(), self.copy.isChecked(), columns
-        )
 
 
 class ResearchPage(QWidget):
     """Guide researchers through loading data, selecting participants, and exporting."""
 
     busy_changed = Signal(bool)
-    provider_settings_requested = Signal()
 
     def __init__(self, application):
         """Connect the data, filters, and export tabs to the workspace services."""
@@ -112,13 +35,11 @@ class ResearchPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 22, 26, 18)
         layout.addWidget(label("Dataset builder", "heading"))
-        layout.addWidget(
-            wrapped("Acquire data, select participants and create a research dataset.", "muted")
-        )
+        layout.addWidget(wrapped("Bring your inputs together and export a study dataset.", "muted"))
         access_row = QHBoxLayout()
         self.access_status = wrapped("", "muted")
         access_row.addWidget(self.access_status, 1)
-        details = QPushButton("Data access details…")
+        details = QPushButton("Access details…")
         details.clicked.connect(
             lambda: show_access_review(
                 self,
@@ -127,10 +48,16 @@ class ResearchPage(QWidget):
             )
         )
         access_row.addWidget(details)
-        settings = QPushButton("Provider access")
-        settings.clicked.connect(self.provider_settings_requested.emit)
-        access_row.addWidget(settings)
         layout.addLayout(access_row)
+        cohort_row = QHBoxLayout()
+        self.cohort_note = wrapped("", "eyebrow")
+        self.clear_cohort = QPushButton("Clear cohort")
+        self.clear_cohort.clicked.connect(lambda: self.set_cohort(None))
+        cohort_row.addWidget(self.cohort_note, 1)
+        cohort_row.addWidget(self.clear_cohort)
+        self.cohort_note.hide()
+        self.clear_cohort.hide()
+        layout.addLayout(cohort_row)
         self.refresh_access()
         self.tabs = QTabWidget()
         self.data_page = DataPage(application)
@@ -150,10 +77,22 @@ class ResearchPage(QWidget):
         row.addWidget(self.cancel_button)
         layout.addLayout(row)
         self.data_page.changed.connect(self.invalidate)
+        self.data_page.continue_requested.connect(lambda: self.tabs.setCurrentWidget(self.filters))
+        self.filters.continue_requested.connect(lambda: self.tabs.setCurrentWidget(self.exports))
         self.data_page.download_requested.connect(self.download)
         self.filters.prepare_requested.connect(self.prepare)
         self.filters.selection_changed.connect(self.selection)
         self.exports.requested.connect(self.export)
+
+    def set_cohort(self, cohort):
+        """Share a participant selection with downloads and local filtering."""
+        self.data_page.cohort = cohort
+        self.cohort_note.setVisible(cohort is not None)
+        self.clear_cohort.setVisible(cohort is not None)
+        if cohort is not None:
+            self.cohort_note.setText(f"Using cohort · {cohort.count():,} participants")
+            self.tabs.setCurrentWidget(self.data_page)
+        self.filters.set_cohort(cohort)
 
     def refresh_access(self):
         local = len(registered_loris_inputs(self.application))

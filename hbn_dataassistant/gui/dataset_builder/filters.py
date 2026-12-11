@@ -3,7 +3,7 @@
 from PySide6.QtCore import Signal, Qt
 from PySide6.QtWidgets import (
     QComboBox,
-    QFormLayout,
+    QFrame,
     QHBoxLayout,
     QLineEdit,
     QListWidget,
@@ -18,7 +18,8 @@ from PySide6.QtWidgets import (
 from ...research import Filter
 from ...research.filters import OPERATORS
 from ..models import RecordTableModel
-from ..widgets import wrapped
+from ..catalog.presentation import type_label
+from ..widgets import label, wrapped
 
 
 class FiltersPage(QWidget):
@@ -26,88 +27,137 @@ class FiltersPage(QWidget):
 
     prepare_requested = Signal()
     selection_changed = Signal(object)
+    continue_requested = Signal()
 
     def __init__(self, study):
         """Set up input selection, filter controls, and the participant preview."""
         super().__init__()
         self.study = study
         self.data = None
+        self.cohort = None
         self.rules = []
         layout = QVBoxLayout(self)
-        layout.addWidget(
-            wrapped(
-                "By default all participants represented in registered inputs are included. Require input membership or add conditions on table variables."
-            )
-        )
-        self.inputs = QListWidget()
-        self.inputs.setMaximumHeight(100)
-        layout.addWidget(wrapped("Local inputs to use (all selected by default)"))
-        layout.addWidget(self.inputs)
-        prepare = QPushButton("Load selected data")
-        prepare.clicked.connect(self.prepare_requested)
-        layout.addWidget(prepare)
-        self.required = QListWidget()
-        self.required.setMaximumHeight(120)
-        layout.addWidget(wrapped("Require data from each checked input"))
-        layout.addWidget(self.required)
-        self.types = QListWidget()
-        self.types.setMaximumHeight(100)
-        layout.addWidget(wrapped("Require recognized local measurement types"))
-        layout.addWidget(self.types)
-        form = QFormLayout()
-        self.source = QComboBox()
-        self.column = QComboBox()
-        self.operator = QComboBox()
-        self.operator.addItems(OPERATORS)
-        self.value = QLineEdit()
-        row = QHBoxLayout()
-        for widget in (self.source, self.column, self.operator, self.value):
-            row.addWidget(widget)
-        add = QPushButton("Add condition")
-        add.clicked.connect(self.add_rule)
-        row.addWidget(add)
-        form.addRow("Filter", row)
-        layout.addLayout(form)
-        self.rule_list = QListWidget()
-        self.rule_list.setMaximumHeight(110)
-        layout.addWidget(self.rule_list)
-        actions = QHBoxLayout()
-        remove = QPushButton("Remove selected condition")
-        remove.clicked.connect(self.remove_rule)
-        apply = QPushButton("Apply filters")
-        apply.clicked.connect(self.apply)
-        actions.addWidget(remove)
-        actions.addWidget(apply)
-        actions.addStretch()
-        layout.addLayout(actions)
-        self.summary = wrapped("Load registered data to begin.")
-        layout.addWidget(self.summary)
+        layout.setContentsMargins(15, 15, 15, 15)
+        layout.setSpacing(11)
+        layout.addLayout(self._input_choices())
+        self.conditions = self._conditions()
+        self.conditions.setEnabled(False)
+        layout.addWidget(self.conditions)
+        preview = QHBoxLayout()
+        self.summary = wrapped("Load your study inputs to see matching participants.", "muted")
+        preview.addWidget(self.summary, 1)
+        self.next = QPushButton("Continue to export")
+        self.next.setObjectName("primary")
+        self.next.setEnabled(False)
+        self.next.clicked.connect(self.continue_requested)
+        preview.addWidget(self.next)
+        layout.addLayout(preview)
         self.model = RecordTableModel(
-            (("participant_id", "Participant ID"), ("inputs", "Available local inputs")), self
+            (("participant_id", "Participant ID"), ("inputs", "Available inputs")),
+            self,
         )
         self.table = QTableView()
         self.table.setModel(self.model)
+        self.table.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.horizontalHeader().resizeSection(0, 170)
+        self.table.verticalHeader().hide()
+        self.table.setShowGrid(False)
         layout.addWidget(self.table, 1)
         self.source.currentTextChanged.connect(self.update_columns)
         self.inputs.itemChanged.connect(self.inputs_changed)
         self.required.itemChanged.connect(self.mark_dirty)
         self.types.itemChanged.connect(self.mark_dirty)
 
+    def _input_choices(self):
+        """Keep data to load separate from data each participant must have."""
+        row = QHBoxLayout()
+        self.inputs = QListWidget()
+        self.required = QListWidget()
+        self.types = QListWidget()
+        for title, field in (
+            ("Inputs to load", self.inputs),
+            ("Require these inputs", self.required),
+            ("Require these measurements", self.types),
+        ):
+            column = QVBoxLayout()
+            column.addWidget(label(title, "muted"))
+            field.setMaximumHeight(78)
+            column.addWidget(field)
+            row.addLayout(column, 1)
+        self.load_button = QPushButton("Load selected data")
+        self.load_button.setObjectName("primary")
+        self.load_button.clicked.connect(self.prepare_requested)
+        row.addWidget(self.load_button, alignment=Qt.AlignmentFlag.AlignBottom)
+        return row
+
+    def _conditions(self):
+        """Build the table condition editor and the apply action."""
+        section = QFrame()
+        section.setObjectName("card")
+        layout = QVBoxLayout(section)
+        layout.addWidget(label("Table conditions", "subheading"))
+        self.source = QComboBox()
+        self.column = QComboBox()
+        self.operator = QComboBox()
+        self.operator.addItems(OPERATORS)
+        self.value = QLineEdit()
+        self.value.setPlaceholderText("Value")
+        row = QHBoxLayout()
+        for name, widget in (
+            ("Input table", self.source),
+            ("Column", self.column),
+            ("Comparison", self.operator),
+            ("Value", self.value),
+        ):
+            widget.setAccessibleName(name)
+            row.addWidget(widget, 1)
+        self.operator.currentTextChanged.connect(
+            lambda operation: self.value.setEnabled(operation not in ("present", "missing"))
+        )
+        add = QPushButton("Add condition")
+        add.clicked.connect(self.add_rule)
+        row.addWidget(add)
+        layout.addLayout(row)
+        self.rule_list = QListWidget()
+        self.rule_list.setMaximumHeight(70)
+        self.rule_list.hide()
+        layout.addWidget(self.rule_list)
+        actions = QHBoxLayout()
+        self.remove_rule_button = QPushButton("Remove condition")
+        self.remove_rule_button.clicked.connect(self.remove_rule)
+        self.remove_rule_button.hide()
+        actions.addWidget(self.remove_rule_button)
+        actions.addStretch()
+        apply = QPushButton("Apply filters")
+        apply.setObjectName("primary")
+        apply.clicked.connect(self.apply)
+        actions.addWidget(apply)
+        layout.addLayout(actions)
+        return section
+
+    def set_cohort(self, cohort):
+        """Limit local results to the cohort carried over from Participants."""
+        self.cohort = cohort
+        self.apply()
+
     def mark_dirty(self):
         """Invalidate export eligibility when selection criteria change."""
         if self.data is not None:
             self.selection_changed.emit(None)
+            self.next.setEnabled(False)
             self.summary.setText("Filters changed. Apply filters before exporting.")
 
     def inputs_changed(self):
         """Discard the loaded selection when the chosen inputs change."""
+        self.load_button.setEnabled(bool(self.selected_inputs()))
         self.reset()
         self.selection_changed.emit(None)
 
     def set_inputs(self, inputs):
         """Show available inputs and select them by default."""
         self.inputs.clear()
+        self.load_button.setEnabled(bool(inputs))
         for source in inputs:
             item = QListWidgetItem(source.name)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
@@ -127,6 +177,10 @@ class FiltersPage(QWidget):
         self.data = None
         self.rules = []
         self.rule_list.clear()
+        self.rule_list.hide()
+        self.remove_rule_button.hide()
+        self.conditions.setEnabled(False)
+        self.next.setEnabled(False)
         self.required.clear()
         self.types.clear()
         self.source.clear()
@@ -138,13 +192,15 @@ class FiltersPage(QWidget):
         """Populate available fields and show the default participant selection."""
         self.reset()
         self.data = data
+        self.conditions.setEnabled(True)
         for name in data.membership():
             item = QListWidgetItem(name)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Unchecked)
             self.required.addItem(item)
         for dtype in sorted(data.types):
-            item = QListWidgetItem(dtype)
+            item = QListWidgetItem(type_label(dtype))
+            item.setData(Qt.ItemDataRole.UserRole, dtype)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Unchecked)
             self.types.addItem(item)
@@ -170,7 +226,11 @@ class FiltersPage(QWidget):
                 self.value.text(),
             )
             self.rules.append(rule)
-            self.rule_list.addItem(f"{rule.source}.{rule.column} {rule.operator} {rule.value}")
+            self.rule_list.addItem(
+                f"{rule.source} · {rule.column} {rule.operator} {rule.value}".strip()
+            )
+            self.rule_list.show()
+            self.remove_rule_button.show()
             self.mark_dirty()
         except ValueError as exc:
             QMessageBox.warning(self, "Invalid filter", str(exc))
@@ -181,6 +241,8 @@ class FiltersPage(QWidget):
         if index >= 0:
             self.rules.pop(index)
             self.rule_list.takeItem(index)
+            self.rule_list.setVisible(bool(self.rules))
+            self.remove_rule_button.setVisible(bool(self.rules))
             self.mark_dirty()
 
     def apply(self):
@@ -193,13 +255,17 @@ class FiltersPage(QWidget):
             if self.required.item(i).checkState() == Qt.CheckState.Checked
         ]
         types = [
-            self.types.item(i).text()
+            self.types.item(i).data(Qt.ItemDataRole.UserRole)
             for i in range(self.types.count())
             if self.types.item(i).checkState() == Qt.CheckState.Checked
         ]
         try:
             selection = self.study.select(
-                self.data, require=require, require_types=types, filters=self.rules
+                self.data,
+                require=require,
+                require_types=types,
+                filters=self.rules,
+                cohort=self.cohort,
             )
             ids = selection.participant_ids
             membership = self.data.membership()
@@ -215,6 +281,7 @@ class FiltersPage(QWidget):
             self.summary.setText(
                 f"{len(ids):,} participants selected from {len(set().union(*membership.values())):,}."
             )
+            self.next.setEnabled(bool(ids))
             self.selection_changed.emit(selection)
         except (ValueError, KeyError) as exc:
             QMessageBox.warning(self, "Cannot apply filters", str(exc))
