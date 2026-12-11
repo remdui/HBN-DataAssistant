@@ -4,7 +4,6 @@ import re
 
 from PySide6.QtCore import QSignalBlocker, QSortFilterProxyModel, Qt, Signal
 from PySide6.QtWidgets import (
-    QButtonGroup,
     QComboBox,
     QFrame,
     QHBoxLayout,
@@ -20,7 +19,9 @@ from PySide6.QtWidgets import (
 from ..models import RecordTableModel
 from ..widgets import label, wrapped
 from .details import ResourceDetails
-from .presentation import GROUPS, catalog_row, human_label, matches_access, resource_groups
+from .presentation import catalog_row, human_label, matches_access
+from .taxonomy import resource_topics, topic_matches
+from .topics import TopicTree
 from .reference import CatalogReference
 
 
@@ -67,6 +68,7 @@ class ResourceResults(QTableView):
 
     def resizeEvent(self, event):
         """Give names more space in narrow windows. Access remains in the details."""
+        self.setColumnHidden(1, event.size().width() < 325)
         self.setColumnHidden(2, event.size().width() < 500)
         super().resizeEvent(event)
 
@@ -117,6 +119,13 @@ class CatalogPage(QWidget):
         self.details.setMinimumWidth(255)
         self.results.changed.connect(self.details.show_record)
         self.details.action_requested.connect(self.action_requested)
+        body = QHBoxLayout()
+        body.setSpacing(12)
+        self.topics = TopicTree()
+        self.topics.setMinimumWidth(195)
+        self.topics.setMaximumWidth(228)
+        self.topics.changed.connect(self.refresh_results)
+        body.addWidget(self.topics, 1)
         splitter = QSplitter()
         splitter.setChildrenCollapsible(False)
         splitter.addWidget(self.results)
@@ -124,7 +133,8 @@ class CatalogPage(QWidget):
         splitter.setStretchFactor(0, 2)
         splitter.setStretchFactor(1, 1)
         splitter.setSizes([650, 330])
-        layout.addWidget(splitter, 1)
+        body.addWidget(splitter, 4)
+        layout.addLayout(body, 1)
         self.set_catalog(catalog)
 
     def _search_panel(self):
@@ -134,27 +144,6 @@ class CatalogPage(QWidget):
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(14, 12, 14, 12)
         layout.setSpacing(9)
-        groups = QHBoxLayout()
-        groups.setSpacing(5)
-        self.group = QButtonGroup(self)
-        for i, text in enumerate(GROUPS):
-            button = QPushButton(text)
-            button.setObjectName("category")
-            button.setCheckable(True)
-            self.group.addButton(button, i)
-            groups.addWidget(button)
-        groups.addStretch()
-        self.group.button(0).setChecked(True)
-        self.group.idClicked.connect(self._change_group)
-        self.data_type = QComboBox()
-        self.data_type.setAccessibleName("Data type")
-        self.data_type.setMinimumContentsLength(12)
-        self.data_type.setSizeAdjustPolicy(
-            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
-        )
-        self.data_type.currentIndexChanged.connect(self.refresh_results)
-        groups.addWidget(self.data_type)
-        layout.addLayout(groups)
         tools = QHBoxLayout()
         self.search = QLineEdit()
         self.search.setAccessibleName("Search catalog")
@@ -210,7 +199,7 @@ class CatalogPage(QWidget):
         self.catalog = catalog
         self.types = {row["id"]: row for row in catalog.section("data_types")}
         self.entries = {
-            record["id"]: (catalog_row(record, self.types), resource_groups(record, self.types))
+            record["id"]: (catalog_row(record, self.types), resource_topics(record, self.types))
             for record in catalog.search()
         }
         with QSignalBlocker(self.release):
@@ -226,38 +215,21 @@ class CatalogPage(QWidget):
                     combo.addItem(
                         value.upper() if field == "provider" else human_label(value), value
                     )
+        self.topics.set_topics(topic for _, topics in self.entries.values() for topic in topics)
         self.reference.set_catalog(catalog)
         self.reset_filters()
 
-    def _change_group(self, *_):
-        """Offer the subtypes present in the selected data group."""
-        group = GROUPS[self.group.checkedId()]
-        choices = {
-            entry["type_label"]
-            for entry, memberships in self.entries.values()
-            if group == GROUPS[0] or group in memberships
-        }
-        with QSignalBlocker(self.data_type):
-            self.data_type.clear()
-            self.data_type.addItem("Any data type", None)
-            for choice in sorted(choices):
-                self.data_type.addItem(choice, choice)
-        self.refresh_results()
-
     def refresh_results(self, *_):
         """Filter resources before translating the displayed rows."""
-        group = GROUPS[self.group.checkedId()]
+        path = self.topics.current_path()
         release = self.release.currentData()
         access = self.access.currentData()
-        data_type = self.data_type.currentData()
         records = []
         for record in self.catalog.search(
             self.search.text(), provider=self.provider.currentData(), kind=self.kind.currentData()
         ):
             entry, memberships = self.entries[record["id"]]
-            if group != GROUPS[0] and group not in memberships:
-                continue
-            if data_type is not None and entry["type_label"] != data_type:
+            if not topic_matches(path, memberships):
                 continue
             if release is not None and str(record.get("release")) != release:
                 continue
@@ -275,5 +247,6 @@ class CatalogPage(QWidget):
         with QSignalBlocker(self.provider), QSignalBlocker(self.kind):
             self.provider.setCurrentIndex(0)
             self.kind.setCurrentIndex(0)
-        self.group.button(0).setChecked(True)
-        self._change_group()
+        with QSignalBlocker(self.topics):
+            self.topics.select_all()
+        self.refresh_results()

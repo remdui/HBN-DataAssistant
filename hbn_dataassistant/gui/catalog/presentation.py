@@ -2,10 +2,8 @@
 
 from ...core.source_policy import PUBLIC_ACCESS, has_public_manifest
 from ...research.download_plan import is_public_file
+from .taxonomy import resource_topics
 
-GROUPS = ("All data", "MRI", "EEG", "Clinical", "Other data", "Reference")
-REFERENCE = {"documentation", "release_notes", "software"}
-CLINICAL = {"phenotype", "phenotype_instrument", "phenotype_domain"}
 CATEGORY_NAMES = {
     "raw_imaging": "Original recordings",
     "eeg_bids": "BIDS EEG",
@@ -13,9 +11,9 @@ CATEGORY_NAMES = {
     "mri_bids": "BIDS MRI",
     "mri_derivatives": "MRI derivatives",
     "diffusion_derivatives": "Diffusion derivatives",
-    "phenotype_instrument": "Clinical assessment",
+    "phenotype_instrument": "Phenotypic assessment",
     "phenotype_domain": "Assessment group",
-    "phenotype": "Clinical data",
+    "phenotype": "Phenotypic data",
     "quality_control": "Quality control",
     "biological": "Biospecimens",
     "competition": "Challenge dataset",
@@ -68,29 +66,13 @@ def access_label(value: str) -> str:
     return ACCESS_NAMES.get(value, human_label(value))
 
 
-def resource_groups(record, types):
-    """Place files by modality and keep reference material in its own group."""
-    category = record["category"]
-    if category in REFERENCE:
-        return {"Reference"}
-    if category in CLINICAL:
-        return {"Clinical"}
-    groups = {types.get(key, {}).get("modality") for key in record.get("data_type_ids", ())}
-    groups.update(record.get("modalities", ()))
-    if category.startswith("eeg_"):
-        groups.add("EEG")
-    if category.startswith(("mri_", "diffusion_")):
-        groups.add("MRI")
-    return groups.intersection({"MRI", "EEG"}) or {"Other data"}
-
-
 def catalog_row(record, types):
     """Build the readable row while keeping the resource ID for selection."""
-    groups = resource_groups(record, types)
+    families = {family for family, _ in resource_topics(record, types)}
     category = record["category"]
     data_type = CATEGORY_NAMES.get(category, human_label(category))
-    if category == "raw_imaging" and len(groups) == 1 and groups <= {"EEG", "MRI"}:
-        data_type = f"Original {next(iter(groups))}"
+    if category == "raw_imaging" and len(families) == 1:
+        data_type = resource_topics(record, types)[0][1]
     return {
         **record,
         "type_label": data_type,

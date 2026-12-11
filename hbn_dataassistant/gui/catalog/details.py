@@ -89,7 +89,9 @@ class ResourceDetails(QScrollArea):
         if title := resource_action(record):
             self.action.setText(title)
             self.action.show()
-        self.source.setEnabled(bool(record.get("url") or record.get("target_url")))
+        self.source.setEnabled(
+            bool(record.get("url") or record.get("target_url") or record.get("source"))
+        )
 
     def _use_resource(self):
         """Hand the selected resource to the dataset builder."""

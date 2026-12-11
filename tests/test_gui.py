@@ -33,8 +33,13 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertEqual(window.stack.count(), 4)
             catalog = window.catalog_page
             self.assertEqual(catalog.results.records.rowCount(), 452)
-            catalog.group.button(2).click()
-            catalog.data_type.setCurrentIndex(catalog.data_type.findData("Downsampled EEG"))
+            eeg = next(
+                catalog.topics.topLevelItem(index)
+                for index in range(catalog.topics.topLevelItemCount())
+                if catalog.topics.topLevelItem(index).text(0) == "EEG and eye tracking"
+            )
+            downsampled = next(eeg.child(i) for i in range(eeg.childCount()) if eeg.child(i).text(0) == "Downsampled EEG")
+            catalog.topics.setCurrentItem(downsampled)
             self.assertGreater(catalog.results.records.rowCount(), 0)
             self.assertTrue(catalog.details.title.text().startswith("100 Hz EEG"))
             self.assertEqual(catalog.details.action.text(), "Set up download…")

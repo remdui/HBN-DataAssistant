@@ -91,11 +91,12 @@ def apply_theme(app, theme: str) -> None:
         }}
         QComboBox {{ padding-right: 22px; }}
         QLineEdit:focus, QComboBox:focus {{ border-color: {accent}; }}
-        QTableView, QListWidget, QPlainTextEdit, QTextBrowser {{
+        QTableView, QTreeWidget, QListWidget, QPlainTextEdit, QTextBrowser {{
             background: {panel}; border: 1px solid {border}; border-radius: 6px;
             selection-background-color: {selected}; selection-color: {text};
         }}
         QTableView {{ gridline-color: {border}; alternate-background-color: {bg}; }}
+        QTreeWidget::item {{ min-height: 28px; }}
         QTableView::item {{ padding-left: 9px; }}
         QHeaderView::section {{
             background: {bg}; color: {muted}; padding: 8px;
