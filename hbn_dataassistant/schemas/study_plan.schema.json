@@ -74,7 +74,7 @@
             "properties": {
               "source": {"$ref": "#/$defs/text"},
               "column": {"$ref": "#/$defs/text"},
-              "operator": {"enum": ["=", "!=", "<", "<=", ">", ">=", "present", "missing"]},
+              "operator": {"enum": ["=", "!=", "<", "<=", ">", ">=", "contains", "present", "missing"]},
               "value": {"type": ["string", "number"]}
             },
             "if": {"properties": {"operator": {"enum": ["=", "!=", "<", "<=", ">", ">="]}}},

@@ -11,8 +11,8 @@ from PySide6.QtWidgets import (
 )
 
 from ...research import Filter
-from ...research.filters import OPERATORS
 from ...research.tables import read_columns
+from ..condition_labels import add_comparisons
 from ..dataset_builder.columns import ColumnField
 from ..widgets import wrapped
 
@@ -64,10 +64,10 @@ class ConditionDialog(QDialog):
         layout = QFormLayout(self)
         self.source = QComboBox()
         for item in inputs:
-            self.source.addItem(item.name, item.path)
+            self.source.addItem(item.name, item)
         self.column = ColumnField("Choose column…")
         self.operator = QComboBox()
-        self.operator.addItems(OPERATORS)
+        add_comparisons(self.operator)
         self.value = QLineEdit()
         layout.addRow("Local table", self.source)
         layout.addRow("Column", self.column)
@@ -80,12 +80,16 @@ class ConditionDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout.addRow(buttons)
         self.source.currentIndexChanged.connect(self._columns)
-        self.operator.currentTextChanged.connect(self._comparison)
+        self.operator.currentIndexChanged.connect(
+            lambda: self._comparison(self.operator.currentData())
+        )
         self._columns()
 
     def _columns(self):
         try:
-            self.column.set_columns(read_columns(self.source.currentData()))
+            item = self.source.currentData()
+            fields = read_columns(item.path) if item else ()
+            self.column.set_columns("participant_id" if field == item.id_column else field for field in fields)
         except (OSError, ValueError):
             self.column.set_columns(())
 
@@ -100,7 +104,7 @@ class ConditionDialog(QDialog):
             self.rule = Filter(
                 self.source.currentText(),
                 self.column.value,
-                self.operator.currentText(),
+                self.operator.currentData(),
                 self.value.text(),
             )
         except ValueError as exc:

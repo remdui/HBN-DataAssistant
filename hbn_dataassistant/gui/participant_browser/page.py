@@ -1,6 +1,7 @@
 """Find participants in the offline HBN archive or start from local study data."""
 
 from pathlib import Path
+from dataclasses import replace
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
@@ -20,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..catalog.presentation import type_label
+from ..condition_labels import describe_condition
 from ..models import RecordTableModel
 from ..widgets import label, wrapped
 from ..workers import OperationWorker
@@ -66,6 +68,9 @@ class ParticipantsPage(QWidget):
         self.rules.setMaximumHeight(84)
         self.rules.hide()
         layout.addWidget(self.rules)
+        self.remove_condition = self._button("Remove selected condition", self.remove_rule)
+        self.remove_condition.hide()
+        layout.addWidget(self.remove_condition)
         self.result = wrapped("", "muted")
         layout.addWidget(self.result)
         self.model, self.table = self._table(
@@ -74,14 +79,19 @@ class ParticipantsPage(QWidget):
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Interactive)
         self.table.setColumnWidth(0, 170)
+        self.table.setSelectionMode(QTableView.SelectionMode.ExtendedSelection)
         self.table.doubleClicked.connect(self.inspect)
         layout.addWidget(self.table, 1)
         action = QHBoxLayout()
         self.save = self._button("Save cohort…", self.save_cohort)
+        self.narrow = self._button("Keep selected rows", self.keep_selected_rows)
+        self.narrow.setEnabled(False)
+        self.table.selectionModel().selectionChanged.connect(self._update_row_selection)
         self.use = self._button("Choose data to download…", self.use_cohort, primary=True)
         self.cancel = self._button("Cancel update", self.cancel_update)
         self.cancel.hide()
         action.addWidget(self.save)
+        action.addWidget(self.narrow)
         action.addWidget(self.cancel)
         action.addStretch()
         action.addWidget(self.use)
@@ -209,10 +219,20 @@ class ParticipantsPage(QWidget):
         if dialog.exec() == QDialog.DialogCode.Accepted:
             rule = dialog.rule
             self.filters.append(rule)
-            self.rules.addItem(
-                f"{rule.source} · {rule.column} {rule.operator} {rule.value}".strip()
-            )
+            self.rules.addItem(describe_condition(rule))
             self.rules.show()
+            self.rules.setCurrentRow(len(self.filters) - 1)
+            self.remove_condition.show()
+            self._criteria_changed()
+
+    def remove_rule(self):
+        """Remove one table condition without clearing the rest of the search."""
+        row = self.rules.currentRow()
+        if row >= 0:
+            self.filters.pop(row)
+            self.rules.takeItem(row)
+            self.rules.setVisible(bool(self.filters))
+            self.remove_condition.setVisible(bool(self.filters))
             self._criteria_changed()
 
     def choose_age(self):
@@ -234,6 +254,7 @@ class ParticipantsPage(QWidget):
         self.required.clear()
         self.rules.clear()
         self.rules.hide()
+        self.remove_condition.hide()
         self.measurements.setText("Measurements…")
         self._criteria_changed()
 
@@ -294,6 +315,28 @@ class ParticipantsPage(QWidget):
         )
         self.save.setEnabled(bool(count))
         self.use.setEnabled(bool(count))
+        self._update_row_selection()
+
+    def _update_row_selection(self):
+        rows = self.table.selectionModel().selectedRows()
+        self.narrow.setEnabled(bool(self.cohort and 0 < len(rows) < self.cohort.count()))
+
+    def keep_selected_rows(self):
+        """Retain a small, explicitly highlighted subset of the search results."""
+        if not self.cohort:
+            return
+        selected = sorted(self.table.selectionModel().selectedRows(), key=lambda row: row.row())
+        if not selected:
+            return
+        rows = [self.model.record(row) for row in selected]
+        self.cohort = replace(
+            self.cohort,
+            participant_ids=tuple(row["id"] for row in rows),
+            criteria={**self.cohort.criteria, "manual_subset": True},
+        )
+        self.model.set_rows(rows)
+        self.result.setText(f"{len(rows):,} selected for this cohort.")
+        self._update_row_selection()
 
     def use_cohort(self):
         """Carry the selected participants into the download review."""

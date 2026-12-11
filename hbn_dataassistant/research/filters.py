@@ -5,7 +5,7 @@ import math
 import operator
 
 NUMERIC = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le}
-OPERATORS = ("=", "!=", ">", ">=", "<", "<=", "present", "missing")
+OPERATORS = ("=", "!=", ">", ">=", "<", "<=", "contains", "present", "missing")
 
 
 @dataclass(frozen=True)
@@ -23,6 +23,8 @@ class Filter:
             raise ValueError(f"Unknown filter operator: {self.operator}")
         if self.operator in NUMERIC and not math.isfinite(float(self.value)):
             raise ValueError("Numeric filter requires a finite value")
+        if self.operator == "contains" and not str(self.value).strip():
+            raise ValueError("Enter text to look for.")
 
     def matches(self, row):
         """Test one row using the input's explicit missing-value representation."""
@@ -33,6 +35,8 @@ class Filter:
             return value is not None
         if value is None:
             return False
+        if self.operator == "contains":
+            return str(self.value).casefold() in str(value).casefold()
         if self.operator in NUMERIC:
             try:
                 number = float(value)

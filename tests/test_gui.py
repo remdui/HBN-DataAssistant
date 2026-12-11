@@ -97,7 +97,7 @@ class GuiSmokeTest(unittest.TestCase):
             filters = window.research_page.filters
             filters.column.select("Age")
             filters.value.setText("8")
-            filters.operator.setCurrentText("present")
+            filters.operator.setCurrentIndex(filters.operator.findData("present"))
             filters.add_rule()
             self.assertEqual(filters.rule_list.item(0).text(), "demographics · Age is present")
             self.assertEqual(filters.rules[0].value, "")

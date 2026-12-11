@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from ...research import Filter
-from ...research.filters import OPERATORS
+from ..condition_labels import add_comparisons, describe_condition
 from ..models import RecordTableModel
 from .columns import ColumnField
 from ..catalog.presentation import type_label
@@ -110,7 +110,7 @@ class FiltersPage(QWidget):
         self.source = QComboBox()
         self.column = ColumnField("Choose column…")
         self.operator = QComboBox()
-        self.operator.addItems(OPERATORS)
+        add_comparisons(self.operator)
         self.value = QLineEdit()
         self.value.setPlaceholderText("Value")
         row = QHBoxLayout()
@@ -122,7 +122,9 @@ class FiltersPage(QWidget):
         ):
             widget.setAccessibleName(name)
             row.addWidget(widget, 1)
-        self.operator.currentTextChanged.connect(self._set_comparison)
+        self.operator.currentIndexChanged.connect(
+            lambda: self._set_comparison(self.operator.currentData())
+        )
         add = QPushButton("Add condition")
         add.clicked.connect(self.add_rule)
         row.addWidget(add)
@@ -236,16 +238,11 @@ class FiltersPage(QWidget):
             rule = Filter(
                 self.source.currentText(),
                 self.column.value,
-                self.operator.currentText(),
+                self.operator.currentData(),
                 self.value.text(),
             )
             self.rules.append(rule)
-            comparison = (
-                f"is {rule.operator}"
-                if rule.operator in {"present", "missing"}
-                else f"{rule.operator} {rule.value}"
-            )
-            self.rule_list.addItem(f"{rule.source} · {rule.column} {comparison}")
+            self.rule_list.addItem(describe_condition(rule))
             self.rule_list.show()
             self.remove_rule_button.show()
             self.mark_dirty()
