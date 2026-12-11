@@ -4,6 +4,8 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 
+from jsonschema import ValidationError
+
 from ..core.provenance import digest
 from ..core.validation import validator
 
@@ -36,8 +38,16 @@ def write_recipe(selection, path, output):
         "table_fingerprints": table_fingerprints(selection.data),
         "export": {**output, "destination": path.stem + "-dataset"},
     }
-    validator("study_plan").validate(plan)
-    with path.open("x", encoding="utf-8") as stream:
-        json.dump(plan, stream, indent=2)
-        stream.write("\n")
+    try:
+        validator("study_plan").validate(plan)
+    except ValidationError as exc:
+        raise ValueError(f"Cannot save this study plan: {exc.message}") from exc
+    content = json.dumps(plan, indent=2) + "\n"
+    stream = path.open("x", encoding="utf-8")
+    try:
+        with stream:
+            stream.write(content)
+    except OSError:
+        path.unlink(missing_ok=True)
+        raise
     return path

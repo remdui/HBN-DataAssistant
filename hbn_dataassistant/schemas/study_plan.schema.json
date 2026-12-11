@@ -45,7 +45,14 @@
       }
     },
     "registered_inputs": {"$ref": "#/$defs/names"},
-    "cohort_origin": {"type": "object"},
+    "cohort_origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cohort_snapshots": {"type": "object", "additionalProperties": {"type": "string"}},
+        "cohort_criteria": {"type": "object"}
+      }
+    },
     "table_fingerprints": {
       "type": "object",
       "additionalProperties": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
