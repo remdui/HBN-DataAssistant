@@ -32,27 +32,36 @@ class ExportPage(QWidget):
         self.merge = QCheckBox("Merge tables into one row per participant")
         self.copy = QCheckBox("Copy selected participant files into subfolders")
         self.copy.setChecked(True)
-        layout.addWidget(self.merge)
         layout.addWidget(self.copy)
-        layout.addWidget(
+        self.table_options = QWidget()
+        table_layout = QVBoxLayout(self.table_options)
+        table_layout.setContentsMargins(0, 0, 0, 0)
+        table_layout.addWidget(self.merge)
+        table_layout.addWidget(
             wrapped(
                 "A merged table requires unique participant rows in every input. Repeated visits can be exported as separate tables."
             )
         )
-        layout.addWidget(wrapped("Table columns to include"))
+        table_layout.addWidget(wrapped("Table columns to include"))
         self.columns = QListWidget()
-        layout.addWidget(self.columns, 1)
+        table_layout.addWidget(self.columns, 1)
+        layout.addWidget(self.table_options, 1)
+        self.file_space = QWidget()
+        layout.addWidget(self.file_space, 1)
         self.button = QPushButton("Export dataset…")
         self.button.setEnabled(False)
         self.button.clicked.connect(self.choose)
         self.button.setObjectName("primary")
         layout.addWidget(self.button, alignment=Qt.AlignmentFlag.AlignRight)
+        self.set_selection(None, ())
 
     def set_selection(self, data, ids):
         """Refresh available columns and show how many participants will be exported."""
         self.columns.clear()
-        self.merge.setEnabled(bool(data and data.tables))
-        self.copy.setEnabled(bool(data and data.files))
+        has_tables = bool(data and data.tables)
+        self.table_options.setVisible(has_tables)
+        self.file_space.setVisible(not has_tables)
+        self.copy.setVisible(bool(data and data.files))
         if data:
             for name, table in data.tables.items():
                 for column in table.columns:
@@ -63,8 +72,10 @@ class ExportPage(QWidget):
                     item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                     item.setCheckState(Qt.CheckState.Checked)
                     self.columns.addItem(item)
+        count = len(ids)
+        noun = "participant" if count == 1 else "participants"
         self.summary.setText(
-            f"{len(ids):,} participants selected."
+            f"{count:,} {noun} selected."
             if data
             else "Load data and apply participant filters first."
         )

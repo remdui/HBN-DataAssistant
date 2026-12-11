@@ -42,11 +42,15 @@ class FiltersPage(QWidget):
         layout.setSpacing(11)
         layout.addLayout(self._input_choices())
         self.conditions = self._conditions()
-        self.conditions.setEnabled(False)
+        self.conditions.hide()
         layout.addWidget(self.conditions)
         preview = QHBoxLayout()
         self.summary = wrapped("Load your study inputs to see matching participants.", "muted")
         preview.addWidget(self.summary, 1)
+        self.apply_button = QPushButton("Apply filters")
+        self.apply_button.setEnabled(False)
+        self.apply_button.clicked.connect(self.apply)
+        preview.addWidget(self.apply_button)
         self.next = QPushButton("Continue to export")
         self.next.setObjectName("primary")
         self.next.setEnabled(False)
@@ -128,10 +132,6 @@ class FiltersPage(QWidget):
         self.remove_rule_button.hide()
         actions.addWidget(self.remove_rule_button)
         actions.addStretch()
-        apply = QPushButton("Apply filters")
-        apply.setObjectName("primary")
-        apply.clicked.connect(self.apply)
-        actions.addWidget(apply)
         layout.addLayout(actions)
         return section
 
@@ -185,7 +185,8 @@ class FiltersPage(QWidget):
         self.rule_list.clear()
         self.rule_list.hide()
         self.remove_rule_button.hide()
-        self.conditions.setEnabled(False)
+        self.conditions.hide()
+        self.apply_button.setEnabled(False)
         self.next.setEnabled(False)
         self.required.clear()
         self.types.clear()
@@ -198,7 +199,8 @@ class FiltersPage(QWidget):
         """Populate available fields and show the default participant selection."""
         self.reset()
         self.data = data
-        self.conditions.setEnabled(True)
+        self.conditions.setVisible(bool(data.tables))
+        self.apply_button.setEnabled(True)
         for name in data.membership():
             item = QListWidgetItem(name)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
@@ -286,9 +288,10 @@ class FiltersPage(QWidget):
                     for pid in ids
                 ]
             )
-            self.summary.setText(
-                f"{len(ids):,} participants selected from {len(set().union(*membership.values())):,}."
-            )
+            count = len(ids)
+            noun = "participant" if count == 1 else "participants"
+            total = len(set().union(*membership.values()))
+            self.summary.setText(f"{count:,} {noun} selected from {total:,}.")
             self.next.setEnabled(bool(ids))
             self.selection_changed.emit(selection)
         except (ValueError, KeyError) as exc:
