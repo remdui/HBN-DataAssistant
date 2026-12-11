@@ -14,6 +14,7 @@ from ..research import Filter, Input
 from ..research.download_plan import DownloadPlan
 from ..research.preprocessing import numeric_columns
 from ..research.storage import available_bytes, require_space, volume_directory
+from .study_recipe import table_fingerprints
 
 
 @dataclass(frozen=True)
@@ -159,7 +160,7 @@ def _space(study, plan, *, probe_sizes=False, read_local=True):
     if not deferred:
         data = _prepare(study, plan, plan.local, None, lambda: False)
         data = _preprocess(plan, data, lambda: False)
-        selected = study.select(data, **plan.criteria)
+        selected = _verify_selection(study, plan, data)
         estimate = study.estimate_export(selected, plan.destination, **plan.output)
         output["estimated_output_bytes"] = (
             estimate["output_bytes"] + estimate["estimated_overhead_bytes"]
@@ -201,6 +202,21 @@ def _preprocess(plan, data, cancelled):
     for step in plan.specification.get("preprocessing", ()):
         data = numeric_columns(data, step["input"], step["columns"], cancelled=cancelled)
     return data
+
+
+def _verify_selection(study, plan, data):
+    """Check that the inputs and membership still match a saved recipe."""
+    expected = plan.specification.get("table_fingerprints", {})
+    if expected:
+        actual = table_fingerprints(data)
+        changed = [name for name, checksum in expected.items() if actual.get(name) != checksum]
+        if changed:
+            raise ValueError(f"Tables changed since the study plan was saved: {', '.join(changed)}")
+    selection = study.select(data, **plan.criteria)
+    origin = plan.specification.get("cohort_origin")
+    if origin:
+        selection = replace(selection, criteria={**selection.criteria, **origin})
+    return selection
 
 
 def _temporary_inputs(study, transfer, staging, progress, cancelled):
@@ -269,7 +285,7 @@ def run_study_file(study, path, *, authorized, progress, cancelled):
             data.inputs = original
 
         data = _preprocess(plan, data, cancelled)
-        selection = study.select(data, **plan.criteria)
+        selection = _verify_selection(study, plan, data)
         selection = replace(
             selection,
             criteria={

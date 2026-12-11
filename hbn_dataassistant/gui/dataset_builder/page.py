@@ -85,6 +85,7 @@ class ResearchPage(QWidget):
         self.filters.selection_changed.connect(self.selection)
         self.filters.download_requested.connect(self.download_for_selection)
         self.exports.requested.connect(self.export)
+        self.exports.plan_requested.connect(self.save_plan)
 
     def set_cohort(self, cohort):
         """Share a participant selection with downloads and local filtering."""
@@ -179,6 +180,17 @@ class ResearchPage(QWidget):
         return access, self.study.estimate_export(
             selection, destination, access_report=access, **options
         )
+
+    def save_plan(self, path, options):
+        """Save the current cohort, inputs and output settings for a scripted rerun."""
+        if self.selected is None:
+            return
+        try:
+            self.study.save_plan(self.selected, path, **options)
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "Could not save study plan", str(exc))
+        else:
+            self.status.setText(f"Study plan saved. Run it with hbn workspace run {path.name} --authorized.")
 
     def _review_export(self, selection, destination, options, rows, space):
         """Show expected output size and destination capacity before creating a dataset."""

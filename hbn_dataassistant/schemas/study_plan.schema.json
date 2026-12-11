@@ -45,6 +45,11 @@
       }
     },
     "registered_inputs": {"$ref": "#/$defs/names"},
+    "cohort_origin": {"type": "object"},
+    "table_fingerprints": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+    },
     "preprocessing": {
       "type": "array",
       "items": {
@@ -65,6 +70,7 @@
         "require": {"$ref": "#/$defs/names"},
         "require_types": {"$ref": "#/$defs/names"},
         "cohort": {"$ref": "#/$defs/text"},
+        "pinned_participants": {"$ref": "#/$defs/names", "minItems": 1},
         "filters": {
           "type": "array",
           "items": {

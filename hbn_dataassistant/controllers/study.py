@@ -275,15 +275,25 @@ class StudyController:
         require_types=(),
         filters=(),
         cohort: Cohort | None = None,
+        pinned_participants=None,
     ) -> StudySelection:
         """Apply local study criteria, optionally limited to a pinned index cohort."""
         require, require_types, filters = tuple(require), tuple(require_types), tuple(filters)
+        available = cohort.participant_ids if cohort is not None else None
+        pinned = None
+        if pinned_participants is not None:
+            pinned = {normalize(pid) for pid in pinned_participants}
+            if not pinned or None in pinned:
+                raise ValueError("The study plan contains an invalid participant selection.")
+            available = pinned if available is None else pinned.intersection(available)
         ids = data.select(
             require=require,
             require_types=require_types,
             filters=filters,
-            participants=cohort.participant_ids if cohort is not None else None,
+            participants=available,
         )
+        if pinned is not None and pinned != set(ids):
+            raise ValueError("The loaded data and filters no longer reproduce the saved cohort.")
         return StudySelection(
             data,
             ids,
@@ -360,3 +370,9 @@ class StudyController:
         from .study_config import estimate_study
 
         return estimate_study(self, Path(config), probe_sizes=probe_sizes)
+
+    def save_plan(self, selection, path, **output):
+        """Save local study choices in the same format used by the command line."""
+        from .study_recipe import write_recipe
+
+        return write_recipe(selection, path, output)

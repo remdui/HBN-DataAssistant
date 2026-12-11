@@ -23,6 +23,7 @@ class ExportPage(QWidget):
     """Choose columns, table layout, and file copies for a prepared selection."""
 
     requested = Signal(object, object)
+    plan_requested = Signal(object, object)
 
     def __init__(self):
         """Set up export options and keep export disabled until there is a selection."""
@@ -76,7 +77,14 @@ class ExportPage(QWidget):
         self.button.setEnabled(False)
         self.button.clicked.connect(self.choose)
         self.button.setObjectName("primary")
-        layout.addWidget(self.button, alignment=Qt.AlignmentFlag.AlignRight)
+        actions = QHBoxLayout()
+        self.plan = QPushButton("Save study plan…")
+        self.plan.setToolTip("Reuse these inputs, filters, and export options from the command line or Python.")
+        self.plan.clicked.connect(self.choose_plan)
+        actions.addWidget(self.plan)
+        actions.addStretch()
+        actions.addWidget(self.button)
+        layout.addLayout(actions)
         self.set_selection(None, ())
 
     def set_selection(self, data, ids, *, filtered_tables=False):
@@ -108,6 +116,7 @@ class ExportPage(QWidget):
             else "Load data and apply participant filters first."
         )
         self.button.setEnabled(bool(ids))
+        self.plan.setEnabled(bool(ids))
         self.filter_columns()
 
     def filter_columns(self):
@@ -151,3 +160,10 @@ class ExportPage(QWidget):
             "matching_rows": not self.matching_rows.isHidden() and self.matching_rows.isChecked(),
             "file_layout": "source" if self.preserve_paths.isChecked() else "participant",
         }
+
+    def choose_plan(self):
+        """Select a file for the reproducible local study recipe."""
+        name, _ = QFileDialog.getSaveFileName(self, "Save study plan", "study.json", "Study plan (*.json)")
+        if name:
+            path = Path(name)
+            self.plan_requested.emit(path if path.suffix else path.with_suffix(".json"), self.options())
