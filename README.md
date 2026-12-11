@@ -42,9 +42,9 @@ The export includes participant IDs, your selected tables, and `provenance.json`
 
 Field lists identify their evidence and version. Public headers show the original column names. A prepared study shows the fields available to filters and export. Approved local tables and downloaded derivatives add their observed field lists as you use them.
 
-Keep separate tables for repeated visits. Choose **Keep only assessment rows that pass the table filters** to restrict rows in tables filtered in **Dataset builder**. A merge uses the participant ID and requires one row per person per input. Match visits using documented visit keys in your analysis.
+Keep separate tables to preserve every assessment or visit. Choose **Keep only assessment rows that pass the table filters** to restrict rows in filtered tables. When you need a single analysis table, merge by participant or explicitly choose matching fields such as visit and informant. `columns.csv` traces the exported columns to their inputs and documented fields.
 
-Imaging inputs create a `file_inventory.csv` with source paths, session and acquisition labels present in the filenames, and paths to any copies. For a BIDS pipeline, use the original dataset and its metadata alongside the exported selection.
+Recording inputs create a `file_inventory.csv` with source paths, session and acquisition labels, and paths to any copies. For recognized BIDS inputs, `bids_files.tsv` identifies the selected recordings and their roots. Copies that preserve the original layout carry shared BIDS metadata for downstream tools. [Export workflow examples](examples/README.md#exports-for-different-studies)
 
 Use **Save study plan** to repeat the export with `hbn workspace run study.json --authorized`. The plan records local input paths, the selected participants, and fingerprints for the loaded tables. Keep it with your study files.
 

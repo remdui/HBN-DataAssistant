@@ -1,5 +1,49 @@
 # Try a small study
 
+## Exports for different studies
+
+| Study | Set up the export |
+| --- | --- |
+| Child development, education, and behavioral research | Start with the relevant assessment and demographics. Keep age at assessment, visit labels, and child, parent, or teacher reports as separate fields when they affect your analysis. Use **Input coverage** to check how many participants have each measure. |
+| Clinical psychology and psychiatry | Keep the instrument, informant, visit, and diagnosis certainty fields available. Choose **Keep only assessment rows that pass the table filters** for a visit-specific selection. The HBN dictionaries describe the fields and coding for each release. [HBN phenotypic documentation](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Phenotypic.html) · [Release 11 notes](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes11_0.html) |
+| Neuropsychology and multimodal studies | Load cognitive or behavioral scores alongside the relevant MRI or EEG inputs. Use documented visit and informant fields to match observations, and keep scanner site, scan QC, and derivative versions when your analysis needs them. [HBN MRI and EEG guide](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/MRI_EEG.html) · [Reproducible Brain Charts downloads](https://reprobrainchart.github.io/docs/get_data) |
+| EEG, eye tracking, and imaging methods | Retain the source dataset with the recording, events, channel information, and sidecars. Use the recording inventory to choose sessions, tasks, and runs. Keep the provider’s task documentation with your analysis. [MNE-BIDS reader](https://mne.tools/mne-bids/stable/generated/mne_bids.read_raw_bids.html) · [fMRIPrep usage](https://fmriprep.org/en/latest/usage.html) |
+| Population and methods research | Use the saved study plan and coverage table to document how each measure limits the analysis sample. Review HBN’s recruitment and visit structure when interpreting results. [HBN study design](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Project.html) |
+
+Collection and release status differ by modality. HBN’s actigraphy page lists the data as unreleased, and biological samples have their own availability and access terms. Check the Catalog and HBN’s source pages when planning those studies. [Actigraphy status](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Actigraphy.html) · [HBN data FAQ](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/FAQ.html)
+
+### Match assessment rows
+
+In **Export**, choose **Merge by visit or informant**. For each repeated table, choose the corresponding fields in the same order. For example, match `Visit` to `Timepoint` first and `Informant` to `Rater` second. Mark demographics as participant-level data to carry those fields across observations. Use the source dictionaries to establish that the key values mean the same thing.
+
+The merge keeps each observed key, leaves blanks where a table has no matching row, and stops if a table has duplicate or missing keys. The participant filters establish who is eligible. The observation keys establish which rows are aligned in the export. `columns.csv` maps renamed columns to their source fields and records documented types when the input release matches the dictionary.
+
+### Open selected recordings in a BIDS pipeline
+
+`bids_files.tsv` lists primary recordings from inputs with a recognized local raw BIDS root. Choose **Copy selected recordings and companion files** and **Keep each input’s original folder layout** for a copy with shared BIDS metadata and a participant list limited to the copied recordings. Use `exported_bids_root` relative to the export folder, or `bids_root` if you kept the original files in place. Pass that root and the `subject` labels to fMRIPrep. MNE-BIDS also uses the exact recording entities.
+
+```python
+import csv
+from pathlib import Path
+
+from mne_bids import BIDSPath, read_raw_bids
+
+study = Path("study")
+with (study / "bids_files.tsv").open(newline="", encoding="utf-8") as file:
+    recording = next(row for row in csv.DictReader(file, delimiter="\t")
+                     if row["datatype"] == "eeg")
+
+path = BIDSPath(
+    root=study / recording["exported_bids_root"] if recording["exported_bids_root"] else recording["bids_root"],
+    **{key: recording[key] or None for key in
+       ("subject", "session", "task", "acquisition", "run", "recording",
+        "split", "datatype", "suffix", "extension")},
+)
+raw = read_raw_bids(path)
+```
+
+For native archives and inputs without a recognized BIDS root, use `file_inventory.csv` to find the original files and follow the provider’s format and preparation instructions.
+
 ## Desktop
 
 1. In **Participants**, choose **Add filter → Participant field**. Select **Participant availability and basic demographics** and load the fields. Choose a field and comparison, then find participants.
