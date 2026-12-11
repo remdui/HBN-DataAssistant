@@ -194,7 +194,17 @@ class DownloadDialog(QDialog):
                 for record in application.catalog.search(access=NITRC)
                 if application.nitrc.supports_release(record)
             )
-        self.source = ResourceField(application.catalog, records)
+        self.source_records = records
+        self.coverage = (
+            cohort.index.records_for(cohort.participant_ids, cohort.snapshots)
+            if cohort and cohort.criteria.get("archive_selection")
+            else {}
+        )
+        self.matched_records = [record for record in records if record["id"] in self.coverage]
+        self.source = ResourceField(application.catalog, self.matched_records or records)
+        self.show_all = QCheckBox("Show resources with unconfirmed coverage")
+        self.show_all.setVisible(bool(self.matched_records))
+        self.show_all.toggled.connect(self._change_source_scope)
         self.cohort = QLineEdit()
         self.cohort.setPlaceholderText(
             f"Current cohort · {cohort.count():,} participants"
@@ -210,6 +220,7 @@ class DownloadDialog(QDialog):
         form.addRow("Saved cohort", self.cohort_picker)
         form.addRow("Destination folder", path_picker(self.destination, True))
         layout.addLayout(form)
+        layout.addWidget(self.show_all)
         layout.addWidget(self.features_only)
         self.release_picker = QPushButton("Choose participants from release…")
         self.release_picker.clicked.connect(self._choose_release_participants)
@@ -231,6 +242,9 @@ class DownloadDialog(QDialog):
         self.source.changed.connect(self.update_source)
         self.update_source()
 
+    def _change_source_scope(self, show_all):
+        self.source.set_records(self.source_records if show_all else self.matched_records)
+
     def update_source(self):
         """Adapt the cohort and precomputed measurement options to the resource."""
         self.release_ids = ()
@@ -250,12 +264,20 @@ class DownloadDialog(QDialog):
         precomputed = not direct and offers_precomputed_tables(record)
         self.features_only.setVisible(precomputed)
         self.features_only.setChecked(precomputed)
-        self.source_note.setVisible(not direct)
+        self.source_note.setVisible(
+            not direct or (bool(self.active_cohort) and is_public_table(record))
+        )
         note = "Choose a saved cohort from Participants."
         if native_release:
             note = "Choose participants from this release, or use a cohort."
         elif self.active_cohort:
-            note = "Using the current cohort. Browse to use a different one."
+            if direct:
+                note = "This is a shared table. Apply the cohort to its rows in Filters."
+            elif rid in self.coverage:
+                available = self.coverage[rid]
+                note = f"Observed for {available:,} of {self.active_cohort.count():,} selected participants."
+            else:
+                note = "Using the current cohort. Browse to use a different one."
         self.source_note.setText(note)
         self.destination.setText(str(self.application.settings.data_dir / "downloads" / rid))
 
@@ -290,10 +312,10 @@ class DownloadDialog(QDialog):
             cohort = None
             if self.cohort_picker.isEnabled() and not self.release_ids:
                 cohort = (
-                    self.application.participants.load_cohort(cohort_path)
-                    if cohort_path
-                    else self.active_cohort
+                    self.application.load_cohort(cohort_path) if cohort_path else self.active_cohort
                 )
+            elif is_public_table(self.application.catalog.get(record_id)):
+                cohort = self.active_cohort
         except (ValueError, KeyError, OSError) as exc:
             QMessageBox.warning(self, "Cannot plan download", str(exc))
             return

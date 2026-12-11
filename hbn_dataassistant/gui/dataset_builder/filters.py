@@ -29,6 +29,7 @@ class FiltersPage(QWidget):
     prepare_requested = Signal()
     selection_changed = Signal(object)
     continue_requested = Signal()
+    download_requested = Signal()
 
     def __init__(self, study):
         """Set up input selection, filter controls, and the participant preview."""
@@ -51,6 +52,10 @@ class FiltersPage(QWidget):
         self.apply_button.setEnabled(False)
         self.apply_button.clicked.connect(self.apply)
         preview.addWidget(self.apply_button)
+        self.more_data = QPushButton("Find more data…")
+        self.more_data.setEnabled(False)
+        self.more_data.clicked.connect(self.download_requested)
+        preview.addWidget(self.more_data)
         self.next = QPushButton("Continue to export")
         self.next.setObjectName("primary")
         self.next.setEnabled(False)
@@ -152,6 +157,7 @@ class FiltersPage(QWidget):
         if self.data is not None:
             self.selection_changed.emit(None)
             self.next.setEnabled(False)
+            self.more_data.setEnabled(False)
             self.summary.setText("Filters changed. Apply filters before exporting.")
 
     def inputs_changed(self):
@@ -188,6 +194,7 @@ class FiltersPage(QWidget):
         self.conditions.hide()
         self.apply_button.setEnabled(False)
         self.next.setEnabled(False)
+        self.more_data.setEnabled(False)
         self.required.clear()
         self.types.clear()
         self.source.clear()
@@ -293,6 +300,7 @@ class FiltersPage(QWidget):
             total = len(set().union(*membership.values()))
             self.summary.setText(f"{count:,} {noun} selected from {total:,}.")
             self.next.setEnabled(bool(ids))
+            self.more_data.setEnabled(bool(ids))
             self.selection_changed.emit(selection)
         except (ValueError, KeyError) as exc:
             QMessageBox.warning(self, "Cannot apply filters", str(exc))

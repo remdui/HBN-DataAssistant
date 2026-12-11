@@ -57,6 +57,7 @@ class MainWindow(QMainWindow):
         self.provider_access.changed.connect(self.research_page.refresh_access)
         self.research_page.data_page.changed.connect(self.provider_access.refresh)
         self.research_page.data_page.changed.connect(self.research_page.refresh_access)
+        self.research_page.data_page.changed.connect(self.participants_page.refresh_local)
         self.provider_access.import_requested.connect(self.import_loris)
         QTimer.singleShot(0, lambda: self.provider_access.start(application.nitrc.restore))
         self.catalog_page.reference.tabs.addTab(self.updates_page, "Updates")
@@ -66,6 +67,7 @@ class MainWindow(QMainWindow):
         self.research_page.busy_changed.connect(self.research_busy)
         self.participants_page.index_changed.connect(self.index_changed)
         self.participants_page.use_requested.connect(self.open_cohort)
+        self.participants_page.local_requested.connect(self.open_local_participants)
         self.updates_page.snapshot_changed.connect(self.snapshot_changed)
         self.stack.addWidget(self.catalog_page)
         self.stack.addWidget(self.participants_page)
@@ -136,9 +138,21 @@ class MainWindow(QMainWindow):
             page.download(record_id=record_id)
 
     def open_cohort(self, cohort):
-        """Continue a participant selection in the dataset builder."""
+        """Go straight from selected participants to choosing a data source."""
         self.nav_group.button(2).click()
         self.research_page.set_cohort(cohort)
+        self.research_page.data_page.download()
+
+    def open_local_participants(self):
+        """Start from approved files or tables already in the workspace."""
+        self.nav_group.button(2).click()
+        self.research_page.set_cohort(None)
+        page = (
+            self.research_page.filters
+            if self.application.workspace.inputs()
+            else self.research_page.data_page
+        )
+        self.research_page.tabs.setCurrentWidget(page)
 
     def import_loris(self):
         self.nav_group.button(2).click()
@@ -195,7 +209,6 @@ class MainWindow(QMainWindow):
         self.catalog_page.set_catalog(self.application.catalog)
         self.updates_page.refresh()
         self.participants_page.refresh()
-        self.participants_page.release_url.setText(settings.index_manifest_url)
         self.settings_page.set_settings(settings)
         self.settings_page.status.setText("Settings saved; catalog validated successfully.")
         self.update_status()

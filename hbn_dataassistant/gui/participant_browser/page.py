@@ -1,698 +1,430 @@
-"""Participant and cohort explorer. All scientific queries use the shared API."""
+"""Find participants in the offline HBN archive or start from local study data."""
 
-import json
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFileDialog,
-    QFormLayout,
-    QFrame,
+    QHeaderView,
     QHBoxLayout,
     QLineEdit,
+    QListWidget,
     QMessageBox,
     QPushButton,
-    QScrollArea,
-    QTabWidget,
+    QTableView,
     QVBoxLayout,
     QWidget,
 )
 
-from ...core.source_policy import public_manifest_records
 from ..catalog.presentation import type_label
-from ..catalog.picker import ResourceField
-from .types import MeasurementPicker
+from ..models import RecordTableModel
+from ..widgets import label, wrapped
 from ..workers import OperationWorker
-from ..widgets import TableInspector, label, wrapped, json_view
+from ...participant_archive.listings import PUBLIC_AGE_SOURCE
+from .conditions import AgeDialog, ConditionDialog
+from .types import MeasurementDialog
 
 
 class ParticipantsPage(QWidget):
-    """Explore availability, save cohorts, and manage participant indexes."""
+    """Keep availability criteria separate from the data chosen for download."""
 
+    use_requested = Signal(object)
+    local_requested = Signal()
     busy_changed = Signal(bool)
     index_changed = Signal()
-    use_requested = Signal(object)
 
     def __init__(self, application):
-        """Set up the explorer and maintenance tabs for the current runtime."""
         super().__init__()
         self.application = application
         self.worker = None
         self.cohort = None
-        self._callback = None
-        self._catalog_baseline = application.catalog.fingerprint
+        self.required = set()
+        self.filters = []
+        self.age = None
+        self.report = {}
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 22, 26, 18)
-        layout.addWidget(label("Participants", "heading"))
-        layout.addWidget(
-            wrapped("Find participants with the measurements your study needs.", "muted")
+        title = QHBoxLayout()
+        heading = QVBoxLayout()
+        heading.addWidget(label("Participants", "heading"))
+        heading.addWidget(
+            wrapped("Find participants across HBN, then choose the data you need.", "muted")
         )
-        index_row = QHBoxLayout()
-        self.status = wrapped("", "muted")
-        index_row.addWidget(self.status, 1)
-        self.manage_index = QPushButton("Index and coverage")
-        self.manage_index.clicked.connect(lambda: self.tabs.setCurrentIndex(1))
-        index_row.addWidget(self.manage_index)
-        layout.addLayout(index_row)
-        self.tabs = QTabWidget()
-        layout.addWidget(self.tabs, 1)
-        self._explorer()
-        self._maintenance()
+        title.addLayout(heading, 1)
+        title.addWidget(self._button("Start from local data…", self.local_requested.emit))
+        layout.addLayout(title)
+        layout.addLayout(self._archive_controls())
+        self.query_controls = QWidget()
+        query = self._criteria()
+        query.setContentsMargins(0, 0, 0, 0)
+        self.query_controls.setLayout(query)
+        layout.addWidget(self.query_controls)
+        self.rules = QListWidget()
+        self.rules.setMaximumHeight(84)
+        self.rules.hide()
+        layout.addWidget(self.rules)
+        self.result = wrapped("", "muted")
+        layout.addWidget(self.result)
+        self.model, self.table = self._table(
+            (("id", "Participant ID"), ("measurements", "Observed measurements"))
+        )
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Interactive)
+        self.table.setColumnWidth(0, 170)
+        self.table.doubleClicked.connect(self.inspect)
+        layout.addWidget(self.table, 1)
+        action = QHBoxLayout()
+        self.save = self._button("Save cohort…", self.save_cohort)
+        self.use = self._button("Choose data to download…", self.use_cohort, primary=True)
+        self.cancel = self._button("Cancel update", self.cancel_update)
+        self.cancel.hide()
+        action.addWidget(self.save)
+        action.addWidget(self.cancel)
+        action.addStretch()
+        action.addWidget(self.use)
+        layout.addLayout(action)
+        self.participant.textChanged.connect(self._criteria_changed)
+        self.mri.toggled.connect(self._criteria_changed)
+        self.eeg.toggled.connect(self._criteria_changed)
         self.refresh()
 
     @property
     def busy(self):
-        """Report whether an operation is using this page's worker."""
         return self.worker is not None
 
-    def _explorer(self):
-        """Build the cohort criteria form and participant results table."""
-        page = QWidget()
-        layout = QVBoxLayout(page)
+    @staticmethod
+    def _button(text, callback, *, primary=False):
+        button = QPushButton(text)
+        if primary:
+            button.setObjectName("primary")
+        button.clicked.connect(callback)
+        return button
+
+    @staticmethod
+    def _table(columns):
+        model = RecordTableModel(columns)
+        table = QTableView()
+        table.setModel(model)
+        table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
+        table.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
+        table.verticalHeader().hide()
+        table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        return model, table
+
+    def _archive_controls(self):
         row = QHBoxLayout()
-        self.query = QLineEdit()
-        self.query.setAccessibleName("Participant ID")
-        self.query.setPlaceholderText("Participant ID (optional)")
-        self.query.returnPressed.connect(self.search)
-        self.type_picker = MeasurementPicker(self.application.catalog.section("data_types"))
-        self.requirement_note = wrapped("", "muted")
-        self.type_picker.changed.connect(self._show_requirements)
-        self.search_button = QPushButton("Find participants")
-        self.search_button.setObjectName("primary")
-        self.search_button.clicked.connect(self.search)
-        self.more = QPushButton("More filters")
-        self.more.setCheckable(True)
-        row.addWidget(self.query, 1)
-        row.addWidget(self.type_picker)
-        row.addWidget(self.more)
+        self.status = wrapped("", "muted")
+        row.addWidget(self.status, 1)
+        self.coverage = self._button("Source coverage…", self.show_coverage)
+        self.update = self._button("Update archive…", self.update_archive)
+        row.addWidget(self.coverage)
+        row.addWidget(self.update)
+        return row
+
+    def _criteria(self):
+        criteria = QVBoxLayout()
+        row = QHBoxLayout()
+        self.participant = QLineEdit()
+        self.participant.setPlaceholderText("Participant ID (optional)")
+        self.participant.returnPressed.connect(self.search)
+        row.addWidget(self.participant, 1)
+        self.mri = QCheckBox("Has MRI")
+        self.eeg = QCheckBox("Has EEG")
+        row.addWidget(self.mri)
+        row.addWidget(self.eeg)
+        self.search_button = self._button("Find participants", self.search, primary=True)
         row.addWidget(self.search_button)
-        layout.addLayout(row)
-        layout.addWidget(self.requirement_note)
-        self._show_requirements()
-        advanced = self._advanced_filters()
-        self.more.toggled.connect(advanced.setVisible)
-        advanced.hide()
-        layout.addWidget(advanced)
-        self.result = wrapped("Find participants to start a cohort.", "muted")
-        layout.addWidget(self.result)
-        self.table = TableInspector(
-            (("id", "Participant ID"), ("mri", "MRI"), ("eeg", "EEG"), ("clinical", "Clinical")),
-            resolver=self.inspect,
-            summary=self._participant_summary,
-        )
-        layout.addWidget(self.table, 1)
-        self.empty_result = QFrame()
-        self.empty_result.setObjectName("card")
-        empty_layout = QVBoxLayout(self.empty_result)
-        self.empty_message = wrapped("", "subheading")
-        self.empty_message.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        empty_layout.addWidget(self.empty_message, alignment=Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.empty_result, 1)
-        layout.addLayout(self._cohort_actions())
-        self.tabs.addTab(page, "Find participants")
-
-    def _show_results(self, count, message):
-        """Replace an empty grid with a next step or a no-match message."""
-        self.table.setVisible(bool(count))
-        self.result.setVisible(bool(count))
-        self.empty_result.setVisible(not count)
-        self.empty_message.setText(message)
-
-    def _show_requirements(self):
-        """Keep selected measurements visible when the picker is closed."""
-        values = self.type_picker.selected()
-        self.requirement_note.setText(
-            "Requires all of " + ", ".join(map(type_label, values)) if values else ""
-        )
-        self.requirement_note.setVisible(bool(values))
-
-    def _advanced_filters(self):
-        """Keep source-specific and acquisition filters off the main form."""
-        panel = QWidget()
-        form = QFormLayout(panel)
-        self.acquisition_type = QComboBox()
-        self.acquisition_type.addItem("Any acquisition", None)
-        for dtype in ("t1w", "t2w", "bold", "dwi", "native_eeg", "bids_eeg"):
-            self.acquisition_type.addItem(type_label(dtype), dtype)
-        self.task = QLineEdit()
-        self.task.setPlaceholderText("Exact task entity, e.g. rest")
-        self.release = QLineEdit()
-        self.release.setPlaceholderText("Release membership (optional)")
+        criteria.addLayout(row)
         row = QHBoxLayout()
-        for field in (self.acquisition_type, self.task, self.release):
-            row.addWidget(field)
-        form.addRow("Acquisition / release", row)
-        self.resources = QLineEdit()
-        self.resources.setPlaceholderText("Catalog resource IDs, comma separated")
-        form.addRow("Resource membership", self.resources)
-        self.variables = QLineEdit()
-        self.variables.setPlaceholderText("resource:column, resource:column")
-        form.addRow("Non-missing variables", self.variables)
-        self.age = QLineEdit()
-        self.age.setPlaceholderText("e.g. 8, 18")
-        self.age_source = QLineEdit()
-        self.age_source.setPlaceholderText("Explicit resource ID for age in years")
-        row = QHBoxLayout()
-        row.addWidget(self.age, 1)
-        row.addWidget(self.age_source, 2)
-        form.addRow("Age / age source", row)
-        self.sex = QLineEdit()
-        self.site = QLineEdit()
-        self.attribute_source = QLineEdit()
-        self.sex.setPlaceholderText("Sex (source code)")
-        self.site.setPlaceholderText("Site (source code)")
-        self.attribute_source.setPlaceholderText("Attribute resource ID")
-        row = QHBoxLayout()
-        for field in (self.sex, self.site, self.attribute_source):
-            row.addWidget(field)
-        form.addRow("Optional attributes", row)
-        self.private = QCheckBox("Include authorized local index")
-        self.private.toggled.connect(lambda _: self.refresh())
-        form.addRow(self.private)
-        self.reported = QCheckBox("Include availability reported by source tables")
-        form.addRow(self.reported)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setWidget(panel)
-        scroll.setMaximumHeight(210)
-        return scroll
-
-    def _cohort_actions(self):
-        """Group actions that open, share, or carry a cohort into the builder."""
-        controls = QHBoxLayout()
-        self.load_button = QPushButton("Open cohort…")
-        self.load_button.clicked.connect(self.load_cohort)
-        self.export_button = QPushButton("Export availability…")
-        self.export_button.clicked.connect(self.export_availability)
-        self.save_button = QPushButton("Save cohort…")
-        self.save_button.clicked.connect(self.save_cohort)
-        self.use_button = QPushButton("Use in dataset builder")
-        self.use_button.setObjectName("primary")
-        self.use_button.clicked.connect(self._use_cohort)
-        controls.addWidget(self.load_button)
-        controls.addWidget(self.export_button)
-        controls.addStretch()
-        controls.addWidget(self.save_button)
-        controls.addWidget(self.use_button)
-        return controls
-
-    def _use_cohort(self):
-        """Pass the pinned cohort to the builder without an intermediate file."""
-        if self.cohort is not None and self.cohort.participant_ids:
-            self.use_requested.emit(self.cohort)
-
-    @staticmethod
-    def _participant_summary(row):
-        """List observed measurements in the default participant inspector."""
-        return (
-            "Available measurements:\n" + "\n".join(row["types"])
-            if row["types"]
-            else "No measurements confirmed in this index."
-        )
-
-    def _maintenance(self):
-        """Build controls for index creation, release installation, and history."""
-        page = QWidget()
-        layout = QVBoxLayout(page)
-        layout.addWidget(
-            wrapped(
-                "Build from applied catalog manifests; raw recordings are not downloaded. "
-                "A public-source candidate is not an approved public release.",
-                "muted",
-            )
-        )
-        row = QHBoxLayout()
-        self.target = ResourceField(
-            self.application.catalog,
-            public_manifest_records(self.application.catalog),
-            placeholder="All supported resources",
-            clearable=True,
-        )
-        row.addWidget(self.target, 1)
-        self.discover = QCheckBox("Discover upstream first")
-        row.addWidget(self.discover)
-        self.tables = QCheckBox("Include public participant tables")
-        row.addWidget(self.tables)
-        self.build_button = QPushButton("Build index")
-        self.build_button.clicked.connect(self.build)
-        row.addWidget(self.build_button)
-        layout.addLayout(row)
-        row = QHBoxLayout()
-        self.local_button = QPushButton("Index local specification…")
-        self.local_button.clicked.connect(self.index_local)
-        row.addWidget(self.local_button)
-        self.import_button = QPushButton("Import reviewed release…")
-        self.import_button.clicked.connect(self.import_release)
-        row.addWidget(self.import_button)
-        self.cancel_button = QPushButton("Cancel")
-        self.cancel_button.setEnabled(False)
-        self.cancel_button.clicked.connect(self.cancel)
-        row.addWidget(self.cancel_button)
-        layout.addLayout(row)
-        row = QHBoxLayout()
-        self.release_url = QLineEdit(self.application.settings.index_manifest_url)
-        self.release_url.setPlaceholderText("Trusted HTTPS URL of a published index manifest")
-        row.addWidget(self.release_url, 1)
-        self.check_button = QPushButton("Check release")
-        self.check_button.clicked.connect(self.check_release)
-        row.addWidget(self.check_button)
-        self.install_button = QPushButton("Install release")
-        self.install_button.clicked.connect(self.install_release)
-        row.addWidget(self.install_button)
-        layout.addLayout(row)
-        row = QHBoxLayout()
-        self.history = QComboBox()
-        row.addWidget(self.history, 1)
-        self.restore_button = QPushButton("Restore snapshot")
-        self.restore_button.clicked.connect(self.restore)
-        row.addWidget(self.restore_button)
-        layout.addLayout(row)
-        self.coverage = TableInspector(
-            (
-                ("record_id", "Resource"),
-                ("status", "Coverage"),
-                ("files", "Files"),
-                ("linked_files", "Linked files"),
-                ("typed_files", "Typed files"),
-            )
-        )
-        layout.addWidget(self.coverage, 1)
-        self.report = json_view()
-        self.report.setMaximumHeight(145)
-        layout.addWidget(self.report)
-        self.tabs.addTab(page, "Index and coverage")
-
-    @staticmethod
-    def comma_values(field):
-        """Read a comma-separated form field and skip blank entries."""
-        return [v.strip() for v in field.text().split(",") if v.strip()]
-
-    def _populate_manifest_targets(self):
-        """List the public sources supported by the current catalog."""
-        self.target.catalog = self.application.catalog
-        self.target.set_records(public_manifest_records(self.application.catalog))
-
-    def refresh_status(self):
-        """Show active index sizes and whether they use the current catalog snapshot."""
-        status = self.application.participants.status(include_private=self.private.isChecked())
-        self._index_available = bool(status)
-        self.search_button.setEnabled(self._index_available and not self.busy)
-        if not status:
-            self.status.setText("No participant index is installed.")
-            self.manage_index.setText("Set up participant index")
-        else:
-            self.manage_index.setText("Index and coverage")
-            scopes = {"public_candidate": "Public index", "private": "Local index"}
-            self.status.setText(
-                " · ".join(
-                    f"{scopes.get(entry['scope'], 'Index')}: {entry['participants']:,} participants"
-                    + (" (earlier catalog)" if not entry["catalog_is_current"] else "")
-                    for entry in status
-                )
-            )
-        return status
+        self.age_button = self._button("Age range…", self.choose_age)
+        row.addWidget(self.age_button)
+        self.measurements = self._button("Measurements…", self.choose_measurements)
+        self.add_condition = self._button("Add table condition…", self.choose_condition)
+        row.addWidget(self.measurements)
+        row.addWidget(self.add_condition)
+        self.clear = self._button("Clear filters", self.clear_filters)
+        row.addStretch()
+        row.addWidget(self.clear)
+        criteria.addLayout(row)
+        return criteria
 
     def refresh(self):
-        """Reload coverage and history and clear stale cohort results."""
-        if self._catalog_baseline != self.application.catalog.fingerprint:
-            self._catalog_baseline = self.application.catalog.fingerprint
-            self.type_picker.set_types(self.application.catalog.section("data_types"))
-            self._populate_manifest_targets()
-        status = self.refresh_status()
-        self.coverage.set_rows(
-            [dict(row, index_scope=s["scope"]) for s in status for row in s["coverage"]]
+        """Refresh coverage and clear results when the active evidence changes."""
+        archive = self.application.archive
+        self.report = archive.status() if archive.root.is_dir() else {}
+        count = self.report.get("participants", 0)
+        self.status.setText(
+            f"{count:,} participant IDs in the offline archive"
+            if count
+            else "The offline archive is empty. Update it to collect source listings."
         )
-        index = self.application.participants
-        self.history.clear()
-        scopes = (
-            ("public_candidate", "private") if self.private.isChecked() else ("public_candidate",)
+        self.search_button.setEnabled(bool(count))
+        self.coverage.setEnabled(bool(self.report))
+        self.age_button.setEnabled(
+            any(
+                row["record_id"] == PUBLIC_AGE_SOURCE and row["status"] == "metadata_table"
+                for row in self.report.get("coverage", ())
+            )
         )
-        for scope in scopes:
-            history = index.snapshot_history(scope)
-            for snapshot in history["history"]:
-                active = " (active)" if snapshot == history["active"] else ""
-                self.history.addItem(f"{scope} · {snapshot[:16]}{active}", (scope, snapshot))
-        self.restore_button.setEnabled(self.history.count() > 0)
         self.cohort = None
-        self.table.set_rows([])
-        prompt = (
-            "Choose your measurements and find participants."
-            if status
-            else "Set up a participant index to search by measurement."
+        self.model.set_rows([])
+        self.save.setEnabled(False)
+        self.use.setEnabled(False)
+        self.result.setText(
+            "Choose what participants should have, then find matches." if count else ""
         )
-        self._show_results(0, prompt)
-        self.save_button.setEnabled(False)
-        self.export_button.setEnabled(False)
-        self.use_button.setEnabled(False)
+        self.refresh_local()
 
-    def inspect(self, row):
-        """Show the selected participant's evidence from the cohort's snapshots."""
-        if self.cohort is None:
-            return row
-        detail = self.application.participants.participant(
-            row["id"], snapshots=self.cohort.snapshots
+    def refresh_local(self):
+        """Enable table conditions when the workspace has approved tables."""
+        self.add_condition.setEnabled(
+            any(item.kind == "table" for item in self.application.workspace.inputs())
         )
-        # Avoid serializing enormous per-participant manifests into a widget.
-        for field in ("files", "variables", "acquisitions"):
-            detail[field + "_count"] = len(detail[field])
-            detail[field] = detail[field][:100]
-        detail["description"] = (
-            "First 100 files, variables and acquisitions; use CLI/API for complete details."
+
+    def choose_measurements(self):
+        """Let researchers narrow a modality to particular scans or measurements."""
+        dialog = MeasurementDialog(
+            self.application.catalog.section("data_types"), self.required, self
         )
-        return detail
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.required = dialog.selected
+            self.measurements.setText(
+                f"Measurements ({len(self.required)})…" if self.required else "Measurements…"
+            )
+            self._criteria_changed()
+
+    def choose_condition(self):
+        """Add a condition on an approved local participant table."""
+        tables = [item for item in self.application.workspace.inputs() if item.kind == "table"]
+        dialog = ConditionDialog(tables, self)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            rule = dialog.rule
+            self.filters.append(rule)
+            self.rules.addItem(
+                f"{rule.source} · {rule.column} {rule.operator} {rule.value}".strip()
+            )
+            self.rules.show()
+            self._criteria_changed()
+
+    def choose_age(self):
+        """Filter by the age recorded in the public participant table."""
+        dialog = AgeDialog(self.age, self)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.age = dialog.years
+            self.age_button.setText(f"Age {self.age[0]:g}–{self.age[1]:g}…")
+            self._criteria_changed()
+
+    def clear_filters(self):
+        """Return to the initial participant search."""
+        self.participant.clear()
+        self.mri.setChecked(False)
+        self.eeg.setChecked(False)
+        self.filters.clear()
+        self.age = None
+        self.age_button.setText("Age range…")
+        self.required.clear()
+        self.rules.clear()
+        self.rules.hide()
+        self.measurements.setText("Measurements…")
+        self._criteria_changed()
+
+    def _criteria_changed(self):
+        if self.cohort is not None:
+            self.cohort = None
+            self.save.setEnabled(False)
+            self.use.setEnabled(False)
+            self.model.set_rows([])
+            self.result.setText("Filters changed. Find participants again.")
 
     def search(self):
-        """Read cohort criteria and run the index query in the background."""
-        if self.busy or not self._index_available:
+        """Run the same archive query as the command line."""
+        if self.busy or not self.search_button.isEnabled():
             return
-        try:
-            criteria = {
-                "participant": self.query.text().strip() or None,
-                "require": self.type_picker.selected(),
-                "records": self.comma_values(self.resources),
-                "variables": [v.split(":", 1) for v in self.comma_values(self.variables)],
-                "age": [float(v) for v in self.comma_values(self.age)] or None,
-                "age_source": self.age_source.text().strip() or None,
-                "sex": self.sex.text().strip() or None,
-                "site": self.site.text().strip() or None,
-                "attribute_source": self.attribute_source.text().strip() or None,
-                "include_private": self.private.isChecked(),
-                "allow_reported": self.reported.isChecked(),
-                "release": self.release.text().strip() or None,
-            }
-            dtype = self.acquisition_type.currentData()
-            task = self.task.text().strip()
-            if task and not dtype:
-                raise ValueError("Choose an acquisition data type for the task filter")
-            criteria["acquisitions"] = (
-                [{"data_type": dtype, **({"task": task} if task else {})}] if dtype else []
-            )
-        except ValueError as exc:
-            self.failed(str(exc))
-            return
-        index = self.application.participants
+        archive = self.application.archive
+        criteria = {
+            "age": self.age,
+            "participant": self.participant.text().strip(),
+            "require": tuple(self.required),
+            "modalities": tuple(
+                name for name, box in (("MRI", self.mri), ("EEG", self.eeg)) if box.isChecked()
+            ),
+            "filters": tuple(self.filters),
+        }
 
-        def query(progress, cancelled):
-            cohort = index.select(**criteria)
-            return cohort, cohort.availability()
+        def find(_progress, _cancelled):
+            cohort = archive.select(**criteria)
+            availability = cohort.availability()
+            for modality in ("MRI", "EEG"):
+                for pid in cohort.index.release_members(modality, cohort.snapshots):
+                    if pid in availability:
+                        availability[pid][modality + " archive"] = ["membership_only"]
+            return cohort, availability
 
-        self.start(query, self.show_cohort)
+        self.start(find, self.show_cohort)
 
     def show_cohort(self, result):
-        """Display the result and enable actions that need a pinned cohort."""
+        """Display matched IDs and measurements read from their source evidence."""
         self.cohort, availability = result
-        self.refresh_status()
-        modalities = {
-            entry["id"]: entry["modality"]
-            for entry in self.application.catalog.section("data_types")
-        }
-        rows = []
-        for pid, available in availability.items():
-            measurements = {
-                key: type_label(key)
-                + (" (reported)" if set(states) == {"reported_available"} else "")
-                for key, states in available.items()
-            }
-            row = {"id": pid, "types": sorted(measurements.values())}
-            for column, modality in (("mri", "MRI"), ("eeg", "EEG"), ("clinical", "phenotype")):
-                names = sorted(
-                    text for key, text in measurements.items() if modalities.get(key) == modality
-                )
-                row[column] = ", ".join(names) or "Unknown"
-            rows.append(row)
-        self.table.set_rows(rows)
-        count = self.cohort.count()
-        self.result.setText(f"{count:,} matching participants")
-        self._show_results(
-            count, "No participants matched. Try fewer filters or check index coverage."
+        self.model.set_rows(
+            [
+                {
+                    "id": pid,
+                    "measurements": ", ".join(
+                        item if item.endswith(" archive") else type_label(item)
+                        for item in availability.get(pid, {})
+                    )
+                    or "No measurement files observed",
+                }
+                for pid in self.cohort.participant_ids
+            ]
         )
-        self.save_button.setEnabled(bool(self.cohort.snapshots))
-        self.export_button.setEnabled(bool(self.cohort.snapshots))
-        self.use_button.setEnabled(bool(count))
+        count = self.cohort.count()
+        matched = f"{count:,} matching {'participant' if count == 1 else 'participants'}"
+        self.result.setText(
+            f"{matched} · Double-click a row to see its source files." if count else matched
+        )
+        self.save.setEnabled(bool(count))
+        self.use.setEnabled(bool(count))
+
+    def use_cohort(self):
+        """Carry the selected participants into the download review."""
+        if self.cohort:
+            self.use_requested.emit(self.cohort)
 
     def save_cohort(self):
-        """Save the current selection so it can be reopened or used for downloads."""
-        if self.cohort is None:
-            return
-        from ...research.access import access_gaps
-        from ..provider_access import show_access_review
-
-        cohort = self.cohort
-        rows = access_gaps(self.application, participants=cohort.participant_ids, cohort=cohort)
-        if not show_access_review(
-            self,
-            self.application,
-            rows,
-            title="Review cohort coverage",
-            summary=f"Save this cohort of {cohort.count():,} participants?",
-            participants=cohort.participant_ids,
-        ):
-            return
-        path, _ = QFileDialog.getSaveFileName(self, "Save local cohort", "", "JSON (*.json)")
-        if path:
+        """Save the frozen selection and its file evidence for another session."""
+        name, _ = QFileDialog.getSaveFileName(self, "Save cohort", "", "JSON (*.json)")
+        if name and self.cohort:
             try:
-                self.cohort.save(Path(path))
+                self.cohort.save(Path(name))
             except OSError as exc:
-                self.failed(str(exc))
+                QMessageBox.warning(self, "Could not save cohort", str(exc))
 
-    def export_availability(self):
-        """Write the cohort's observed availability as a local CSV."""
-        if self.cohort is None:
-            return
-        path, _ = QFileDialog.getSaveFileName(
-            self, "Export local availability matrix", "", "CSV (*.csv)"
-        )
-        if path:
-            cohort = self.cohort
-            self.start(
-                lambda progress, cancelled: cohort.export_availability(path),
-                lambda result: self.refresh_status(),
+    def inspect(self, index):
+        """Show the source entries that establish availability for one participant."""
+        row = self.model.record(index)
+        if row and self.cohort:
+            files = self.cohort.index.files([row["id"]], snapshots=self.cohort.snapshots)
+            rows = [
+                {
+                    "source": self.application.catalog.get(item["record_id"])["name"],
+                    "path": item["path"],
+                    "measurement": (
+                        type_label(item["data_type"]) if item["data_type"] else "Archive membership"
+                    ),
+                }
+                for item in files
+            ]
+            self._show_table(
+                row["id"],
+                (("source", "Resource"), ("path", "File"), ("measurement", "Evidence")),
+                rows,
             )
 
-    def load_cohort(self):
-        """Reopen a saved cohort using the snapshots referenced in its file."""
-        path, _ = QFileDialog.getOpenFileName(self, "Open local cohort", "", "JSON (*.json)")
-        if path:
-            index = self.application.participants
+    def show_coverage(self):
+        """Show which sources were checked and where coverage is incomplete."""
+        statuses = {
+            "release_archive": "Archive listing checked",
+            "metadata_table": "Participant rows read",
+            "indexed": "File listing checked",
+            "not_discovered": "Awaiting a file listing",
+            "not_checked": "Awaiting a source check",
+            "no_reader": "Provider or approved local data needed",
+            "not_indexed_by_manifest_builder": "Provider or approved local data needed",
+        }
+        rows = [
+            {
+                "name": self.application.catalog.get(row["record_id"])["name"],
+                "status": statuses.get(row["status"], row["status"].replace("_", " ").capitalize()),
+                "detail": row.get("last_error", row.get("latest_check_error", "")),
+            }
+            for row in self.report.get("coverage", ())
+        ]
+        self._show_table(
+            "Archive source coverage",
+            (("name", "Resource"), ("status", "Evidence"), ("detail", "Last check issue")),
+            rows,
+        )
 
-            def load(progress, cancelled):
-                cohort = index.load_cohort(path)
-                return cohort, cohort.availability()
+    def _show_table(self, title, columns, rows):
+        dialog = QDialog(self)
+        dialog.setWindowTitle(title)
+        dialog.resize(870, 470)
+        layout = QVBoxLayout(dialog)
+        model, table = self._table(columns)
+        model.set_rows(rows)
+        layout.addWidget(table)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        dialog.exec()
 
-            self.start(load, self.show_cohort)
-
-    def start(self, operation, callback, *, cancellable=False):
-        """Run an index operation off the UI thread and disable conflicting actions."""
-        if self.busy:
+    def update_archive(self):
+        """Check published listings in the background without downloading scans."""
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle("Update the offline archive")
+        dialog.setText(
+            "Read HBN’s published file listings and small participant tables. "
+            "A full recheck can take time for large collections."
+        )
+        missing = dialog.addButton("Check missing sources", QMessageBox.ButtonRole.AcceptRole)
+        all_sources = dialog.addButton("Recheck all sources", QMessageBox.ButtonRole.ActionRole)
+        dialog.addButton(QMessageBox.StandardButton.Cancel)
+        dialog.setDefaultButton(missing)
+        dialog.exec()
+        selected = dialog.clickedButton()
+        if selected not in (missing, all_sources):
             return
-        self._callback = callback
-        self.worker = OperationWorker(operation)
-        self.worker.completed.connect(self.completed)
-        self.worker.failed.connect(self.failed)
-        self.worker.progress.connect(lambda text: self.status.setText(f"Indexing {text}…"))
-        self.worker.finished.connect(self.finished)
-        self._enable_actions(False)
-        self.cancel_button.setEnabled(cancellable)
-        self.status.setText("Working…")
-        self.busy_changed.emit(True)
-        self.worker.start()
-
-    def _enable_actions(self, enabled):
-        """Toggle controls while respecting the current cohort and history."""
-        for button in (
-            self.search_button,
-            self.save_button,
-            self.load_button,
-            self.export_button,
-            self.build_button,
-            self.local_button,
-            self.import_button,
-            self.check_button,
-            self.install_button,
-            self.restore_button,
-        ):
-            button.setEnabled(enabled)
-        self.save_button.setEnabled(
-            enabled and self.cohort is not None and bool(self.cohort.snapshots)
+        archive = self.application.archive
+        refresh = selected == all_sources
+        self.start(
+            lambda progress, cancelled: archive.update(
+                refresh=refresh, progress=progress, cancelled=cancelled
+            ),
+            self._updated,
+            updating=True,
         )
-        self.export_button.setEnabled(
-            enabled and self.cohort is not None and bool(self.cohort.snapshots)
-        )
-        self.restore_button.setEnabled(enabled and self.history.count() > 0)
-        self.private.setEnabled(enabled)
-        self.target.setEnabled(enabled)
-        self.search_button.setEnabled(enabled and self._index_available)
-        self.use_button.setEnabled(enabled and bool(self.cohort and self.cohort.participant_ids))
 
-    def completed(self, result):
-        """Pass a worker result to the handler for the current operation."""
-        try:
-            self._callback(result)
-        except Exception as exc:
-            self.failed(str(exc))
-
-    def failed(self, message):
-        """Display the error in the status area and details panel."""
-        self.status.setText(f"Operation failed: {message}")
-        self.report.setPlainText(message)
-
-    def finished(self):
-        """Release the worker and re-enable the participant actions."""
-        self.worker.deleteLater()
-        self.worker = None
-        self._enable_actions(True)
-        self.cancel_button.setEnabled(False)
-
-        self.busy_changed.emit(False)
-
-    def cancel(self):
-        """Request cancellation at the next checkpoint of the current operation."""
-        if self.worker:
-            self.worker.requestInterruption()
-            self.cancel_button.setEnabled(False)
-            self.status.setText("Cancelling at the next safe checkpoint…")
-
-    def built(self, result):
-        """Refresh coverage and notify the rest of the window after an index change."""
-        if result.get("scope") == "private":
-            self.private.setChecked(True)
+    def _updated(self, _report):
         self.refresh()
-        self.report.setPlainText(json.dumps(result, indent=2))
         self.index_changed.emit()
 
-    def build(self):
-        """Confirm any coverage change and start the selected public index build."""
-        app = self.application
-        index = app.participants
-        target = self.target.record_id
-        targets = [target] if target else None
-        discover = self.discover.isChecked()
-        tables = self.tables.isChecked()
-        if targets and index.snapshots().get("public_candidate"):
-            if (
-                QMessageBox.question(
-                    self,
-                    "Build subset index",
-                    "The active index will contain only this resource. The old snapshot remains available. Continue?",
-                )
-                != QMessageBox.StandardButton.Yes
-            ):
-                return
-        if discover and targets is None:
-            if (
-                QMessageBox.question(
-                    self,
-                    "Discover all manifests",
-                    "This may enumerate several large, overlapping S3 collections. Continue?",
-                )
-                != QMessageBox.StandardButton.Yes
-            ):
-                return
-
-        def build(progress, cancelled):
-            snapshot, errors = app.build_participant_index(
-                targets=targets,
-                discover=discover,
-                participant_tables=tables,
-                progress=progress,
-                cancelled=cancelled,
-            )
-            return {"snapshot": snapshot, "discovery_errors": errors}
-
-        self.start(build, self.built, cancellable=True)
-
-    def index_local(self):
-        """Choose an authorized local specification and build a private index."""
-        path, _ = QFileDialog.getOpenFileName(
-            self, "Choose local indexing specification", "", "JSON (*.json)"
-        )
-        if (
-            not path
-            or QMessageBox.question(
-                self,
-                "Authorized research data",
-                "Confirm you are authorized to process these local research files. The index remains private.",
-            )
-            != QMessageBox.StandardButton.Yes
-        ):
+    def start(self, operation, callback, *, updating=False):
+        """Run source checks or participant queries away from the interface."""
+        if self.busy:
             return
-        index = self.application.participants
+        self.worker = OperationWorker(operation)
+        self.worker.progress.connect(self.result.setText)
+        self.worker.completed.connect(callback)
+        self.worker.failed.connect(self._failed)
+        self.worker.finished.connect(self._finished)
+        self.query_controls.setEnabled(False)
+        self.update.setEnabled(False)
+        self.save.setEnabled(False)
+        self.use.setEnabled(False)
+        self.cancel.setVisible(updating)
+        self.busy_changed.emit(True)
+        self.result.setText("Checking HBN sources…" if updating else "Finding participants…")
+        self.worker.start()
 
-        def build(progress, cancelled):
-            from ..participants.indexing import load_local_specifications
+    def cancel_update(self):
+        if self.worker:
+            self.worker.requestInterruption()
 
-            specs = load_local_specifications(path)
-            return {
-                "snapshot": index.index_local(specs, progress=progress, cancelled=cancelled),
-                "scope": "private",
-            }
+    def _failed(self, message):
+        self.result.setText(message)
 
-        self.start(build, self.built, cancellable=True)
-
-    def import_release(self):
-        """Install a reviewed index from a local release manifest."""
-        from ..participants.distribution import import_index
-
-        path, _ = QFileDialog.getOpenFileName(
-            self, "Select trusted reviewed index manifest", "", "JSON (*.json)"
-        )
-        if path:
-            index = self.application.participants
-            self.start(
-                lambda progress, cancelled: {"snapshot": import_index(index, path)}, self.built
-            )
-
-    def check_release(self):
-        """Check a configured release manifest and display its update status."""
-        from ..participants.distribution import check_release
-
-        url = self.release_url.text().strip()
-        index = self.application.participants
-
-        def checked(result):
-            self.report.setPlainText(json.dumps(result, indent=2))
-            self.status.setText(
-                "A different index snapshot is available."
-                if result["update_available"]
-                else "This index snapshot is already active."
-            )
-
-        self.start(lambda progress, cancelled: check_release(index, url), checked)
-
-    def install_release(self):
-        """Retrieve and verify a release from the selected publisher."""
-        from ..participants.distribution import install_release
-
-        if (
-            QMessageBox.question(
-                self,
-                "Trust release publisher",
-                "Install this publisher’s reviewed index? Checksums do not authenticate the publisher.",
-            )
-            != QMessageBox.StandardButton.Yes
-        ):
-            return
-        index = self.application.participants
-        url = self.release_url.text().strip()
-        self.start(
-            lambda progress, cancelled: {
-                "snapshot": install_release(index, url, cancelled=cancelled)
-            },
-            self.built,
-            cancellable=True,
-        )
-
-    def restore(self):
-        """Activate the selected historical snapshot in its original scope."""
-        selected = self.history.currentData()
-        if selected:
-            scope, snapshot = selected
-            index = self.application.participants
-
-            def restore(progress, cancelled):
-                index.restore(scope, snapshot)
-                return {"snapshot": snapshot, "scope": scope}
-
-            self.start(restore, self.built)
+    def _finished(self):
+        self.worker.deleteLater()
+        self.worker = None
+        self.query_controls.setEnabled(True)
+        self.update.setEnabled(True)
+        self.search_button.setEnabled(bool(self.report.get("participants")))
+        selected = bool(self.cohort and self.cohort.participant_ids)
+        self.save.setEnabled(selected)
+        self.use.setEnabled(selected)
+        self.cancel.hide()
+        self.busy_changed.emit(False)

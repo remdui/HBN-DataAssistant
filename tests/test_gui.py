@@ -64,7 +64,7 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertEqual(catalog.results.records.rowCount(), 452)
             window.nav_group.button(1).click()
             self.assertEqual(window.stack.currentIndex(), 1)
-            self.assertIn("No participant index", window.participants_page.status.text())
+            self.assertIn("offline archive is empty", window.participants_page.status.text())
             self.assertFalse(window.participants_page.search_button.isEnabled())
             requirements = MeasurementDialog(application.catalog.section("data_types"), {"t1w"})
             requirements.search.setText("BIDS EEG recordings")
@@ -72,9 +72,7 @@ class GuiSmokeTest(unittest.TestCase):
             eeg = group.child(0).child(0)
             eeg.setCheckState(0, Qt.CheckState.Checked)
             self.assertEqual(requirements.selected, {"t1w", "bids_eeg"})
-            window.participants_page.manage_index.click()
-            self.assertEqual(window.participants_page.tabs.currentIndex(), 1)
-            window.nav_group.button(2).click()
+            window.participants_page.local_requested.emit()
             self.assertEqual(window.stack.currentIndex(), 2)
             self.assertEqual(window.research_page.tabs.count(), 3)
             path = Path(folder) / "synthetic.csv"
@@ -108,7 +106,9 @@ class GuiSmokeTest(unittest.TestCase):
             from hbn_dataassistant.api import Cohort
             cohort = Cohort(application.participants, ("NDARAA123ABC",), {}, {})
             window.participants_page.show_cohort((cohort, {"NDARAA123ABC": {"bids_eeg": ["file_observed"]}}))
-            window.participants_page.use_button.click()
+            with patch.object(window.research_page.data_page, "download") as download:
+                window.participants_page.use.click()
+                download.assert_called_once_with()
             self.assertIs(window.research_page.filters.cohort, cohort)
             self.assertIs(window.research_page.data_page.cohort, cohort)
             self.assertEqual(window.research_page.selected.participant_ids, cohort.participant_ids)

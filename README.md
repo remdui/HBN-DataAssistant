@@ -13,7 +13,7 @@ python main.py
 The desktop app runs on Windows and Linux. The launcher can install the required packages on first use.
 
 1. Open **Catalog** and choose a group such as **MRI**, **EEG and eye tracking**, or **Phenotypic assessments**. Select a row to see its measurements, provider, and access conditions.
-2. Use **Participants** to choose required measurements and find a cohort. Click **Use in dataset builder** to carry it forward. In **Dataset builder → Data**, download a resource or add a file you already have. For a table, choose the column that holds the participant ID.
+2. In **Participants**, choose what participants should have, then use **Choose data to download**. The file choice is independent of the search criteria. If you already have data, choose **Start from local data** and load your files or tables in the dataset builder.
 3. In **Filters**, load your inputs and set your criteria. In **Export**, choose the columns you need and save the result to a new folder.
 
 You can try the [example study](examples/README.md) with a small made-up table. It needs no HBN account or download.
@@ -41,3 +41,12 @@ The export includes participant IDs, your selected tables, and a `provenance.jso
 Participant availability depends on what has been indexed. An unknown entry means there is no evidence in the loaded index. Obtain restricted clinical tables through your approved access and keep them on approved storage.
 
 See [Contributing](CONTRIBUTING.md) to report a moved file, add a release, or change the code.
+
+## The offline participant archive
+
+Use **Participants → Update archive** to collect file listings and small participant tables. Once collected, you can search them offline. The archive lives under the data folder in **Settings**. It keeps participant IDs, source versions, file locations, observed availability, and age from HBN’s public demographics table. **Source coverage** shows collections the app could check and collections still awaiting evidence.
+
+- **Find participants first.** For example, choose an age range and require MRI and EEG, then choose the public demographics table or FreeSurfer derivatives. An archive listing confirms a participant bundle. A specific scan filter needs evidence of the scan itself.
+- **Start from data you have.** Add approved tables or files and load them in **Filters**. Use their actual columns or measurements to select participants. **Find more data** carries the selection into a download review. A shared table downloads as one file and can be filtered to your cohort locally.
+
+See [archive maintenance](CONTRIBUTING.md#maintain-the-participant-archive) for commands to rebuild the archive, preview exact filenames, and inspect an authorized archive without keeping the downloaded copy.

@@ -51,7 +51,7 @@ class SettingsPage(QWidget):
         layout.addWidget(panel)
         if provider_access is not None:
             layout.addWidget(provider_access)
-        advanced_button = QPushButton("Catalog and index settings")
+        advanced_button = QPushButton("Catalog settings")
         advanced_button.setCheckable(True)
         layout.addWidget(advanced_button)
         advanced = self._catalog_options(config_file)
@@ -84,10 +84,6 @@ class SettingsPage(QWidget):
         )
         self.startup_check = QCheckBox("Check for catalog updates on startup")
         form.addWidget(self.startup_check)
-        form.addWidget(label("Participant index release URL"))
-        self.index_url = QLineEdit()
-        self.index_url.setPlaceholderText("Optional HTTPS release manifest")
-        form.addWidget(self.index_url)
         form.addWidget(
             wrapped(f"Workspace files are stored in {Path(config_file).parent}", "muted")
         )
@@ -126,7 +122,6 @@ class SettingsPage(QWidget):
         self.data_path.setText(str(settings.data_dir))
         self.theme.setCurrentIndex(self.theme.findData(settings.theme))
         self.startup_check.setChecked(settings.check_on_startup)
-        self.index_url.setText(settings.index_manifest_url)
 
     def _save(self):
         """Read and validate edits before passing them to the application."""
@@ -139,7 +134,7 @@ class SettingsPage(QWidget):
                 Path(self.data_path.text().strip()),
                 self.theme.currentData(),
                 self.startup_check.isChecked(),
-                self.index_url.text().strip(),
+                self._active.index_manifest_url,
             )
         except (SettingsError, ValueError, OSError) as exc:
             QMessageBox.warning(self, "Invalid settings", str(exc))

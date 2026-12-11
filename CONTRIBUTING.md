@@ -14,7 +14,7 @@ Check your edits from the project folder.
 python main.py validate
 ```
 
-To check a collection's file list, run `python main.py catalog check --target RESOURCE_ID --inventory` with its catalog ID. Review the result before applying an update. Rebuild the participant index when you want the new coverage to show up in cohort searches.
+To check a collection's file list for the participant archive, run `hbn archive update --target RESOURCE_ID --refresh`.
 
 ## Change the code
 
@@ -27,6 +27,25 @@ python -m unittest discover -s tests -v
 
 Set `QT_QPA_PLATFORM=offscreen` if you run the desktop tests without a display.
 
-## Maintain the public index
+## Maintain the participant archive
 
-Run `hbn-index collect` to collect public inventory and metadata. Review the coverage and source permissions in `runtime/participant-index/` before using `hbn-index bundle --approvals PATH` with a completed review file. Collection can take time for large sources.
+The archive uses the data folder from Settings. The repository holds the readers and commands. Generated participant evidence remains in the local data folder. Published sources, restricted listings and approved clinical exports can have different access terms.
+
+```sh
+hbn archive update
+hbn archive update --target metadata_r11_1 --target eeg_bids_r11 --refresh
+hbn archive rebuild
+hbn archive status
+```
+
+`update` checks sources that have no saved evidence or had a previous failure. Use `--refresh` for a new check of known sources. Add `--signed-in` for native NITRC releases that need your account. `rebuild` uses local evidence and works offline. Large S3 prefixes can take time. Cancelled or interrupted collection leaves successfully saved source observations available to the next rebuild.
+
+```sh
+hbn archive select --age 10 18 --modality MRI --modality EEG --save cohorts/example.json
+hbn archive plan cohorts/example.json metadata_r11_1 rbc_freesurfer --features-only rbc_freesurfer --include-files
+hbn archive download cohorts/example.json data/study-downloads metadata_r11_1 rbc_freesurfer --features-only rbc_freesurfer --authorized
+```
+
+Add table conditions to the search with `--filter INPUT COLUMN OP VALUE` using registered approved inputs. Native archives can be inspected with `hbn archive inspect RELEASE_ID PARTICIPANT_ID --max-mib 64 --authorized`. Inspection reads the archive member names, keeps the evidence and deletes the temporary archive. An unknown size stops that inspection. Ordinary study downloads stay in the location you choose.
+
+Some sources provide only an archive listing, report completion without file paths, or need an approved export. A failed or unsupported source is listed in `archive status`. Use an approved local export for clinical fields. Repository annex files may require DataLad and git-annex for transfer.

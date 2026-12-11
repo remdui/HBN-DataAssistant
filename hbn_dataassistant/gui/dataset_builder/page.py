@@ -82,6 +82,7 @@ class ResearchPage(QWidget):
         self.data_page.download_requested.connect(self.download)
         self.filters.prepare_requested.connect(self.prepare)
         self.filters.selection_changed.connect(self.selection)
+        self.filters.download_requested.connect(self.download_for_selection)
         self.exports.requested.connect(self.export)
 
     def set_cohort(self, cohort):
@@ -132,6 +133,13 @@ class ResearchPage(QWidget):
         """Pass the current selection to the export tab."""
         self.selected = result
         self.exports.set_selection(self.data, result.participant_ids if result else ())
+
+    def download_for_selection(self):
+        """Use a cohort found in approved local files to identify additional downloads."""
+        if self.selected is None or not self.selected.participant_ids:
+            return
+        self.set_cohort(self.application.archive.for_local_selection(self.selected))
+        self.data_page.download()
 
     def download(self, request, destination, kind):
         """Execute a confirmed download in the background."""
