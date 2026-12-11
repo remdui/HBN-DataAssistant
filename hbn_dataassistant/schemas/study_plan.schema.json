@@ -91,6 +91,7 @@
         "destination": {"$ref": "#/$defs/text"},
         "merge": {"type": "boolean"},
         "copy_files": {"type": "boolean"},
+        "matching_rows": {"type": "boolean"},
         "columns": {"type": "object", "additionalProperties": {"$ref": "#/$defs/names"}}
       }
     }

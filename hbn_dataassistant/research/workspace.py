@@ -10,6 +10,7 @@ from ..core.archives import archive_members
 from ..core.files import atomic_json, safe_relative
 from ..core.identity import path_identity, normalize, classify
 from .tables import Table, read_input_table
+from .filters import rules_by_table
 from .freesurfer import read_freesurfer
 from .rbc import read_rbc
 
@@ -250,15 +251,7 @@ class ResearchData:
             selected.intersection_update(membership[name])
         for dtype in require_types:
             selected.intersection_update(self.types.get(dtype, set()))
-        grouped = {}
-        for rule in filters:
-            if (
-                rule.source not in self.tables
-                or rule.column not in self.tables[rule.source].columns
-            ):
-                raise ValueError(f"Unknown filter field: {rule.source}.{rule.column}")
-            grouped.setdefault(rule.source, []).append(rule)
-        for name, rules in grouped.items():
+        for name, rules in rules_by_table(self.tables, filters).items():
             selected.intersection_update(
                 row["participant_id"]
                 for row in self.tables[name].rows

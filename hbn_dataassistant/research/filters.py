@@ -8,6 +8,16 @@ NUMERIC = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator
 OPERATORS = ("=", "!=", ">", ">=", "<", "<=", "contains", "present", "missing")
 
 
+def rules_by_table(tables, filters):
+    """Validate field names and group conditions that must hold on the same row."""
+    grouped = {}
+    for rule in filters:
+        if rule.source not in tables or rule.column not in tables[rule.source].columns:
+            raise ValueError(f"Unknown filter field: {rule.source}.{rule.column}")
+        grouped.setdefault(rule.source, []).append(rule)
+    return grouped
+
+
 @dataclass(frozen=True)
 class Filter:
     """A single participant selection rule on a column of a named input."""

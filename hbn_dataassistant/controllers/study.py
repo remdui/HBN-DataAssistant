@@ -315,6 +315,7 @@ class StudyController:
         copy_files=True,
         columns=None,
         access_report=None,
+        matching_rows=False,
         progress=None,
         cancelled=lambda: False,
     ) -> Path:
@@ -330,6 +331,7 @@ class StudyController:
             columns=columns,
             criteria=selection.criteria,
             access_report=access_report,
+            matching_rows=matching_rows,
             progress=progress,
             cancelled=cancelled,
         )

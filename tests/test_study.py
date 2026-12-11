@@ -20,6 +20,34 @@ B = "NDARBB456DEF"
 
 
 class StudyTests(unittest.TestCase):
+    def test_assessment_export_can_keep_only_the_rows_that_matched(self):
+        assessments = self.root / "assessments.csv"
+        assessments.write_text(
+            f"ID,Visit,Score\n{A},baseline,12\n{A},followup,30\n{B},baseline,30\n",
+            encoding="utf-8",
+        )
+        demographics = self.root / "demographics.csv"
+        demographics.write_text(f"ID,Age\n{A},12\n{B},11\n", encoding="utf-8")
+        study = self.app.study
+        data = study.prepare(inputs=[
+            Input("assessments", "loris", str(assessments), "table", "test", "ID"),
+            Input("demographics", "loris", str(demographics), "table", "test", "ID"),
+        ])
+        selection = study.select(data, filters=[
+            Filter("assessments", "Visit", "=", "baseline"),
+            Filter("assessments", "Score", "<", 20),
+        ])
+        self.assertEqual(selection.participant_ids, (A,))
+        output = study.save(
+            selection, self.root / "baseline", matching_rows=True,
+            columns={"assessments": ["Visit"]},
+        )
+        with (output / "assessments.csv").open(newline="") as stream:
+            self.assertEqual(list(csv.DictReader(stream)), [{"participant_id": A, "Visit": "baseline"}])
+        self.assertIn(A, (output / "demographics.csv").read_text())
+        provenance = json.loads((output / "provenance.json").read_text())
+        self.assertEqual(provenance["assessment_rows"], "matching_rows")
+
     def test_export_estimate_counts_provenance(self):
         source = self.root / "fields.csv"
         columns = [f"field_with_a_long_name_{index}" for index in range(500)]

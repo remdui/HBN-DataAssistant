@@ -133,7 +133,11 @@ class ResearchPage(QWidget):
     def selection(self, result):
         """Pass the current selection to the export tab."""
         self.selected = result
-        self.exports.set_selection(self.data, result.participant_ids if result else ())
+        self.exports.set_selection(
+            self.data,
+            result.participant_ids if result else (),
+            filtered_tables=bool(result and result.criteria.get("filters")),
+        )
 
     def download_for_selection(self):
         """Use a cohort found in approved local files to identify additional downloads."""
@@ -160,12 +164,11 @@ class ResearchPage(QWidget):
         if kind:
             self.data_page.add(request=request, destination=path, kind=kind)
 
-    def export(self, destination, merge, copy, columns):
+    def export(self, destination, options):
         """Write the selected files and tables using the shared export service."""
         selection = self.selected
         if selection is None:
             return
-        options = dict(merge=merge, copy_files=copy, columns=columns)
         self._start(
             lambda _progress, _cancelled: self._export_estimate(selection, destination, options),
             lambda result: self._review_export(selection, destination, options, *result),
@@ -187,6 +190,8 @@ class ResearchPage(QWidget):
             f"Estimated output: {format_bytes(needed)}\n"
             f"Free space at destination: {format_bytes(space['available_bytes'])}"
         )
+        if options["matching_rows"]:
+            summary += "\nOnly matching assessment rows will be kept in the filtered tables."
         if needed > space["available_bytes"]:
             QMessageBox.warning(self, "Insufficient disk space", summary)
             return

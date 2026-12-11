@@ -22,7 +22,7 @@ from ..widgets import wrapped
 class ExportPage(QWidget):
     """Choose columns, table layout, and file copies for a prepared selection."""
 
-    requested = Signal(object, bool, bool, object)
+    requested = Signal(object, object)
 
     def __init__(self):
         """Set up export options and keep export disabled until there is a selection."""
@@ -39,6 +39,11 @@ class ExportPage(QWidget):
         table_layout = QVBoxLayout(self.table_options)
         table_layout.setContentsMargins(0, 0, 0, 0)
         table_layout.addWidget(self.merge)
+        self.matching_rows = QCheckBox("Keep only assessment rows that pass the table filters")
+        self.matching_rows.setToolTip(
+            "Applies to tables filtered in Dataset builder. Other tables keep all rows for the selected people."
+        )
+        table_layout.addWidget(self.matching_rows)
         table_layout.addWidget(
             wrapped(
                 "A merged table requires unique participant rows in every input. Repeated visits can be exported as separate tables."
@@ -68,11 +73,12 @@ class ExportPage(QWidget):
         layout.addWidget(self.button, alignment=Qt.AlignmentFlag.AlignRight)
         self.set_selection(None, ())
 
-    def set_selection(self, data, ids):
+    def set_selection(self, data, ids, *, filtered_tables=False):
         """Refresh available columns and show how many participants will be exported."""
         self.columns.clear()
         has_tables = bool(data and data.tables)
         self.table_options.setVisible(has_tables)
+        self.matching_rows.setVisible(bool(filtered_tables))
         self.file_space.setVisible(not has_tables)
         self.copy.setVisible(bool(data and data.files))
         if data:
@@ -118,6 +124,10 @@ class ExportPage(QWidget):
         name, ok = QInputDialog.getText(self, "Export dataset", "New folder name:")
         if not ok or not name.strip() or Path(name).name != name or name in (".", ".."):
             return
+        self.requested.emit(Path(directory) / name, self.options())
+
+    def options(self):
+        """Return the export settings currently shown in the form."""
         columns = {}
         for index in range(self.columns.count()):
             item = self.columns.item(index)
@@ -125,6 +135,9 @@ class ExportPage(QWidget):
             columns.setdefault(source, [])
             if item.checkState() == Qt.CheckState.Checked:
                 columns[source].append(field)
-        self.requested.emit(
-            Path(directory) / name, self.merge.isChecked(), self.copy.isChecked(), columns
-        )
+        return {
+            "merge": self.merge.isChecked(),
+            "copy_files": self.copy.isChecked(),
+            "columns": columns,
+            "matching_rows": not self.matching_rows.isHidden() and self.matching_rows.isChecked(),
+        }

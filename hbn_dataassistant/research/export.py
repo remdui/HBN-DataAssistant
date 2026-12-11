@@ -8,11 +8,12 @@ import tempfile
 
 from ..core.files import sha256
 from ..core.provenance import now
+from .filters import Filter, rules_by_table
 from .storage import available_bytes, require_space
 from .tables import write_csv, write_table
 
 
-def _table_rows(table, ids, columns):
+def _table_rows(table, ids, columns, rules):
     """Select requested columns and retain the participant key in every table."""
     unknown = set(columns) - set(table.columns)
     if unknown:
@@ -21,7 +22,10 @@ def _table_rows(table, ids, columns):
         raise ValueError("Duplicate export columns")
     if "participant_id" not in columns:
         columns = ("participant_id", *columns)
-    return columns, [row for row in table.rows if row["participant_id"] in ids]
+    return columns, [
+        row for row in table.rows
+        if row["participant_id"] in ids and all(rule.matches(row) for rule in rules)
+    ]
 
 
 def _merge(tables, ids):
@@ -70,12 +74,16 @@ def _copy_selected_files(inputs, ids, stage, progress, cancelled):
     return manifest
 
 
-def _selected_tables(data, ids, columns):
+def _selected_tables(data, ids, columns, criteria, matching_rows):
+    """Apply row filters before dropping any columns used in the conditions."""
     columns = columns or {}
     if set(columns) - set(data.tables):
         raise ValueError("Unknown table in column selection")
+    rules = rules_by_table(
+        data.tables, (Filter(**rule) for rule in (criteria or {}).get("filters", ()))
+    ) if matching_rows else {}
     return {
-        name: _table_rows(table, ids, tuple(columns.get(name, table.columns)))
+        name: _table_rows(table, ids, tuple(columns.get(name, table.columns)), rules.get(name, ()))
         for name, table in data.tables.items()
     }
 
@@ -106,7 +114,7 @@ def _output_size(data, ids, tables, merged, copy_files, provenance):
     return counter.size + file_bytes + metadata_bytes, 4096 * (count + len(tables) + 2)
 
 
-def _provenance(data, ids, tables, merged, criteria, access_report):
+def _provenance(data, ids, tables, merged, criteria, access_report, matching_rows):
     """Build the same metadata for the estimate and the finished dataset."""
     document = {
         "created_at": now(),
@@ -115,6 +123,7 @@ def _provenance(data, ids, tables, merged, criteria, access_report):
         "participant_count": len(ids),
         "criteria": criteria or {},
         "merged": bool(merged),
+        "assessment_rows": "matching_rows" if matching_rows else "all_rows_for_selected_participants",
         "columns": {name: list(fields) for name, (fields, _) in tables.items()},
         "files": [],
         "join": "participant_id; no visit matching",
@@ -132,13 +141,13 @@ def _provenance_json(document):
 
 def estimate_export(
     data, participants, destination, *, merge=False, copy_files=True,
-    columns=None, criteria=None, access_report=None,
+    columns=None, criteria=None, access_report=None, matching_rows=False,
 ):
     """Estimate the selected CSVs, copied files, and output overhead before exporting."""
     ids = set(participants)
-    tables = _selected_tables(data, ids, columns)
+    tables = _selected_tables(data, ids, columns, criteria, matching_rows)
     merged = _merge(tables, ids) if merge and tables else None
-    provenance = _provenance(data, ids, tables, merged, criteria, access_report)
+    provenance = _provenance(data, ids, tables, merged, criteria, access_report, matching_rows)
     size, overhead = _output_size(data, ids, tables, merged, copy_files, provenance)
     return {
         "output_bytes": size,
@@ -157,6 +166,7 @@ def export(
     columns=None,
     criteria=None,
     access_report=None,
+    matching_rows=False,
     progress=None,
     cancelled=lambda: False,
 ):
@@ -169,9 +179,9 @@ def export(
         raise ValueError("No participants selected")
     if ids - set(data.select()):
         raise ValueError("Selection includes participants outside these local inputs")
-    tables = _selected_tables(data, ids, columns)
+    tables = _selected_tables(data, ids, columns, criteria, matching_rows)
     merged = _merge(tables, ids) if merge and tables else None
-    provenance = _provenance(data, ids, tables, merged, criteria, access_report)
+    provenance = _provenance(data, ids, tables, merged, criteria, access_report, matching_rows)
     size, overhead = _output_size(data, ids, tables, merged, copy_files, provenance)
     require_space(destination, size + overhead)
     destination.parent.mkdir(parents=True, exist_ok=True)
