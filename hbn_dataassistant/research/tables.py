@@ -8,6 +8,21 @@ from ..core.identity import normalize
 from ..core.files import sha256
 from ..core.source_policy import PARTICIPANT_AVAILABILITY_ID_COLUMN, PARTICIPANT_AVAILABILITY_TABLE
 
+ID_HEADERS = {
+    "participantid", "participants", "participant", "identifier",
+    "identifiers", "eid", "subjectid", "id",
+}
+
+
+def identifier_column(fields):
+    """Find a single unambiguous HBN identifier in a published table header."""
+    candidates = [
+        field for field in fields if "".join(c for c in field.lower() if c.isalnum()) in ID_HEADERS
+    ]
+    if len(candidates) != 1 or len(fields) != len(set(fields)):
+        raise ValueError("Participant ID column could not be established for this table.")
+    return candidates[0]
+
 
 @dataclass(frozen=True)
 class Table:

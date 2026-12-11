@@ -14,7 +14,9 @@ from ..core.identity import classify, normalize, path_identity
 from ..core.repository import CatalogRepository
 from ..core.source_policy import has_public_manifest
 from ..participants import Cohort, ParticipantIndex
+from ..research.filters import rules_by_table
 from . import release
+from .field_tables import FieldTables, PUBLIC_SOURCE_PREFIX
 from .listings import PUBLIC_AGE_SOURCE, release_listing, supports_table, table_listing
 
 
@@ -26,6 +28,7 @@ class ParticipantArchive:
         self.catalog = application.catalog
         self.root = application.settings.data_dir / "participant-archive"
         self._index = None
+        self.field_tables = FieldTables(self.catalog, self.root)
 
     @property
     def index(self):
@@ -108,7 +111,7 @@ class ParticipantArchive:
                 raise ValueError(next(iter(report.errors.values())))
             return None
         if supports_table(record):
-            return table_listing(record)
+            return table_listing(record, cache=self.field_tables.store)
         return release_listing(self.application.nitrc, record, signed_in=signed_in)
 
     @contextmanager
@@ -287,10 +290,7 @@ class ParticipantArchive:
                 # A specific scan requirement still needs observed file evidence.
                 matched.update(self.index.release_members(modality, cohort.snapshots))
                 available.intersection_update(matched)
-        if filters:
-            study = self.application.study
-            data = study.prepare(names=sorted({rule.source for rule in filters}))
-            available.intersection_update(study.select(data, filters=filters).participant_ids)
+        sources = self._apply_field_conditions(available, filters)
         return replace(
             cohort,
             participant_ids=tuple(sorted(available)),
@@ -300,8 +300,23 @@ class ParticipantArchive:
                 "age": list(age) if age is not None else None,
                 "modalities": list(modalities),
                 "table_filters": [asdict(rule) for rule in filters],
+                "table_fingerprints": sources,
             },
         )
+
+    def _apply_field_conditions(self, available, filters):
+        """Match conditions per source row and record the versions used for the search."""
+        names = {rule.source for rule in filters}
+        registered = {name for name in names if not name.startswith(PUBLIC_SOURCE_PREFIX)}
+        tables = self.application.study.prepare(names=sorted(registered)).tables if registered else {}
+        for source in names - registered:
+            tables[source] = self.field_tables.read(source.removeprefix(PUBLIC_SOURCE_PREFIX))
+        for source, rules in rules_by_table(tables, filters).items():
+            available.intersection_update(
+                row["participant_id"] for row in tables[source].rows
+                if all(rule.matches(row) for rule in rules)
+            )
+        return {name: tables[name].provenance for name in sorted(names)}
 
     def for_local_selection(self, selection):
         """Use participants found in local files as a cohort for further downloads."""

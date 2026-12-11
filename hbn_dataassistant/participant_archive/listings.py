@@ -12,19 +12,8 @@ from ..core.provenance import digest, now
 from ..core.source_policy import PARTICIPANT_AVAILABILITY_TABLE
 from ..providers.http import HTTPClient
 from ..research.download_plan import is_public_table
+from ..research.tables import identifier_column
 
-# Only read tables the catalog identifies as participant metadata. Other CSVs
-# can use a documented mapping rather than guessing what their ID column means.
-ID_HEADERS = {
-    "participantid",
-    "participants",
-    "participant",
-    "identifier",
-    "identifiers",
-    "eid",
-    "subjectid",
-    "id",
-}
 TABLE_LIMIT = 16 * 1024**2
 PUBLIC_AGE_SOURCE = PARTICIPANT_AVAILABILITY_TABLE
 
@@ -61,7 +50,7 @@ def release_listing(session, record, *, signed_in=False):
     }
 
 
-def table_listing(record, *, client=None):
+def table_listing(record, *, client=None, cache=None):
     """Read a small table in memory and retain its GUIDs and source location."""
     url = record["url"]
     raw = (client or HTTPClient(timeout=10, max_bytes=TABLE_LIMIT)).get(url)
@@ -70,13 +59,7 @@ def table_listing(record, *, client=None):
         StringIO(raw.decode("utf-8-sig"), newline=""),
         delimiter="\t" if name.endswith(".tsv") else ",",
     )
-    fields = rows.fieldnames or []
-    id_columns = [
-        field for field in fields if "".join(c for c in field.lower() if c.isalnum()) in ID_HEADERS
-    ]
-    if len(id_columns) != 1 or len(fields) != len(set(fields)):
-        raise ValueError("Participant ID column could not be established for this table.")
-    identifier = id_columns[0]
+    identifier = identifier_column(rows.fieldnames or [])
     participants = {}
     for row in rows:
         if None in row or any(value is None for value in row.values()):
@@ -87,6 +70,8 @@ def table_listing(record, *, client=None):
                 ages.add(age)
     if not participants:
         raise ValueError("No recognized HBN participant IDs in the metadata table.")
+    if cache:
+        cache(record, raw)
     checksum = sha256(raw).hexdigest()
     return {
         "record_id": record["id"],

@@ -68,7 +68,6 @@ class MainWindow(QMainWindow):
         self.research_page.busy_changed.connect(self.research_busy)
         self.participants_page.index_changed.connect(self.index_changed)
         self.participants_page.use_requested.connect(self.open_cohort)
-        self.participants_page.local_requested.connect(self.open_local_participants)
         self.updates_page.snapshot_changed.connect(self.snapshot_changed)
         self.stack.addWidget(self.catalog_page)
         self.stack.addWidget(self.participants_page)
@@ -138,17 +137,6 @@ class MainWindow(QMainWindow):
         self.nav_group.button(2).click()
         self.research_page.set_cohort(cohort)
         self.research_page.data_page.download()
-
-    def open_local_participants(self):
-        """Start from approved files or tables already in the workspace."""
-        self.nav_group.button(2).click()
-        self.research_page.set_cohort(None)
-        page = (
-            self.research_page.filters
-            if self.application.workspace.inputs()
-            else self.research_page.data_page
-        )
-        self.research_page.tabs.setCurrentWidget(page)
 
     def import_loris(self):
         self.nav_group.button(2).click()

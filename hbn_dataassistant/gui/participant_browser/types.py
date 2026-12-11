@@ -16,6 +16,17 @@ from ..catalog.presentation import human_label, type_label
 from ..catalog.taxonomy import FAMILIES
 from ..widgets import wrapped
 
+MODALITY_NAMES = {
+    "MRI": "MRI",
+    "EEG": "EEG",
+    "eye_tracking": "Eye tracking",
+    "phenotype": "Phenotypic assessments",
+    "metadata": "Participant metadata",
+    "actigraphy": "Actigraphy",
+    "behavior_monitoring": "Behavioral monitoring",
+    "biological": "Biological samples",
+}
+
 
 def _measurement_group(row):
     """Use HBN's data families and separate recordings from derived measures."""
@@ -40,14 +51,21 @@ def _measurement_group(row):
 class MeasurementDialog(QDialog):
     """Keep checked measurements while searching and switching groups."""
 
-    def __init__(self, data_types, selected, parent=None):
+    def __init__(self, data_types, selected, parent=None, *, modalities=None):
         super().__init__(parent)
         self.setWindowTitle("Choose required measurements")
         self.resize(620, 560)
         self.data_types = sorted(data_types, key=lambda row: type_label(row["id"]))
         self.selected = set(selected)
+        self.modalities = None if modalities is None else set(modalities)
+        self.modality_choices = {row["modality"] for row in self.data_types} & MODALITY_NAMES.keys()
         layout = QVBoxLayout(self)
-        layout.addWidget(wrapped("Participants must have every measurement you choose."))
+        prompt = (
+            "Require a data group or a specific measurement."
+            if self.modalities is not None
+            else "Participants must have every measurement you choose."
+        )
+        layout.addWidget(wrapped(prompt))
         self.search = QLineEdit()
         self.search.setAccessibleName("Search measurements")
         self.search.setPlaceholderText("Search by measurement name")
@@ -87,6 +105,14 @@ class MeasurementDialog(QDialog):
                 groups.setdefault(family, {}).setdefault(topic, []).append(row)
         with QSignalBlocker(self.tree):
             self.tree.clear()
+            if self.modalities is not None:
+                root = QTreeWidgetItem(self.tree, ["Any data in a group"])
+                root.setExpanded(True)
+                for key in sorted(self.modality_choices, key=MODALITY_NAMES.get):
+                    name = MODALITY_NAMES[key]
+                    if all(word in ("any " + name).casefold() for word in terms):
+                        self._add_option(root, key, name, self.modalities, Qt.ItemDataRole.UserRole + 1)
+                root.setHidden(root.childCount() == 0)
             for family in FAMILIES:
                 if family not in groups:
                     continue
@@ -103,27 +129,36 @@ class MeasurementDialog(QDialog):
         self._show_count()
 
     def _add_measurement(self, branch, key):
-        item = QTreeWidgetItem(branch, [type_label(key)])
-        item.setData(0, Qt.ItemDataRole.UserRole, key)
+        self._add_option(branch, key, type_label(key), self.selected, Qt.ItemDataRole.UserRole)
+
+    @staticmethod
+    def _add_option(branch, key, name, checked, role):
+        item = QTreeWidgetItem(branch, [name])
+        item.setData(0, role, key)
         item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
         item.setCheckState(
-            0, Qt.CheckState.Checked if key in self.selected else Qt.CheckState.Unchecked
+            0, Qt.CheckState.Checked if key in checked else Qt.CheckState.Unchecked
         )
 
     def _check(self, item, column):
         key = item.data(0, Qt.ItemDataRole.UserRole)
+        choices = self.selected
+        if modality := item.data(0, Qt.ItemDataRole.UserRole + 1):
+            key, choices = modality, self.modalities
         if key and item.checkState(0) == Qt.CheckState.Checked:
-            self.selected.add(key)
+            choices.add(key)
         elif key:
-            self.selected.discard(key)
+            choices.discard(key)
         self._show_count()
 
     def _clear(self):
         self.selected.clear()
+        if self.modalities is not None:
+            self.modalities.clear()
         self._populate()
 
     def _show_count(self):
-        names = sorted(map(type_label, self.selected))
+        names = sorted([*map(type_label, self.selected), *map(MODALITY_NAMES.get, self.modalities or ())])
         short = ", ".join(names[:2])
         more = f" and {len(names) - 2} more" if len(names) > 2 else ""
         self.count.setText(f"{short}{more}" if names else "No requirements selected")

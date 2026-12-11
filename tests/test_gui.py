@@ -72,7 +72,7 @@ class GuiSmokeTest(unittest.TestCase):
             eeg = group.child(0).child(0)
             eeg.setCheckState(0, Qt.CheckState.Checked)
             self.assertEqual(requirements.selected, {"t1w", "bids_eeg"})
-            window.participants_page.local_requested.emit()
+            window.nav_group.button(2).click()
             self.assertEqual(window.stack.currentIndex(), 2)
             self.assertEqual(window.research_page.tabs.count(), 3)
             path = Path(folder) / "synthetic.csv"

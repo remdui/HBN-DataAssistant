@@ -3,9 +3,8 @@
 from pathlib import Path
 from dataclasses import replace
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Signal, Qt
 from PySide6.QtWidgets import (
-    QCheckBox,
     QDialog,
     QDialogButtonBox,
     QFileDialog,
@@ -13,6 +12,8 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLineEdit,
     QListWidget,
+    QListWidgetItem,
+    QMenu,
     QMessageBox,
     QPushButton,
     QTableView,
@@ -25,16 +26,15 @@ from ..condition_labels import describe_condition
 from ..models import RecordTableModel
 from ..widgets import label, wrapped
 from ..workers import OperationWorker
-from ...participant_archive.listings import PUBLIC_AGE_SOURCE
-from .conditions import AgeDialog, ConditionDialog
-from .types import MeasurementDialog
+from ...participant_archive.field_tables import PUBLIC_SOURCE_PREFIX
+from .conditions import ConditionDialog
+from .types import MODALITY_NAMES, MeasurementDialog
 
 
 class ParticipantsPage(QWidget):
     """Keep availability criteria separate from the data chosen for download."""
 
     use_requested = Signal(object)
-    local_requested = Signal()
     busy_changed = Signal(bool)
     index_changed = Signal()
 
@@ -44,8 +44,8 @@ class ParticipantsPage(QWidget):
         self.worker = None
         self.cohort = None
         self.required = set()
+        self.modalities = set()
         self.filters = []
-        self.age = None
         self.report = {}
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 22, 26, 18)
@@ -56,7 +56,6 @@ class ParticipantsPage(QWidget):
             wrapped("Find participants across HBN, then choose the data you need.", "muted")
         )
         title.addLayout(heading, 1)
-        title.addWidget(self._button("Start from local data…", self.local_requested.emit))
         layout.addLayout(title)
         layout.addLayout(self._archive_controls())
         self.query_controls = QWidget()
@@ -67,10 +66,11 @@ class ParticipantsPage(QWidget):
         self.rules = QListWidget()
         self.rules.setMaximumHeight(84)
         self.rules.hide()
+        self.rules.itemDoubleClicked.connect(self.edit_rule)
         layout.addWidget(self.rules)
-        self.remove_condition = self._button("Remove selected condition", self.remove_rule)
+        self.remove_condition = self._button("Remove filter", self.remove_rule)
         self.remove_condition.hide()
-        layout.addWidget(self.remove_condition)
+        self.filter_actions.insertWidget(1, self.remove_condition)
         self.result = wrapped("", "muted")
         layout.addWidget(self.result)
         self.model, self.table = self._table(
@@ -84,10 +84,10 @@ class ParticipantsPage(QWidget):
         layout.addWidget(self.table, 1)
         action = QHBoxLayout()
         self.save = self._button("Save cohort…", self.save_cohort)
-        self.narrow = self._button("Keep selected rows", self.keep_selected_rows)
+        self.narrow = self._button("Keep selected participants", self.keep_selected_rows)
         self.narrow.setEnabled(False)
         self.table.selectionModel().selectionChanged.connect(self._update_row_selection)
-        self.use = self._button("Choose data to download…", self.use_cohort, primary=True)
+        self.use = self._button("Choose HBN data…", self.use_cohort, primary=True)
         self.cancel = self._button("Cancel update", self.cancel_update)
         self.cancel.hide()
         action.addWidget(self.save)
@@ -97,8 +97,6 @@ class ParticipantsPage(QWidget):
         action.addWidget(self.use)
         layout.addLayout(action)
         self.participant.textChanged.connect(self._criteria_changed)
-        self.mri.toggled.connect(self._criteria_changed)
-        self.eeg.toggled.connect(self._criteria_changed)
         self.refresh()
 
     @property
@@ -141,20 +139,17 @@ class ParticipantsPage(QWidget):
         self.participant.setPlaceholderText("Participant ID (optional)")
         self.participant.returnPressed.connect(self.search)
         row.addWidget(self.participant, 1)
-        self.mri = QCheckBox("Has MRI")
-        self.eeg = QCheckBox("Has EEG")
-        row.addWidget(self.mri)
-        row.addWidget(self.eeg)
         self.search_button = self._button("Find participants", self.search, primary=True)
         row.addWidget(self.search_button)
         criteria.addLayout(row)
         row = QHBoxLayout()
-        self.age_button = self._button("Age range…", self.choose_age)
-        row.addWidget(self.age_button)
-        self.measurements = self._button("Measurements…", self.choose_measurements)
-        self.add_condition = self._button("Add table condition…", self.choose_condition)
-        row.addWidget(self.measurements)
-        row.addWidget(self.add_condition)
+        self.filter_actions = row
+        self.add_filter = QPushButton("Add filter…")
+        menu = QMenu(self.add_filter)
+        menu.addAction("Data availability…", self.choose_measurements)
+        menu.addAction("Participant field…", lambda: self.choose_condition())
+        self.add_filter.setMenu(menu)
+        row.addWidget(self.add_filter)
         self.clear = self._button("Clear filters", self.clear_filters)
         row.addStretch()
         row.addWidget(self.clear)
@@ -173,15 +168,6 @@ class ParticipantsPage(QWidget):
         )
         self.search_button.setEnabled(bool(count))
         self.coverage.setEnabled(bool(self.report))
-        self.age_button.setEnabled(
-            any(
-                row["record_id"] == PUBLIC_AGE_SOURCE and row["status"] == "metadata_table"
-                for row in self.report.get("coverage", ())
-            )
-        )
-        self.age_button.setToolTip(
-            "" if self.age_button.isEnabled() else "Update the archive to add the public age table."
-        )
         self.cohort = None
         self.model.set_rows([])
         self.save.setEnabled(False)
@@ -189,73 +175,93 @@ class ParticipantsPage(QWidget):
         self.result.setText(
             "Choose what participants should have, then find matches." if count else ""
         )
-        self.refresh_local()
 
     def refresh_local(self):
-        """Enable table conditions when the workspace has approved tables."""
-        self.add_condition.setEnabled(
-            any(item.kind == "table" for item in self.application.workspace.inputs())
-        )
-        self.add_condition.setToolTip(
-            "" if self.add_condition.isEnabled() else "Add an approved local participant table first."
-        )
+        """Invalidate a previous query when its registered table inputs change."""
+        if any(not rule.source.startswith(PUBLIC_SOURCE_PREFIX) for rule in self.filters):
+            self._criteria_changed()
 
     def choose_measurements(self):
         """Let researchers narrow a modality to particular scans or measurements."""
         dialog = MeasurementDialog(
-            self.application.catalog.section("data_types"), self.required, self
+            self.application.catalog.section("data_types"), self.required, self,
+            modalities=self.modalities,
         )
         if dialog.exec() == QDialog.DialogCode.Accepted:
             self.required = dialog.selected
-            self.measurements.setText(
-                f"Measurements ({len(self.required)})…" if self.required else "Measurements…"
-            )
+            self.modalities = dialog.modalities
+            self.show_filters()
             self._criteria_changed()
 
-    def choose_condition(self):
-        """Add a condition on an approved local participant table."""
-        tables = [item for item in self.application.workspace.inputs() if item.kind == "table"]
-        dialog = ConditionDialog(tables, self)
+    def choose_condition(self, index=None):
+        """Open the same field picker for public and approved HBN tables."""
+        tables = [item for item in self.application.workspace.inputs() if item.kind != "files"]
+        dialog = ConditionDialog(
+            self.application.archive.field_tables, tables, self,
+            study=self.application.study, rule=self.filters[index] if index is not None else None,
+        )
         if dialog.exec() == QDialog.DialogCode.Accepted:
-            rule = dialog.rule
-            self.filters.append(rule)
-            self.rules.addItem(describe_condition(rule))
-            self.rules.show()
-            self.rules.setCurrentRow(len(self.filters) - 1)
-            self.remove_condition.show()
+            if index is None:
+                self.filters.append(dialog.rule)
+            else:
+                self.filters[index] = dialog.rule
+            self.show_filters()
+            self.rules.setCurrentRow(self.rules.count() - 1)
             self._criteria_changed()
+
+    def show_filters(self):
+        """Show the active availability requirements and field conditions together."""
+        self.rules.clear()
+        for key in sorted(self.modalities):
+            self._add_filter_row(f"Any {MODALITY_NAMES[key]} data", "modality", key)
+        for key in sorted(self.required, key=type_label):
+            self._add_filter_row(f"Has {type_label(key)}", "measurement", key)
+        for index, rule in enumerate(self.filters):
+            description = describe_condition(rule)
+            if rule.source.startswith(PUBLIC_SOURCE_PREFIX):
+                record = self.application.catalog.get(rule.source.removeprefix(PUBLIC_SOURCE_PREFIX))
+                description = record["name"] + description[len(rule.source):]
+            self._add_filter_row(description, "field", index)
+        has_filters = self.rules.count() > 0
+        self.rules.setVisible(has_filters)
+        self.remove_condition.setVisible(has_filters)
+        if has_filters:
+            self.rules.setCurrentRow(0)
+
+    def _add_filter_row(self, text, kind, value):
+        item = QListWidgetItem(text)
+        item.setToolTip(text)
+        item.setData(Qt.ItemDataRole.UserRole, (kind, value))
+        self.rules.addItem(item)
+
+    def edit_rule(self, item):
+        """Reopen the field or availability picker for the selected requirement."""
+        kind, value = item.data(Qt.ItemDataRole.UserRole)
+        if kind == "field":
+            self.choose_condition(value)
+        else:
+            self.choose_measurements()
 
     def remove_rule(self):
-        """Remove one table condition without clearing the rest of the search."""
-        row = self.rules.currentRow()
-        if row >= 0:
-            self.filters.pop(row)
-            self.rules.takeItem(row)
-            self.rules.setVisible(bool(self.filters))
-            self.remove_condition.setVisible(bool(self.filters))
-            self._criteria_changed()
-
-    def choose_age(self):
-        """Filter by the age recorded in the public participant table."""
-        dialog = AgeDialog(self.age, self)
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            self.age = dialog.years
-            self.age_button.setText(f"Age {self.age[0]:g}–{self.age[1]:g}…")
-            self._criteria_changed()
+        """Remove the selected filter while keeping the rest of the query."""
+        item = self.rules.currentItem()
+        if item is None:
+            return
+        kind, value = item.data(Qt.ItemDataRole.UserRole)
+        if kind == "field":
+            self.filters.pop(value)
+        else:
+            (self.modalities if kind == "modality" else self.required).discard(value)
+        self.show_filters()
+        self._criteria_changed()
 
     def clear_filters(self):
         """Return to the initial participant search."""
         self.participant.clear()
-        self.mri.setChecked(False)
-        self.eeg.setChecked(False)
+        self.modalities.clear()
         self.filters.clear()
-        self.age = None
-        self.age_button.setText("Age range…")
         self.required.clear()
-        self.rules.clear()
-        self.rules.hide()
-        self.remove_condition.hide()
-        self.measurements.setText("Measurements…")
+        self.show_filters()
         self._criteria_changed()
 
     def _criteria_changed(self):
@@ -272,12 +278,9 @@ class ParticipantsPage(QWidget):
             return
         archive = self.application.archive
         criteria = {
-            "age": self.age,
             "participant": self.participant.text().strip(),
             "require": tuple(self.required),
-            "modalities": tuple(
-                name for name, box in (("MRI", self.mri), ("EEG", self.eeg)) if box.isChecked()
-            ),
+            "modalities": tuple(sorted(self.modalities)),
             "filters": tuple(self.filters),
         }
 
@@ -319,7 +322,7 @@ class ParticipantsPage(QWidget):
 
     def _update_row_selection(self):
         rows = self.table.selectionModel().selectedRows()
-        self.narrow.setEnabled(bool(self.cohort and 0 < len(rows) < self.cohort.count()))
+        self.narrow.setEnabled(bool(not self.busy and self.cohort and 0 < len(rows) < self.cohort.count()))
 
     def keep_selected_rows(self):
         """Retain a small, explicitly highlighted subset of the search results."""
@@ -463,6 +466,9 @@ class ParticipantsPage(QWidget):
         self.worker.failed.connect(self._failed)
         self.worker.finished.connect(self._finished)
         self.query_controls.setEnabled(False)
+        self.rules.setEnabled(False)
+        self.remove_condition.setEnabled(False)
+        self.narrow.setEnabled(False)
         self.update.setEnabled(False)
         self.save.setEnabled(False)
         self.use.setEnabled(False)
@@ -484,6 +490,9 @@ class ParticipantsPage(QWidget):
         self.worker.deleteLater()
         self.worker = None
         self.query_controls.setEnabled(True)
+        self.rules.setEnabled(True)
+        self.remove_condition.setEnabled(True)
+        self._update_row_selection()
         self.update.setEnabled(True)
         self.search_button.setEnabled(bool(self.report.get("participants")))
         selected = bool(self.cohort and self.cohort.participant_ids)

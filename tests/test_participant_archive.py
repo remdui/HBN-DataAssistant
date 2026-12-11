@@ -55,7 +55,7 @@ class ParticipantArchiveTest(unittest.TestCase):
             patch.object(self.app.nitrc, "public_release_archives", return_value=items),
             patch(
                 "hbn_dataassistant.participant_archive.service.table_listing",
-                side_effect=lambda r: table_listing(r, client=client),
+                side_effect=lambda r, **options: table_listing(r, client=client, **options),
             ),
         ):
             self.archive.update(targets=(MRI, META))
@@ -98,6 +98,18 @@ class ParticipantArchiveTest(unittest.TestCase):
         cohort = self.archive.for_local_selection(local_selection)
         self.assertEqual(cohort.participant_ids, (A,))
         self.assertEqual(self.app.study.plan_download(EEG, cohort=cohort).participants, (A,))
+
+    def test_public_fields_filter_offline_and_record_the_source(self):
+        self._seed()
+        source = f"public:{META}"
+        self.assertIn("Extra", self.archive.field_tables.fields(META))
+        with patch("hbn_dataassistant.providers.http.HTTPClient.get", side_effect=AssertionError("network")):
+            cohort = self.archive.select(filters=[
+                Filter(source, "Extra", "contains", "not"),
+                Filter(source, "Age", ">=", 8),
+            ])
+        self.assertEqual(cohort.participant_ids, (A,))
+        self.assertIn("sha256", cohort.criteria["table_fingerprints"][source])
 
     def test_inspection_discards_raw_data_and_preserves_member_evidence(self):
         record, archives = self._seed()
