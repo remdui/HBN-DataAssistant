@@ -195,6 +195,9 @@ class ResearchPage(QWidget):
         incomplete = sum(row["participants_without_data"] > 0 for row in space["input_coverage"])
         if incomplete:
             summary += f"\nInputs missing data for some selected participants: {incomplete:,}."
+        if space["imaging_files"]:
+            count = space["imaging_files"]
+            summary += f"\nFile inventory: {count:,} imaging files."
         if needed > space["available_bytes"]:
             QMessageBox.warning(self, "Insufficient disk space", summary)
             return

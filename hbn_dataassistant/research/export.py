@@ -9,6 +9,7 @@ import tempfile
 from ..core.files import sha256
 from ..core.provenance import now
 from .coverage import COVERAGE_COLUMNS, input_coverage
+from .file_inventory import INVENTORY_COLUMNS, file_inventory
 from .filters import Filter, rules_by_table
 from .storage import available_bytes, require_space
 from .tables import write_csv, write_table
@@ -49,29 +50,24 @@ def _merge(tables, ids):
     return columns, list(result.values())
 
 
-def _copy_selected_files(inputs, ids, stage, progress, cancelled):
+def _copy_selected_files(inventory, stage, progress, cancelled):
     """Copy selected files and collect checksums for the export provenance."""
     manifest = []
-    for name, files in inputs.items():
-        for participant_id, relative, source in files:
-            if participant_id not in ids:
-                continue
-            if cancelled():
-                raise InterruptedError("Export cancelled")
-            target = stage / "files" / participant_id / name / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
-            manifest.append(
-                {
-                    "input": name,
-                    "participant_id": participant_id,
-                    "path": target.relative_to(stage).as_posix(),
-                    "sha256": sha256(target),
-                    "size_bytes": target.stat().st_size,
-                }
-            )
-            if progress:
-                progress(relative)
+    for item in inventory:
+        if cancelled():
+            raise InterruptedError("Export cancelled")
+        target = stage / item["exported_path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(item["source_path"], target)
+        manifest.append({
+            "input": item["input"],
+            "participant_id": item["participant_id"],
+            "path": item["exported_path"],
+            "sha256": sha256(target),
+            "size_bytes": target.stat().st_size,
+        })
+        if progress:
+            progress(item["source_relative_path"])
     return manifest
 
 
@@ -99,21 +95,18 @@ class _ByteCounter:
         self.size += len(text.encode("utf-8"))
 
 
-def _output_size(data, ids, tables, merged, copy_files, provenance, coverage):
+def _output_size(ids, tables, merged, provenance, coverage, inventory):
     counter = _ByteCounter()
     write_csv(counter, ("participant_id",), ({"participant_id": pid} for pid in ids))
     write_csv(counter, COVERAGE_COLUMNS, coverage)
     for fields, rows in (merged,) if merged else tables.values():
         write_csv(counter, fields, rows)
-    file_bytes = count = 0
-    if copy_files:
-        for files in data.files.values():
-            for participant, _, source in files:
-                if participant in ids:
-                    file_bytes += source.stat().st_size
-                    count += 1
+    copied = [row for row in inventory if row["exported_path"]]
+    if inventory:
+        write_csv(counter, INVENTORY_COLUMNS, inventory)
+    file_bytes = sum(row["size_bytes"] for row in copied)
     metadata_bytes = len(_provenance_json(provenance).encode("utf-8"))
-    return counter.size + file_bytes + metadata_bytes, 4096 * (count + len(tables) + 3)
+    return counter.size + file_bytes + metadata_bytes, 4096 * (len(copied) + len(tables) + 4)
 
 
 def _provenance(data, ids, tables, merged, criteria, access_report, matching_rows):
@@ -143,7 +136,7 @@ def _provenance_json(document):
 
 def estimate_export(
     data, participants, destination, *, merge=False, copy_files=True,
-    columns=None, criteria=None, access_report=None, matching_rows=False,
+    columns=None, criteria=None, access_report=None, matching_rows=False, file_layout="participant",
 ):
     """Estimate the selected CSVs, copied files, and output overhead before exporting."""
     ids = set(participants)
@@ -151,12 +144,14 @@ def estimate_export(
     merged = _merge(tables, ids) if merge and tables else None
     provenance = _provenance(data, ids, tables, merged, criteria, access_report, matching_rows)
     coverage = input_coverage(data, ids, tables=tables)
-    size, overhead = _output_size(data, ids, tables, merged, copy_files, provenance, coverage)
+    inventory = list(file_inventory(data, ids, copy_files=copy_files, layout=file_layout))
+    size, overhead = _output_size(ids, tables, merged, provenance, coverage, inventory)
     return {
         "output_bytes": size,
         "estimated_overhead_bytes": overhead,
         "available_bytes": available_bytes(destination),
         "input_coverage": coverage,
+        "imaging_files": len(inventory),
     }
 
 
@@ -171,6 +166,7 @@ def export(
     criteria=None,
     access_report=None,
     matching_rows=False,
+    file_layout="participant",
     progress=None,
     cancelled=lambda: False,
 ):
@@ -187,12 +183,15 @@ def export(
     merged = _merge(tables, ids) if merge and tables else None
     provenance = _provenance(data, ids, tables, merged, criteria, access_report, matching_rows)
     coverage = input_coverage(data, ids, tables=tables)
-    size, overhead = _output_size(data, ids, tables, merged, copy_files, provenance, coverage)
+    inventory = list(file_inventory(data, ids, copy_files=copy_files, layout=file_layout))
+    size, overhead = _output_size(ids, tables, merged, provenance, coverage, inventory)
     require_space(destination, size + overhead)
     destination.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=".hbn-export-", dir=destination.parent))
     try:
         write_table(stage / "input_coverage.csv", COVERAGE_COLUMNS, coverage)
+        if inventory:
+            write_table(stage / "file_inventory.csv", INVENTORY_COLUMNS, inventory)
         write_table(
             stage / "participants.csv",
             ("participant_id",),
@@ -206,7 +205,7 @@ def export(
                     raise InterruptedError("Export cancelled")
                 write_table(stage / f"{name}.csv", fields, rows)
         manifest = (
-            _copy_selected_files(data.files, ids, stage, progress, cancelled) if copy_files else []
+            _copy_selected_files(inventory, stage, progress, cancelled) if copy_files else []
         )
         if cancelled():
             raise InterruptedError("Export cancelled")

@@ -20,6 +20,29 @@ B = "NDARBB456DEF"
 
 
 class StudyTests(unittest.TestCase):
+    def test_imaging_inventory_preserves_acquisition_and_source_paths(self):
+        scans = self.root / "scans"
+        image = scans / f"sub-{A}/ses-01/func/sub-{A}_ses-01_task-rest_run-2_bold.nii.gz"
+        image.parent.mkdir(parents=True)
+        image.write_bytes(b"synthetic imaging bytes")
+        study = self.app.study
+        data = study.prepare(inputs=[Input("mri", "rbc_bids", str(scans), "files", "test")])
+        selected = study.select(data)
+        linked = study.save(selected, self.root / "links", copy_files=False)
+        with (linked / "file_inventory.csv").open(newline="") as stream:
+            row, = csv.DictReader(stream)
+        self.assertEqual((row["session"], row["task"], row["run"]), ("01", "rest", "2"))
+        self.assertEqual(Path(row["source_path"]), image)
+        self.assertEqual(row["exported_path"], "")
+        self.assertFalse((linked / "files").exists())
+
+        copied = study.save(selected, self.root / "copies", file_layout="source")
+        with (copied / "file_inventory.csv").open(newline="") as stream:
+            row, = csv.DictReader(stream)
+        exported = copied / row["exported_path"]
+        self.assertEqual(exported, copied / "files/mri" / image.relative_to(scans))
+        self.assertEqual(exported.read_bytes(), image.read_bytes())
+
     def test_export_reports_missing_participant_data_and_repeated_assessments(self):
         assessments = self.root / "assessments.csv"
         assessments.write_text(f"ID,Visit\n{A},baseline\n{A},followup\n", encoding="utf-8")

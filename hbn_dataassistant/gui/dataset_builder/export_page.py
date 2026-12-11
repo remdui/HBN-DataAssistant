@@ -32,9 +32,15 @@ class ExportPage(QWidget):
         self.summary = wrapped("Load data and apply participant filters first.", "subheading")
         layout.addWidget(self.summary)
         self.merge = QCheckBox("Merge tables into one row per participant")
-        self.copy = QCheckBox("Copy selected participant files into subfolders")
+        self.copy = QCheckBox("Copy selected imaging files into the export")
         self.copy.setChecked(True)
         layout.addWidget(self.copy)
+        self.preserve_paths = QCheckBox("Keep each input’s original folder layout")
+        self.preserve_paths.setChecked(True)
+        self.copy.toggled.connect(self.preserve_paths.setEnabled)
+        layout.addWidget(self.preserve_paths)
+        self.file_note = wrapped("The file inventory includes references to the original files.", "muted")
+        layout.addWidget(self.file_note)
         self.table_options = QWidget()
         table_layout = QVBoxLayout(self.table_options)
         table_layout.setContentsMargins(0, 0, 0, 0)
@@ -80,7 +86,10 @@ class ExportPage(QWidget):
         self.table_options.setVisible(has_tables)
         self.matching_rows.setVisible(bool(filtered_tables))
         self.file_space.setVisible(not has_tables)
-        self.copy.setVisible(bool(data and data.files))
+        has_files = bool(data and data.files)
+        self.copy.setVisible(has_files)
+        self.preserve_paths.setVisible(has_files)
+        self.file_note.setVisible(has_files)
         if data:
             for name, table in data.tables.items():
                 for column in table.columns:
@@ -140,4 +149,5 @@ class ExportPage(QWidget):
             "copy_files": self.copy.isChecked(),
             "columns": columns,
             "matching_rows": not self.matching_rows.isHidden() and self.matching_rows.isChecked(),
+            "file_layout": "source" if self.preserve_paths.isChecked() else "participant",
         }

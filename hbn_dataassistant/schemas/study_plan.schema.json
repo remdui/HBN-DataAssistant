@@ -92,6 +92,7 @@
         "merge": {"type": "boolean"},
         "copy_files": {"type": "boolean"},
         "matching_rows": {"type": "boolean"},
+        "file_layout": {"enum": ["participant", "source"]},
         "columns": {"type": "object", "additionalProperties": {"$ref": "#/$defs/names"}}
       }
     }
