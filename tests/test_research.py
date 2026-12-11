@@ -103,6 +103,16 @@ class ResearchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Input('participants','loris',str(path),'table','r11','ID')
 
+    def test_public_availability_table_documents_unresolved_rows(self):
+        path = self.file("availability.csv", f"Identifier,Age\n{A},12\nNDARAB123CD,13\n")
+        self.workspace.register(Input("availability", "metadata_r11_1", str(path), "table", "11.1", "Identifier"))
+        with self.assertRaisesRegex(ValueError, "unresolved identifier"):
+            self.workspace.register(Input("clinical", "loris", str(path), "table", "11.1", "Identifier"))
+
+        data = self.workspace.prepare()
+        self.assertEqual(data.select(), (A,))
+        self.assertEqual(data.tables["availability"].provenance["rows_without_hbn_id"], 1)
+
     def test_freesurfer_archive_and_repeated_outputs(self):
         folder = self.root / 'fs'
         folder.mkdir()

@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from ..core.identity import normalize
 from ..core.provenance import digest, now
+from ..core.source_policy import PARTICIPANT_AVAILABILITY_TABLE
 from ..providers.http import HTTPClient
 from ..research.download_plan import is_public_table
 
@@ -25,7 +26,7 @@ ID_HEADERS = {
     "id",
 }
 TABLE_LIMIT = 16 * 1024**2
-PUBLIC_AGE_SOURCE = "metadata_r11_1"
+PUBLIC_AGE_SOURCE = PARTICIPANT_AVAILABILITY_TABLE
 
 
 def supports_table(record):

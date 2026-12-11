@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+from ..core.source_policy import PARTICIPANT_AVAILABILITY_ID_COLUMN, PARTICIPANT_AVAILABILITY_TABLE
 from ..participants import distribution
 
 BUNDLED_ARCHIVE = Path(__file__).resolve().parents[1] / "resources" / "participant_archive"
@@ -14,8 +15,8 @@ PUBLIC_SEED_RECORDS = (
     "eeg_bids_nc",
 )
 PUBLIC_SEED_TABLE = {
-    "record_id": "metadata_r11_1",
-    "id_column": "Identifier",
+    "record_id": PARTICIPANT_AVAILABILITY_TABLE,
+    "id_column": PARTICIPANT_AVAILABILITY_ID_COLUMN,
     "commercial_use": {
         "column": "Commercial_Use",
         "values": {"Yes": "allowed", "No": "prohibited"},

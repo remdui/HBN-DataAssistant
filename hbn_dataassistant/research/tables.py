@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ..core.identity import normalize
 from ..core.files import sha256
+from ..core.source_policy import PARTICIPANT_AVAILABILITY_ID_COLUMN, PARTICIPANT_AVAILABILITY_TABLE
 
 
 @dataclass(frozen=True)
@@ -34,8 +35,22 @@ def read_columns(path: str | Path) -> list[str]:
         return next(csv.reader(stream, delimiter=_delimiter(path)), [])
 
 
-def read_table(path, id_column, missing_codes=(), cancelled=lambda: False):
-    """Normalize HBN IDs and configured missing codes; retain repeated rows."""
+def read_input_table(item, *, cancelled=lambda: False):
+    """Apply the published availability table's ID policy during import and preparation."""
+    return read_table(
+        item.path,
+        item.id_column,
+        item.missing_codes,
+        cancelled=cancelled,
+        skip_unresolved=(
+            item.record_id == PARTICIPANT_AVAILABILITY_TABLE
+            and item.id_column == PARTICIPANT_AVAILABILITY_ID_COLUMN
+        ),
+    )
+
+
+def read_table(path, id_column, missing_codes=(), cancelled=lambda: False, *, skip_unresolved=False):
+    """Normalize HBN IDs and missing codes, retaining repeated rows and recording omissions."""
     path = Path(path)
     missing = {"", *missing_codes}
     checksum = sha256(path)
@@ -48,6 +63,7 @@ def read_table(path, id_column, missing_codes=(), cancelled=lambda: False):
         if "participant_id" in columns:
             raise ValueError("participant_id is reserved for the normalized identifier")
         rows = []
+        unresolved = 0
         for number, row in enumerate(reader, 2):
             if cancelled():
                 raise InterruptedError("Table read cancelled")
@@ -55,6 +71,11 @@ def read_table(path, id_column, missing_codes=(), cancelled=lambda: False):
                 raise ValueError(f"{path.name}: malformed row {number}")
             pid = normalize(row[id_column])
             if not pid:
+                # The public HBN availability table includes a few unresolved labels.
+                # Keep their count without inferring which participant they belong to.
+                if skip_unresolved:
+                    unresolved += 1
+                    continue
                 raise ValueError(
                     f"{path.name}: unresolved identifier at row {number}. Correct or map it before import."
                 )
@@ -69,7 +90,12 @@ def read_table(path, id_column, missing_codes=(), cancelled=lambda: False):
             )
     if sha256(path) != checksum:
         raise ValueError(f"Table changed while reading: {path.name}")
-    return Table(("participant_id", *columns), tuple(rows), {"sha256": checksum})
+    if unresolved and not rows:
+        raise ValueError(f"{path.name}: no recognized HBN participant IDs.")
+    provenance = {"sha256": checksum}
+    if unresolved:
+        provenance["rows_without_hbn_id"] = unresolved
+    return Table(("participant_id", *columns), tuple(rows), provenance)
 
 
 def write_table(path, columns, rows):

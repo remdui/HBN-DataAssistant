@@ -6,6 +6,8 @@ PUBLIC_ACCESS = frozenset(
     {"public", "public_anonymous_s3", "public_subject_license", "public_noncommercial"}
 )
 MANIFEST_ROUTES = INVENTORY_ADAPTERS.keys()
+PARTICIPANT_AVAILABILITY_TABLE = "metadata_r11_1"
+PARTICIPANT_AVAILABILITY_ID_COLUMN = "Identifier"
 
 
 def has_public_manifest(record: dict) -> bool:

@@ -9,7 +9,7 @@ import re
 from ..core.archives import archive_members
 from ..core.files import atomic_json, safe_relative
 from ..core.identity import path_identity, normalize, classify
-from .tables import Table, read_table
+from .tables import Table, read_input_table
 from .freesurfer import read_freesurfer
 from .rbc import read_rbc
 
@@ -82,7 +82,7 @@ class Workspace:
         self._check_input(item)
         # Fail before saving a malformed table. Directory scans are deferred.
         if item.kind == "table":
-            read_table(item.path, item.id_column, item.missing_codes)
+            read_input_table(item)
         items = self.inputs()
         if any(other.name.lower() == item.name.lower() for other in items):
             raise ValueError("An input with this name already exists")
@@ -157,9 +157,7 @@ class ResearchData:
             if progress:
                 progress(f"Loading {item.name}")
             if item.kind == "table":
-                self.tables[item.name] = read_table(
-                    item.path, item.id_column, item.missing_codes, cancelled=cancelled
-                )
+                self.tables[item.name] = read_input_table(item, cancelled=cancelled)
             elif item.kind == "freesurfer":
                 self.tables[item.name] = read_freesurfer(item.path, cancelled=cancelled)
             elif item.kind == "rbc":
