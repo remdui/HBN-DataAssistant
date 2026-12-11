@@ -39,6 +39,7 @@ class ResourceDetails(QScrollArea):
         self.facts = QWidget()
         form = QFormLayout(self.facts)
         form.setContentsMargins(0, 8, 0, 8)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self.values = {}
         for name in (

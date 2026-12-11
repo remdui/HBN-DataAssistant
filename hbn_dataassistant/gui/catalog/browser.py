@@ -21,7 +21,7 @@ from ..models import RecordTableModel
 from ..widgets import label, wrapped
 from .details import ResourceDetails
 from .presentation import catalog_row, human_label, matches_access
-from .taxonomy import resource_topics, topic_matches
+from .taxonomy import matches_query, resource_topics, topic_matches
 from .topics import TopicTree
 from .reference import CatalogReference
 
@@ -244,13 +244,15 @@ class CatalogPage(QWidget):
         access = self.access.currentData()
         records = []
         for record in self.catalog.search(
-            self.search.text(), provider=self.provider.currentData(), kind=self.kind.currentData()
+            provider=self.provider.currentData(), kind=self.kind.currentData()
         ):
             entry, memberships = self.entries[record["id"]]
             evidence = self.archive_coverage.get(record["id"])
             if self.observed.isChecked() and evidence is None:
                 continue
-            if not topic_matches(path, memberships):
+            if not topic_matches(path, memberships) or not matches_query(
+                entry, memberships, self.search.text()
+            ):
                 continue
             if release is not None and str(record.get("release")) != release:
                 continue
@@ -284,8 +286,8 @@ class CatalogPage(QWidget):
         """Let the catalog narrow resources to sources with observed participant evidence."""
         labels = {
             "release_archive": "Participant archives listed",
-            "public_table_rows": "Participant rows observed",
-            "metadata_table": "Participant rows observed",
+            "public_table_rows": "Table rows observed",
+            "metadata_table": "Table rows observed",
         }
         self.archive_coverage = {
             row["record_id"]: labels.get(row["status"], "Participant files observed")

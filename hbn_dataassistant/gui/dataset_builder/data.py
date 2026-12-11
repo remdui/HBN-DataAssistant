@@ -24,8 +24,10 @@ from PySide6.QtWidgets import (
 
 from ...research import Input
 from ...research.access import LORIS, NITRC, access_gaps
-from ..provider_access import show_access_review
-from ...research.download_plan import download_records, is_public_file, is_public_table
+from ..provider_access import open_provider, show_access_review
+from ...core.source_policy import PARTICIPANT_AVAILABILITY_ID_COLUMN, PARTICIPANT_AVAILABILITY_TABLE
+from ...research.download_plan import is_public_file, is_public_table
+from ...core.source_policy import has_public_manifest
 from ...research.storage import format_bytes
 from ...research.rbc import offers_precomputed_tables
 from ...research.tables import read_columns
@@ -141,7 +143,12 @@ class InputDialog(QDialog):
                 columns = read_columns(path)
             except (OSError, UnicodeError):
                 pass
-        self.identifier.set_columns(columns, preferred="participant_id")
+        preferred = (
+            PARTICIPANT_AVAILABILITY_ID_COLUMN
+            if self.source.record_id == PARTICIPANT_AVAILABILITY_TABLE
+            else "participant_id"
+        )
+        self.identifier.set_columns(columns, preferred=preferred)
 
     def update_fields(self):
         """Enable the controls that apply to the selected input type."""
@@ -180,6 +187,7 @@ class DownloadDialog(QDialog):
         self.setWindowTitle("Download HBN data")
         self.resize(680, 330)
         self.request = None
+        self.next_action = ""
         self.plan_worker = None
         self.plan_review = None
         self.plan_error = ""
@@ -193,17 +201,11 @@ class DownloadDialog(QDialog):
             if cohort and cohort.criteria.get("archive_selection")
             else {}
         )
-        records = download_records(application.catalog)
-        records.extend(
-            record
-            for record in application.catalog.search(access=NITRC)
-            if application.nitrc.supports_release(record)
-            and (application.nitrc.signed_in or record["id"] in self.coverage)
-        )
+        records = application.catalog.search()
         self.source_records = records
         self.matched_records = [record for record in records if record["id"] in self.coverage]
-        self.source = ResourceField(application.catalog, self.matched_records or records)
-        self.show_all = QCheckBox("Show resources with unconfirmed coverage")
+        self.source = ResourceField(application.catalog, records)
+        self.show_all = QCheckBox("Only resources observed for this cohort")
         self.show_all.setVisible(bool(self.matched_records))
         self.show_all.toggled.connect(self._change_source_scope)
         self.cohort = QLineEdit()
@@ -234,9 +236,8 @@ class DownloadDialog(QDialog):
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
-        review_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
-        review_button.setText("Review download")
-        review_button.setObjectName("primary")
+        self.review_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
+        self.review_button.setObjectName("primary")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -244,7 +245,21 @@ class DownloadDialog(QDialog):
         self.update_source()
 
     def _change_source_scope(self, show_all):
-        self.source.set_records(self.source_records if show_all else self.matched_records)
+        self.source.set_records(self.matched_records if show_all else self.source_records)
+
+    def _action(self, record):
+        """Find the next usable step for this resource and account state."""
+        if record["access"] == LORIS:
+            return "loris", "Access and import…", "LORIS access and an approved export are required."
+        if record["access"] == NITRC and self.application.nitrc.supports_release(record):
+            if self.application.nitrc.signed_in or record["id"] in self.coverage:
+                return "download", "Review download", ""
+            return "nitrc", "Sign in to NITRC…", "This release requires NITRC project access."
+        if is_public_file(record) or has_public_manifest(record):
+            return "download", "Review download", ""
+        if record.get("url") and record["access"] not in {"unavailable", "not_available"}:
+            return "provider", "Open provider…", "This resource is supplied by its provider."
+        return "", "Unavailable", "The catalog lists this resource for reference."
 
     def update_source(self):
         """Adapt the cohort and precomputed measurement options to the resource."""
@@ -253,11 +268,27 @@ class DownloadDialog(QDialog):
         self.release_picker.setText("Choose participants from release…")
         rid = self.source.record_id
         if not rid:
+            self.review_button.setText("Review download")
+            self.review_button.setEnabled(False)
+            self.destination.setEnabled(False)
+            self.terms.hide()
             self.cohort_picker.setEnabled(False)
             self.features_only.hide()
             self.source_note.hide()
             return
         record = self.application.catalog.get(rid)
+        action, caption, status = self._action(record)
+        self.review_button.setEnabled(bool(action))
+        self.review_button.setText(caption)
+        self.destination.setEnabled(action == "download")
+        self.terms.setVisible(action == "download")
+        self.terms.setChecked(False)
+        if action != "download":
+            self.cohort_picker.setEnabled(False)
+            self.features_only.hide()
+            self.source_note.setText(status)
+            self.source_note.show()
+            return
         native_release = record["access"] == NITRC
         self.release_picker.setVisible(native_release and self.application.nitrc.signed_in)
         direct = is_public_file(record)
@@ -304,11 +335,17 @@ class DownloadDialog(QDialog):
         if self.plan_worker is not None:
             return
         try:
-            if not self.terms.isChecked():
-                raise ValueError("Confirm the source conditions before downloading")
             record_id = self.source.record_id
             if not record_id:
                 raise ValueError("Choose a data resource")
+            action, _, _ = self._action(self.application.catalog.get(record_id))
+            if action != "download":
+                if action:
+                    self.next_action = action
+                    super().accept()
+                return
+            if not self.terms.isChecked():
+                raise ValueError("Confirm the source conditions before downloading")
             if not self.destination.text().strip():
                 raise ValueError("Choose the destination folder")
             cohort_path = self.cohort.text().strip() if self.cohort_picker.isEnabled() else None
@@ -377,12 +414,15 @@ class DownloadDialog(QDialog):
             QMessageBox.warning(self, "Insufficient disk space", self._transfer_summary(space))
             return
         if record["access"] == NITRC and not self.application.nitrc.signed_in:
-            QMessageBox.information(
+            reply = QMessageBox.question(
                 self,
                 "Download estimate",
                 self._transfer_summary(space, confirm=False)
-                + "\n\nSign in under Settings → Provider access to download this release.",
+                + "\n\nSign in to NITRC to download this release?",
             )
+            if reply == QMessageBox.StandardButton.Yes:
+                self.next_action = "nitrc"
+                super().accept()
             return
         if show_access_review(
             self,
@@ -430,6 +470,7 @@ class DataPage(QWidget):
     changed = Signal()
     continue_requested = Signal()
     download_requested = Signal(object, object, str)
+    nitrc_requested = Signal()
 
     def __init__(self, application):
         """Set up the input list and its editing controls."""
@@ -575,9 +616,31 @@ class DataPage(QWidget):
                 )
                 return
         if dialog.exec() == QDialog.DialogCode.Accepted:
+            if dialog.next_action:
+                self._open_access_action(dialog.next_action, dialog.source.record_id)
+                return
             record = self.application.catalog.get(dialog.request.record_id)
             if is_public_file(record):
                 kind = "table" if is_public_table(record) else ""
             else:
                 kind = "rbc" if dialog.features_only.isChecked() else "files"
             self.download_requested.emit(dialog.request, Path(dialog.destination.text()), kind)
+
+    def _open_access_action(self, action, record_id):
+        """Ask for the account or approved input required by the selected resource."""
+        if action == "nitrc":
+            self.nitrc_requested.emit()
+        elif action == "provider":
+            open_provider(self.application.catalog.get(record_id)["url"])
+        elif action == "loris":
+            decision = QMessageBox(self)
+            decision.setWindowTitle("LORIS access and import")
+            decision.setText("Obtain an approved export of this assessment in LORIS.")
+            provider = decision.addButton("Open LORIS", QMessageBox.ButtonRole.ActionRole)
+            imported = decision.addButton("Import approved CSV…", QMessageBox.ButtonRole.AcceptRole)
+            decision.addButton(QMessageBox.StandardButton.Cancel)
+            decision.exec()
+            if decision.clickedButton() is imported:
+                self.add(loris=True, record_id=record_id)
+            elif decision.clickedButton() is provider:
+                open_provider(self.application.catalog.get("loris")["url"])

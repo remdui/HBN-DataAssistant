@@ -19,7 +19,6 @@ from ..core.catalog import CatalogError
 from ..core.settings import SettingsError
 from .catalog.browser import CatalogPage
 from .catalog.presentation import resource_action
-from ..research.access import LORIS, NITRC
 from .settings_page import SettingsPage
 from .provider_access import ProviderAccess
 from .updates_page import UpdatesPage
@@ -59,6 +58,7 @@ class MainWindow(QMainWindow):
         self.research_page.data_page.changed.connect(self.provider_access.refresh)
         self.research_page.data_page.changed.connect(self.research_page.refresh_access)
         self.research_page.data_page.changed.connect(self.participants_page.refresh_local)
+        self.research_page.data_page.nitrc_requested.connect(self.sign_in_for_download)
         self.provider_access.import_requested.connect(self.import_loris)
         QTimer.singleShot(0, lambda: self.provider_access.start(application.nitrc.restore))
         self.catalog_page.reference.tabs.addTab(self.updates_page, "Updates")
@@ -124,19 +124,14 @@ class MainWindow(QMainWindow):
         record = self.application.catalog.get(record_id)
         if not resource_action(record):
             return
-        if record["access"] == NITRC and (
-            not self.application.nitrc.signed_in
-            or not self.application.nitrc.supports_release(record)
-        ):
-            self.nav_group.button(3).click()
-            return
         self.nav_group.button(2).click()
         self.research_page.tabs.setCurrentWidget(self.research_page.data_page)
         page = self.research_page.data_page
-        if record["access"] == LORIS:
-            page.add(record_id=record_id, loris=True)
-        else:
-            page.download(record_id=record_id)
+        page.download(record_id=record_id)
+
+    def sign_in_for_download(self):
+        """Use the same in-app NITRC sign-in for a selected catalog release."""
+        self.provider_access.sign_in()
 
     def open_cohort(self, cohort):
         """Go straight from selected participants to choosing a data source."""

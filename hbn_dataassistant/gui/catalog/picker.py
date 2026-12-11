@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 from ..widgets import wrapped
 from .browser import ResourceResults
 from .presentation import catalog_row
-from .taxonomy import resource_topics, topic_matches
+from .taxonomy import matches_query, resource_topics, topic_matches
 from .topics import TopicTree
 
 
@@ -71,19 +71,13 @@ class ResourcePicker(QDialog):
     def _refresh(self):
         """Apply the current topic and search without changing catalog data."""
         path = self.topics.current_path()
-        terms = self.search.text().casefold().split()
         rows = []
         for record, topics in self.entries:
-            if not topic_matches(path, topics):
-                continue
-            text = " ".join(
-                str(record.get(key) or "")
-                for key in ("name", "id", "loris_instrument", "description", "type_label")
-            ).casefold()
-            if all(term in text for term in terms):
+            if topic_matches(path, topics) and matches_query(record, topics, self.search.text()):
                 rows.append(record)
         self.results.set_rows(rows)
-        self.count.setText(f"{len(rows):,} resources" if rows else "No matching resources")
+        noun = "resource" if len(rows) == 1 else "resources"
+        self.count.setText(f"{len(rows):,} {noun}" if rows else "No matching resources")
 
     def _selection(self, record):
         self.selected = record["id"] if record is not None else None

@@ -1,6 +1,7 @@
 """Labels and browsing groups for the catalog and participant views."""
 
 from ...core.source_policy import PUBLIC_ACCESS, has_public_manifest
+from ...research.access import LORIS, NITRC
 from ...research.download_plan import is_public_file
 from .taxonomy import resource_topics
 
@@ -103,10 +104,10 @@ def resource_action(record):
     """Choose the next action supported by this catalog resource."""
     if is_public_file(record) or has_public_manifest(record):
         return "Set up download…"
-    if record["access"] == "dua_and_loris_account":
-        return "Add local table…"
-    if record["access"] == "nitrc_account_and_project_registration":
-        return "Use NITRC resource…"
+    if record["access"] == LORIS:
+        return "View access and import…"
+    if record["access"] == NITRC:
+        return "Set up download…"
     return ""
 
 
