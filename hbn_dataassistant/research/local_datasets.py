@@ -1,7 +1,9 @@
 """Track files created by the desktop so researchers can remove one dataset."""
 
 import json
+from hashlib import file_digest
 from pathlib import Path
+from zipfile import ZipFile, BadZipFile
 
 from ..core.files import atomic_json, safe_relative, sha256
 
@@ -19,6 +21,9 @@ class LocalDatasets:
     def record(self, root, name, *, downloaded=False):
         """Record a completed download or a newly created export."""
         root = Path(root).resolve()
+        if root.is_file() and not downloaded:
+            self._record_zip(root, name)
+            return
         marker = ".hbn-download.json" if downloaded else "provenance.json"
         receipt = root / marker
         if downloaded:
@@ -43,6 +48,35 @@ class LocalDatasets:
         atomic_json(self.registry, entries)
 
     @staticmethod
+    def _zip_receipt(path):
+        try:
+            with ZipFile(path) as archive, archive.open("provenance.json") as receipt:
+                return file_digest(receipt, "sha256").hexdigest()
+        except (BadZipFile, KeyError) as exc:
+            raise ValueError(f"Dataset ZIP receipt is missing or unreadable: {path}") from exc
+
+    @staticmethod
+    def _identity(path):
+        stat = path.stat()
+        return [stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns]
+
+    def _record_zip(self, path, name):
+        identity = self._identity(path)
+        entries = self.entries()
+        entries[str(path)] = {
+            "name": name, "kind": "Export", "container": "zip", "size": identity[2],
+            "identity": identity, "receipt_sha256": self._zip_receipt(path),
+        }
+        atomic_json(self.registry, entries)
+
+    def _delete_zip(self, path, entry):
+        if path.is_symlink() or (path.exists() and (
+            self._identity(path) != entry["identity"] or self._zip_receipt(path) != entry["receipt_sha256"]
+        )):
+            raise ValueError(f"The dataset ZIP changed since it was recorded: {path}")
+        path.unlink(missing_ok=True)
+
+    @staticmethod
     def _file(root, relative):
         """Resolve only a recorded ordinary file inside the original directory."""
         safe_relative(relative)
@@ -56,6 +90,11 @@ class LocalDatasets:
         entries = self.entries()
         root = Path(root)
         entry = entries[str(root)]
+        if entry.get("container") == "zip":
+            self._delete_zip(root, entry)
+            del entries[str(root)]
+            atomic_json(self.registry, entries)
+            return {root}
         files = {path: self._file(root, path) for path in entry["files"]}
         marker = files[entry["marker"]]
         if marker.is_file() and sha256(marker) != entry["receipt_sha256"]:

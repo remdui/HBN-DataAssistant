@@ -23,7 +23,7 @@ class LocalFilesDialog(QDialog):
         self.summary = wrapped("")
         layout.addWidget(self.summary)
         self.model = RecordTableModel(
-            (("name", "Dataset"), ("kind", "Type"), ("size_label", "Size"), ("path", "Folder"))
+            (("name", "Dataset"), ("kind", "Type"), ("size_label", "Size"), ("path", "Location"))
         )
         self.table = QTableView()
         self.table.setModel(self.model)

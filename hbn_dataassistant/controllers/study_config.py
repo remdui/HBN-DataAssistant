@@ -67,6 +67,11 @@ def _read_plan(study, path, *, authorized=None, output_destination=None, cancell
     destination = absolute(output.pop("destination"))
     if output_destination is not None:
         destination = Path(output_destination).expanduser().resolve()
+        if output.get("container") == "zip" and destination.suffix.lower() != ".zip":
+            destination = destination.with_name(destination.name + ".zip")
+    from ..research.export import validate_output
+
+    validate_output(output.get("table_format", "csv"), output.get("container", "folder"), destination)
     if destination.exists():
         raise FileExistsError(destination)
     local = (

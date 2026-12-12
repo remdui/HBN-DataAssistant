@@ -13,6 +13,8 @@ read.csv(file.path(result$export, "measurements.csv"))
 
 Use the Python executable from the environment where you installed the package. On Windows, a project environment usually uses `.venv/Scripts/python.exe`. If you already ran the study from the command line, change the output folder in `examples/study.json` first.
 
+For TSV, set `"table_format": "tsv"` in the plan's `export` and use `read.delim()`. Set `"container": "zip"` with a `.zip` destination to write one archive. Extract it before opening relative recording paths. Keep IDs and source codes with leading zeros as text when reading tables.
+
 Use `hbn_catalog(app, "EEG")` to look up resources. You can preview a public download with `hbn_download(app, "nemar_r6_participants", table_only = TRUE)`.
 
 ## Native MRI

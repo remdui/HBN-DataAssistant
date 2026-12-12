@@ -1,21 +1,21 @@
 """Export selected research data with explicit join and provenance rules."""
 
+from collections import Counter
 from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
-import shutil
-import tempfile
 
-from ..core.files import sha256
 from ..core.provenance import now
 from .bids import BIDS_COLUMNS, export_metadata, export_participants, pipeline_inputs
 from .column_guide import COLUMN_GUIDE, column_guide
 from .coverage import COVERAGE_COLUMNS, input_coverage
 from .file_inventory import INVENTORY_COLUMNS, file_inventory
+from .export_package import ExportPackage
+from .output_formats import native_table_size, spss_names, validate_format
 from .references import REFERENCE_COLUMNS, source_references
 from .filters import Filter, rules_by_table
 from .storage import available_bytes, require_space
-from .tables import write_csv, write_table
+from .tables import write_csv
 from .table_join import merge_tables, validate_join
 
 
@@ -44,21 +44,17 @@ def _merge(data, tables, ids, merge, join_keys):
     return merge_tables(tables, ids, join_keys, width)
 
 
-def _copy_selected_files(inventory, stage, progress, cancelled):
+def _copy_selected_files(inventory, package, progress):
     """Copy selected files and collect checksums for the export provenance."""
     manifest = []
     for item in inventory:
-        if cancelled():
-            raise InterruptedError("Export cancelled")
-        target = stage / item["exported_path"]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(item["source_path"], target)
+        checksum, size = package.copy(item["exported_path"], item["source_path"])
         manifest.append({
             "input": item["input"],
             "participant_id": item["participant_id"],
             "path": item["exported_path"],
-            "sha256": sha256(target),
-            "size_bytes": target.stat().st_size,
+            "sha256": checksum,
+            "size_bytes": size,
         })
         if progress:
             progress(item["source_relative_path"])
@@ -98,16 +94,25 @@ class ExportContents:
     inventory: list
 
 
-def _output_size(contents):
+def _output_size(contents, container):
     counter = _ByteCounter()
+    scratch = 0
     for name, (fields, rows) in contents.tables.items():
-        write_csv(counter, fields, rows, delimiter="\t" if name.endswith(".tsv") else ",")
+        suffix = Path(name).suffix
+        start = counter.size
+        if suffix in {".csv", ".tsv"}:
+            write_csv(counter, fields, rows, delimiter="\t" if suffix == ".tsv" else ",")
+        else:
+            counter.size += native_table_size(Path(name).name, fields, rows)
+        scratch = max(scratch, counter.size - start)
     copied = [row for row in contents.inventory if row["exported_path"]]
     file_bytes = sum(row["size_bytes"] for row in copied)
     metadata_bytes = len(_provenance_json(contents.provenance).encode("utf-8"))
-    return counter.size + file_bytes + metadata_bytes, 4096 * (
-        len(copied) + len(contents.tables) + 2
-    )
+    overhead = 4096 * (len(copied) + len(contents.tables) + 2)
+    if container == "zip":
+        paths = [*contents.tables, *(row["exported_path"] for row in copied)]
+        overhead += scratch + sum(256 + 2 * len(name.encode("utf-8")) for name in paths)
+    return counter.size + file_bytes + metadata_bytes, overhead
 
 
 def _provenance(data, ids, tables, merged, criteria, access_report, matching_rows, join_keys):
@@ -137,22 +142,71 @@ def _provenance_json(document):
     return json.dumps(document, indent=2) + "\n"
 
 
+def _participant_table(ids, inventory, file_layout):
+    """Make the cohort roster easy to link to the per-file inventory."""
+    counts = Counter(row["participant_id"] for row in inventory)
+    fields = ("participant_id",)
+    if inventory:
+        fields += ("file_count",)
+    grouped = file_layout == "participant" and any(row["exported_path"] for row in inventory)
+    if grouped:
+        fields += ("files_directory",)
+    rows = [
+        {"participant_id": pid, "file_count": counts[pid],
+         "files_directory": f"files/{pid}" if grouped and counts[pid] else None}
+        for pid in sorted(ids)
+    ]
+    return fields, rows
+
+
+def _analysis_tables(reports, tables, merged, ids, inventory, file_layout, table_format):
+    """Name selected tables consistently and record any SPSS-safe variable names."""
+    participants = _participant_table(ids, inventory, file_layout)
+    chosen = {"participants": participants}
+    chosen.update({"measurements": merged} if merged else tables)
+    mapping = []
+    filenames = []
+    for name, table in chosen.items():
+        filename = f"{name}.{table_format}"
+        if filename in reports:
+            filename = f"tables/{filename}"
+        reports[filename] = table
+        filenames.append(filename)
+        if table_format == "sav":
+            mapping.extend(
+                {"table": filename, "source_column": field, "output_column": new}
+                for field, new in spss_names(table[0]).items()
+            )
+    if mapping:
+        reports["spss_variables.tsv"] = (("table", "source_column", "output_column"), mapping)
+    return filenames
+
+
+def validate_output(table_format, container, destination):
+    """Check that the requested writer and package destination are usable."""
+    validate_format(table_format)
+    if container not in {"folder", "zip"}:
+        raise ValueError("Choose a folder or ZIP export.")
+    if container == "zip" and Path(destination).suffix.lower() != ".zip":
+        raise ValueError("Use a .zip filename for a ZIP dataset.")
+
+
 def _prepare_output(
     data, ids, *, merge, copy_files, columns, criteria, access_report,
-    matching_rows, file_layout, join_keys, field_resolver, reference_resolver,
+    matching_rows, file_layout, join_keys, field_resolver, reference_resolver, table_format, container,
 ):
     tables = _selected_tables(data, ids, columns, criteria, matching_rows)
     merged = _merge(data, tables, ids, merge, join_keys)
     provenance = _provenance(data, ids, tables, merged, criteria, access_report, matching_rows, join_keys)
     inventory = list(file_inventory(data, ids, copy_files=copy_files, layout=file_layout))
     reports = {
-        "participants.csv": (("participant_id",), [{"participant_id": pid} for pid in sorted(ids)]),
         "input_coverage.csv": (COVERAGE_COLUMNS, input_coverage(data, ids, tables=tables)),
     }
     if reference_resolver:
         references = list(source_references(data.inputs, reference_resolver))
         if references:
             reports["references.tsv"] = (REFERENCE_COLUMNS, references)
+    analysis = _analysis_tables(reports, tables, merged, ids, inventory, file_layout, table_format)
     if inventory:
         bids = list(pipeline_inputs(data, inventory, preserve_layout=file_layout == "source"))
         inventory.extend(export_metadata(bids))
@@ -164,26 +218,28 @@ def _prepare_output(
         reports["columns.csv"] = (COLUMN_GUIDE, list(
             column_guide(data.inputs, tables, merged, join_keys, field_resolver)
         ))
-    if merged:
-        reports["measurements.csv"] = merged
-    else:
-        reports.update({f"{name}.csv": rows for name, rows in tables.items()})
+    provenance["output"] = {
+        "table_format": table_format, "table_files": analysis, "container": container,
+        "file_layout": file_layout if copy_files else "original_paths",
+    }
     return ExportContents(reports, provenance, inventory)
 
 
 def estimate_export(
     data, participants, destination, *, merge=False, copy_files=True,
     columns=None, criteria=None, access_report=None, matching_rows=False, file_layout="participant",
-    join_keys=None, field_resolver=None, reference_resolver=None,
+    join_keys=None, field_resolver=None, reference_resolver=None, table_format="csv", container="folder",
 ):
-    """Estimate the selected CSVs, copied files, and output overhead before exporting."""
+    """Estimate output tables, copied files, and the space needed for packaging."""
+    validate_output(table_format, container, destination)
     contents = _prepare_output(
         data, set(participants), merge=merge, copy_files=copy_files, columns=columns,
         criteria=criteria, access_report=access_report, matching_rows=matching_rows,
         file_layout=file_layout, join_keys=join_keys, field_resolver=field_resolver,
         reference_resolver=reference_resolver,
+        table_format=table_format, container=container,
     )
-    size, overhead = _output_size(contents)
+    size, overhead = _output_size(contents, container)
     return {
         "output_bytes": size,
         "estimated_overhead_bytes": overhead,
@@ -209,11 +265,14 @@ def export(
     join_keys=None,
     field_resolver=None,
     reference_resolver=None,
+    table_format="csv",
+    container="folder",
     progress=None,
     cancelled=lambda: False,
 ):
-    """Write a new directory atomically. Never overwrite an earlier dataset."""
+    """Write a new folder or ZIP. Never overwrite an earlier dataset."""
     destination = Path(destination).expanduser().resolve()
+    validate_output(table_format, container, destination)
     if destination.exists():
         raise FileExistsError(destination)
     ids = set(participants)
@@ -226,31 +285,15 @@ def export(
         criteria=criteria, access_report=access_report, matching_rows=matching_rows,
         file_layout=file_layout, join_keys=join_keys, field_resolver=field_resolver,
         reference_resolver=reference_resolver,
+        table_format=table_format, container=container,
     )
-    size, overhead = _output_size(contents)
+    size, overhead = _output_size(contents, container)
     require_space(destination, size + overhead)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    stage = Path(tempfile.mkdtemp(prefix=".hbn-export-", dir=destination.parent))
-    try:
+    with ExportPackage(destination, container, cancelled) as package:
         for name, (fields, rows) in contents.tables.items():
-            if cancelled():
-                raise InterruptedError("Export cancelled")
-            target = stage / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            write_table(target, fields, rows)
-        manifest = (
-            _copy_selected_files(contents.inventory, stage, progress, cancelled) if copy_files else []
-        )
-        if cancelled():
-            raise InterruptedError("Export cancelled")
-        contents.provenance["files"] = manifest
-        (stage / "provenance.json").write_text(
-            _provenance_json(contents.provenance), encoding="utf-8"
-        )
-        if destination.exists():
-            raise FileExistsError(destination)
-        stage.rename(destination)
-        return destination
-    finally:
-        if stage.exists():
-            shutil.rmtree(stage)
+            package.table(name, fields, rows)
+        if copy_files:
+            contents.provenance["files"] = _copy_selected_files(contents.inventory, package, progress)
+        package.text("provenance.json", _provenance_json(contents.provenance))
+        return package.publish()

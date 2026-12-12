@@ -28,6 +28,7 @@ def write_recipe(selection, path, output):
         fields["missing_codes"] = list(item.missing_codes)
         inputs.append(fields)
     criteria = selection.criteria
+    suffix = ".zip" if output.get("container") == "zip" else ""
     plan = {
         "inputs": inputs,
         "selection": {
@@ -36,7 +37,7 @@ def write_recipe(selection, path, output):
         },
         "cohort_origin": {key: criteria[key] for key in ("cohort_snapshots", "cohort_criteria") if criteria.get(key)},
         "table_fingerprints": table_fingerprints(selection.data),
-        "export": {**output, "destination": path.stem + "-dataset"},
+        "export": {**output, "destination": path.stem + "-dataset" + suffix},
     }
     try:
         validator("study_plan").validate(plan)

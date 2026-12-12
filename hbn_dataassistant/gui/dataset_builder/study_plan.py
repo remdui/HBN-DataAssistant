@@ -1,35 +1,29 @@
 """Choose and review a saved plan using the desktop export workflow."""
 
+import json
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox, QTextEdit
+from PySide6.QtWidgets import QFileDialog, QMessageBox, QTextEdit
 
 from ...research.storage import format_bytes
 from ..condition_labels import describe_condition
+from .destination import choose_destination
 
 
 def choose_plan(parent, directory):
-    """Choose a JSON plan and a new export folder without editing the saved file."""
+    """Choose a JSON plan and a new destination without editing the saved file."""
     path, _ = QFileDialog.getOpenFileName(parent, "Open study plan", str(directory), "Study plan (*.json)")
     if not path:
         return None
-    home = Path(path).parent
-    destination = QFileDialog.getExistingDirectory(parent, "Choose export parent directory", str(home))
-    if not destination:
+    plan = Path(path)
+    try:
+        container = json.loads(plan.read_text(encoding="utf-8"))["export"].get("container", "folder")
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        QMessageBox.warning(parent, "Could not read study plan", str(exc))
         return None
-    name, ok = QInputDialog.getText(parent, "Study plan output", "New folder name", text=Path(path).stem + "-dataset")
-    name = name.strip()
-    if not ok:
-        return None
-    if not name or Path(name).name != name or name in (".", ".."):
-        QMessageBox.warning(parent, "Choose a folder name", "Enter a single name for the new export folder.")
-        return None
-    output = Path(destination) / name
-    if output.exists():
-        QMessageBox.warning(parent, "Folder already exists", "Choose a new folder for this export.")
-        return None
-    return Path(path), output
+    output = choose_destination(parent, container=container, directory=plan.parent, name=plan.stem + "-dataset")
+    return (plan, output) if output is not None else None
 
 
 def _plan_details(plan, guide):
@@ -70,6 +64,9 @@ def _plan_details(plan, guide):
 def review_plan(parent, path, plan, report, guide):
     """Show what will run and ask the researcher to confirm source permissions."""
     lines = [f"Plan · {path.name}", f"Output · {report['output_destination']}"]
+    table_format = plan.output.get("table_format", "csv").upper()
+    container = "ZIP" if plan.output.get("container") == "zip" else "Folder"
+    lines.append(f"Package · {container} · {table_format} tables")
     if report["participants"] is not None:
         lines.append(f"Participants selected · {report['participants']:,}")
     for source in report["downloads"]:

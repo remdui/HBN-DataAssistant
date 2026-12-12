@@ -57,6 +57,9 @@ def add_parser(commands):
             selection.add_argument("destination", type=Path)
             selection.add_argument("--merge", action="store_true")
             selection.add_argument("--tables-only", action="store_true")
+            selection.add_argument("--table-format", choices=("csv", "tsv", "xlsx", "sav"), default="csv")
+            selection.add_argument("--container", choices=("folder", "zip"), default="folder")
+            selection.add_argument("--file-layout", choices=("participant", "source"), default="participant")
             selection.add_argument(
                 "--column", nargs=2, action="append", default=[], metavar=("INPUT", "COLUMN")
             )
@@ -196,6 +199,9 @@ def _select_or_export(app, args):
             merge=args.merge,
             copy_files=not args.tables_only,
             columns=columns,
+            table_format=args.table_format,
+            container=args.container,
+            file_layout=args.file_layout,
             progress=_progress,
         )
     )

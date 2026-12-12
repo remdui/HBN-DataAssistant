@@ -8,8 +8,8 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QFileDialog,
+    QFormLayout,
     QHBoxLayout,
-    QInputDialog,
     QLineEdit,
     QListWidget,
     QListWidgetItem,
@@ -20,7 +20,9 @@ from PySide6.QtWidgets import (
 )
 
 from ..widgets import wrapped
+from ...research.output_formats import FORMATS, available, validate_format
 from ...research.table_join import validate_join
+from .destination import choose_destination
 from .join import ObservationJoinDialog
 
 
@@ -37,6 +39,20 @@ class ExportPage(QWidget):
         layout.setContentsMargins(15, 15, 15, 15)
         self.summary = wrapped("Load data and apply participant filters first.", "subheading")
         layout.addWidget(self.summary)
+        settings = QHBoxLayout()
+        format_choice = QFormLayout()
+        self.table_format = QComboBox()
+        for key, (title, _) in FORMATS.items():
+            self.table_format.addItem(title if available(key) else title + " · optional install", key)
+        self.container = QComboBox()
+        self.container.addItem("Folder", "folder")
+        self.container.addItem("ZIP file", "zip")
+        format_choice.addRow("Table format", self.table_format)
+        package_choice = QFormLayout()
+        package_choice.addRow("Save as", self.container)
+        settings.addLayout(format_choice, 2)
+        settings.addLayout(package_choice, 1)
+        layout.addLayout(settings)
         self.join_keys = None
         self.table_layout = QComboBox()
         self.table_layout.setAccessibleName("Table layout")
@@ -44,18 +60,19 @@ class ExportPage(QWidget):
         self.table_layout.addItem("Merge by participant", "participant")
         self.table_layout.addItem("Merge by visit or informant", "observations")
         self.table_layout.currentIndexChanged.connect(self._layout_changed)
-        self.copy = QCheckBox("Copy selected recordings and companion files")
-        self.copy.setChecked(True)
-        layout.addWidget(self.copy)
-        self.preserve_paths = QCheckBox("Keep each input’s original folder layout")
-        self.preserve_paths.setChecked(True)
-        self.copy.toggled.connect(self.preserve_paths.setEnabled)
-        layout.addWidget(self.preserve_paths)
+        self.files = QWidget()
+        configuration = QFormLayout(self.files)
+        configuration.setContentsMargins(0, 0, 0, 0)
+        self.recordings = QComboBox()
+        self.recordings.addItem("Copy with source layout", "source")
+        self.recordings.addItem("Copy into participant folders", "participant")
+        self.recordings.addItem("List original files only", "original_paths")
+        configuration.addRow("Recordings", self.recordings)
         self.file_note = wrapped("", "muted")
-        self.copy.toggled.connect(self._file_layout_changed)
-        self.preserve_paths.toggled.connect(self._file_layout_changed)
+        self.recordings.currentIndexChanged.connect(self._file_layout_changed)
         self._file_layout_changed()
-        layout.addWidget(self.file_note)
+        configuration.addRow(self.file_note)
+        layout.addWidget(self.files)
         self.table_options = QWidget()
         table_layout = QVBoxLayout(self.table_options)
         table_layout.setContentsMargins(0, 0, 0, 0)
@@ -112,9 +129,7 @@ class ExportPage(QWidget):
         self.matching_rows.setVisible(bool(filtered_tables))
         self.file_space.setVisible(not has_tables)
         has_files = bool(data and data.files)
-        self.copy.setVisible(has_files)
-        self.preserve_paths.setVisible(has_files)
-        self.file_note.setVisible(has_files)
+        self.files.setVisible(has_files)
         if has_tables:
             self._set_columns(data.tables)
         count = len(ids)
@@ -128,11 +143,12 @@ class ExportPage(QWidget):
         self.plan.setEnabled(bool(ids))
 
     def _file_layout_changed(self):
-        if self.copy.isChecked() and self.preserve_paths.isChecked():
-            message = "Copies of BIDS inputs keep their folder layout and shared metadata."
-        else:
-            message = "The file inventory links to the original files."
-        self.file_note.setText(message)
+        messages = {
+            "source": "Use for BIDS or FreeSurfer. Copies keep original names and folders.",
+            "participant": "Use for reviewing cases. Each participant folder keeps the source’s session and run paths.",
+            "original_paths": "Use when the original files will stay in place. The export includes their paths.",
+        }
+        self.file_note.setText(messages[self.recordings.currentData()])
 
     def _layout_changed(self):
         mode = self.table_layout.currentData()
@@ -201,13 +217,9 @@ class ExportPage(QWidget):
         options = self._checked_options()
         if options is None:
             return
-        directory = QFileDialog.getExistingDirectory(self, "Choose export parent directory")
-        if not directory:
-            return
-        name, ok = QInputDialog.getText(self, "Export dataset", "New folder name:")
-        if not ok or not name.strip() or Path(name).name != name or name in (".", ".."):
-            return
-        self.requested.emit(Path(directory) / name, options)
+        destination = choose_destination(self, container=options["container"])
+        if destination is not None:
+            self.requested.emit(destination, options)
 
     def options(self):
         """Return the export settings currently shown in the form."""
@@ -220,12 +232,15 @@ class ExportPage(QWidget):
             if item.checkState() == Qt.CheckState.Checked:
                 columns[source].append(field)
         mode = self.table_layout.currentData() if count else "separate"
+        file_mode = self.recordings.currentData()
         options = {
             "merge": mode != "separate",
-            "copy_files": self.copy.isChecked(),
+            "copy_files": file_mode != "original_paths",
             "columns": columns,
             "matching_rows": not self.matching_rows.isHidden() and self.matching_rows.isChecked(),
-            "file_layout": "source" if self.preserve_paths.isChecked() else "participant",
+            "file_layout": file_mode if file_mode != "original_paths" else "source",
+            "table_format": self.table_format.currentData(),
+            "container": self.container.currentData(),
         }
         if mode == "observations":
             if self.join_keys is None:
@@ -235,7 +250,9 @@ class ExportPage(QWidget):
 
     def _checked_options(self):
         try:
-            return self.options()
+            options = self.options()
+            validate_format(options["table_format"])
+            return options
         except ValueError as exc:
             QMessageBox.warning(self, "Check export settings", str(exc))
             return None

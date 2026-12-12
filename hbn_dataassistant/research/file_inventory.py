@@ -1,11 +1,14 @@
 """Describe selected recordings and companion files for downstream analysis."""
 
+from pathlib import PurePosixPath
+
 from ..core.files import safe_relative
 from ..core.identity import entities
 
 INVENTORY_COLUMNS = (
     "participant_id", "input", "resource", "version", "session", "task", "acquisition",
-    "run", "source_relative_path", "source_path", "exported_path", "size_bytes",
+    "run", "echo", "direction", "recording", "part", "split", "source_folder",
+    "source_relative_path", "source_path", "exported_path", "size_bytes",
 )
 
 
@@ -40,6 +43,12 @@ def file_inventory(data, participants, *, copy_files, layout):
                 "task": acquisition.get("task"),
                 "acquisition": acquisition.get("acq"),
                 "run": acquisition.get("run"),
+                "echo": acquisition.get("echo"),
+                "direction": acquisition.get("dir"),
+                "recording": acquisition.get("recording"),
+                "part": acquisition.get("part"),
+                "split": acquisition.get("split"),
+                "source_folder": PurePosixPath(relative).parent.as_posix(),
                 "source_relative_path": relative,
                 "source_path": str(source) if size is not None else None,
                 "exported_path": exported,

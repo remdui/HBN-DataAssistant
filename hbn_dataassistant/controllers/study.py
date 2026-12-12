@@ -333,6 +333,8 @@ class StudyController:
         matching_rows=False,
         file_layout="participant",
         join_keys=None,
+        table_format="csv",
+        container="folder",
         progress=None,
         cancelled=lambda: False,
     ) -> Path:
@@ -351,6 +353,8 @@ class StudyController:
             matching_rows=matching_rows,
             file_layout=file_layout,
             join_keys=join_keys,
+            table_format=table_format,
+            container=container,
             field_resolver=self.application.field_inventory.for_resource,
             reference_resolver=self.application.guide.export_links,
             progress=progress,
