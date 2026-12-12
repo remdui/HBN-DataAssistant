@@ -260,7 +260,7 @@ def _verify_selection(study, plan, data, cancelled):
     return selection
 
 
-def _temporary_inputs(study, transfer, staging, progress, cancelled, *, copy_files):
+def _temporary_inputs(study, transfer, staging, progress, cancelled, *, copy_files, transfer_updates):
     """Consume one acquisition before the next, reusing scratch space when possible."""
     transfer.destination.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(
@@ -269,8 +269,10 @@ def _temporary_inputs(study, transfer, staging, progress, cancelled, *, copy_fil
         )
     )
     folder = stage / transfer.destination.name
+    if notify := transfer_updates.get("transfer_progress"):
+        transfer_updates = {"transfer_progress": lambda update: notify(replace(update, temporary=True))}
     study.transfer(
-        transfer.request, folder, authorized=True, progress=progress, cancelled=cancelled
+        transfer.request, folder, authorized=True, progress=progress, cancelled=cancelled, **transfer_updates
     )
     inputs = [
         replace(item, path=str(folder / Path(item.path).relative_to(transfer.destination)))
@@ -281,7 +283,8 @@ def _temporary_inputs(study, transfer, staging, progress, cancelled, *, copy_fil
     return batch
 
 
-def run_study_file(study, config, *, authorized, progress, cancelled, destination=None, base_dir=None):
+def run_study_file(study, config, *, authorized, progress, cancelled, destination=None, base_dir=None,
+                   transfer_progress=None):
     """Preflight, consume the chosen inputs, and publish the resulting dataset."""
     plan = _read_plan(
         study, config, authorized=authorized is True, output_destination=destination,
@@ -289,10 +292,11 @@ def run_study_file(study, config, *, authorized, progress, cancelled, destinatio
     )
     return run_study_plan(
         study, plan, authorized=authorized, progress=progress, cancelled=cancelled,
+        transfer_progress=transfer_progress,
     )
 
 
-def run_study_plan(study, plan, *, authorized, progress, cancelled):
+def run_study_plan(study, plan, *, authorized, progress, cancelled, transfer_progress=None):
     """Execute the same plan the researcher reviewed, even if its JSON file changes."""
     _check_authorization(plan.specification, authorized is True)
     if plan.destination.exists():
@@ -304,13 +308,15 @@ def run_study_plan(study, plan, *, authorized, progress, cancelled):
     downloads, staged = [], []
     original = plan.local
     copy_files = plan.output.get("copy_files", True)
+    transfer_updates = {"transfer_progress": transfer_progress} if transfer_progress is not None else {}
     with ExitStack() as retained:
         for transfer in plan.transfers:
             if transfer.temporary:
                 with ExitStack() as scratch:
                     lifetime = retained if transfer.keep_until_export(copy_files) else scratch
                     staged.append(_temporary_inputs(
-                        study, transfer, lifetime, progress, cancelled, copy_files=copy_files
+                        study, transfer, lifetime, progress, cancelled,
+                        copy_files=copy_files, transfer_updates=transfer_updates,
                     ))
             else:
                 downloads.append(
@@ -322,6 +328,7 @@ def run_study_plan(study, plan, *, authorized, progress, cancelled):
                             progress=progress,
                             cancelled=cancelled,
                             remember=True,
+                            **transfer_updates,
                         )
                     )
                 )

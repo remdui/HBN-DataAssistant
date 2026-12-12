@@ -19,6 +19,7 @@ from .research.field_values import FieldValues
 from .research.local_datasets import LocalDatasets
 from .research.preprocessing import apply_preprocessing, numeric_columns, recode_values
 from .research.tables import Table
+from .research.transfer_progress import TransferProgress
 from .research.workspace import ResearchData
 
 __all__ = [
@@ -49,6 +50,7 @@ __all__ = [
     "StudyPlan",
     "StudySelection",
     "Table",
+    "TransferProgress",
     "Workspace",
     "export",
     "apply_preprocessing",

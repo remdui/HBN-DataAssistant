@@ -6,13 +6,12 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import tempfile
 from urllib.error import URLError
 from urllib.parse import urlsplit
 from urllib.request import Request
 
-from ..core.files import atomic_json, safe_relative, sha256
+from ..core.files import atomic_json, safe_relative
 from ..core.provenance import digest
 from ..providers.http import PUBLIC_HEADERS, open_public_https, public_opener
 from ..providers.repository import verify_blob
@@ -20,6 +19,7 @@ from ..providers.urls import public_locator_url
 from .access import NITRC
 from .bids import shared_metadata
 from .storage import download_space, require_space
+from .transfer_progress import TransferTracker
 from .download_plan import (
     DownloadFile as DownloadFile,
     DownloadPlan as DownloadPlan,
@@ -43,14 +43,18 @@ class Downloader:
         self.repository_cache = repository_cache
         self.byte_limit = byte_limit
         self.bytes_received = 0
+        self.tracker = None
 
-    def _blocks(self, response, length):
+    def _blocks(self, response, length, cancelled):
         """Stop a bounded inspection when its transfer budget is exhausted."""
         limit = self.byte_limit
         if limit is not None and length is not None and length > limit - self.bytes_received:
             raise ValueError("File exceeds the remaining inspection byte budget")
         start = self.bytes_received
+        read = getattr(response, "read1", response.read)
         while True:
+            if cancelled():
+                raise InterruptedError("Download cancelled")
             block_size = 1024**2
             if limit is not None:
                 block_size = min(block_size, limit - self.bytes_received)
@@ -58,7 +62,7 @@ class Downloader:
                     if length == self.bytes_received - start:
                         return
                     raise ValueError("Transfer stopped at the inspection byte limit")
-            block = response.read(block_size)
+            block = read(block_size)
             if not block:
                 return
             self.bytes_received += len(block)
@@ -87,7 +91,9 @@ class Downloader:
                 if length < 0 or (file.size is not None and length != file.size):
                     raise ValueError("HTTP size differs from the planned file size")
                 require_space(target.parent, length)
-            for block in self._blocks(response, length):
+            if self.tracker:
+                self.tracker.receiving(length if length is not None else file.size)
+            for block in self._blocks(response, length, cancelled):
                 if cancelled():
                     raise InterruptedError("Download cancelled")
                 if size == 0 and location.access == NITRC and not block.startswith(b"\x1f\x8b"):
@@ -99,6 +105,8 @@ class Downloader:
                     require_space(target.parent, len(block))
                 stream.write(block)
                 checksum.update(block)
+                if self.tracker:
+                    self.tracker.advanced(size)
             if size == 0 and location.access == NITRC:
                 raise ValueError("NITRC archive was empty")
             if length is not None and size != length:
@@ -129,11 +137,37 @@ class Downloader:
             raise ValueError("No direct annex object for a size-limited inspection")
         if self.repository_cache is None:
             raise ValueError("Configure a DataLad cache directory")
+        if self.tracker:
+            self.tracker.phase("repository")
         source = DataLad(self.repository_cache).get(
             location.repository_url, location.locator["commit"], file.path, cancelled
         )
-        shutil.copyfile(source, target)
-        return self._verified_receipt(file, location, sha256(target), target.stat().st_size)
+        return self._copy_repository(file, location, source, target, cancelled)
+
+    def _copy_repository(self, file, location, source, target, cancelled):
+        """Copy an acquired repository file with checksums and safe stop points."""
+        expected = source.stat().st_size
+        if file.size is not None and expected != file.size:
+            raise ValueError("Repository file size differs from the planned size")
+        require_space(target.parent, expected)
+        if self.tracker:
+            self.tracker.size(expected)
+            self.tracker.phase("copying")
+        checksum, size = hashlib.sha256(), 0
+        with source.open("rb") as incoming, target.open("wb") as stream:
+            for block in iter(lambda: incoming.read(1024**2), b""):
+                if cancelled():
+                    raise InterruptedError("Download cancelled")
+                size += len(block)
+                if size > expected:
+                    raise ValueError("Repository file changed during copy")
+                stream.write(block)
+                checksum.update(block)
+                if self.tracker:
+                    self.tracker.advanced(size, copying=True)
+        if size != expected:
+            raise ValueError("Repository file changed during copy")
+        return self._verified_receipt(file, location, checksum.hexdigest(), size)
 
     @staticmethod
     def _verified_receipt(file, location, checksum, size):
@@ -162,6 +196,8 @@ class Downloader:
                 if cancelled():
                     raise InterruptedError("Download cancelled")
                 try:
+                    if self.tracker:
+                        self.tracker.attempt()
                     detail = self._transfer(file, location, temporary, cancelled)
                     if target.exists():
                         raise FileExistsError(target)
@@ -175,7 +211,7 @@ class Downloader:
         finally:
             temporary.unlink(missing_ok=True)
 
-    def execute(self, plan, destination, *, progress=None, cancelled=lambda: False):
+    def execute(self, plan, destination, *, progress=None, cancelled=lambda: False, transfer_progress=None):
         """Download a plan into a folder, skipping files verified by its receipt."""
         destination = Path(destination).resolve()
         destination.mkdir(parents=True, exist_ok=True)
@@ -183,23 +219,41 @@ class Downloader:
             self.repository_cache = destination.parent / ".datalad-cache"
         receipt = destination / ".hbn-download.json"
         state = self._read_receipt(receipt, plan)
-        space = download_space(plan, destination, reusable=self._reusable(plan, destination, state))
+        reusable = tuple(self._reusable(plan, destination, state))
+        space = download_space(plan, destination, reusable=reusable)
         require_space(destination, space["known_download_bytes"])
         atomic_json(receipt, state)
-        for number, file in enumerate(plan.files, 1):
+        tracker = TransferTracker(plan, destination, reusable, transfer_progress) if transfer_progress else None
+        self.tracker = tracker
+        try:
+            if tracker:
+                tracker.start()
+            self._execute_files(plan, destination, receipt, state, progress, cancelled)
+        finally:
+            self.tracker = None
+        return destination
+
+    def _execute_files(self, plan, destination, receipt, state, progress, cancelled):
+        reusable = self.tracker.reusable if self.tracker else ()
+        for index, file in enumerate(plan.files):
             if cancelled():
                 raise InterruptedError("Download cancelled")
+            number = index + 1
             target = self._target(destination, receipt, file.path)
             old = state["files"].get(file.path)
+            if self.tracker:
+                self.tracker.select(index, verify=file.path in reusable)
             if (
                 old
                 and target.is_file()
                 and not target.is_symlink()
                 and (file.size is None or target.stat().st_size == file.size)
-                and sha256(target) == old["sha256"]
+                and self._verify_existing(target, cancelled) == old["sha256"]
             ):
                 if progress:
                     progress(f"Reused verified file {number} of {len(plan.files)} · {file.path}")
+                if self.tracker:
+                    self.tracker.finished(old["size_bytes"], reused=True)
                 continue
             if target.exists():
                 raise ValueError(f"Unverified existing file: {target}. Move it before retrying.")
@@ -207,7 +261,19 @@ class Downloader:
                 progress(f"Downloading file {number} of {len(plan.files)} · {file.path}")
             state["files"][file.path] = self.fetch(file, target, cancelled)
             atomic_json(receipt, state)
-        return destination
+            if self.tracker:
+                self.tracker.finished(state["files"][file.path]["size_bytes"])
+
+    @staticmethod
+    def _verify_existing(path, cancelled):
+        """Check a reusable file without blocking cancellation for the entire checksum."""
+        checksum = hashlib.sha256()
+        with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024**2), b""):
+                if cancelled():
+                    raise InterruptedError("Download cancelled")
+                checksum.update(block)
+        return checksum.hexdigest()
 
     def estimate(self, plan, destination, *, sized_plan=None):
         """Use receipts to estimate disk use separately from the original transfer plan."""

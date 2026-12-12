@@ -253,6 +253,7 @@ class StudyController:
         *,
         authorized=False,
         progress=None,
+        transfer_progress=None,
         cancelled=lambda: False,
         downloader=None,
         remember=False,
@@ -279,7 +280,8 @@ class StudyController:
                     ):
                         raise ValueError("Download location is outside the verified NITRC release.")
         transport = downloader if downloader is not None else Downloader()
-        path = transport.execute(request, destination, progress=progress, cancelled=cancelled)
+        updates = {"transfer_progress": transfer_progress} if transfer_progress is not None else {}
+        path = transport.execute(request, destination, progress=progress, cancelled=cancelled, **updates)
         if remember:
             self.application.datasets.record(path, record["name"], downloaded=True)
         return path
@@ -299,6 +301,7 @@ class StudyController:
         *,
         authorized=False,
         progress=None,
+        transfer_progress=None,
         cancelled=lambda: False,
         remember=True,
         **selection,
@@ -310,6 +313,7 @@ class StudyController:
             destination,
             authorized=authorized,
             progress=progress,
+            transfer_progress=transfer_progress,
             cancelled=cancelled,
             remember=remember,
         )
@@ -490,13 +494,13 @@ class StudyController:
         )
 
     def run_file(self, config, *, authorized=False, destination=None,
-                 progress=None, cancelled=lambda: False) -> dict:
+                 progress=None, transfer_progress=None, cancelled=lambda: False) -> dict:
         """Run a declarative study from a JSON file and return counts and output paths."""
         from .study_config import run_study_file
 
         return run_study_file(
             self, Path(config), authorized=authorized, destination=destination,
-            progress=progress, cancelled=cancelled,
+            progress=progress, transfer_progress=transfer_progress, cancelled=cancelled,
         )
 
     def estimate_file(self, config, *, destination=None, probe_sizes=False) -> dict:
@@ -512,12 +516,13 @@ class StudyController:
         return preview_study(self, config, destination, base_dir=base_dir,
                              probe_sizes=probe_sizes, cancelled=cancelled)
 
-    def run_plan(self, plan, *, authorized=False, progress=None, cancelled=lambda: False):
+    def run_plan(self, plan, *, authorized=False, progress=None, transfer_progress=None, cancelled=lambda: False):
         """Run the exact configuration returned by preview_plan."""
         from .study_config import run_study_plan
 
         return run_study_plan(
-            self, plan, authorized=authorized, progress=progress, cancelled=cancelled,
+            self, plan, authorized=authorized, progress=progress, transfer_progress=transfer_progress,
+            cancelled=cancelled,
         )
 
     def save_plan(self, selection, path, **output):

@@ -47,6 +47,8 @@ print(app.study.estimate_download(request, "data/demographics"))
 
 After checking the [source terms](data.md#access), use `transfer(request, destination, authorized=True)` and `register_download(request, destination)`. Pass a `cohort` to scope a collection. Direct shared tables are downloaded as published and filtered when you prepare the study.
 
+Pass `transfer_progress=callback` to receive `TransferProgress` updates with per-file bytes, verified totals, transfer speed, and an estimated time when known.
+
 | Task | API |
 | --- | --- |
 | Select participants using the offline archive | `app.archive.select(modalities=["MRI", "EEG"])` |
