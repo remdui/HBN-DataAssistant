@@ -84,7 +84,9 @@ class StudyTests(unittest.TestCase):
         source.mkdir()
         root_meta.write_text('{"Name":"Synthetic EEG","BIDSVersion":"1.11.0"}', encoding="utf-8")
         (source / "task-rest_eeg.json").write_text('{"PowerLineFrequency": 50}', encoding="utf-8")
-        (source / "participants.tsv").write_text(f"participant_id\nsub-{A}\nsub-{B}\n", encoding="utf-8")
+        (source / "participants.tsv").write_text(
+            f"participant_id\tsite\nsub-{A}\tCBIC\nsub-{B}\tRU\n", encoding="utf-8",
+        )
         directory = source / f"sub-{A}/ses-01/eeg"
         directory.mkdir(parents=True)
         annex = source / ".git/annex/objects/content"
@@ -119,7 +121,9 @@ class StudyTests(unittest.TestCase):
         self.assertEqual((output / row["exported_path"]).read_bytes(), annex.read_bytes())
         self.assertEqual((copied_root / root_meta.name).read_bytes(), root_meta.read_bytes())
         self.assertTrue((copied_root / "task-rest_eeg.json").is_file())
-        self.assertEqual((copied_root / "participants.tsv").read_text(), f"participant_id\nsub-{A}\n")
+        self.assertEqual(
+            (copied_root / "participants.tsv").read_text(), f"participant_id\tsite\nsub-{A}\tCBIC\n",
+        )
         self.assertEqual(budget["imaging_files"], 4)
 
     def test_completed_hbn_download_is_added_with_its_source_and_reused(self):

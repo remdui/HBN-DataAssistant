@@ -20,7 +20,7 @@ The merge keeps each observed key, leaves blanks where a table has no matching r
 
 ### Open selected recordings in a BIDS pipeline
 
-`bids_files.tsv` lists primary recordings from inputs with a recognized local raw BIDS root. Choose **Copy with source layout** for copies with shared BIDS metadata and a participant list limited to the copied recordings. Use `exported_bids_root` relative to the export folder, or `bids_root` if you kept the original files in place. Pass that root and the `subject` labels to fMRIPrep. MNE-BIDS also uses the exact recording entities.
+`bids_files.tsv` lists primary recordings from inputs with a recognized local raw BIDS root. Choose **Copy with source layout** for copies with shared BIDS metadata. If the source has a `participants.tsv`, its columns are kept for the copied participants. Use `exported_bids_root` relative to the export folder, or `bids_root` if you kept the original files in place. Pass that root and the `subject` labels to fMRIPrep. MNE-BIDS also uses the exact recording entities.
 
 ```python
 import csv

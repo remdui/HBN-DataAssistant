@@ -1,6 +1,7 @@
 """Use source BIDS metadata and create a manifest for downstream pipelines."""
 
 from collections import defaultdict
+import csv
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -135,12 +136,36 @@ def export_metadata(recordings):
 
 
 def export_participants(recordings):
-    """Write a BIDS participant list limited to recordings copied to each root."""
+    """Keep the original BIDS metadata for participants copied to each root."""
     subjects = defaultdict(set)
     for row in recordings:
         if root := row["exported_bids_root"]:
-            subjects[root].add(f"sub-{row['subject']}")
-    for root, labels in sorted(subjects.items()):
-        yield f"{root}/participants.tsv", (
-            ("participant_id",), [{"participant_id": label} for label in sorted(labels)],
-        )
+            subjects[(root, row["bids_root"])].add(f"sub-{row['subject']}")
+    for (root, source), labels in sorted(subjects.items()):
+        yield f"{root}/participants.tsv", _participant_rows(Path(source), labels)
+
+
+def _participant_rows(root, labels):
+    """Read selected subject rows and use BIDS missing values for absent metadata."""
+    path = root / "participants.tsv"
+    if not readable_input_file(root, path):
+        return ("participant_id",), [{"participant_id": label} for label in sorted(labels)]
+
+    selected = {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t")
+        header = reader.fieldnames or []
+        if "participant_id" not in header or "" in header or len(set(header)) != len(header):
+            raise ValueError(f"{path}: participants table needs unique fields including participant_id.")
+        fields = ("participant_id", *(field for field in header if field != "participant_id"))
+        for row in reader:
+            label = row["participant_id"]
+            if label not in labels:
+                continue
+            if label in selected or None in row or None in row.values():
+                raise ValueError(f"{path}: invalid or repeated metadata for a selected participant.")
+            selected[label] = row
+    missing = dict.fromkeys(fields[1:], "n/a")
+    return fields, [
+        selected.get(label, {**missing, "participant_id": label}) for label in sorted(labels)
+    ]
