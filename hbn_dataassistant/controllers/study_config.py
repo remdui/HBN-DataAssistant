@@ -191,7 +191,7 @@ def _space(study, plan, *, probe_sizes=False, read_local=True, cancelled=lambda:
         data = _preprocess(plan, data, cancelled)
         selected = _verify_selection(study, plan, data, cancelled)
         participants = len(selected.participant_ids)
-        estimate = study.estimate_export(selected, plan.destination, **plan.output)
+        estimate = study.estimate_export(selected, plan.destination, cancelled=cancelled, **plan.output)
         output["estimated_output_bytes"] = (
             estimate["output_bytes"] + estimate["estimated_overhead_bytes"]
         )

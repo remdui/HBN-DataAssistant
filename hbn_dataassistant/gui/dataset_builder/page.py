@@ -222,14 +222,14 @@ class ResearchPage(QWidget):
         if selection is None:
             return
         self._start(
-            lambda _progress, _cancelled: self._export_estimate(selection, destination, options),
+            lambda _progress, cancelled: self._export_estimate(selection, destination, options, cancelled),
             lambda result: self._review_export(selection, destination, options, *result),
         )
 
-    def _export_estimate(self, selection, destination, options):
+    def _export_estimate(self, selection, destination, options, cancelled):
         access = self.study.export_access_gaps(selection)
         return access, self.study.estimate_export(
-            selection, destination, access_report=access, **options
+            selection, destination, access_report=access, cancelled=cancelled, **options
         )
 
     def save_plan(self, path, options):

@@ -157,7 +157,7 @@ def write_output_table(path, columns, rows, *, cancelled=lambda: False):
     """Write from ordered source headers and preserve text codes as literal values."""
     format_id = path.suffix[1:]
     if format_id in {"csv", "tsv"}:
-        write_table(path, columns, rows)
+        write_table(path, columns, rows, cancelled=cancelled)
     elif format_id == "xlsx":
         _excel(path, columns, rows, cancelled)
     elif format_id == "sav":
@@ -166,9 +166,9 @@ def write_output_table(path, columns, rows, *, cancelled=lambda: False):
         raise ValueError(f"Unknown table format: {format_id}")
 
 
-def native_table_size(name, columns, rows):
-    """Measure a native table using only temporary table storage."""
-    with tempfile.TemporaryDirectory(prefix="hbn-table-") as directory:
+def native_table_size(name, columns, rows, *, near, cancelled):
+    """Measure a native table on the same volume as the planned export."""
+    with tempfile.TemporaryDirectory(prefix=".hbn-table-", dir=near) as directory:
         path = Path(directory) / name
-        write_output_table(path, columns, rows)
+        write_output_table(path, columns, rows, cancelled=cancelled)
         return path.stat().st_size

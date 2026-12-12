@@ -114,14 +114,19 @@ def read_table(
     return Table(("participant_id", *columns), tuple(rows), provenance)
 
 
-def write_table(path, columns, rows):
+def write_table(path, columns, rows, *, cancelled=lambda: False):
     """Write the requested fields as UTF-8 CSV in the supplied column order."""
     with Path(path).open("w", encoding="utf-8", newline="") as stream:
-        write_csv(stream, columns, rows, delimiter=_delimiter(Path(path)))
+        write_csv(stream, columns, rows, delimiter=_delimiter(Path(path)), cancelled=cancelled)
 
 
-def write_csv(stream, columns, rows, *, delimiter=","):
+def write_csv(stream, columns, rows, *, delimiter=",", cancelled=lambda: False):
     """Use the same delimited representation for estimates and on-disk exports."""
     writer = csv.DictWriter(stream, fieldnames=columns, delimiter=delimiter)
+    if cancelled():
+        raise InterruptedError("Table write cancelled")
     writer.writeheader()
-    writer.writerows({column: row.get(column) for column in columns} for row in rows)
+    for row in rows:
+        if cancelled():
+            raise InterruptedError("Table write cancelled")
+        writer.writerow({column: row.get(column) for column in columns})

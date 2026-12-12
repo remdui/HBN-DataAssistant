@@ -115,6 +115,22 @@ class ExportFormatsTest(unittest.TestCase):
                             self.assertEqual(columns["Test-score"], prefix + "Test-score")
 
     @unittest.skipUnless(available("xlsx"), "optional Excel writer is missing")
+    def test_native_table_size_is_measured_beside_destination_and_cleans_up(self):
+        destination = self.root / "volume" / "new-folder" / "result"
+        volume = self.root / "volume"
+        volume.mkdir()
+
+        def verify(path, fields, rows, *, cancelled):
+            self.assertEqual(path.parent.parent, volume)
+            path.write_bytes(b"partial workbook")
+            raise InterruptedError("stop after starting the workbook")
+
+        with patch("hbn_dataassistant.research.output_formats.write_output_table", side_effect=verify):
+            with self.assertRaisesRegex(InterruptedError, "stop after starting"):
+                self.study.estimate_export(self.selection(), destination, table_format="xlsx")
+        self.assertEqual(list(volume.iterdir()), [])
+
+    @unittest.skipUnless(available("xlsx"), "optional Excel writer is missing")
     def test_excel_splits_large_tables_without_losing_columns_or_row_identity(self):
         with patch("hbn_dataassistant.research.output_formats.EXCEL_COLUMNS", 5), patch(
             "hbn_dataassistant.research.output_formats.EXCEL_DATA_ROWS", 1,

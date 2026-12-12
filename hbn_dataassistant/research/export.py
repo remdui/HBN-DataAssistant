@@ -14,7 +14,7 @@ from .export_package import ExportPackage
 from .output_formats import native_table_size, spss_names, validate_format
 from .references import REFERENCE_COLUMNS, source_references
 from .filters import Filter, rules_by_table
-from .storage import available_bytes, require_space
+from .storage import available_bytes, require_space, volume_directory
 from .tables import write_csv
 from .table_join import merge_tables, validate_join
 
@@ -94,16 +94,17 @@ class ExportContents:
     inventory: list
 
 
-def _output_size(contents, container):
+def _output_size(contents, container, destination, cancelled):
     counter = _ByteCounter()
     scratch = 0
+    near = volume_directory(destination)
     for name, (fields, rows) in contents.tables.items():
         suffix = Path(name).suffix
         start = counter.size
         if suffix in {".csv", ".tsv"}:
-            write_csv(counter, fields, rows, delimiter="\t" if suffix == ".tsv" else ",")
+            write_csv(counter, fields, rows, delimiter="\t" if suffix == ".tsv" else ",", cancelled=cancelled)
         else:
-            counter.size += native_table_size(Path(name).name, fields, rows)
+            counter.size += native_table_size(Path(name).name, fields, rows, near=near, cancelled=cancelled)
         scratch = max(scratch, counter.size - start)
     copied = [row for row in contents.inventory if row["exported_path"]]
     file_bytes = sum(row["size_bytes"] for row in copied)
@@ -232,6 +233,7 @@ def estimate_export(
     data, participants, destination, *, merge=False, copy_files=True,
     columns=None, criteria=None, access_report=None, matching_rows=False, file_layout="participant",
     join_keys=None, field_resolver=None, reference_resolver=None, table_format="csv", container="folder",
+    cancelled=lambda: False,
 ):
     """Estimate output tables, copied files, and the space needed for packaging."""
     validate_output(table_format, container, destination)
@@ -242,7 +244,7 @@ def estimate_export(
         reference_resolver=reference_resolver,
         table_format=table_format, container=container,
     )
-    size, overhead = _output_size(contents, container)
+    size, overhead = _output_size(contents, container, destination, cancelled)
     return {
         "output_bytes": size,
         "estimated_overhead_bytes": overhead,
@@ -290,7 +292,7 @@ def export(
         reference_resolver=reference_resolver,
         table_format=table_format, container=container,
     )
-    size, overhead = _output_size(contents, container)
+    size, overhead = _output_size(contents, container, destination, cancelled)
     require_space(destination, size + overhead)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with ExportPackage(destination, container, cancelled) as package:
