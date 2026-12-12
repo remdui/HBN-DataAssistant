@@ -20,11 +20,14 @@ from PySide6.QtWidgets import (
 )
 
 from ..widgets import wrapped
+from ...research.anchor_join import validate_anchor_join
 from ...research.output_formats import FORMATS, available, validate_format
 from ...research.table_join import validate_join
+from .columns import ColumnPicker
 from .destination import choose_destination
 from .join import ObservationJoinDialog
 from .model_split import ModelSplitDialog
+from .primary_table import PrimaryTableDialog
 
 
 class ExportPage(QWidget):
@@ -32,6 +35,7 @@ class ExportPage(QWidget):
 
     requested = Signal(object, object)
     plan_requested = Signal(object, object)
+    preview_requested = Signal(object, object)
 
     def __init__(self):
         """Set up export options and keep export disabled until there is a selection."""
@@ -55,12 +59,14 @@ class ExportPage(QWidget):
         settings.addLayout(package_choice, 1)
         layout.addLayout(settings)
         self.join_keys = None
+        self.anchor_join = None
         self.model_split = None
         self.table_layout = QComboBox()
         self.table_layout.setAccessibleName("Table layout")
         self.table_layout.addItem("Separate tables", "separate")
         self.table_layout.addItem("Merge by participant", "participant")
         self.table_layout.addItem("Merge by visit or informant", "observations")
+        self.table_layout.addItem("Keep rows from one table", "primary")
         self.table_layout.currentIndexChanged.connect(self._layout_changed)
         self.files = QWidget()
         configuration = QFormLayout(self.files)
@@ -123,6 +129,9 @@ class ExportPage(QWidget):
         self.split_button.clicked.connect(self._choose_split)
         actions.addWidget(self.split_button)
         actions.addStretch()
+        self.preview_button = QPushButton("Preview rows…")
+        self.preview_button.clicked.connect(self.preview)
+        actions.addWidget(self.preview_button)
         actions.addWidget(self.button)
         layout.addLayout(actions)
         self._layout_changed()
@@ -150,6 +159,8 @@ class ExportPage(QWidget):
         self.button.setEnabled(bool(ids))
         self.plan.setEnabled(bool(ids))
         self.split_button.setEnabled(bool(ids))
+        self.preview_button.setVisible(has_tables)
+        self.preview_button.setEnabled(has_tables and bool(ids))
 
     def _choose_split(self):
         dialog = ModelSplitDialog(self.data, self.ids, self.model_split, self)
@@ -167,19 +178,34 @@ class ExportPage(QWidget):
 
     def _layout_changed(self):
         mode = self.table_layout.currentData()
-        self.configure_join.setVisible(mode == "observations")
+        self.configure_join.setVisible(mode in {"observations", "primary"})
+        if mode == "primary":
+            self.configure_join.setText("Edit table matches…" if self.anchor_join else "Choose primary table…")
+        elif mode == "observations":
+            self.configure_join.setText("Edit observation keys…" if self.join_keys else "Choose observation keys…")
         messages = {
             "separate": "Keep each table’s visits and respondent rows.",
             "participant": "Use this for tables with one row per participant.",
             "observations": "Match corresponding fields such as visit, session, or respondent.",
+            "primary": "Keep the trials, scans, or assessments from one table and attach matching data.",
         }
-        self.join_help.setText(messages[mode])
+        message = messages[mode]
+        if mode == "primary" and self.anchor_join:
+            message = f"Keeping rows from {self.anchor_join['anchor']} and adding data from its attachments."
+        self.join_help.setText(message)
+        self.filter_columns()
 
     def _choose_join(self):
+        if self.table_layout.currentData() == "primary":
+            dialog = PrimaryTableDialog(dict(self._column_layout), self.anchor_join, self)
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                self.anchor_join = dialog.spec
+                self._layout_changed()
+            return
         dialog = ObservationJoinDialog(dict(self._column_layout), self.join_keys, self)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             self.join_keys = dialog.mapping
-            self.configure_join.setText("Edit observation keys…")
+            self._layout_changed()
 
     def _set_columns(self, tables):
         """Retain chosen export fields when refining or reloading a cohort."""
@@ -191,7 +217,11 @@ class ExportPage(QWidget):
                 validate_join(dict(layout), self.join_keys)
             except ValueError:
                 self.join_keys = None
-                self.configure_join.setText("Choose observation keys…")
+        if self.anchor_join is not None:
+            try:
+                validate_anchor_join(dict(layout), self.anchor_join)
+            except ValueError:
+                self.anchor_join = None
         excluded = {
             item.data(Qt.ItemDataRole.UserRole)
             for index in range(self.columns.count())
@@ -210,14 +240,25 @@ class ExportPage(QWidget):
                     Qt.CheckState.Unchecked if (name, column) in excluded else Qt.CheckState.Checked
                 )
                 self.columns.addItem(item)
-        self.filter_columns()
+        primary = self.table_layout.findData("primary")
+        self.table_layout.model().item(primary).setEnabled(len(layout) > 1)
+        if len(layout) < 2 and self.table_layout.currentIndex() == primary:
+            self.table_layout.setCurrentIndex(0)
+        self._layout_changed()
+
+    def _active_tables(self):
+        if self.table_layout.currentData() == "primary" and self.anchor_join:
+            return {self.anchor_join["anchor"], *self.anchor_join["keys"]}
+        return {name for name, _ in self._column_layout}
 
     def filter_columns(self):
         """Find fields by table name, atlas, region or measurement."""
         terms = self.search.text().casefold().split()
+        included = self._active_tables()
         for index in range(self.columns.count()):
             item = self.columns.item(index)
-            item.setHidden(not all(term in item.text().casefold() for term in terms))
+            name, _ = item.data(Qt.ItemDataRole.UserRole)
+            item.setHidden(name not in included or not all(term in item.text().casefold() for term in terms))
 
     def check_shown(self, checked):
         """Change only the visible subset of columns."""
@@ -240,16 +281,19 @@ class ExportPage(QWidget):
         """Return the export settings currently shown in the form."""
         columns = {}
         count = self.columns.count() if not self.table_options.isHidden() else 0
+        included = self._active_tables()
         for index in range(count):
             item = self.columns.item(index)
             source, field = item.data(Qt.ItemDataRole.UserRole)
+            if source not in included:
+                continue
             columns.setdefault(source, [])
             if item.checkState() == Qt.CheckState.Checked:
                 columns[source].append(field)
-        mode = self.table_layout.currentData() if count else "separate"
+        mode = self.table_layout.currentData() if not self.table_options.isHidden() else "separate"
         file_mode = self.recordings.currentData()
         options = {
-            "merge": mode != "separate",
+            "merge": mode in {"participant", "observations"},
             "copy_files": file_mode != "original_paths",
             "columns": columns,
             "matching_rows": not self.matching_rows.isHidden() and self.matching_rows.isChecked(),
@@ -261,6 +305,10 @@ class ExportPage(QWidget):
             if self.join_keys is None:
                 raise ValueError("Choose observation keys for the merged tables.")
             options["join_keys"] = self.join_keys
+        if mode == "primary":
+            if self.anchor_join is None:
+                raise ValueError("Choose a primary table and how other tables should match.")
+            options["anchor_join"] = self.anchor_join
         if self.model_split is not None:
             options["model_split"] = self.model_split
         return options
@@ -273,6 +321,31 @@ class ExportPage(QWidget):
         except ValueError as exc:
             QMessageBox.warning(self, "Check export settings", str(exc))
             return None
+
+    def preview(self):
+        """Choose the visible output table without using a destination or format."""
+        try:
+            options = self.options()
+        except ValueError as exc:
+            QMessageBox.warning(self, "Check table layout", str(exc))
+            return
+        name = None
+        if not options["merge"] and not options.get("anchor_join"):
+            names = tuple(name for name, _ in self._column_layout)
+            if len(names) == 1:
+                name, = names
+            else:
+                picker = ColumnPicker(names, self, title="Choose a table to preview")
+                picker.search.setPlaceholderText("Search input tables")
+                picker.confirm.setText("Preview table")
+                if picker.exec() != QDialog.DialogCode.Accepted:
+                    return
+                name = picker.selection
+        table_settings = {
+            key: options[key]
+            for key in ("columns", "matching_rows", "merge", "join_keys", "anchor_join") if key in options
+        }
+        self.preview_requested.emit(name, table_settings)
 
     def choose_plan(self):
         """Select a file for the reproducible local study recipe."""

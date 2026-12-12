@@ -61,6 +61,9 @@ class AnalysisTableTest(unittest.TestCase):
             "quality.Accept": ["yes", "yes", "no", None, None],
         })
         coverage = table.provenance["join_coverage"]
+        preview = self.study.analysis_table(self.selection, anchor_join=self.join, columns=self.columns, limit=2)
+        self.assertEqual(preview.rows, table.rows[:2])
+        self.assertEqual(preview.provenance, {**table.provenance, "row_count": 5})
         self.assertEqual(coverage["participants_with_primary_rows"], 1)
         self.assertEqual(coverage["selected_participants"], 2)
         self.assertEqual(coverage["attachments"][-1], {

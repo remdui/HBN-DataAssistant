@@ -143,7 +143,7 @@ app.study.save(selected, "output/trials", anchor_join=join, copy_files=False)
 
 Participant IDs are always matched. An empty field mapping means the ID alone is enough. An attachment with multiple rows for a matched key stops the join so you can refine the key or filter those rows. Every row of the primary table is kept, including repeated trials and rows with unmatched attachments. Other loaded tables can still contribute to the participant filters. `participants.csv` lists the full selected cohort, and the join coverage reports how many of those people appear in `measurements.csv`.
 
-The output prefixes fields with the input name to avoid ambiguous column names. Codes such as `"01"` stay text unless you prepare the column explicitly. In pandas, prepared numeric columns support missing cells. If you use another Python table library, start with `table.as_columns()` or `table.rows`. Use the same `anchor_join` with `estimate_export()` or `save_plan()`.
+The output prefixes fields with the input name to avoid ambiguous column names. Codes such as `"01"` stay text unless you prepare the column explicitly. In pandas, prepared numeric columns support missing cells. If you use another Python table library, start with `table.as_columns()` or `table.rows`. Use `limit=30` to inspect the first rows with coverage for the full selection. Use the same `anchor_join` with `estimate_export()` or `save_plan()`.
 
 ### Prepare a model split
 

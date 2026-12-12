@@ -10,6 +10,7 @@ from ...research.storage import format_bytes
 from ..condition_labels import describe_condition
 from .destination import choose_destination
 from .model_split import describe_split
+from .primary_table import describe_join
 
 
 def choose_plan(parent, directory):
@@ -74,6 +75,10 @@ def review_plan(parent, path, plan, report, guide):
         lines.append(describe_split(report["model_split"]))
     elif "model_split" in plan.output:
         lines.append("Model split counts will be known when the inputs are ready.")
+    if "join_coverage" in report:
+        lines.append(describe_join(report["join_coverage"]))
+    elif "anchor_join" in plan.output:
+        lines.append(f"Primary table · {plan.output['anchor_join']['anchor']}. Match counts will follow input loading.")
     for source in report["downloads"]:
         record = guide.records[source["resource"]]
         size = format_bytes(source["known_download_bytes"])

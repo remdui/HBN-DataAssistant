@@ -22,6 +22,8 @@ from .filters import FiltersPage
 from .export_page import ExportPage
 from .study_plan import choose_plan, review_plan
 from .model_split import describe_split
+from .primary_table import describe_join
+from .table_preview import PREVIEW_ROWS, TablePreviewDialog
 from ..widgets import label, wrapped
 
 
@@ -103,6 +105,7 @@ class ResearchPage(QWidget):
         self.filters.recode_requested.connect(self.recode_column)
         self.exports.requested.connect(self.export)
         self.exports.plan_requested.connect(self.save_plan)
+        self.exports.preview_requested.connect(self.preview_table)
 
     def set_cohort(self, cohort):
         """Share a participant selection with downloads and local filtering."""
@@ -252,6 +255,21 @@ class ResearchPage(QWidget):
             selection, destination, access_report=access, cancelled=cancelled, **options
         )
 
+    def preview_table(self, name, options):
+        """Build a bounded sample using the current participants, filters, and layout."""
+        if (selection := self.selected) is None:
+            return
+        self._start(
+            lambda _progress, cancelled: self.study.analysis_table(
+                selection, name=name, limit=PREVIEW_ROWS, cancelled=cancelled, **options
+            ),
+            lambda table: self._show_table_preview(name or "Joined measurements", table),
+        )
+
+    def _show_table_preview(self, title, table):
+        self.status.setText("Table preview ready.")
+        TablePreviewDialog(title, table, self).exec()
+
     def save_plan(self, path, options):
         """Save the current cohort, inputs and output settings for a scripted rerun."""
         if self.selected is None:
@@ -303,6 +321,8 @@ class ResearchPage(QWidget):
             summary += "\nOnly matching assessment rows will be kept in the filtered tables."
         if options.get("join_keys"):
             summary += "\nAssessment rows will be matched using the chosen observation keys."
+        if space.get("join_coverage"):
+            summary += "\n\n" + describe_join(space["join_coverage"])
         if space.get("model_split"):
             summary += "\n" + describe_split(space["model_split"])
         incomplete = sum(row["participants_without_data"] > 0 for row in space["input_coverage"])

@@ -405,12 +405,12 @@ class StudyController:
 
     def analysis_table(
         self, selection: StudySelection, *, name=None, columns=None, matching_rows=False,
-        merge=False, join_keys=None, anchor_join=None, cancelled=lambda: False,
+        merge=False, join_keys=None, anchor_join=None, limit=None, cancelled=lambda: False,
     ) -> Table:
         """Read a selected table into memory using the same options as a dataset export."""
         return analysis_table(
             selection, name=name, columns=columns, matching_rows=matching_rows, merge=merge,
-            join_keys=join_keys, anchor_join=anchor_join, cancelled=cancelled,
+            join_keys=join_keys, anchor_join=anchor_join, limit=limit, cancelled=cancelled,
         )
 
     def save(

@@ -71,6 +71,17 @@ hbn workspace export event-study --input eeg_bids_r11 --table-format tsv
 
 The registered event table adds participant ID, BIDS session, task, and run to each event. It also keeps the source file and event number, so you can link repeated trials back to the recording. Source event codes and task-specific fields keep their meanings and spelling. Use the accompanying JSON definitions and HED annotations when choosing comparable conditions across tasks or releases. For an EEG analysis pipeline, keep the recordings and event definitions together. [HBN EEG releases and HED](https://neuromechanist.github.io/data/hbn/) · [BIDS events](https://bids-specification.readthedocs.io/en/stable/modality-agnostic-files/events.html)
 
+To study how task responses vary with age or published CBCL factors, download the participant table from the same NEMAR release. Keep the event rows and attach the participant fields by ID.
+
+```sh
+hbn workspace download nemar_r11_participants eeg-metadata --table --authorized --register
+hbn workspace export event-context --input eeg_bids_r11 --input nemar_r11_participants \
+  --require eeg_bids_r11 --primary-table eeg_bids_r11 --attach-by-participant nemar_r11_participants \
+  --tables-only --table-format tsv
+```
+
+In the desktop app, select **Keep rows from one table** in Export, choose the events as the primary table, and attach the NEMAR participant table by ID. Use **Preview rows** to inspect the matched fields and exact event codes. The release page describes the quality-control and CBCL-derived columns. [NEMAR HBN EEG Release 11](https://www.nemar.org/dataset/on005516)
+
 ### Package a study for analysis
 
 Set **Table format** to TSV for R or Python, or to Excel or SPSS if you use those tools. Choose **ZIP file** for a portable copy. These choices are saved in the study plan. With registered inputs, the command line can make the same package.

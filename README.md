@@ -58,6 +58,8 @@ Recording inputs create a `file_inventory.csv` with source paths, session and ac
 
 In **Dataset builder → Export**, choose CSV, TSV, Excel (`.xlsx`), SPSS (`.sav`), or Parquet. Install `python -m pip install ".[gui,formats,parquet]"` to add the optional writers to the desktop app. Parquet keeps source text codes as text and stores prepared numbers as numeric values. Excel splits tables that exceed its worksheet limits and uses a shared `export_row` key to link them. SPSS exports include `spss_variables.tsv` to map SPSS variable names back to the original headers. See **Documentation → Open the export in your software** for import guides.
 
+Use **Keep rows from one table** to attach demographics, visit scores, or quality ratings to each row in a task or scan table. **Preview rows** shows the result and its match counts before you save it. You can load the same result directly as a [Python DataFrame](docs/python-api.md#work-with-a-dataframe) or an [R data frame](integrations/R/README.md#work-with-a-data-frame).
+
 Save a folder or a ZIP. The root `participants` table lists each selected ID. Link it to the assessment tables or the per-file inventory by `participant_id`. Choose **Copy with source layout** for BIDS and FreeSurfer tools, or **Copy into participant folders** for case review. Both retain original acquisition names and paths, including repeats. Extract ZIPs before pointing an imaging pipeline at their contents.
 
 Catalog and Documentation show separate dates for HBN release events, pinned NEMAR versions, reported file modifications and local checks where available. Assessment entries also show the protocol period, respondent and Release 11 sharing status from HBN’s April 2026 inventory.

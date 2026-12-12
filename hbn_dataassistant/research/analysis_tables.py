@@ -54,9 +54,11 @@ def joined_table(data, tables, ids, *, merge, join_keys, anchor_join, cancelled)
 
 def analysis_table(
     selection, *, name=None, columns=None, matching_rows=False, merge=False,
-    join_keys=None, anchor_join=None, cancelled=lambda: False,
+    join_keys=None, anchor_join=None, limit=None, cancelled=lambda: False,
 ):
     """Return one selected table with the same layout as the corresponding export."""
+    if limit is not None and (type(limit) is not int or limit < 1):
+        raise ValueError("The row limit must be a positive whole number.")
     data = selection.data
     ids = set(selection.participant_ids)
     joining = merge or join_keys is not None or anchor_join is not None
@@ -87,4 +89,6 @@ def analysis_table(
     else:
         layout = tables[name]
     fields, rows = layout
-    return Table(tuple(fields), tuple({field: row.get(field) for field in fields} for row in rows), provenance)
+    provenance["row_count"] = len(rows)
+    preview = rows if limit is None else rows[:limit]
+    return Table(tuple(fields), tuple({field: row.get(field) for field in fields} for row in preview), provenance)
