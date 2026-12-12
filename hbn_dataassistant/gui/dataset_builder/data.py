@@ -235,7 +235,7 @@ class DownloadDialog(QDialog):
         if cohort:
             for record_id in cohort.criteria.get("live_resource_versions", ()):
                 self.coverage[record_id] = cohort.count()
-        records = application.catalog.search()
+        records = application.browse_resources()
         self.source_records = records
         self.matched_records = [record for record in records if record["id"] in self.coverage]
         self.source = ResourceField(application.catalog, records)

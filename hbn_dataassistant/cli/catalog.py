@@ -18,6 +18,7 @@ def add_parser(commands):
     listing.add_argument("--release", help="HBN release number")
     listing.add_argument("--data-type", action="append", default=[], help="Require a measurement key; repeat")
     listing.add_argument("--observed", action="store_true", help="Require participant evidence in the installed archive")
+    listing.add_argument("--all-access", action="store_true", help="Ignore saved provider visibility settings")
     listing.add_argument("--json", action="store_true", help="Output full records as JSON")
     show = sub.add_parser("show", help="Show a resolved resource")
     show.add_argument("record_id")
@@ -103,7 +104,8 @@ def run(app, args):
     elif args.catalog_command == "restore":
         emit_json({"snapshot": app.maintenance.restore_catalog(args.snapshot)})
     else:
-        records = catalog.search(
+        search = catalog.search if args.all_access else app.browse_resources
+        records = search(
             args.query,
             category=args.category,
             provider=args.provider,

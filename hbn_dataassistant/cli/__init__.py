@@ -61,6 +61,8 @@ def build_parser() -> argparse.ArgumentParser:
     settings.add_argument("--catalog-dir", type=Path, default=argparse.SUPPRESS)
     settings.add_argument("--theme", choices=("light", "dark"))
     settings.add_argument("--check-on-startup", action=argparse.BooleanOptionalAction, default=None)
+    for provider in ("loris", "nitrc"):
+        settings.add_argument(f"--show-unavailable-{provider}", action=argparse.BooleanOptionalAction, default=None)
     return parser
 
 
@@ -175,6 +177,7 @@ def _settings(args, store_class):
     settings = store.load()
     changes = {name: getattr(args, name) for name in (
         "catalog_dir", "data_dir", "theme", "check_on_startup",
+        "show_unavailable_loris", "show_unavailable_nitrc",
     ) if getattr(args, name) is not None}
     if args.action == "set":
         if not changes:

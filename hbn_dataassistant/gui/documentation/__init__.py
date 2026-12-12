@@ -21,10 +21,11 @@ class DocumentationPage(QWidget):
     catalog_requested = Signal(str)
     download_requested = Signal(str)
 
-    def __init__(self, guide, field_resolver=None):
+    def __init__(self, guide, field_resolver=None, *, browse=None):
         super().__init__()
         self.guide = guide
         self.field_resolver = field_resolver
+        self.browse = browse
         self.current = ("topic", "start")
         self.references = ()
         layout = QVBoxLayout(self)
@@ -106,7 +107,8 @@ class DocumentationPage(QWidget):
         topics = list(self.guide.pages(query))
         choices = [("topic", row["id"], row["title"]) for row in topics]
         if query:
-            choices.extend(("resource", row["id"], row["name"]) for row in self.guide.catalog.search(query))
+            choices.extend(("resource", row["id"], row["name"])
+                           for row in (self.browse or self.guide.catalog.search)(query))
         if keep_page and self.current[0] == "resource" and not any(
             (kind, key) == self.current for kind, key, _title in choices
         ):

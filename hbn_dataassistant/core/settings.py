@@ -37,6 +37,8 @@ class Settings:
     theme: str = "light"
     check_on_startup: bool = False
     index_manifest_url: str = ""
+    show_unavailable_loris: bool = True
+    show_unavailable_nitrc: bool = True
 
     def __post_init__(self):
         """Resolve paths and check the values before they can be used or saved."""
@@ -44,6 +46,8 @@ class Settings:
         object.__setattr__(self, "data_dir", Path(self.data_dir).expanduser().resolve())
         if not isinstance(self.check_on_startup, bool):
             raise SettingsError("Startup check must be a boolean.")
+        if not all(isinstance(value, bool) for value in (self.show_unavailable_loris, self.show_unavailable_nitrc)):
+            raise SettingsError("Provider visibility settings must be booleans.")
         if not isinstance(self.index_manifest_url, str):
             raise SettingsError("Index manifest URL must be a string.")
         if self.index_manifest_url and not is_public_https(self.index_manifest_url):
@@ -67,6 +71,8 @@ class Settings:
             "theme": self.theme,
             "check_on_startup": self.check_on_startup,
             "index_manifest_url": self.index_manifest_url,
+            "show_unavailable_loris": self.show_unavailable_loris,
+            "show_unavailable_nitrc": self.show_unavailable_nitrc,
         }
 
 
@@ -91,7 +97,10 @@ class SettingsStore:
             payload = json.loads(self.path.read_text(encoding="utf-8"))
             if not isinstance(payload, dict) or not {"catalog_dir", "data_dir", "theme"} <= set(
                 payload
-            ) <= {"catalog_dir", "data_dir", "theme", "check_on_startup", "index_manifest_url"}:
+            ) <= {
+                "catalog_dir", "data_dir", "theme", "check_on_startup", "index_manifest_url",
+                "show_unavailable_loris", "show_unavailable_nitrc",
+            }:
                 raise ValueError("Unexpected settings fields")
             if not all(
                 isinstance(payload[key], str) and payload[key].strip()

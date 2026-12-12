@@ -52,6 +52,13 @@ class SettingsPage(QWidget):
         self.theme.addItem("Dark", "dark")
         self.theme.setMaximumWidth(250)
         form.addWidget(self.theme)
+        form.addSpacing(8)
+        form.addWidget(label("Dataset visibility", "subheading"))
+        self.show_loris = QCheckBox("Show LORIS datasets without an imported table")
+        self.show_nitrc = QCheckBox("Show NITRC datasets before project access is confirmed")
+        self.show_nitrc.setToolTip("Confirmed releases and registered local downloads stay visible.")
+        form.addWidget(self.show_loris)
+        form.addWidget(self.show_nitrc)
         layout.addWidget(panel)
         if provider_access is not None:
             layout.addWidget(provider_access)
@@ -125,6 +132,8 @@ class SettingsPage(QWidget):
         self._active = settings
         self.data_path.setText(str(settings.data_dir))
         self.theme.setCurrentIndex(self.theme.findData(settings.theme))
+        self.show_loris.setChecked(settings.show_unavailable_loris)
+        self.show_nitrc.setChecked(settings.show_unavailable_nitrc)
         if self.developer_mode:
             self.catalog_path.setText(str(settings.catalog_dir))
             self.startup_check.setChecked(settings.check_on_startup)
@@ -144,6 +153,8 @@ class SettingsPage(QWidget):
                 self._active, catalog_dir=Path(catalog_dir), data_dir=Path(data_dir),
                 theme=self.theme.currentData(),
                 check_on_startup=check_on_startup,
+                show_unavailable_loris=self.show_loris.isChecked(),
+                show_unavailable_nitrc=self.show_nitrc.isChecked(),
             )
         except (SettingsError, ValueError, OSError) as exc:
             QMessageBox.warning(self, "Invalid settings", str(exc))

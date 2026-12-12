@@ -1,6 +1,7 @@
 """Check that the CLI and public Python API can share one workspace and study plan."""
 
 from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import replace
 from io import StringIO
 import csv
 import json
@@ -86,6 +87,42 @@ class SharedInterfacesTest(unittest.TestCase):
             report = json.loads(self.cli("access", "status", "--restore", "nitrc_mri_r11"))
         self.assertEqual(report["resources"][0]["reason"], "nitrc_browser_verification_required")
         self.assertTrue(report["nitrc_links"]["sign_in"].startswith("https://"))
+
+    def test_restricted_visibility_preferences_are_independent(self):
+        nitrc = "nitrc_mri_r11"
+        loris = "assessment_wechsler_intelligence_scale_for_children_5_child"
+        public = "metadata_r11_1"
+
+        def visible():
+            return {record["id"] for record in self.app.browse_resources()}
+
+        self.assertTrue({nitrc, loris, public} <= visible())
+        self.app.apply_settings(replace(self.app.settings, show_unavailable_loris=False))
+        self.assertNotIn(loris, visible())
+        self.assertIn(nitrc, visible())
+        self.app.apply_settings(replace(self.app.settings, show_unavailable_nitrc=False))
+        self.assertNotIn(nitrc, visible())
+        self.assertIn(public, visible())
+        self.app.workspace.register(Input("wisc", loris, str(self.table), "table", "synthetic", "ID"))
+        self.assertIn(loris, visible())
+        self.app.nitrc.status = SessionStatus("project_confirmed")
+        self.assertIn(nitrc, visible())
+        stored = Application(runtime_dir=self.runtime).settings
+        self.assertFalse(stored.show_unavailable_loris)
+        self.assertFalse(stored.show_unavailable_nitrc)
+
+    def test_bundled_acquisition_coverage_is_available_offline(self):
+        with patch("hbn_dataassistant.providers.http.HTTPClient.get", side_effect=AssertionError("network")):
+            report = self.app.archive.initialize()
+            counts = self.app.archive.measurement_coverage()
+            self.assertGreater(report["participants"], 6000)
+            for name in ("t1w", "t2w", "bold", "dwi", "fmap", "mti"):
+                with self.subTest(measurement=name):
+                    self.assertGreater(counts[name]["reported_only"], 0)
+                    reported = self.app.archive.select(require=(name,))
+                    observed = self.app.archive.select(require=(name,), include_reported=False)
+                    self.assertEqual(observed.count(), counts[name]["observed"])
+                    self.assertEqual(reported.count(), counts[name]["observed"] + counts[name]["reported_only"])
 
     @staticmethod
     def _set_session_status(session, status):

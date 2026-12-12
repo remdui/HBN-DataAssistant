@@ -114,9 +114,10 @@ class CatalogPage(QWidget):
     participants_requested = Signal(str)
 
     def __init__(self, catalog, resolver, parent=None, *, field_resolver=None, file_evidence=None, timeline=None,
-                 filterable=None, developer_mode=False):
+                 filterable=None, browse=None, developer_mode=False):
         super().__init__(parent)
         self.archive_coverage = {}
+        self.browse = browse
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 22, 26, 18)
         layout.setSpacing(14)
@@ -243,7 +244,7 @@ class CatalogPage(QWidget):
                     combo.addItem(
                         value.upper() if field == "provider" else human_label(value), value
                     )
-        self.topics.set_topics(topic for _, topics in self.entries.values() for topic in topics)
+        self._refresh_topics()
         self.reference.set_catalog(catalog)
         self.reset_filters()
 
@@ -253,7 +254,7 @@ class CatalogPage(QWidget):
         release = self.release.currentData()
         access = self.access.currentData()
         records = []
-        for record in self.catalog.search(
+        for record in (self.browse or self.catalog.search)(
             provider=self.provider.currentData(), kind=self.kind.currentData(), release=release,
         ):
             entry, memberships = self.entries[record["id"]]
@@ -271,6 +272,21 @@ class CatalogPage(QWidget):
         if self.observed.isChecked():
             count += " · With participant evidence"
         self.result_count.setText(count)
+
+    def _refresh_topics(self):
+        path = self.topics.current_path()
+        with QSignalBlocker(self.topics):
+            self.topics.set_topics(
+                topic for record in (self.browse or self.catalog.search)()
+                for topic in self.entries[record["id"]][1]
+            )
+            if path:
+                self.topics.select_topic(path)
+
+    def refresh_visibility(self):
+        """Apply changes to access or import status to the resource groups and rows."""
+        self._refresh_topics()
+        self.refresh_results()
 
     def reset_filters(self):
         """Return to the full catalog without intermediate refreshes."""

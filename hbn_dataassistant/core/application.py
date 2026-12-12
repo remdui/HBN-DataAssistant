@@ -244,6 +244,32 @@ class Application:
                 result["file_inspection"] = evidence
         return result
 
+    def browse_resources(self, query="", **filters):
+        """Search the catalog using the researcher's provider visibility preferences."""
+        from ..research.access import LORIS, NITRC
+
+        if self.settings.show_unavailable_loris and self.settings.show_unavailable_nitrc:
+            return self.catalog.search(query, **filters)
+        local = [item for item in self.workspace.inputs() if Path(item.path).exists()]
+        registered = {item.record_id for item in local}
+        registered_tables = {item.record_id for item in local if item.kind == "table"}
+        nitrc_confirmed = self.nitrc.status.state == "project_confirmed"
+        verified_releases = self.nitrc.inventories if self.nitrc.signed_in else {}
+        return [
+            record for record in self.catalog.search(query, **filters)
+            if (
+                record["access"] != LORIS
+                or self.settings.show_unavailable_loris
+                or record["id"] in registered_tables
+            ) and (
+                record["access"] != NITRC
+                or self.settings.show_unavailable_nitrc
+                or nitrc_confirmed
+                or record["id"] in verified_releases
+                or record["id"] in registered
+            )
+        ]
+
     @property
     def settings(self) -> Settings:
         """Return the validated settings used by the current application."""

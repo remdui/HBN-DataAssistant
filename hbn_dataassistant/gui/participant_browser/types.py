@@ -2,8 +2,10 @@
 
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QDialogButtonBox,
+    QHeaderView,
     QHBoxLayout,
     QLineEdit,
     QPushButton,
@@ -51,13 +53,15 @@ def _measurement_group(row):
 class MeasurementDialog(QDialog):
     """Keep checked measurements while searching and switching groups."""
 
-    def __init__(self, data_types, selected, parent=None, *, modalities=None):
+    def __init__(self, data_types, selected, parent=None, *, modalities=None,
+                 coverage=None, include_reported=True):
         super().__init__(parent)
         self.setWindowTitle("Choose required measurements")
         self.resize(620, 560)
         self.data_types = sorted(data_types, key=lambda row: type_label(row["id"]))
         self.selected = set(selected)
         self.modalities = None if modalities is None else set(modalities)
+        self.coverage = coverage
         self.modality_choices = {row["modality"] for row in self.data_types} & MODALITY_NAMES.keys()
         layout = QVBoxLayout(self)
         prompt = (
@@ -70,8 +74,18 @@ class MeasurementDialog(QDialog):
         self.search.setAccessibleName("Search measurements")
         self.search.setPlaceholderText("Search by measurement name")
         layout.addWidget(self.search)
+        self.reported = QCheckBox("Include availability reported by HBN")
+        self.reported.setChecked(include_reported)
+        self.reported.setVisible(coverage is not None)
+        self.reported.setToolTip("HBN’s metadata can report an acquisition before an individual file is verified.")
+        layout.addWidget(self.reported)
         self.tree = QTreeWidget()
-        self.tree.setHeaderHidden(True)
+        if coverage is None:
+            self.tree.setHeaderHidden(True)
+        else:
+            self.tree.setHeaderLabels(("Measurement", "Participants with evidence"))
+            self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+            self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self.tree.setAccessibleName("Measurement groups")
         layout.addWidget(self.tree, 1)
         footer = QHBoxLayout()
@@ -91,6 +105,7 @@ class MeasurementDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
         self.search.textChanged.connect(self._populate)
+        self.reported.toggled.connect(self._populate)
         self.tree.itemChanged.connect(self._check)
         self._populate()
 
@@ -129,7 +144,20 @@ class MeasurementDialog(QDialog):
         self._show_count()
 
     def _add_measurement(self, branch, key):
-        self._add_option(branch, key, type_label(key), self.selected, Qt.ItemDataRole.UserRole)
+        item = self._add_option(branch, key, type_label(key), self.selected, Qt.ItemDataRole.UserRole)
+        if self.coverage is not None:
+            evidence = self.coverage.get(key, {})
+            observed = evidence.get("observed", 0)
+            reported = evidence.get("reported_only", 0)
+            if self.reported.isChecked():
+                parts = ([f"{observed:,} observed"] if observed else [])
+                if reported:
+                    parts.append(f"{reported:,} reported")
+                detail = " · ".join(parts) or "No indexed evidence"
+            else:
+                detail = f"{observed:,} observed" if observed else "Reports only" if reported else "No indexed evidence"
+            item.setText(1, detail)
+            item.setToolTip(1, "Counts are for this measurement across the archive. Your other filters may narrow the result.")
 
     @staticmethod
     def _add_option(branch, key, name, checked, role):
@@ -139,6 +167,7 @@ class MeasurementDialog(QDialog):
         item.setCheckState(
             0, Qt.CheckState.Checked if key in checked else Qt.CheckState.Unchecked
         )
+        return item
 
     def _check(self, item, column):
         key = item.data(0, Qt.ItemDataRole.UserRole)

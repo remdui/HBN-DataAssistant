@@ -4,6 +4,8 @@ Install the package in your Python environment with `python -m pip install .`. U
 
 Run `hbn settings show` to check the workspace. Its defaults match the desktop app. Set a permanent data folder with `hbn settings set --data-dir /work/hbn`, or pass `--runtime-dir` and `--data-dir` before a command to use another workspace for that run.
 
+Use `hbn settings set --no-show-unavailable-loris --no-show-unavailable-nitrc` to hide the two restricted groups until access is available. Use `catalog list --all-access` for a one-off search across all entries.
+
 ## Find data and inspect fields
 
 ```sh
@@ -29,6 +31,8 @@ hbn archive export participants.tsv --cohort cohort.json --measurements --datase
 ```
 
 Use `--require-type t1w` for a specific measurement and `--require-resource RESOURCE_ID` for evidence from one catalog resource. Add `--check-listings` to check the selected public sources missing from the offline archive. Use `archive show PARTICIPANT_ID` to inspect evidence for one participant, or `archive status` for source coverage. Include `--ids` on a selection when you need individual IDs in the result. For a presence filter, pass `present ''` or `missing ''` as the operator and its empty value.
+
+Availability filters include acquisitions reported in HBN metadata by default. To require observed files or rows, use `archive select --observed-only`.
 
 ```sh
 hbn workspace download eeg_bids_r11 work/eeg --full-collection --dry-run

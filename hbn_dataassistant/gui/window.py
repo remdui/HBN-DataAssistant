@@ -58,6 +58,7 @@ class MainWindow(QMainWindow):
             file_evidence=lambda row: self.application.file_audit.direct_observation(row),
             timeline=lambda rid: self.application.guide.timeline(rid),
             filterable=self._has_filter_table,
+            browse=application.browse_resources,
             developer_mode=developer_mode,
         )
         self.provider_access = ProviderAccess(application)
@@ -68,11 +69,14 @@ class MainWindow(QMainWindow):
         self.updates_page = UpdatesPage(application) if developer_mode else None
         self.documentation = DocumentationPage(
             application.guide, field_resolver=lambda rid: self.application.field_inventory.for_resource(rid),
+            browse=application.browse_resources,
         )
         self.participants_page = ParticipantsPage(application, developer_mode=developer_mode)
         self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
         self.research_page = ResearchPage(application)
         self.provider_access.changed.connect(self.research_page.refresh_access)
+        self.provider_access.changed.connect(self.catalog_page.refresh_visibility)
+        self.research_page.data_page.changed.connect(self.catalog_page.refresh_visibility)
         self.research_page.data_page.changed.connect(self.provider_access.refresh)
         self.research_page.data_page.changed.connect(self.research_page.refresh_access)
         self.research_page.data_page.changed.connect(self.participants_page.refresh_local)

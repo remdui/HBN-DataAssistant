@@ -22,6 +22,8 @@ Open **Documentation** for HBN study design, assessment and imaging guides, acce
 
 The download picker shows the full catalog, including resources that need an account. For native MRI or EEG archives, the app offers NITRC sign-in when required. For LORIS tables, it offers the provider and an approved CSV import. The public demographics table is under **Phenotypic assessments → Demographics**.
 
+Use **Settings → Dataset visibility** to hide LORIS datasets without an imported table or NITRC datasets before access is confirmed. Both groups are shown on a fresh install.
+
 Open **Dataset builder → Data → Downloads and exports** to delete a download or export created by the desktop app. **Remove from study** leaves the files on disk.
 
 ## License and credits
@@ -63,6 +65,8 @@ Catalog and Documentation show separate dates for HBN release events, pinned NEM
 Use **Save study plan** to keep the selected participants, input paths and table fingerprints with your study. **Run saved study plan** in Dataset builder lets you review the inputs and disk space, then export to a new folder. From the command line, run `hbn workspace run study.json --authorized`.
 
 Participant availability depends on what has been indexed. An unknown entry means there is no evidence in the loaded index. Obtain restricted clinical tables through your approved access and keep them on approved storage.
+
+The availability picker shows counts for observed files or rows and acquisitions reported in HBN’s public metadata. Turn off **Include availability reported by HBN** if you need to require observed evidence. If a measurement has no indexed evidence, use **Add filter → Resource availability** to check an exact public file listing.
 
 Open **Participants → Add filter → Participant field** to search available tables and published assessment dictionaries. Try **IQ** or `WISC_FSIQ`. WISC, WASI, WAIS and KBIT scores are separate measures. For a restricted assessment, use **View access and import** to register an approved LORIS CSV. The imported columns can then be filtered locally.
 
