@@ -49,6 +49,8 @@ class DownloadJob:
     last: TransferProgress | None = None
     files: list[dict] = field(default_factory=list)
     updated_at: float = 0
+    study: bool = False
+    setup: Callable | None = None
 
     def update(self, event):
         """Apply one file update and return the changed row index."""

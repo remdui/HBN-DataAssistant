@@ -242,10 +242,11 @@ class InputDialog(QDialog):
 class DownloadDialog(QDialog):
     """Choose data to download and review the transfer before it starts."""
 
-    def __init__(self, application, parent=None, *, cohort=None):
+    def __init__(self, application, parent=None, *, cohort=None, downloads=None):
         """Set up the source, cohort, and download destination controls."""
         super().__init__(parent)
         self.application = application
+        self.downloads = downloads
         self.setWindowTitle("Download HBN data")
         self.resize(680, 330)
         self.request = None
@@ -458,6 +459,9 @@ class DownloadDialog(QDialog):
                 raise ValueError("Confirm the source conditions before downloading")
             if not self.destination.text().strip():
                 raise ValueError("Choose the destination folder")
+            destination = Path(self.destination.text()).expanduser().resolve()
+            if self.downloads and (title := self.downloads.conflict(destination, include_inputs=True)):
+                raise ValueError(f"{title} is already using that location. Choose another destination.")
             record = self.application.catalog.get(record_id)
             direct = is_public_file(record) or is_public_repository_table(record)
             mode = None if direct else self.scope.currentData()
@@ -477,7 +481,6 @@ class DownloadDialog(QDialog):
         ids = self.release_ids if mode == "release" else None
         features_only = self.features_only.isChecked()
         events_only = self.events_only.isChecked()
-        destination = Path(self.destination.text())
         self.plan_review = None
         self.plan_error = ""
         self.plan_worker = OperationWorker(
@@ -562,6 +565,7 @@ class DownloadDialog(QDialog):
                 self.next_action = "nitrc"
                 super().accept()
             return
+        waiting = bool(self.downloads and self.downloads.busy)
         if show_access_review(
             self,
             self.application,
@@ -569,7 +573,9 @@ class DownloadDialog(QDialog):
             title="Confirm download",
             summary=self._transfer_summary(space),
             participants=participants,
-            confirm_label="Use existing files" if self._reuse_all(space) else "Download",
+            confirm_label="Queue download" if waiting else (
+                "Use existing files" if self._reuse_all(space) else "Download"
+            ),
         ):
             super().accept()
 
@@ -600,6 +606,8 @@ class DownloadDialog(QDialog):
         if confirm:
             action = "Use existing files in" if self._reuse_all(space) else "Download to"
             lines.extend(("", f"{action} {self.destination.text()}?"))
+            if self.downloads and self.downloads.busy:
+                lines.append("This job will start after the earlier jobs.")
         return "\n".join(lines)
 
     def _reuse_all(self, space):
@@ -610,14 +618,16 @@ class DataPage(QWidget):
     """Show registered workspace inputs and provide import and download actions."""
 
     changed = Signal()
+    inputs_added = Signal()
     continue_requested = Signal()
     download_requested = Signal(object, object, str)
     nitrc_requested = Signal()
 
-    def __init__(self, application):
+    def __init__(self, application, *, downloads=None):
         """Set up the input list and its editing controls."""
         super().__init__()
         self.application = application
+        self.downloads = downloads
         self.cohort = None
         self.local_datasets = application.datasets
         layout = QVBoxLayout(self)
@@ -787,25 +797,6 @@ class DataPage(QWidget):
             except (ValueError, KeyError, OSError) as exc:
                 QMessageBox.warning(self, "Input not registered", str(exc))
 
-    def use_download(self, request, destination, kind):
-        """Attach verified HBN data or ask for a column mapping when needed."""
-        if not kind:
-            return False
-        workspace = self.application.workspace
-        prior = workspace.inputs()
-        try:
-            item = self.application.study.register_download(request, destination, kind=kind)
-        except ValueError:
-            item = None
-        if item is not None:
-            if item not in prior:
-                self.refresh()
-                self.changed.emit()
-            return True
-        if kind == "table":
-            self.add(request=request, destination=destination, kind=kind)
-        return False
-
     def remove(self):
         """Remove the selected registration and refresh the input list."""
         row = self.model.record(self.table.currentIndex())
@@ -816,7 +807,8 @@ class DataPage(QWidget):
 
     def open_local_files(self):
         """Manage app-created files independently of imported research inputs."""
-        dialog = LocalFilesDialog(self.local_datasets, self)
+        guard = None if self.downloads is None else lambda path: self.downloads.conflict(path, include_inputs=True)
+        dialog = LocalFilesDialog(self.local_datasets, self, guard=guard)
         dialog.exec()
         if dialog.changed:
             self.refresh()
@@ -824,7 +816,9 @@ class DataPage(QWidget):
 
     def download(self, checked=False, *, record_id=None, archive=None):
         """Open the download form and send the confirmed plan to the dataset builder."""
-        dialog = DownloadDialog(self.application, self, cohort=self.cohort)
+        if not self.isEnabled():
+            return
+        dialog = DownloadDialog(self.application, self, cohort=self.cohort, downloads=self.downloads)
         if record_id is not None:
             if not dialog.source.select(record_id):
                 QMessageBox.information(
@@ -848,7 +842,7 @@ class DataPage(QWidget):
                 kind = "bids_events"
             else:
                 kind = "rbc" if dialog.features_only.isChecked() else "files"
-            self.download_requested.emit(dialog.request, Path(dialog.destination.text()), kind)
+            self.download_requested.emit(dialog.request, Path(dialog.destination.text()).expanduser().resolve(), kind)
 
     def _open_access_action(self, action, record_id):
         """Ask for the account or approved input required by the selected resource."""

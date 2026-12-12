@@ -1,6 +1,6 @@
 """Cohort selection over registered local research inputs."""
 
-from PySide6.QtCore import Signal, Qt
+from PySide6.QtCore import QSignalBlocker, Signal, Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -209,12 +209,20 @@ class FiltersPage(QWidget):
     def set_inputs(self, inputs):
         """Show available inputs and select them by default."""
         self.inputs.clear()
-        self.load_button.setEnabled(bool(inputs))
-        for source in inputs:
-            item = QListWidgetItem(source.name)
-            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(Qt.CheckState.Checked)
-            self.inputs.addItem(item)
+        self.add_inputs(inputs, checked=True)
+
+    def add_inputs(self, inputs, *, checked):
+        """Expose new downloads without clearing the current study or checkbox choices."""
+        known = {self.inputs.item(index).text() for index in range(self.inputs.count())}
+        with QSignalBlocker(self.inputs):
+            for source in inputs:
+                if source.name in known:
+                    continue
+                item = QListWidgetItem(source.name)
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked)
+                self.inputs.addItem(item)
+        self.load_button.setEnabled(bool(self.selected_inputs()))
 
     def selected_inputs(self):
         """List the inputs the researcher chose to load."""

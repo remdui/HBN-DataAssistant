@@ -206,10 +206,10 @@ class ParticipantsPage(QWidget):
             "Choose what participants should have, then find matches." if count else ""
         )
 
-    def refresh_local(self):
-        """Invalidate a previous query when its registered table inputs change."""
+    def refresh_local(self, *, invalidate=True):
+        """Refresh search availability and clear results after input edits or removals."""
         self.search_button.setEnabled(not self.busy and self._can_search())
-        if any(not rule.source.startswith(PUBLIC_SOURCE_PREFIX) for rule in self.filters):
+        if invalidate and any(not rule.source.startswith(PUBLIC_SOURCE_PREFIX) for rule in self.filters):
             self._criteria_changed()
 
     def _can_search(self):

@@ -76,16 +76,19 @@ class MainWindow(QMainWindow):
         self.research_page = ResearchPage(application)
         self.provider_access.changed.connect(self.research_page.refresh_access)
         self.provider_access.changed.connect(self.catalog_page.refresh_visibility)
-        self.research_page.data_page.changed.connect(self.catalog_page.refresh_visibility)
-        self.research_page.data_page.changed.connect(self.provider_access.refresh)
-        self.research_page.data_page.changed.connect(self.research_page.refresh_access)
-        self.research_page.data_page.changed.connect(self.participants_page.refresh_local)
+        data_page = self.research_page.data_page
+        for signal in (data_page.changed, data_page.inputs_added):
+            signal.connect(self.catalog_page.refresh_visibility)
+            signal.connect(self.provider_access.refresh)
+            signal.connect(self.research_page.refresh_access)
+        data_page.changed.connect(self.participants_page.refresh_local)
+        data_page.inputs_added.connect(lambda: self.participants_page.refresh_local(invalidate=False))
         self.research_page.data_page.nitrc_requested.connect(self.sign_in_for_download)
         self.provider_access.import_requested.connect(self.import_loris)
         QTimer.singleShot(0, lambda: self.provider_access.start(application.nitrc.restore))
         if self.updates_page is not None:
             self.catalog_page.reference.tabs.addTab(self.updates_page, "Updates")
-            self.updates_page.busy_changed.connect(self.discovery_busy)
+            self.updates_page.busy_changed.connect(self._refresh_operation_controls)
             self.updates_page.snapshot_changed.connect(self.snapshot_changed)
         self.catalog_page.action_requested.connect(self.open_resource)
         self.catalog_page.guide_requested.connect(self.open_resource_guide)
@@ -97,8 +100,8 @@ class MainWindow(QMainWindow):
         self.participants_page.access_requested.connect(self.open_resource)
         self.participants_page.catalog_requested.connect(self.open_catalog_record)
         self.research_page.help_requested.connect(self.open_guide_topic)
-        self.participants_page.busy_changed.connect(self.participants_busy)
-        self.research_page.busy_changed.connect(self.research_busy)
+        self.participants_page.busy_changed.connect(self._refresh_operation_controls)
+        self.research_page.busy_changed.connect(self._refresh_operation_controls)
         self.participants_page.index_changed.connect(self.index_changed)
         self.participants_page.use_requested.connect(self.open_cohort)
         self.participants_page.case_requested.connect(self.open_case_study)
@@ -148,9 +151,7 @@ class MainWindow(QMainWindow):
         self.downloads_button = QPushButton("Downloads")
         self.downloads_button.setObjectName("nav")
         self.downloads_button.clicked.connect(self.research_page.download_manager.show_manager)
-        self.research_page.download_manager.activity_changed.connect(
-            lambda active: self.downloads_button.setText("Downloads (1 active)" if active else "Downloads")
-        )
+        self.research_page.downloads.counts_changed.connect(self.downloads_changed)
         navigation.addWidget(self.downloads_button)
         self.about_button = QPushButton("About")
         self.about_button.setObjectName("nav")
@@ -251,25 +252,25 @@ class MainWindow(QMainWindow):
             f"Snapshot {self.application.repository.active[:12]}"
         )
 
-    def discovery_busy(self, busy):
-        """Prevent conflicting navigation actions during catalog operations."""
-        self.settings_page.setEnabled(not busy)
-        self.participants_page.setEnabled(not busy)
-        self.research_page.setEnabled(not busy)
+    def downloads_changed(self, active, queued):
+        """Show active and waiting downloads from any workspace page."""
+        count = active + queued
+        self.downloads_button.setText(f"Downloads ({count})" if count else "Downloads")
+        self.downloads_button.setToolTip(f"{active} active · {queued} queued" if count else "")
+        self._refresh_operation_controls()
 
-    def participants_busy(self, busy):
-        """Protect the runtime settings during participant operations."""
-        self.settings_page.setEnabled(not busy)
+    def _refresh_operation_controls(self):
+        """Keep workspace changes guarded while leaving browsing available."""
+        maintenance = self._maintenance_busy()
+        participants = self.participants_page.busy
+        research = self.research_page.busy
+        downloads = self.research_page.downloads.busy
+        self.settings_page.setEnabled(not (maintenance or participants or research or downloads))
+        self.participants_page.setEnabled(not (maintenance or research))
+        self.research_page.setEnabled(not (maintenance or participants))
+        self.research_page.download_manager.add.setEnabled(not (maintenance or participants or research))
         if self.updates_page is not None:
-            self.updates_page.setEnabled(not busy)
-        self.research_page.setEnabled(not busy)
-
-    def research_busy(self, busy):
-        """Protect the runtime settings during dataset builder operations."""
-        self.settings_page.setEnabled(not busy)
-        self.participants_page.setEnabled(not busy)
-        if self.updates_page is not None:
-            self.updates_page.setEnabled(not busy)
+            self.updates_page.setEnabled(not (participants or research or downloads))
 
     def _maintenance_busy(self):
         return self.updates_page is not None and self.updates_page.busy
@@ -336,6 +337,14 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         """Keep the window open until active workers have finished."""
+        if self.research_page.downloads.busy:
+            self.research_page.download_manager.show_manager()
+            QMessageBox.information(
+                self, "Downloads in progress",
+                "Let downloads finish, or remove queued jobs and stop the active job before closing.",
+            )
+            event.ignore()
+            return
         if (
             self._maintenance_busy()
             or self.participants_page.busy

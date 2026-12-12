@@ -1,6 +1,5 @@
 """Follow, stop, and retry transfers without leaving the research workspace."""
 
-from pathlib import Path
 from time import monotonic
 
 from PySide6.QtCore import QSize, Qt, QTimer, QUrl, Signal
@@ -20,7 +19,8 @@ class DownloadManager(QDialog):
     """A modeless view of active and previous downloads in this session."""
 
     stop_requested = Signal()
-    activity_changed = Signal(bool)
+    remove_requested = Signal(object)
+    add_requested = Signal()
 
     def __init__(self, source_name, parent=None):
         super().__init__(parent)
@@ -31,14 +31,27 @@ class DownloadManager(QDialog):
         self.setWindowTitle("Downloads")
         self.resize(990, 615)
         layout = QVBoxLayout(self)
-        layout.addWidget(label("Downloads", "heading"))
+        heading = QHBoxLayout()
+        heading.addWidget(label("Downloads", "heading"))
+        self.queue_status = label("", "muted")
+        heading.addWidget(self.queue_status, 1)
+        self.add = QPushButton("Add download…")
+        self.add.setObjectName("primary")
+        self.add.clicked.connect(self.add_requested.emit)
+        heading.addWidget(self.add)
+        layout.addLayout(heading)
+        self.notice = wrapped("", "muted")
+        self.notice.setTextFormat(Qt.TextFormat.PlainText)
+        self.notice.hide()
+        layout.addWidget(self.notice)
         splitter = QSplitter()
         splitter.setChildrenCollapsible(False)
         layout.addWidget(splitter, 1)
         self.history = QListWidget()
         self.history.setObjectName("downloadHistory")
         self.history.setAccessibleName("Download history")
-        self.history.setMinimumWidth(200)
+        self.history.setMinimumWidth(225)
+        self.history.setWordWrap(True)
         self.history.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.history.currentRowChanged.connect(self._select)
         splitter.addWidget(self.history)
@@ -75,16 +88,22 @@ class DownloadManager(QDialog):
         right.addWidget(grid, 1)
         splitter.addWidget(panel)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([225, 735])
+        splitter.setSizes([250, 710])
 
         actions = QHBoxLayout()
         self.folder = QPushButton("Open download folder")
         self.folder.clicked.connect(self._open_folder)
         actions.addWidget(self.folder)
         actions.addStretch()
+        self.setup = QPushButton("Set up study input…")
+        self.setup.clicked.connect(self._set_up_input)
+        actions.addWidget(self.setup)
         self.retry = QPushButton("Retry")
         self.retry.clicked.connect(self._retry)
         actions.addWidget(self.retry)
+        self.remove = QPushButton("Remove from queue")
+        self.remove.clicked.connect(self._remove_queued)
+        actions.addWidget(self.remove)
         self.stop = QPushButton("Stop download")
         self.stop.clicked.connect(self.stop_requested.emit)
         actions.addWidget(self.stop)
@@ -118,20 +137,48 @@ class DownloadManager(QDialog):
         self.raise_()
         self.activateWindow()
 
-    def begin(self, title, destination, retry=None):
-        """Start tracking a confirmed download or a saved plan with downloads."""
+    def set_counts(self, active, queued):
+        """Summarize running and waiting jobs independently of the selected row."""
+        self.queue_status.setText(f"{active} active · {queued} queued" if active or queued else "")
+
+    def show_notice(self, message):
+        """Show a queue validation message without covering the current job."""
+        self.notice.setText(message)
+        self.notice.setVisible(bool(message))
+
+    def add_queued(self, job):
+        """List a confirmed job without interrupting the transfer being viewed."""
+        self.show_notice("")
+        self._add(job)
+        if self.history.currentRow() < 0:
+            self.history.setCurrentRow(len(self.jobs) - 1)
+
+    def activate(self, job):
+        """Start displaying updates for the next job in the queue."""
         self.stopping = False
-        self._add(DownloadJob(title, Path(destination), retry))
-        self.activity_changed.emit(True)
-        self.show_manager()
+        self.active = next(index for index, item in enumerate(self.jobs) if item is job)
+        job.status = "Preparing"
+        self._refresh_caption(self.active)
+        self.history.setCurrentRow(self.active)
+        self._select()
 
     def _add(self, job):
         self.jobs.append(job)
-        self.active = len(self.jobs) - 1
         item = QListWidgetItem(self._caption(job))
-        item.setSizeHint(QSize(0, 49))
+        item.setSizeHint(QSize(0, 62))
+        item.setToolTip(f"{item.text()}\n{job.destination}")
         self.history.addItem(item)
-        self.history.setCurrentRow(self.active)
+
+    def remove_queued(self, job):
+        """Keep a visible record of a job removed before it started."""
+        index = next(index for index, item in enumerate(self.jobs) if item is job)
+        job.finish("Removed", "Removed from the queue before downloading.")
+        self._refresh_caption(index)
+        self._select()
+
+    def offer_setup(self, callback):
+        """Let the researcher map an unfamiliar input when convenient."""
+        self.jobs[self.active].setup = callback
 
     def update(self, event):
         """Update the active job or add the next source used by a saved plan."""
@@ -142,8 +189,9 @@ class DownloadManager(QDialog):
             if job.last is not None:
                 job.status = "Complete"
                 self._refresh_caption(self.active)
-                job = DownloadJob(self.source_name(event.record_id), event.destination)
+                job = DownloadJob(self.source_name(event.record_id), event.destination, study=job.study)
                 self._add(job)
+                self.activate(job)
             else:
                 job.title = self.source_name(event.record_id)
         changed = job.update(event)
@@ -178,7 +226,16 @@ class DownloadManager(QDialog):
         job.finish(status, detail)
         self._refresh_caption(index)
         self._select()
-        self.activity_changed.emit(False)
+
+    def show_stage(self, message):
+        """Show a saved study's preparation and export work between transfers."""
+        if self.active is None or self.stopping:
+            return
+        job = self.jobs[self.active]
+        if job.study and (job.last is None or job.last.files_done == job.last.total_files):
+            job.detail = message
+            if self._selected() is job:
+                self._render(job)
 
     @staticmethod
     def _caption(job):
@@ -218,13 +275,15 @@ class DownloadManager(QDialog):
         self.destination.setText(location)
         self.detail.setText((job.detail or job.status) if job else "")
         self.folder.setEnabled(bool(job and job.destination.is_dir()))
+        self.setup.setVisible(bool(job and job.setup and job.destination.is_dir()))
         self.retry.setVisible(bool(job and job.retry and job.status in {"Stopped", "Failed"}))
-        self.retry.setEnabled(self.active is None)
+        queued = bool(job and job.status == "Queued")
+        self.remove.setVisible(queued)
         self.stop.setVisible(active)
         self.stop.setEnabled(active and not self.stopping)
-        self.stop.setText("Stop study" if active and job.retry is None else "Stop download")
+        self.stop.setText("Stop study" if active and job.study else "Stop download")
         if event is None:
-            self.overall.setText("Preparing files…" if active else "")
+            self.overall.setText("Preparing files…" if active else "Starts after earlier jobs." if queued else "")
             self.current.setText("")
             self.rate.setText("")
             self.overall_bar.setVisible(active)
@@ -267,9 +326,16 @@ class DownloadManager(QDialog):
         self.rate.setText(rate)
 
     def _retry(self):
-        if job := self._selected():
-            if self.active is None and job.retry:
-                job.retry()
+        if (job := self._selected()) and job.retry:
+            job.retry()
+
+    def _remove_queued(self):
+        if (job := self._selected()) and job.status == "Queued":
+            self.remove_requested.emit(job)
+
+    def _set_up_input(self):
+        if (job := self._selected()) and job.setup:
+            job.setup()
 
     def _open_folder(self):
         if (job := self._selected()) and job.destination.is_dir():

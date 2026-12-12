@@ -63,7 +63,7 @@ def _plan_details(plan, guide):
     return "\n\n".join(sections)
 
 
-def review_plan(parent, path, plan, report, guide):
+def review_plan(parent, path, plan, report, guide, *, queued=False):
     """Show what will run and ask the researcher to confirm source permissions."""
     lines = [f"Plan · {path.name}", f"Output · {report['output_destination']}"]
     table_format = plan.output.get("table_format", "csv").upper()
@@ -105,7 +105,7 @@ def review_plan(parent, path, plan, report, guide):
     box.setDetailedText(_plan_details(plan, guide))
     if details := box.findChild(QTextEdit):
         details.setFixedHeight(180)
-    run = box.addButton("Run study plan", QMessageBox.ButtonRole.AcceptRole)
+    run = box.addButton("Queue study plan" if queued else "Run study plan", QMessageBox.ButtonRole.AcceptRole)
     cancel = box.addButton(QMessageBox.StandardButton.Cancel)
     box.setDefaultButton(cancel)
     box.exec()

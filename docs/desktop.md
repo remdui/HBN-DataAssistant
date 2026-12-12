@@ -25,7 +25,9 @@ This example uses three made-up participants. It runs without a provider account
 
 ## Follow a download
 
-**Downloads** shows each file, the overall byte and file counts, and a time estimate when the file sizes and transfer speed are known. Close the window to keep the transfer running in the background. If you stop a download, **Retry** verifies and reuses completed files and starts the unfinished file again. The manager keeps this session’s transfers in view.
+**Downloads** shows the current file, overall progress, and a time estimate when file sizes and transfer speed are known. Keep browsing and use **Add download…** or a Catalog resource to queue more data. Jobs run in order. **Remove from queue** drops a waiting job before it writes anything.
+
+Close the Downloads window to keep working while transfers run. **Stop** ends the active job. **Retry** verifies and reuses completed files. Finished jobs stay in the list for this session, and files on disk are listed under **Data → Downloads and exports**.
 
 ## Review one participant
 

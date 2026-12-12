@@ -3,6 +3,8 @@ import importlib.util
 import os
 import tempfile
 import unittest
+from threading import Event
+from time import monotonic, sleep
 from unittest.mock import Mock, patch
 from pathlib import Path
 
@@ -11,6 +13,61 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(importlib.util.find_spec("PySide6") is not None, "Optional PySide6 dependency not installed")
 class GuiSmokeTest(unittest.TestCase):
+    def test_downloads_queue_without_disabling_the_builder(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication, QPushButton
+        from hbn_dataassistant.api import Application
+        from hbn_dataassistant.gui.download_manager.queue import DownloadTask
+        from hbn_dataassistant.gui.window import MainWindow
+
+        qt = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            app = Application(runtime_dir=root / "state", data_dir=root / "data")
+            app.nitrc._store_factory = lambda: None
+            window = MainWindow(app)
+            window.show()
+            window.open_page("dataset")
+            research = window.research_page
+            queue, manager = research.downloads, research.download_manager
+            release = Event()
+            worked = []
+
+            def wait_for_transfer(_progress, _cancelled, _updates):
+                if not release.wait(5):
+                    raise TimeoutError("Test download did not receive its release signal")
+
+            def task(name, run):
+                target = root / name
+                return DownloadTask(name, target, run, lambda _: "", writes=(target,))
+
+            queue.enqueue(task("first", wait_for_transfer))
+            second = task("second", lambda *_: worked.append("second"))
+            removed = task("removed", lambda *_: worked.append("removed"))
+            try:
+                download = next(button for button in research.data_page.findChildren(QPushButton)
+                                if button.text() == "Download HBN data…")
+                self.assertTrue(download.isEnabled())
+                self.assertTrue(window.participants_page.isEnabled())
+                self.assertIsNone(queue.enqueue(second))
+                self.assertIsNone(queue.enqueue(removed))
+                self.assertIn("already using that location", queue.enqueue(second))
+                self.assertEqual(manager.queue_status.text(), "1 active · 2 queued")
+                manager.history.setCurrentRow(2)
+                manager.remove.click()
+                self.assertEqual(manager.jobs[2].status, "Removed")
+                self.assertFalse(worked)
+            finally:
+                release.set()
+                deadline = monotonic() + 6
+                while (queue.busy or window.provider_access.busy) and monotonic() < deadline:
+                    qt.processEvents()
+                    sleep(0.01)
+                manager.hide()
+                window.close()
+            self.assertEqual(worked, ["second"])
+            self.assertEqual([job.status for job in manager.jobs], ["Complete", "Complete", "Removed"])
+
     def test_download_review_offers_existing_files_when_transfer_is_zero(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtWidgets import QApplication
