@@ -165,21 +165,21 @@ def _analysis_tables(reports, tables, merged, ids, inventory, file_layout, table
     chosen = {"participants": participants}
     chosen.update({"measurements": merged} if merged else tables)
     mapping = []
-    filenames = []
+    outputs = {}
     for name, table in chosen.items():
         filename = f"{name}.{table_format}"
         if filename in reports:
             filename = f"tables/{filename}"
         reports[filename] = table
-        filenames.append(filename)
-        if table_format == "sav":
-            mapping.extend(
-                {"table": filename, "source_column": field, "output_column": new}
-                for field, new in spss_names(table[0]).items()
-            )
+        names = spss_names(table[0]) if table_format == "sav" else {}
+        outputs[name] = filename, names
+        mapping.extend(
+            {"table": filename, "source_column": field, "output_column": new}
+            for field, new in names.items()
+        )
     if mapping:
         reports["spss_variables.tsv"] = (("table", "source_column", "output_column"), mapping)
-    return filenames
+    return outputs
 
 
 def validate_output(table_format, container, destination):
@@ -218,10 +218,11 @@ def _prepare_output(
             reports.update(export_participants(bids))
     if tables:
         reports["columns.csv"] = (COLUMN_GUIDE, list(
-            column_guide(data.inputs, tables, merged, join_keys, field_resolver)
+            column_guide(data.inputs, tables, analysis, merged, join_keys, field_resolver)
         ))
     provenance["output"] = {
-        "table_format": table_format, "table_files": analysis, "container": container,
+        "table_format": table_format, "table_files": [filename for filename, _ in analysis.values()],
+        "container": container,
         "file_layout": file_layout if copy_files else "original_paths",
     }
     return ExportContents(reports, provenance, inventory)

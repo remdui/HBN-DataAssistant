@@ -2,6 +2,7 @@
 
 from csv import DictReader
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -76,6 +77,36 @@ class ExportFormatsTest(unittest.TestCase):
         self.assertIn("<t>=1+1</t>", sheet)
         self.assertNotIn("<f>", sheet)
         self.assertIn("<v>12.5</v>", sheet)
+
+    def test_column_guide_points_to_actual_files_and_variables_in_each_format(self):
+        selection = self.selection()
+        for format_id in ("csv", "tsv", "xlsx", "sav"):
+            if not available(format_id):
+                continue
+            for merged in (False, True):
+                with self.subTest(format=format_id, merged=merged):
+                    output = self.study.save(
+                        selection, self.root / f"{format_id}-{merged}.zip",
+                        table_format=format_id, container="zip", merge=merged,
+                        join_keys={"assessments": ["Visit code"]} if merged else None,
+                    )
+                    expected_file = f"{'measurements' if merged else 'assessments'}.{format_id}"
+                    with ZipFile(output) as package:
+                        guide = list(DictReader(StringIO(package.read("columns.csv").decode())))
+                        self.assertEqual({row["output_file"] for row in guide}, {expected_file})
+                        self.assertIn(expected_file, package.namelist())
+                        columns = {row["source_field"]: row["output_column"]
+                                   for row in guide if not row["output_column"].startswith("observation_key_")}
+                        prefix = "assessments." if merged else ""
+                        if format_id == "sav":
+                            variable_map = list(DictReader(
+                                StringIO(package.read("spss_variables.tsv").decode()), delimiter="\t"
+                            ))
+                            names = {row["source_column"]: row["output_column"]
+                                     for row in variable_map if row["table"] == expected_file}
+                            self.assertEqual(columns["Test-score"], names[prefix + "Test-score"])
+                        else:
+                            self.assertEqual(columns["Test-score"], prefix + "Test-score")
 
     @unittest.skipUnless(available("xlsx"), "optional Excel writer is missing")
     def test_excel_splits_large_tables_without_losing_columns_or_row_identity(self):
