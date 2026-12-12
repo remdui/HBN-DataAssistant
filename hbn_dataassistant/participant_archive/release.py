@@ -14,6 +14,17 @@ POLICY = Path(__file__).resolve().parents[1] / "resources" / "archive_release.js
 PUBLIC_SEED_TABLE = {
     "record_id": PARTICIPANT_AVAILABILITY_TABLE,
     "id_column": PARTICIPANT_AVAILABILITY_ID_COLUMN,
+    "availability_columns": {
+        "phenotype": {"column": "Pheno_collected", "positive_values": [1]},
+    },
+    "availability_counts": {
+        "t1w": r"MRI\..+_T1w",
+        "t2w": r"MRI\..+_T2w",
+        "bold": r"MRI\..+_bold",
+        "dwi": r"MRI\..+_dwi",
+        "fmap": r"MRI\..+_epi",
+        "mti": r"MRI\.MT-(?:off|on)_PD",
+    },
     "commercial_use": {
         "column": "Commercial_Use",
         "values": {"Yes": "allowed", "No": "prohibited"},

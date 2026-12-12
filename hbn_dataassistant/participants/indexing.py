@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import math
+import re
 from pathlib import Path
 
 from ..core.archives import archive_members
@@ -26,6 +27,23 @@ def record_types(record):
     if record["route"] == "instrument":
         types.add("phenotype")
     return types
+
+
+def _reported_counts(headers, patterns):
+    """Resolve published acquisition columns against the exact table header."""
+    counts = {}
+    for data_type, pattern in patterns.items():
+        columns = tuple(column for column in headers if re.fullmatch(pattern, column))
+        if not columns:
+            raise ValueError(f"No published acquisition columns found for {data_type}")
+        counts[data_type] = columns
+    return counts
+
+
+def _has_acquisition_count(row, columns):
+    """A positive integer is evidence of a reported acquisition."""
+    return any(value.isascii() and value.isdecimal() and int(value) > 0
+               for value in (row[column].strip() for column in columns))
 
 
 class IndexBuilder:
@@ -404,7 +422,8 @@ class IndexBuilder:
         if version == "content-hash":
             version = "sha256-" + checksum
         flags = spec.get("availability_columns", {})
-        if set(flags) - self.types:
+        count_patterns = spec.get("availability_counts", {})
+        if (set(flags) | set(count_patterns)) - self.types:
             raise ValueError("Unknown metadata flag data type")
         consent = spec.get("commercial_use")
         if consent:
@@ -426,6 +445,7 @@ class IndexBuilder:
             delimiter="\t" if file["relative_path"].endswith(".tsv") else ",",
         )
         headers = rows.fieldnames or []
+        counts = _reported_counts(headers, count_patterns)
         required = (
             {identifier}
             | {flag["column"] for flag in flags.values()}
@@ -446,6 +466,7 @@ class IndexBuilder:
                 "sha256": checksum,
                 "id_column": identifier,
                 "availability_columns": flags,
+                "availability_count_columns": counts,
                 "commercial_use_mapping": consent,
                 "observed_at": now(),
             },
@@ -453,6 +474,7 @@ class IndexBuilder:
         fid = self._file(
             db, sid, file["relative_path"], file["locator"], len(raw), "table", {"sha256": checksum}
         )
+        typed_table = "participant_metadata" in record.get("data_type_ids", ())
         valid = skipped = 0
         for i, row in enumerate(rows, 1):
             if cancelled():
@@ -466,15 +488,20 @@ class IndexBuilder:
                 continue
             valid += 1
             self._participant(db, sid, pid, raw_id)
-            self._evidence(db, pid, fid, "", "public_table_row", "membership_only", row=i)
+            self._evidence(
+                db, pid, fid, "participant_metadata" if typed_table else "", "public_table_row",
+                "row_observed" if typed_table else "membership_only", row=i,
+            )
             if consent:
                 code = consent["values"].get(row[consent["column"]].strip(), "unknown")
                 db.execute("INSERT INTO permissions VALUES (?,?,?,?)", (pid, fid, i, code))
-            for dtype, flag in flags.items():
-                if row[flag["column"]].strip() in {str(v) for v in flag["positive_values"]}:
-                    self._evidence(
-                        db, pid, fid, dtype, "metadata_flag", "reported_available", row=i
-                    )
+            reported = {
+                dtype for dtype, flag in flags.items()
+                if row[flag["column"]].strip() in {str(v) for v in flag["positive_values"]}
+            }
+            reported.update(dtype for dtype, columns in counts.items() if _has_acquisition_count(row, columns))
+            for dtype in sorted(reported):
+                self._evidence(db, pid, fid, dtype, "metadata_flag", "reported_available", row=i)
         if not valid:
             raise ValueError("Participant table contains no recognized HBN GUIDs")
         return {

@@ -232,6 +232,21 @@ class ResearchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "listing changed"):
                 self.app.study.plan_download(rid, cohort=cohort)
 
+    def test_availability_uses_measurements_in_explicit_live_listing(self):
+        rows = [
+            {"relative_path": f"sub-{A}/sub-{A}_regionsurfacestats.tsv"},
+            {"relative_path": f"sub-{B}/notes.txt"},
+        ]
+        archive = self.app.archive
+        archive.initialize()
+        with patch("hbn_dataassistant.participant_archive.service.public_listing", return_value=("v1", {}, rows)):
+            cohort = archive.select(
+                records=("rbc_freesurfer",), require=("freesurfer_stats",),
+                check_listings=True, include_reported=False,
+            )
+        self.assertEqual(cohort.participant_ids, (A,))
+        self.assertEqual(cohort.criteria["require"], ["freesurfer_stats"])
+
     def test_s3_partition_assigns_objects_once(self):
         group = s3_groups(self.app.catalog.search())['raw_s3']
         root = self.app.catalog.get('raw_s3')['url']

@@ -63,6 +63,7 @@ def add_parser(commands):
     select.add_argument("--require-type", action="append", default=[])
     select.add_argument("--require-resource", action="append", default=[], metavar="RESOURCE_ID")
     select.add_argument("--check-listings", action="store_true", help="Check selected public resources missing from the archive")
+    select.add_argument("--observed-only", action="store_true", help="Exclude availability reported only in HBN metadata")
     select.add_argument(
         "--age",
         nargs=2,
@@ -172,6 +173,7 @@ def run(app, args):
             require=args.require_type,
             records=args.require_resource,
             check_listings=args.check_listings,
+            include_reported=not args.observed_only,
             progress=progress,
             modalities=args.modality,
             age=args.age,

@@ -14,6 +14,7 @@ from ..core.identity import classify, normalize, path_identity
 from ..core.repository import CatalogRepository
 from ..core.source_policy import has_public_manifest
 from ..participants import Cohort, ParticipantIndex
+from ..participants.indexing import record_types
 from ..research.download_plan import public_listing
 from ..research.downloads import Downloader
 from ..research.filters import rules_by_table
@@ -300,12 +301,26 @@ class ParticipantArchive:
         """Return resource IDs with participant or file evidence in the installed archive."""
         return observed_resource_labels(self.initialize()["coverage"])
 
+    def measurement_coverage(self):
+        """Count participants with observed or reported evidence for each measurement."""
+        self.initialize()
+        snapshots = self.index.snapshots(include_private=True)
+        coverage = {}
+        for measurements in self.index.availability(snapshots=snapshots).values():
+            for name, states in measurements.items():
+                item = coverage.setdefault(name, {"observed": 0, "reported_only": 0})
+                state = "observed" if set(states) - {"reported_available"} else "reported_only"
+                item[state] += 1
+        return coverage
+
     def select(self, *, participant=None, require=(), records=(), modalities=(), filters=(), age=None,
-               check_listings=False, progress=None):
+               check_listings=False, include_reported=True, progress=None):
         """Combine archive availability with conditions on approved workspace tables."""
         require, modalities = tuple(require), tuple(modalities)
         records = tuple(dict.fromkeys(records))
         types = {row["id"]: row["modality"] for row in self.catalog.section("data_types")}
+        if unknown := set(require) - types.keys():
+            raise ValueError(f"Unknown measurements: {', '.join(sorted(unknown))}.")
         if unknown := set(modalities) - set(types.values()):
             raise ValueError(f"Unknown modalities: {', '.join(sorted(unknown))}.")
         if self.needs_initialization():
@@ -314,9 +329,10 @@ class ParticipantArchive:
         indexed, live = self._selection_sources(records, snapshots, check_listings)
         cohort = self.index.select(
             participant=participant,
-            require=require,
+            require=() if live else require,
             records=indexed,
             snapshots=snapshots,
+            allow_reported=include_reported,
             age=age,
             age_source=PUBLIC_AGE_SOURCE if age is not None else None,
         )
@@ -326,23 +342,34 @@ class ParticipantArchive:
         if not (require or indexed or modalities or filters or age is not None):
             available.update(pid for pid in self._known_participants() if query in pid)
         versions = {}
+        live_measurements = {}
         for rid in live:
             record = self.catalog.get(rid)
             if progress:
                 progress(f"Checking the public file list for {record['name']}…")
             version, _, rows = public_listing(self.catalog, record, progress=progress)
-            observed = {path_identity(row["relative_path"]) for row in rows} - {None}
-            if not (require or indexed or modalities or age is not None) and not versions:
+            observed = self._listing_members(rows, record, types, live_measurements, require or modalities)
+            if not indexed and age is None and not versions:
                 available.update(pid for pid in observed if query in pid)
             available.intersection_update(observed)
             versions[rid] = version
-        if modalities:
-            availability = cohort.availability()
+        if modalities or (live and require):
+            availability = self.index.availability(available, snapshots=snapshots)
+            for dtype, ids in live_measurements.items():
+                for pid in ids & available:
+                    availability.setdefault(pid, {}).setdefault(dtype, []).append("file_observed")
+            for dtype in require if live else ():
+                matches = {
+                    pid for pid, row in availability.items()
+                    if self._matches_evidence(row.get(dtype, ()), include_reported)
+                }
+                available.intersection_update(matches)
             for modality in modalities:
                 matched = {
                     pid
                     for pid, row in availability.items()
-                    if any(types.get(dtype) == modality for dtype in row)
+                    if any(types.get(dtype) == modality and self._matches_evidence(states, include_reported)
+                           for dtype, states in row.items())
                 }
                 # A published native archive establishes availability of the bundle.
                 # A specific scan requirement still needs observed file evidence.
@@ -357,6 +384,7 @@ class ParticipantArchive:
             participant_ids=tuple(sorted(available)),
             criteria={
                 **cohort.criteria,
+                "require": list(require),
                 "records": list(records),
                 "live_resource_versions": versions,
                 "archive_selection": True,
@@ -366,6 +394,26 @@ class ParticipantArchive:
                 "table_fingerprints": sources,
             },
         )
+
+    def _listing_members(self, rows, record, types, measurements, classify_files):
+        """Associate exact live paths with participants and supported measurements."""
+        members = set()
+        allowed = record_types(record) & types.keys()
+        suffixes = self.catalog.primary_file_suffixes() if classify_files else {}
+        for row in rows:
+            path = row["relative_path"]
+            if not (pid := path_identity(path)):
+                continue
+            members.add(pid)
+            if classify_files and allowed:
+                dtype, _ = classify(path, allowed, primary_suffixes=suffixes)
+                if dtype:
+                    measurements.setdefault(dtype, set()).add(pid)
+        return members
+
+    @staticmethod
+    def _matches_evidence(states, include_reported):
+        return bool(states) if include_reported else any(state != "reported_available" for state in states)
 
     def _selection_sources(self, records, snapshots, check_listings):
         """Use a live listing only for an explicitly selected resource with no manifest."""

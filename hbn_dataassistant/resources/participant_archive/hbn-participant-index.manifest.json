@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "snapshot": "9f014db1d4498aa11287212aedc091f5a6550b5ea7012eab3c4e251679c1d893",
+  "snapshot": "c2033f7f6d10c30f40cedef9f71b1b608507d95ad5261098887ef385bb1b4833",
   "catalog_snapshot": "e1deae7d4bd94446f3a4ee93c95ea6060a63f143259aaec02db7d75fb10713a8",
   "catalog_baseline": "1f56f9eb99603ce8fc4783a64f4fbe2398bc013b5158a9dca8343b50e9c8728a",
-  "created_at": "2026-12-11T20:10:54+00:00",
+  "created_at": "2026-12-12T15:49:40+00:00",
   "counts": {
     "participants": 6155,
     "files": 139142,
@@ -12,7 +12,9 @@
   "coverage": [
     {
       "record_id": "metadata_r11_1",
-      "status": "not_indexed_by_manifest_builder"
+      "status": "public_table_rows",
+      "unresolved_rows": 7,
+      "valid_rows": 4855
     },
     {
       "record_id": "pheno_dictionary_r11",
@@ -733,9 +735,9 @@
     }
   ],
   "archive": "hbn-participant-index.sqlite3.gz",
-  "archive_sha256": "3f959c3f7e36f2cc3eb1dea475ac6d28eb5b4a770f8ed94690abfd5657bcc3fa",
-  "archive_bytes": 48587779,
-  "database_bytes": 204025856,
+  "archive_sha256": "03031212e462ee3825561e7045fedf6ef54982861e14366e7fb8b80432d9e1a0",
+  "archive_bytes": 49821869,
+  "database_bytes": 212312064,
   "approvals": {
     "9e4e377d0ffbaebd061e1a4ed45543f2b7d144d96689c8579c77349bf0ce14d1": {
       "approved": true,
@@ -867,14 +869,14 @@
       "attribution": "Shirazi et al., Child Mind Institute Healthy Brain Network, NEMAR, doi:10.82901/nemar.on005514",
       "commercial_use": "unknown"
     },
-    "39628c04140c6c1108fab82ff9d555e42e2b89061f307fd351c5a743840dc94c": {
+    "75c52f9f20dca9195cb74fa9fd66cbab3d7a1ec37e1e136908d16216e15fb7ca": {
       "approved": true,
-      "evidence_id": "64b0786fc13831e8e51c31340648dd63b0f8a407f0cc035de5451f03f06fe62a",
+      "evidence_id": "13a1314736eec9dfca36a70e9eaccd1cf2ee98078a9a5d28c599ed1d1a86cfe7",
       "license": "CC-BY-4.0 or CC-BY-NC-SA-4.0 per participant",
       "reference": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/MRI_EEG.html",
-      "reviewer": "HBN DataAssistant source metadata review",
-      "reviewed_at": "2026-12-11",
-      "attribution": "Child Mind Institute Healthy Brain Network and FCP-INDI",
+      "reviewer": "HBN-DataAssistant source audit",
+      "reviewed_at": "2026-12-12",
+      "attribution": "Child Mind Institute Healthy Brain Network via FCP-INDI; public Metadata R11.1. The index retains participant membership, permitted use flags and acquisition presence indicators.",
       "commercial_use": "unknown"
     }
   },
@@ -890,12 +892,6 @@
       "record_id": "eeg_bids_r1",
       "version": "v1.0.0",
       "evidence_id": "ebb30b5d5c23caae2df1b4b63fdaadc034af2673b5b37030fd55cd11f1ca9e01"
-    },
-    {
-      "id": "39628c04140c6c1108fab82ff9d555e42e2b89061f307fd351c5a743840dc94c",
-      "record_id": "metadata_r11_1",
-      "version": "sha256-d80f83fc074339a3a0d4ce0130230f970d6215fee8457301e2eff6588cc68221",
-      "evidence_id": "64b0786fc13831e8e51c31340648dd63b0f8a407f0cc035de5451f03f06fe62a"
     },
     {
       "id": "399f8a4a40d4272b85d6dbe299d46fd3e2af45799c144bfe8b66862c78fbb6a4",
@@ -932,6 +928,12 @@
       "record_id": "eeg_bids_r6",
       "version": "v1.0.0",
       "evidence_id": "3ab7bc6aa04078befa53de0a8e0ff7fd1e35edc0bd0789e27442ad2cb8eee5d2"
+    },
+    {
+      "id": "75c52f9f20dca9195cb74fa9fd66cbab3d7a1ec37e1e136908d16216e15fb7ca",
+      "record_id": "metadata_r11_1",
+      "version": "sha256-d80f83fc074339a3a0d4ce0130230f970d6215fee8457301e2eff6588cc68221",
+      "evidence_id": "13a1314736eec9dfca36a70e9eaccd1cf2ee98078a9a5d28c599ed1d1a86cfe7"
     },
     {
       "id": "9e4e377d0ffbaebd061e1a4ed45543f2b7d144d96689c8579c77349bf0ce14d1",
