@@ -27,11 +27,13 @@ from ..core.source_policy import has_public_manifest
 from ..providers.nemar import published_member
 from ..providers.nitrc import ARCHIVE_BUCKET, Archive, archive_sizes
 from ..research.access import NITRC, access_gaps
+from ..research.analysis_tables import analysis_table
 from ..research.bids_events import EVENT_DOWNLOAD_SUFFIXES, offers_event_tables
 from ..research.downloads import Downloader
 from ..research.export import export
 from ..research.preprocessing import apply_preprocessing
 from ..research.rbc import DOWNLOAD_SUFFIXES, offers_precomputed_tables
+from ..research.tables import Table
 from ..research.workspace import ResearchData
 
 if TYPE_CHECKING:
@@ -401,6 +403,16 @@ class StudyController:
             participants=cohort.participant_ids if cohort is not None else None,
         )
 
+    def analysis_table(
+        self, selection: StudySelection, *, name=None, columns=None, matching_rows=False,
+        merge=False, join_keys=None, anchor_join=None, cancelled=lambda: False,
+    ) -> Table:
+        """Read a selected table into memory using the same options as a dataset export."""
+        return analysis_table(
+            selection, name=name, columns=columns, matching_rows=matching_rows, merge=merge,
+            join_keys=join_keys, anchor_join=anchor_join, cancelled=cancelled,
+        )
+
     def save(
         self,
         selection: StudySelection,
@@ -416,6 +428,7 @@ class StudyController:
         table_format="csv",
         container="folder",
         model_split=None,
+        anchor_join=None,
         progress=None,
         cancelled=lambda: False,
         remember=True,
@@ -438,6 +451,7 @@ class StudyController:
             table_format=table_format,
             container=container,
             model_split=model_split,
+            anchor_join=anchor_join,
             field_resolver=self.application.field_inventory.for_resource,
             reference_resolver=self.application.guide.export_links,
             progress=progress,

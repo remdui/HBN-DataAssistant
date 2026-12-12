@@ -82,6 +82,15 @@ def add_parser(commands):
                                    help="Keep only assessment rows passing their table filters")
             selection.add_argument("--join-key", nargs=2, action="append", default=[],
                                    metavar=("INPUT", "COLUMN"), help="Match a field such as visit across tables")
+            selection.add_argument("--primary-table", metavar="INPUT",
+                                   help="Keep one row per observation in this input")
+            selection.add_argument("--attach-by-participant", metavar="INPUT", action="append", default=[],
+                                   help="Attach a table with one row per participant; repeat")
+            selection.add_argument(
+                "--attach-key", nargs=3, action="append", default=[],
+                metavar=("INPUT", "PRIMARY_COLUMN", "INPUT_COLUMN"),
+                help="Match participant ID plus this pair of fields; repeat for more fields or inputs",
+            )
             selection.add_argument("--tables-only", action="store_true")
             selection.add_argument("--table-format", choices=FORMATS, default="csv")
             selection.add_argument("--container", choices=("folder", "zip"), default="folder")
@@ -279,6 +288,7 @@ def _select_or_export(app, args):
     keys = _group_columns(args.join_key) or None
     options = dict(
         merge=args.merge or bool(keys), join_keys=keys, matching_rows=args.matching_rows,
+        anchor_join=_anchor_options(args),
         copy_files=not args.tables_only, columns=_group_columns(args.column),
         table_format=args.table_format, container=args.container, file_layout=args.file_layout,
     )
@@ -300,6 +310,27 @@ def _group_columns(pairs):
     for name, column in pairs:
         grouped.setdefault(name, []).append(column)
     return grouped
+
+
+def _anchor_options(args):
+    """Translate repeated attachment options into the saved join configuration."""
+    if not args.primary_table:
+        if args.attach_by_participant or args.attach_key:
+            raise ValueError("Choose --primary-table before attaching other inputs.")
+        return None
+    sources = {}
+    for name in args.attach_by_participant:
+        if name in sources:
+            raise ValueError(f"{name}: specify --attach-by-participant once.")
+        sources[name] = {}
+    for name, anchor_field, field in args.attach_key:
+        if name in args.attach_by_participant:
+            raise ValueError(f"{name}: choose either --attach-by-participant or --attach-key.")
+        pairs = sources.setdefault(name, {})
+        if anchor_field in pairs:
+            raise ValueError(f"{name}: match {anchor_field} once.")
+        pairs[anchor_field] = field
+    return {"anchor": args.primary_table, "keys": sources}
 
 
 def _model_split_options(args):

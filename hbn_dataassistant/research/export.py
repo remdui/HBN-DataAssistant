@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 
 from ..core.provenance import now
+from .analysis_tables import joined_table, selected_tables
+from .anchor_join import JOIN_COVERAGE_COLUMNS
 from .bids import BIDS_COLUMNS, export_metadata, export_participants, pipeline_inputs
 from .column_guide import COLUMN_GUIDE, column_guide
 from .coverage import COVERAGE_COLUMNS, input_coverage
@@ -14,35 +16,8 @@ from .export_package import ExportPackage
 from .output_formats import native_table_size, spss_names, validate_format
 from .partitions import PARTITION_COLUMNS, participant_split
 from .references import REFERENCE_COLUMNS, source_references
-from .filters import Filter, rules_by_table
 from .storage import available_bytes, require_space, volume_directory
 from .tables import write_csv
-from .table_join import merge_tables, validate_join
-
-
-def _table_rows(table, ids, columns, rules):
-    """Select requested columns and retain the participant key in every table."""
-    unknown = set(columns) - set(table.columns)
-    if unknown:
-        raise ValueError(f"Unknown export columns: {sorted(unknown)}")
-    if len(set(columns)) != len(columns):
-        raise ValueError("Duplicate export columns")
-    if "participant_id" not in columns:
-        columns = ("participant_id", *columns)
-    return columns, [
-        row for row in table.rows
-        if row["participant_id"] in ids and all(rule.matches(row) for rule in rules)
-    ]
-
-
-def _merge(data, tables, ids, merge, join_keys):
-    """Check that the requested matching fields exist even when omitted from export columns."""
-    if join_keys is not None and not merge:
-        raise ValueError("Enable merged output to use observation keys.")
-    if not merge or not tables:
-        return None
-    width = validate_join({name: table.columns for name, table in data.tables.items()}, join_keys)
-    return merge_tables(tables, ids, join_keys, width)
 
 
 def _copy_selected_files(inventory, package, progress):
@@ -60,20 +35,6 @@ def _copy_selected_files(inventory, package, progress):
         if progress:
             progress(item["source_relative_path"])
     return manifest
-
-
-def _selected_tables(data, ids, columns, criteria, matching_rows):
-    """Apply row filters before dropping any columns used in the conditions."""
-    columns = columns or {}
-    if set(columns) - set(data.tables):
-        raise ValueError("Unknown table in column selection")
-    rules = rules_by_table(
-        data.tables, (Filter(**rule) for rule in (criteria or {}).get("filters", ()))
-    ) if matching_rows else {}
-    return {
-        name: _table_rows(table, ids, tuple(columns.get(name, table.columns)), rules.get(name, ()))
-        for name, table in data.tables.items()
-    }
 
 
 class _ByteCounter:
@@ -215,15 +176,22 @@ def _add_split_reports(data, ids, tables, settings, reports, provenance):
 def _prepare_output(
     data, ids, *, merge, copy_files, columns, criteria, access_report,
     matching_rows, file_layout, join_keys, field_resolver, reference_resolver, table_format, container,
-    model_split,
+    model_split, anchor_join, cancelled,
 ):
-    tables = _selected_tables(data, ids, columns, criteria, matching_rows)
-    merged = _merge(data, tables, ids, merge, join_keys)
+    tables = selected_tables(data, ids, columns, criteria, matching_rows, cancelled)
+    merged, coverage = joined_table(
+        data, tables, ids, merge=merge, join_keys=join_keys, anchor_join=anchor_join, cancelled=cancelled,
+    )
     provenance = _provenance(data, ids, tables, merged, criteria, access_report, matching_rows, join_keys)
     inventory = list(file_inventory(data, ids, copy_files=copy_files, layout=file_layout))
     reports = {
         "input_coverage.csv": (COVERAGE_COLUMNS, input_coverage(data, ids, tables=tables)),
     }
+    described = tables
+    if coverage is not None:
+        provenance.update(join="primary table with attached data", anchor_join=anchor_join, join_coverage=coverage)
+        reports["join_coverage.tsv"] = (JOIN_COVERAGE_COLUMNS, coverage["attachments"])
+        described = {name: tables[name] for name in (anchor_join["anchor"], *anchor_join["keys"])}
     if model_split is not None:
         _add_split_reports(data, ids, tables, model_split, reports, provenance)
     if reference_resolver:
@@ -242,7 +210,7 @@ def _prepare_output(
             reports.update(export_participants(bids))
     if tables:
         reports["columns.csv"] = (COLUMN_GUIDE, list(
-            column_guide(data, tables, analysis, merged, join_keys, field_resolver)
+            column_guide(data, described, analysis, merged, join_keys, field_resolver)
         ))
     provenance["output"] = {
         "table_format": table_format, "table_files": [filename for filename, _ in analysis.values()],
@@ -256,7 +224,7 @@ def estimate_export(
     data, participants, destination, *, merge=False, copy_files=True,
     columns=None, criteria=None, access_report=None, matching_rows=False, file_layout="participant",
     join_keys=None, field_resolver=None, reference_resolver=None, table_format="csv", container="folder",
-    model_split=None, cancelled=lambda: False,
+    model_split=None, anchor_join=None, cancelled=lambda: False,
 ):
     """Estimate output tables, copied files, and the space needed for packaging."""
     validate_output(table_format, container, destination)
@@ -266,6 +234,7 @@ def estimate_export(
         file_layout=file_layout, join_keys=join_keys, field_resolver=field_resolver,
         reference_resolver=reference_resolver,
         table_format=table_format, container=container, model_split=model_split,
+        anchor_join=anchor_join, cancelled=cancelled,
     )
     size, overhead = _output_size(contents, container, destination, cancelled)
     result = {
@@ -276,8 +245,9 @@ def estimate_export(
         "imaging_files": len(contents.inventory),
         "bids_files": len(contents.tables.get("bids_files.tsv", ((), ()))[1]),
     }
-    if model_split is not None:
-        result["model_split"] = contents.provenance["model_split"]
+    for field in ("model_split", "join_coverage"):
+        if field in contents.provenance:
+            result[field] = contents.provenance[field]
     return result
 
 
@@ -299,6 +269,7 @@ def export(
     table_format="csv",
     container="folder",
     model_split=None,
+    anchor_join=None,
     progress=None,
     cancelled=lambda: False,
 ):
@@ -318,6 +289,7 @@ def export(
         file_layout=file_layout, join_keys=join_keys, field_resolver=field_resolver,
         reference_resolver=reference_resolver,
         table_format=table_format, container=container, model_split=model_split,
+        anchor_join=anchor_join, cancelled=cancelled,
     )
     size, overhead = _output_size(contents, container, destination, cancelled)
     require_space(destination, size + overhead)

@@ -48,6 +48,39 @@ class Table:
         """Return the distinct HBN identifiers represented by the rows."""
         return {row["participant_id"] for row in self.rows}
 
+    def as_columns(self) -> dict[str, list]:
+        """Return ordered column vectors with Python values and None for missing cells."""
+        return {field: [row.get(field) for row in self.rows] for field in self.columns}
+
+    def to_pandas(self):
+        """Build a pandas DataFrame with nullable numeric columns and exact text codes."""
+        try:
+            import pandas as pd
+        except ImportError as exc:
+            raise ImportError("Install hbn-dataassistant[analysis] to use Table.to_pandas().") from exc
+        frame = pd.DataFrame({
+            field: pd.Series(values, dtype=_pandas_dtype(values))
+            for field, values in self.as_columns().items()
+        })
+        frame.attrs.update(self.provenance)
+        return frame
+
+
+def _pandas_dtype(values):
+    """Keep mixed columns and integers outside the safe numeric range as Python values."""
+    types = {type(value) for value in values if value is not None}
+    if types == {str}:
+        return "string"
+    if types == {bool}:
+        return "boolean"
+    if types == {int} and all(value is None or -(2**63) <= value < 2**63 for value in values):
+        return "Int64"
+    if float in types and types <= {int, float} and all(
+        type(value) is not int or abs(value) <= 2**53 for value in values
+    ):
+        return "Float64"
+    return "object"
+
 
 def _delimiter(path: Path) -> str:
     """Keep the header preview and the full import on the same delimiter."""

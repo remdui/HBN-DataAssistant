@@ -128,10 +128,27 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["destination"],
+      "if": {"required": ["anchor_join"]},
+      "then": {"properties": {"merge": {"const": false}}, "not": {"required": ["join_keys"]}},
       "properties": {
         "destination": {"$ref": "#/$defs/text"},
         "merge": {"type": "boolean"},
         "join_keys": {"type": "object", "additionalProperties": {"$ref": "#/$defs/names"}},
+        "anchor_join": {
+          "type": "object",
+          "required": ["anchor", "keys"],
+          "additionalProperties": false,
+          "properties": {
+            "anchor": {"$ref": "#/$defs/text"},
+            "keys": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object", "additionalProperties": {"$ref": "#/$defs/text"}
+              }
+            }
+          }
+        },
         "copy_files": {"type": "boolean"},
         "matching_rows": {"type": "boolean"},
         "file_layout": {"enum": ["participant", "source"]},

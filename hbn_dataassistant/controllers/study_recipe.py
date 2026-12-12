@@ -10,6 +10,7 @@ from ..core.provenance import digest
 from ..core.files import readable_input_file
 from ..core.validation import validator
 from ..research.bids import raw_bids_version, shared_metadata
+from ..research.anchor_join import validate_anchor_join
 from ..research.partitions import participant_split
 from ..research.preprocessing import PREPARATION_OPERATIONS
 
@@ -60,6 +61,11 @@ def write_recipe(selection, path, output):
     """Save local inputs, cohort membership, filters, and export choices as JSON."""
     if not selection.participant_ids:
         raise ValueError("Select participants before saving a study plan.")
+    if (join := output.get("anchor_join")) is not None:
+        validate_anchor_join(
+            {name: table.columns for name, table in selection.data.tables.items()}, join,
+            merge=output.get("merge", False), join_keys=output.get("join_keys"),
+        )
     if (settings := output.get("model_split")) is not None:
         _, details = participant_split(selection.data.tables, selection.participant_ids, settings)
         if "assignment_file" in settings:

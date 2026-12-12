@@ -39,6 +39,23 @@ read.csv(file.path(folder, "example.csv"))
 
 For a file saved with a different locale, supply `encoding` and `delimiter` when registering. Pass `table_format = "parquet"` to export Parquet if the Python environment has the `parquet` extra. Read that output in R with `arrow::read_parquet()`.
 
+## Work with a data frame
+
+Use `hbn_data_frame(app, selected, name = "example", matching_rows = TRUE)` to read the selected rows without saving a dataset. It uses `jsonlite` to retain original column names and text codes, including leading zeros. Large integers that R cannot represent safely are read as character values.
+
+With several loaded tables, keep the rows from one table and attach the context each row needs. Here, demographics match by participant ID and quality ratings also match by session.
+
+```r
+join <- list(anchor = "trials", keys = list(
+  demographics = list(),
+  quality = list(Session = "ScanSession")
+))
+frame <- hbn_data_frame(app, selected, anchor_join = join)
+attr(frame, "hbn_provenance")$join_coverage
+```
+
+Pass the same `anchor_join` to `hbn_save_study()` to write a dataset with match counts and source provenance.
+
 ## Find participants and save a table
 
 The participant archive can find a cohort before you download recordings. This example looks for T1-weighted MRI and EEG, then saves both kinds of availability evidence.

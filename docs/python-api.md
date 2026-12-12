@@ -116,6 +116,35 @@ data = app.study.prepare(names=["example"], preprocessing=[
 
 The source column is kept. By default, an observed code without a rule stops recoding. Use `unmapped="keep"` when the mapping only needs to handle specific codes. `recode_values()` and `apply_preprocessing()` also work on data you already prepared. Use `decimal=","` for decimal commas. Saved plans replay the steps before participant selection. With Parquet, explicitly prepared numeric values stay numeric and unconverted source text stays text.
 
+### Work with a DataFrame
+
+Install the optional `analysis` extra with `python -m pip install ".[analysis]"` to use pandas. Choose a table from a study selection to get the same rows and columns you would export.
+
+```python
+table = app.study.analysis_table(selected, name="assessments", matching_rows=True)
+frame = table.to_pandas()
+```
+
+For trials, regional MRI measurements, and repeated assessments, choose the table that supplies the rows. Attach other tables at the level where they have one matching record. This example attaches demographics by participant and scan quality by participant, session, and run. Use the actual field names and matching codes from your inputs.
+
+```python
+join = {
+    "anchor": "trials",
+    "keys": {
+        "demographics": {},
+        "quality": {"Session": "ScanSession", "Run": "ScanRun"},
+    },
+}
+table = app.study.analysis_table(selected, anchor_join=join)
+frame = table.to_pandas()
+print(frame.attrs["join_coverage"])
+app.study.save(selected, "output/trials", anchor_join=join, copy_files=False)
+```
+
+Participant IDs are always matched. An empty field mapping means the ID alone is enough. An attachment with multiple rows for a matched key stops the join so you can refine the key or filter those rows. Every row of the primary table is kept, including repeated trials and rows with unmatched attachments. Other loaded tables can still contribute to the participant filters. `participants.csv` lists the full selected cohort, and the join coverage reports how many of those people appear in `measurements.csv`.
+
+The output prefixes fields with the input name to avoid ambiguous column names. Codes such as `"01"` stay text unless you prepare the column explicitly. In pandas, prepared numeric columns support missing cells. If you use another Python table library, start with `table.as_columns()` or `table.rows`. Use the same `anchor_join` with `estimate_export()` or `save_plan()`.
+
 ### Prepare a model split
 
 Pass `model_split` to `estimate_export()`, `save()`, or `save_plan()`. An empty dictionary uses seed 42 and targets 70% training, 15% tuning, and 15% test, rounded to whole people. Specify a seed and percentages to control the assignment.

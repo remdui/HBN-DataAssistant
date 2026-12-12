@@ -59,9 +59,36 @@ hbn_select_study <- function(app, data, filters = list(), cohort = NULL,
                    require = unname(as.list(require)), require_types = unname(as.list(require_types)))
 }
 
+.hbn_anchor_join <- function(spec) {
+  if (!is.null(spec)) {
+    # An unnamed empty R list becomes a Python list. An empty dict means match by ID.
+    spec$keys <- lapply(spec$keys, function(fields) {
+      if (length(fields)) as.list(fields) else reticulate::dict()
+    })
+  }
+  spec
+}
+
+# Read the same selected rows as an export, directly into a base R data frame.
+hbn_data_frame <- function(app, selection, name = NULL, anchor_join = NULL, ...) {
+  table <- app$study$analysis_table(selection, name = name,
+                                   anchor_join = .hbn_anchor_join(anchor_join), ...)
+  # JSON keeps source codes as text and lets jsonlite protect large integers.
+  json <- reticulate::import("json", convert = FALSE)$dumps(table$as_columns())
+  columns <- jsonlite::fromJSON(reticulate::py_to_r(json), bigint_as_char = TRUE)
+  columns <- lapply(columns, function(values) {
+    if (!length(values)) return(logical())
+    if (all(vapply(values, is.null, logical(1)))) return(rep(NA, length(values)))
+    values
+  })
+  result <- as.data.frame(columns, check.names = FALSE, stringsAsFactors = FALSE)
+  attr(result, "hbn_provenance") <- reticulate::py_to_r(table$provenance)
+  result
+}
+
 # Use the shared export options, such as table_format, columns, or model_split.
-hbn_save_study <- function(app, selection, destination, ...) {
-  result <- app$study$save(selection, destination, ...)
+hbn_save_study <- function(app, selection, destination, ..., anchor_join = NULL) {
+  result <- app$study$save(selection, destination, anchor_join = .hbn_anchor_join(anchor_join), ...)
   reticulate::import_builtins(convert = TRUE)$str(result)
 }
 

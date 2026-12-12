@@ -60,6 +60,17 @@ Use `workspace add` or `workspace edit-table` with `--encoding windows-1252 --de
 
 Use `--table-format parquet` for columnar tables. Install the `parquet` extra to enable this writer.
 
+To keep one row per trial, scan, or assessment, designate its table as the primary table and attach the information each row needs. Names here refer to registered inputs and their actual headers.
+
+```sh
+hbn workspace export output/trials --input trials --input demographics --input quality \
+  --primary-table trials --attach-by-participant demographics \
+  --attach-key quality Session ScanSession --attach-key quality Run ScanRun \
+  --tables-only --table-format tsv --dry-run
+```
+
+The preview reports matching rows for each attachment. Remove `--dry-run` to write the dataset with `join_coverage.tsv`. An attachment must have at most one matching row per key. Rows without a match stay in the output with blank attachment fields. Use the same flags with `workspace save-plan` to save this layout.
+
 For a model dataset, add `--model-split --tune-percent 10 --test-percent 20 --split-seed 42` to an export or saved plan. This assigns whole participants to training, tuning, and test sets. For a group holdout, use `--holdout imaging_metadata AcquisitionSite RU` in place of `--test-percent 20`, using your input name, source column, and recorded value. The tuning percentage then applies to those outside the held-out group. Use `--dry-run` to check the counts before exporting.
 
 Use `--reuse-split earlier-export/participant_splits.tsv` when exporting different measurements for the same people or a subset. Every selected participant needs an assignment in that file.

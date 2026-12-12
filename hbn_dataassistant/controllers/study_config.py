@@ -189,14 +189,14 @@ def _space(study, plan, *, probe_sizes=False, read_local=True, cancelled=lambda:
     output = volume(plan.destination)
     deferred = bool(plan.transfers) or not read_local
     participants = None
-    model_split = None
+    table_details = {}
     if not deferred:
         data = _prepare(study, plan, plan.local, None, cancelled)
         data = _preprocess(plan, data, cancelled)
         selected = _verify_selection(study, plan, data, cancelled)
         participants = len(selected.participant_ids)
         estimate = study.estimate_export(selected, plan.destination, cancelled=cancelled, **plan.output)
-        model_split = estimate.get("model_split")
+        table_details = {key: estimate[key] for key in ("model_split", "join_coverage") if key in estimate}
         output["estimated_output_bytes"] = (
             estimate["output_bytes"] + estimate["estimated_overhead_bytes"]
         )
@@ -219,7 +219,7 @@ def _space(study, plan, *, probe_sizes=False, read_local=True, cancelled=lambda:
         "output_destination": str(plan.destination),
         "output_estimate_pending": deferred,
         "participants": participants,
-        **({"model_split": model_split} if model_split is not None else {}),
+        **table_details,
     }
 
 
