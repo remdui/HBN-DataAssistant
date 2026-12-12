@@ -419,23 +419,35 @@ class ParticipantArchive:
 
     def inspect_releases(self, record_id, participants, *, max_bytes, authorized, progress=None):
         """Inspect chosen native archives one at a time under a cumulative transfer budget."""
+        return self._inspect_native(record_id, participants, max_bytes, authorized, progress)
+
+    def inspect_pending(self, record_id, *, max_bytes, authorized, progress=None):
+        """Check the next uninspected archives in a release within a transfer budget."""
+        return self._inspect_native(record_id, None, max_bytes, authorized, progress)
+
+    def _inspect_native(self, record_id, participants, max_bytes, authorized, progress):
         if not authorized:
             raise ValueError("Confirm the source terms before inspecting an archive.")
+        if max_bytes <= 0:
+            raise ValueError("Set a positive archive inspection byte limit.")
         with self._writer():
-            self._inspect_release(record_id, participants, max_bytes, progress)
-            return self._rebuild(progress, lambda: False)
+            if self.needs_initialization():
+                self._initialize(progress, lambda: False)
+            report = self._inspect_release(record_id, participants, max_bytes, progress)
+            status = self._rebuild(progress, lambda: False)
+            return {**status, "inspection": report}
 
     def _inspect_release(self, record_id, participants, max_bytes, progress):
         record = self.catalog.get(record_id)
-        participants = {normalize(participant) for participant in participants}
-        if (
-            not participants
-            or None in participants
-            or not self.application.nitrc.supports_release(record)
-        ):
-            raise ValueError("Choose a native release and a valid HBN participant ID.")
-        study = self.application.study
-        plan = study.plan_download(record_id, participant_ids=sorted(participants))
+        if not self.application.nitrc.supports_release(record):
+            raise ValueError("Choose a native NITRC release.")
+        if participants is not None:
+            participants = {normalize(participant) for participant in participants}
+            if not participants or None in participants:
+                raise ValueError("Choose valid HBN participant IDs.")
+        plan = self.application.study.plan_download(
+            record_id, participant_ids=participants, full_collection=participants is None,
+        )
         listing = self._listings().get(record_id, {})
         inspected = {
             item["path"]
@@ -443,21 +455,34 @@ class ParticipantArchive:
             if listing.get("version") == plan.version and "members" in item.get("detail", {})
         }
         pending = [item for item in plan.files if item.locations[0].locator["key"] not in inspected]
-        if max_bytes <= 0 or sum(item.size or 0 for item in pending) > max_bytes:
+        if participants is not None and sum(item.size or 0 for item in pending) > max_bytes:
             raise ValueError("The planned archives exceed the inspection byte limit.")
         transport = Downloader(byte_limit=max_bytes)
+        finished = unknown_size = 0
         for item in pending:
-            participant = item.path.split("/", 1)[0]
-            request = replace(
-                plan, files=(item,), participants=(participant,), requested_participants=1
+            if participants is None and item.size is None:
+                unknown_size += 1
+                continue
+            if item.size is not None and item.size > max_bytes - transport.bytes_received:
+                continue
+            self._inspect_file(plan, item, transport, progress)
+            finished += 1
+        return {
+            "files_inspected": finished, "files_previously_inspected": len(plan.files) - len(pending),
+            "files_pending": len(pending) - finished, "files_without_size": unknown_size,
+            "transfer_bytes": transport.bytes_received,
+        }
+
+    def _inspect_file(self, plan, item, transport, progress):
+        participant = item.path.split("/", 1)[0]
+        request = replace(plan, files=(item,), participants=(participant,), requested_participants=1)
+        with TemporaryDirectory(prefix="inspection-", dir=self.root) as temporary:
+            self.application.study.transfer(
+                request, temporary, authorized=True, progress=progress, downloader=transport,
             )
-            with TemporaryDirectory(prefix="inspection-", dir=self.root) as temporary:
-                study.transfer(
-                    request, temporary, authorized=True, progress=progress, downloader=transport,
-                )
-                members = self._read_members(participant, request, Path(temporary))
-                size = (Path(temporary) / item.path).stat().st_size
-            self._save_members(record_id, participant, request, members, size)
+            members = self._read_members(participant, request, Path(temporary))
+            size = (Path(temporary) / item.path).stat().st_size
+        self._save_members(plan.record_id, participant, request, members, size)
 
     def _read_members(self, participant, plan, directory):
         found = {}

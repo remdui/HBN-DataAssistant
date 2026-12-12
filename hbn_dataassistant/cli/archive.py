@@ -20,6 +20,9 @@ def add_parser(commands):
     bundle.add_argument("candidate", type=Path)
     bundle.add_argument("destination", type=Path)
     bundle.add_argument("--approvals", type=Path, required=True)
+    rebase = actions.add_parser("rebase-release", help="Carry a reviewed bundle across unrelated catalog edits")
+    rebase.add_argument("previous_catalog", type=Path)
+    rebase.add_argument("destination", type=Path)
     update = actions.add_parser("update", help="Refresh metadata and downloadable file listings")
     scope = update.add_mutually_exclusive_group()
     scope.add_argument("--target", action="append", help="Check a catalog resource ID; repeat")
@@ -31,12 +34,13 @@ def add_parser(commands):
         "--signed-in", action="store_true", help="Use your NITRC session for native listings"
     )
     inspect = actions.add_parser(
-        "inspect", help="Inspect and discard one participant’s native archive"
+        "inspect", help="Inspect and discard native archives within a transfer budget"
     )
     inspect.add_argument("record_id")
     inspect.add_argument(
-        "participant", nargs="+", help="One or more participant IDs in the release"
+        "participant", nargs="*", help="Participant IDs in the release"
     )
+    inspect.add_argument("--release", action="store_true", help="Resume a release-wide inspection")
     inspect.add_argument("--max-mib", type=int, default=64)
     inspect.add_argument("--authorized", action="store_true", required=True)
     audit = actions.add_parser("audit", help="Inspect downloadable files and discard the raw copies")
@@ -53,6 +57,8 @@ def add_parser(commands):
     select.add_argument("--participant")
     select.add_argument("--modality", action="append", default=[], choices=("MRI", "EEG"))
     select.add_argument("--require-type", action="append", default=[])
+    select.add_argument("--require-resource", action="append", default=[], metavar="RESOURCE_ID")
+    select.add_argument("--check-listings", action="store_true", help="Check selected public resources missing from the archive")
     select.add_argument(
         "--age",
         nargs=2,
@@ -145,10 +151,16 @@ def run(app, args):
         from ..participant_archive.release import bundle_public_release
 
         result = bundle_public_release(archive, args.candidate, args.destination, args.approvals)
+    elif command == "rebase-release":
+        from ..participant_archive.release import rebase_reviewed_release
+
+        result = rebase_reviewed_release(archive, args.previous_catalog, args.destination)
     elif command == "inspect":
-        result = archive.inspect_releases(
-            args.record_id,
-            args.participant,
+        if args.release == bool(args.participant):
+            raise ValueError("Provide participant IDs or choose --release.")
+        inspect = archive.inspect_pending if args.release else archive.inspect_releases
+        result = inspect(
+            args.record_id, *(() if args.release else (args.participant,)),
             max_bytes=args.max_mib * 1024**2,
             authorized=args.authorized,
             progress=progress,
@@ -164,6 +176,9 @@ def run(app, args):
         cohort = archive.select(
             participant=args.participant,
             require=args.require_type,
+            records=args.require_resource,
+            check_listings=args.check_listings,
+            progress=progress,
             modalities=args.modality,
             age=args.age,
             filters=[Filter(*rule) for rule in args.filter],

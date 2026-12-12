@@ -207,6 +207,10 @@ class ParticipantArchiveTest(unittest.TestCase):
             patch.object(cls, "transfer", side_effect=transfer),
         ):
             self.archive.inspect_release(MRI, A, authorized=True, max_bytes=2048)
+            resumed = self.archive.inspect_pending(MRI, authorized=True, max_bytes=2048)
+        self.assertEqual(resumed["inspection"]["files_previously_inspected"], 1)
+        self.assertEqual(resumed["inspection"]["transfer_bytes"], 0)
+        self.assertEqual(len(stage), 1)
         self.assertFalse(stage[0].exists())
         self.assertGreater(self.archive._listings()[MRI]["entries"][0]["size"], 0)
         self.assertEqual(self.archive.select(require=["t1w"]).participant_ids, (A,))
@@ -243,12 +247,13 @@ class ParticipantArchiveTest(unittest.TestCase):
             self.assertEqual(
                 len(other.application.study.plan_download(EEG, cohort=cohort).files), 1
             )
-            with patch.object(release, "generation", return_value=2):
+            generation = release.generation()
+            with patch.object(release, "generation", return_value=generation + 1):
                 self.assertTrue(other.needs_initialization())
                 with patch.object(other, "_rebuild", side_effect=OSError("failed")):
                     with self.assertRaises(OSError):
                         other.initialize()
                 self.assertEqual(other.index.snapshots(include_private=True), first)
-                self.assertEqual(other.status()["knowledge_generation"], 1)
-                self.assertEqual(other.initialize()["knowledge_generation"], 2)
+                self.assertEqual(other.status()["knowledge_generation"], generation)
+                self.assertEqual(other.initialize()["knowledge_generation"], generation + 1)
                 self.assertFalse(other.needs_initialization())

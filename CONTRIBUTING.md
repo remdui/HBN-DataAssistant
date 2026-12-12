@@ -18,7 +18,7 @@ The [documentation articles](hbn_dataassistant/resources/guide/topics.json) reus
 
 Run `python -m scripts.refresh_nemar_citations` for publication dates and DOIs for pinned versions. Run `python -m scripts.refresh_resource_dates` to refresh the **Last-Modified** evidence for public files from headers. These dates describe the file served by the provider. HBN cutoff and announcement dates come from the release notes in the catalog.
 
-To check a collection's file list for the participant archive, run `hbn archive update --target RESOURCE_ID --refresh`.
+To check a collection's file list for the participant archive, run `hbn --developer-mode archive update --target RESOURCE_ID --refresh`.
 
 ## Change the code
 
@@ -35,10 +35,12 @@ Set `QT_QPA_PLATFORM=offscreen` if you run the desktop tests without a display.
 
 The archive uses the data folder from Settings. The repository holds the readers, commands, and reviewed public release. Locally collected evidence stays in the data folder. Published sources, restricted listings and approved clinical exports can have different access terms.
 
+Launch `hbn gui --developer-mode` to show the catalog and archive maintenance controls. Researchers receive the bundled archive when they install an application release.
+
 ```sh
-hbn archive update
-hbn archive update --target metadata_r11_1 --target eeg_bids_r11 --refresh
-hbn archive rebuild
+hbn --developer-mode archive update
+hbn --developer-mode archive update --target metadata_r11_1 --target eeg_bids_r11 --refresh
+hbn --developer-mode archive rebuild
 hbn archive status
 ```
 
@@ -50,13 +52,13 @@ hbn archive plan cohorts/example.json metadata_r11_1 rbc_freesurfer --features-o
 hbn archive download cohorts/example.json data/study-downloads metadata_r11_1 rbc_freesurfer --features-only rbc_freesurfer --authorized
 ```
 
-Add table conditions to the search with `--filter INPUT COLUMN OP VALUE` using registered approved inputs. Use `hbn archive inspect RELEASE_ID PARTICIPANT_ID --max-mib 64 --authorized` to record which measurements are inside native participant archives. It skips archives already inspected for that revision and deletes each temporary copy.
+Add table conditions with `--filter INPUT COLUMN OP VALUE` and require files or rows from a resource with `--require-resource RESOURCE_ID`. To check the contents of native archives, run `hbn --developer-mode archive inspect RELEASE_ID --release --max-mib 512 --authorized`. Rerun to continue with uninspected archives. The report counts archives that still need checking, including those without a known size. To inspect specific archives, pass participant IDs in place of `--release`. Each raw copy is deleted after inspection.
 
 Use the file audit when the catalog is missing sizes or field names.
 
 ```sh
-hbn archive audit metadata_r11_1 pheno_dictionary_r11 --max-mib 24 --authorized
-hbn archive audit --public-files --per-file-mib 16 --max-mib 96 --authorized
+hbn --developer-mode archive audit metadata_r11_1 pheno_dictionary_r11 --max-mib 24 --authorized
+hbn --developer-mode archive audit --public-files --per-file-mib 16 --max-mib 96 --authorized
 ```
 
 The audit checks published sizes first. It transfers one file at a time into the configured data folder, stops at the byte limit, and discards each raw copy. It can read CSV and TSV headers inside ZIP or tar archives without extracting them. Add `--cohort COHORT.json` for files in a collection and `--refresh` to recheck inspected files. The audit reports files it skipped and failures from individual sources. Files in an ordinary study download stay where you saved them.
@@ -69,8 +71,12 @@ After an audit, run `python -m scripts.bundle_file_evidence` to prepare the publ
 
 Refresh the public field lists with `python -m pip install 'openpyxl>=3.1,<4'` and `python -m scripts.build_catalog_fields`. The script reads public CSV and TSV headers and extracts variable names and declared types from the official Release 11 dictionary. Review reported provider errors and instrument names before committing `hbn_dataassistant/resources/catalog_fields.json`.
 
+The assessment records link their `assessment_protocol` facts to a row in HBN’s April 2026 shared assessment workbook. Check matching names against the respondent and edition. The workbook’s sharing flag describes Release 11. Keep collection dates separate from release dates and add a new evidence field when a later workbook changes the release or layout.
+
 To refresh the FreeSurfer reference, download a small, pinned public FreeSurfer sample and load its tables in Dataset builder. Pass the resulting `catalog-fields/rbc_freesurfer.json` from the workspace settings directory with `--freesurfer-observations`. Keep the evidence labeled as a sample because available regional measures can vary by output.
 
-After collecting the selected sources, run `hbn archive stage-release CANDIDATE_DIR`. Review the generated source list and make a separate approvals file for the exact observations you can redistribute. Then run `hbn archive bundle CANDIDATE_DIR RELEASE_DIR --approvals APPROVALS.json` and place the checked release files under [the bundled archive](hbn_dataassistant/resources/participant_archive/). Keep the source notices and manifest with the SQLite archive.
+After collecting sources with `archive update`, run `hbn --developer-mode archive stage-release CANDIDATE_DIR`. Add repeated `--target RESOURCE_ID` options when reviewing a subset. Review the generated source list and make a separate approvals file for the exact observations you can redistribute. Then run `hbn --developer-mode archive bundle CANDIDATE_DIR RELEASE_DIR --approvals APPROVALS.json` and place the checked release files under [the bundled archive](hbn_dataassistant/resources/participant_archive/). Keep the source notices and manifest with the SQLite archive.
+
+For catalog edits unrelated to approved sources, `hbn --developer-mode archive rebase-release OLD_CATALOG_DIRECTORY RELEASE_DIR` verifies that the reviewed records and their access rules still match. Use the resulting bundle to ship the same evidence with the updated catalog.
 
 Increase `knowledge_generation` in [archive_release.json](hbn_dataassistant/resources/archive_release.json) when a release requires installations to rebuild their archive. On the next start the app verifies the packaged SQLite snapshot and rebuilds cached local evidence before switching to the new generation. A version bump alone leaves the active archive in place. The archive retains immutable snapshots so saved cohorts still have their original file evidence.
