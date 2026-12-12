@@ -159,6 +159,27 @@ class ParticipantArchiveTest(unittest.TestCase):
         self.assertEqual(cohort.participant_ids, (A,))
         self.assertIn("sha256", cohort.criteria["table_fingerprints"][source])
 
+    def test_imported_score_can_match_a_participant_absent_from_the_file_archive(self):
+        self._seed()
+        newer = "NDARCC789GHI"
+        local = self.root / "wisc.csv"
+        local.write_text(f"Identifiers,WISC_FSIQ\n{A},80\n{newer},115\n", encoding="utf-8")
+        resource = "assessment_wechsler_intelligence_scale_for_children_5_child"
+        self.app.workspace.register(Input("wisc", resource, str(local), "table", "approved", "Identifiers"))
+        rule = Filter("wisc", "WISC_FSIQ", ">=", 100)
+        self.assertEqual(self.archive.select(filters=[rule]).participant_ids, (newer,))
+        self.assertEqual(self.archive.select(filters=[rule], participant=A).participant_ids, ())
+        self.assertEqual(self.archive.select(filters=[rule], modalities=["MRI"]).participant_ids, ())
+
+    def test_published_s3_table_uses_the_public_https_adapter(self):
+        record = self.app.catalog.get("pod2_qc_table")
+        client = Mock()
+        client.get.return_value = f"subject_id\texpert_qc_score\nsub-{A}\t0.85\n".encode()
+        result = table_listing(record, client=client)
+        self.assertTrue(client.get.call_args.args[0].startswith("https://"))
+        self.assertEqual(result["entries"][0]["locator"]["kind"], "s3")
+        self.assertEqual(result["entries"][0]["participant"], A)
+
     def test_inspection_discards_raw_data_and_preserves_member_evidence(self):
         record, archives = self._seed()
         archive = archives[0]

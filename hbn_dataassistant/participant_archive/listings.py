@@ -11,6 +11,7 @@ from ..core.identity import normalize
 from ..core.provenance import digest, now
 from ..core.source_policy import PARTICIPANT_AVAILABILITY_TABLE
 from ..providers.http import HTTPClient
+from ..providers.urls import public_locator_url
 from ..research.download_plan import is_public_table
 from ..research.tables import identifier_column
 
@@ -53,9 +54,14 @@ def release_listing(session, record, *, signed_in=False):
 def table_listing(record, *, client=None, cache=None, raw=None, headerless_ids=False):
     """Read a small table in memory and retain its GUIDs and source location."""
     url = record["url"]
+    parts = urlsplit(url)
+    locator = (
+        {"kind": "s3", "bucket": parts.netloc, "key": parts.path.removeprefix("/")}
+        if parts.scheme == "s3" else {"kind": "http", "url": url}
+    )
     if raw is None:
-        raw = (client or HTTPClient(timeout=10, max_bytes=TABLE_LIMIT)).get(url)
-    name = PurePosixPath(urlsplit(url).path).name
+        raw = (client or HTTPClient(timeout=10, max_bytes=TABLE_LIMIT)).get(public_locator_url(locator))
+    name = PurePosixPath(parts.path).name
     rows = csv.DictReader(
         StringIO(raw.decode("utf-8-sig"), newline=""),
         delimiter="\t" if name.endswith(".tsv") else ",",
@@ -86,7 +92,7 @@ def table_listing(record, *, client=None, cache=None, raw=None, headerless_ids=F
             {
                 "participant": pid,
                 "path": name,
-                "locator": {"kind": "http", "url": url},
+                "locator": locator,
                 "size": len(raw),
                 "role": "table",
                 "types": ["participant_metadata"] if "participant_metadata" in record.get("data_type_ids", ()) else [],

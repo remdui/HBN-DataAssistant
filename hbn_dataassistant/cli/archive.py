@@ -21,7 +21,9 @@ def add_parser(commands):
     bundle.add_argument("destination", type=Path)
     bundle.add_argument("--approvals", type=Path, required=True)
     update = actions.add_parser("update", help="Refresh metadata and downloadable file listings")
-    update.add_argument("--target", action="append", help="Check a catalog resource ID; repeat")
+    scope = update.add_mutually_exclusive_group()
+    scope.add_argument("--target", action="append", help="Check a catalog resource ID; repeat")
+    scope.add_argument("--public-tables", action="store_true", help="Load public tables for offline filters")
     update.add_argument(
         "--refresh", action="store_true", help="Recheck previously observed sources"
     )
@@ -120,8 +122,13 @@ def run(app, args):
         print(message, file=sys.stderr)
 
     if command == "update":
+        targets = args.target or ()
+        if args.public_tables:
+            targets = tuple(record["id"] for record in archive.field_tables.records())
+            if not targets:
+                raise ValueError("This catalog has no supported public participant tables.")
         result = archive.update(
-            targets=args.target or (),
+            targets=targets,
             refresh=args.refresh,
             signed_in=args.signed_in,
             progress=progress,
@@ -213,7 +220,10 @@ def run(app, args):
     else:
         result = archive.initialize(progress=progress)
     print(json.dumps(result, indent=2))
-    if command == "update" and any("last_error" in row for row in result["coverage"]):
+    if command == "update" and any(
+        "last_error" in row and (not targets or row["record_id"] in targets)
+        for row in result["coverage"]
+    ):
         return 2
     if command == "audit" and any(row["status"] in {"failed", "unavailable"} for row in result["results"]):
         return 2

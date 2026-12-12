@@ -159,7 +159,9 @@ class ParticipantArchive:
             if cancelled():
                 raise InterruptedError("Archive update cancelled.")
             if not refresh and rid not in errors and (rid in cache or rid + ":files" in existing):
-                continue
+                record = available[rid]
+                if not self.field_tables.supports(record) or self.field_tables.has_values(rid):
+                    continue
             if progress:
                 progress(available[rid]["name"])
             try:
@@ -309,7 +311,10 @@ class ParticipantArchive:
                 # A specific scan requirement still needs observed file evidence.
                 matched.update(self.index.release_members(modality, cohort.snapshots))
                 available.intersection_update(matched)
-        sources = self._apply_field_conditions(available, filters)
+        sources = self._apply_field_conditions(
+            available, filters, include_table_ids=not (require or modalities or age is not None),
+            participant=participant,
+        )
         return replace(
             cohort,
             participant_ids=tuple(sorted(available)),
@@ -323,13 +328,16 @@ class ParticipantArchive:
             },
         )
 
-    def _apply_field_conditions(self, available, filters):
+    def _apply_field_conditions(self, available, filters, *, include_table_ids, participant):
         """Match conditions per source row and record the versions used for the search."""
         names = {rule.source for rule in filters}
         registered = {name for name in names if not name.startswith(PUBLIC_SOURCE_PREFIX)}
         tables = self.application.study.prepare(names=sorted(registered)).tables if registered else {}
         for source in names - registered:
             tables[source] = self.field_tables.read(source.removeprefix(PUBLIC_SOURCE_PREFIX))
+        if include_table_ids:
+            query = (participant or "").upper().removeprefix("SUB-")
+            available.update(pid for table in tables.values() for pid in table.participants if query in pid)
         for source, rules in rules_by_table(tables, filters).items():
             available.intersection_update(
                 row["participant_id"] for row in tables[source].rows

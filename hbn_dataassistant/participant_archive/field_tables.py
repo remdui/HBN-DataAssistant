@@ -34,7 +34,7 @@ class FieldTables:
             evidence = self.audit.direct_observation(record) or {}
             return bool(
                 evidence.get("participant_list_rows")
-                or (evidence.get("hbn_participant_rows") and evidence.get("malformed_rows") == 0)
+                or (evidence.get("hbn_participant_rows") and evidence.get("malformed_rows", 0) == 0)
             )
         return False
 
