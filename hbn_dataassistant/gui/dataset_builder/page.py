@@ -100,6 +100,7 @@ class ResearchPage(QWidget):
         self.filters.selection_changed.connect(self.selection)
         self.filters.download_requested.connect(self.download_for_selection)
         self.filters.numeric_requested.connect(self.convert_numeric)
+        self.filters.recode_requested.connect(self.recode_column)
         self.exports.requested.connect(self.export)
         self.exports.plan_requested.connect(self.save_plan)
 
@@ -160,14 +161,16 @@ class ResearchPage(QWidget):
             note = f" Rows with unresolved participant IDs omitted: {omitted:,}." if omitted else ""
             self.status.setText("HBN inputs ready." + note)
 
-    def convert_numeric(self, name, column):
+    def convert_numeric(self, name, column, decimal="."):
         """Prepare one measurement column with the same converter as scripted studies."""
         from ...research.preprocessing import numeric_columns
 
         data = self.data
         if data is not None:
             self._start(
-                lambda _progress, cancelled: numeric_columns(data, name, (column,), cancelled=cancelled),
+                lambda _progress, cancelled: numeric_columns(
+                    data, name, (column,), decimal=decimal, cancelled=cancelled
+                ),
                 self._numeric_ready,
             )
 
@@ -175,6 +178,22 @@ class ResearchPage(QWidget):
         self.data = data
         self.filters.set_preprocessed(data)
         self.status.setText("Measurement converted to numbers for this study.")
+
+    def recode_column(self, name, column, options):
+        """Create a derived column without editing the original assessment codes."""
+        from ...research.preprocessing import recode_values
+
+        data = self.data
+        if data is not None:
+            self._start(
+                lambda _progress, cancelled: recode_values(data, name, column, **options, cancelled=cancelled),
+                lambda result: self._recoded_ready(result, options["output"]),
+            )
+
+    def _recoded_ready(self, data, column):
+        self.data = data
+        self.filters.set_preprocessed(data, column=column)
+        self.status.setText(f"Added {column}.")
 
     def selection(self, result):
         """Pass the current selection to the export tab."""

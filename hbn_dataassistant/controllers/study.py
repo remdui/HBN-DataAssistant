@@ -27,8 +27,10 @@ from ..core.source_policy import has_public_manifest
 from ..providers.nemar import published_member
 from ..providers.nitrc import ARCHIVE_BUCKET, Archive, archive_sizes
 from ..research.access import NITRC, access_gaps
+from ..research.bids_events import EVENT_DOWNLOAD_SUFFIXES, offers_event_tables
 from ..research.downloads import Downloader
 from ..research.export import export
+from ..research.preprocessing import apply_preprocessing
 from ..research.rbc import DOWNLOAD_SUFFIXES, offers_precomputed_tables
 from ..research.workspace import ResearchData
 
@@ -72,6 +74,7 @@ class StudyController:
         cohort_path: str | Path | None = None,
         table_only: bool = False,
         features_only: bool = False,
+        events_only: bool = False,
         suffixes=(),
         participant_ids=None,
         full_collection=False,
@@ -86,6 +89,10 @@ class StudyController:
         member = published_member(record)
         if member is not None and not member["path"]:
             raise ValueError("This document is absent from the published dataset manifest.")
+        if events_only:
+            if table_only or features_only or suffixes or not offers_event_tables(record):
+                raise ValueError("Choose event tables from a supported BIDS collection.")
+            suffixes = EVENT_DOWNLOAD_SUFFIXES
         if participant_ids is not None:
             if cohort is not None or cohort_path is not None or record["access"] != NITRC:
                 raise ValueError(
@@ -307,7 +314,7 @@ class StudyController:
 
     def register_download(self, request, destination, *, kind=None):
         """Use a completed download as a workspace input when its shape is recognized."""
-        from ..research.input_sources import attach_download, import_kinds
+        from ..research.input_sources import attach_download, import_kinds, is_event_download
 
         record = self.application.catalog.get(request.record_id)
         if kind is None:
@@ -317,6 +324,8 @@ class StudyController:
                 item.path.endswith(DOWNLOAD_SUFFIXES) for item in request.files
             ):
                 kind = "rbc"
+            elif "bids_events" in import_kinds(record) and is_event_download(request):
+                kind = "bids_events"
             elif "files" in import_kinds(record):
                 kind = "files"
         if kind and kind not in import_kinds(record):
@@ -324,15 +333,17 @@ class StudyController:
         return attach_download(self.application.workspace, request, destination, kind)
 
     def prepare(
-        self, *, names=None, inputs=None, progress=None, cancelled=lambda: False
+        self, *, names=None, inputs=None, preprocessing=(), progress=None, cancelled=lambda: False
     ) -> ResearchData:
         """Load workspace inputs or pass Input objects for a study without registration."""
         workspace = self.application.workspace
-        if inputs is None:
-            return workspace.prepare(names, progress=progress, cancelled=cancelled)
-        if names is not None:
+        if inputs is not None and names is not None:
             raise ValueError("Choose registered input names or supply Input objects")
-        return workspace.prepare_inputs(inputs, progress=progress, cancelled=cancelled)
+        if inputs is None:
+            data = workspace.prepare(names, progress=progress, cancelled=cancelled)
+        else:
+            data = workspace.prepare_inputs(inputs, progress=progress, cancelled=cancelled)
+        return apply_preprocessing(data, preprocessing, cancelled=cancelled)
 
     def select(
         self,

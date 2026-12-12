@@ -8,6 +8,9 @@ import sys
 
 def add_parser(commands):
     """Add workspace commands for input registration, downloads, selection, and export."""
+    from ..research.output_formats import FORMATS
+    from ..research.tables import TABLE_DELIMITERS, TEXT_ENCODINGS
+
     parser = commands.add_parser("workspace", help="Acquire, filter and export research data")
     sub = parser.add_subparsers(dest="workspace_command", required=True)
     sub.add_parser("list", help="List registered local inputs")
@@ -15,20 +18,24 @@ def add_parser(commands):
     register.add_argument("name")
     register.add_argument("record_id")
     register.add_argument("path", type=Path)
-    register.add_argument("--kind", required=True, choices=("table", "files", "freesurfer", "rbc"))
+    register.add_argument("--kind", required=True, choices=("table", "files", "freesurfer", "rbc", "bids_events"))
     register.add_argument("--version", required=True)
     register.add_argument("--id-column", default="")
     register.add_argument("--missing", action="append", default=[])
+    register.add_argument("--encoding", choices=TEXT_ENCODINGS, default="auto")
+    register.add_argument("--delimiter", choices=TABLE_DELIMITERS, default="auto")
     register.add_argument(
         "--authorized",
         action="store_true",
         required=True,
         help="Confirm authorization to use this local data",
     )
-    edit = sub.add_parser("edit-table", help="Change the identifier column, version or missing codes")
+    edit = sub.add_parser("edit-table", help="Change how a registered participant table is read")
     edit.add_argument("name")
     edit.add_argument("--version")
     edit.add_argument("--id-column")
+    edit.add_argument("--encoding", choices=TEXT_ENCODINGS)
+    edit.add_argument("--delimiter", choices=TABLE_DELIMITERS)
     missing = edit.add_mutually_exclusive_group()
     missing.add_argument("--missing", action="append", help="Replace the missing codes; repeat")
     missing.add_argument("--clear-missing", action="store_true")
@@ -62,6 +69,10 @@ def add_parser(commands):
             "--numeric", nargs=2, action="append", default=[], metavar=("INPUT", "COLUMN"),
             help="Convert a measurement column to numeric values; repeat",
         )
+        selection.add_argument(
+            "--prepare", type=Path, action="append", default=[],
+            help="Apply a JSON list of recoding or numeric preparation steps; repeat",
+        )
         if command == "select":
             selection.add_argument("--ids", action="store_true")
         else:
@@ -72,7 +83,7 @@ def add_parser(commands):
             selection.add_argument("--join-key", nargs=2, action="append", default=[],
                                    metavar=("INPUT", "COLUMN"), help="Match a field such as visit across tables")
             selection.add_argument("--tables-only", action="store_true")
-            selection.add_argument("--table-format", choices=("csv", "tsv", "xlsx", "sav"), default="csv")
+            selection.add_argument("--table-format", choices=FORMATS, default="csv")
             selection.add_argument("--container", choices=("folder", "zip"), default="folder")
             selection.add_argument("--file-layout", choices=("participant", "source"), default="participant")
             selection.add_argument(
@@ -127,6 +138,7 @@ def add_parser(commands):
         action="store_true",
         help="Only precomputed RBC FreeSurfer tables and their metadata",
     )
+    download.add_argument("--events-only", action="store_true", help="Download BIDS task events and their JSON definitions")
     download.add_argument(
         "--suffix",
         action="append",
@@ -180,6 +192,8 @@ def run(app, args):
                 args.version,
                 args.id_column,
                 tuple(args.missing),
+                encoding=args.encoding,
+                delimiter=args.delimiter,
             )
         )
     elif command == "remove":
@@ -190,7 +204,11 @@ def run(app, args):
         item = next((item for item in workspace.inputs() if item.name == args.name), None)
         if item is None:
             raise KeyError(args.name)
-        changes = {name: getattr(args, name) for name in ("id_column", "version") if getattr(args, name) is not None}
+        changes = {
+            name: getattr(args, name)
+            for name in ("id_column", "version", "encoding", "delimiter")
+            if getattr(args, name) is not None
+        }
         if args.missing or args.clear_missing:
             changes["missing_codes"] = tuple(args.missing or ())
         if not changes:
@@ -232,13 +250,21 @@ def _progress(message):
 
 def _select_or_export(app, args):
     """Prepare a study selection for the standalone select and export commands."""
+    from ..core.catalog.load import read_json
     from ..research import Filter
-    from ..research.preprocessing import numeric_columns
 
     study = app.study
-    data = study.prepare(names=args.input, progress=_progress)
-    for name, columns in _group_columns(args.numeric).items():
-        data = numeric_columns(data, name, columns)
+    steps = []
+    for path in args.prepare:
+        plan = read_json(path)
+        if not isinstance(plan, list):
+            raise ValueError(f"{path.name}: provide a list of preparation steps.")
+        steps.extend(plan)
+    steps.extend(
+        {"operation": "numeric_columns", "input": name, "columns": columns}
+        for name, columns in _group_columns(args.numeric).items()
+    )
+    data = study.prepare(names=args.input, preprocessing=steps, progress=_progress)
     cohort = app.load_cohort(args.cohort) if args.cohort else None
     selection = study.select(
         data,
@@ -299,6 +325,7 @@ def download(app, args):
         cohort_path=args.cohort,
         table_only=args.table,
         features_only=args.features_only,
+        events_only=args.events_only,
         suffixes=args.suffix,
         participant_ids=args.participant,
         full_collection=args.full_collection,

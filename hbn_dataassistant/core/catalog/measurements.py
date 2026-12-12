@@ -6,7 +6,7 @@ from .assessments import assessment_keywords, assessment_unshared, instrument_ke
 from .fields import _published
 from ...participant_archive.field_tables import PUBLIC_SOURCE_PREFIX
 from ...research.access import LORIS
-from ...research.tables import read_columns
+from ...research.tables import read_input_columns
 
 
 @dataclass(frozen=True)
@@ -46,7 +46,7 @@ def measurement_sources(inventory, inputs):
             continue
         if item.kind == "table":
             try:
-                fields = tuple(field for field in read_columns(item.path) if field != item.id_column)
+                fields = tuple(field for field in read_input_columns(item) if field != item.id_column)
             except (OSError, UnicodeError, ValueError):
                 continue
         else:

@@ -1,5 +1,6 @@
 """Local input selection and selective acquisition controls."""
 
+import csv
 from dataclasses import asdict
 from pathlib import Path
 
@@ -30,10 +31,11 @@ from ..provider_access import open_provider, show_access_review
 from ...core.source_policy import PUBLIC_TABLE_ID_COLUMNS
 from ...research.download_plan import is_downloadable_table, is_public_file, is_public_repository_table
 from ...research.input_sources import import_kinds
+from ...research.bids_events import offers_event_tables
 from ...core.source_policy import has_public_manifest
 from ...research.storage import format_bytes
 from ...research.rbc import offers_precomputed_tables
-from ...research.tables import read_columns
+from ...research.tables import TABLE_DELIMITERS, TEXT_ENCODINGS, read_columns
 from ...providers.nitrc import LOGIN
 from ..catalog.picker import ResourceField
 from ..models import RecordTableModel
@@ -101,15 +103,25 @@ class InputDialog(QDialog):
             self.path_buttons.append(button)
         self.identifier = ColumnField("Choose ID column…")
         self.path.editingFinished.connect(self.refresh_columns)
+        self.encoding = QComboBox()
+        for value, label in TEXT_ENCODINGS.items():
+            self.encoding.addItem(label, value)
+        self.delimiter = QComboBox()
+        for value, label in TABLE_DELIMITERS.items():
+            self.delimiter.addItem(label, value)
+        self.table_note = wrapped("", "muted")
         self.missing = QLineEdit()
-        self.missing.setPlaceholderText("Optional exact codes, comma-separated")
+        self.missing.setPlaceholderText("Optional comma-separated codes for all columns")
         self.authorized = QCheckBox("I am authorized to use these data.")
         form.addRow("Input name", self.name)
         form.addRow("Catalog resource", self.source)
         form.addRow("Release or version", self.version)
         form.addRow("Data type", self.kind)
         form.addRow("Local path", path_row)
+        form.addRow("Text encoding", self.encoding)
+        form.addRow("Field delimiter", self.delimiter)
         form.addRow("Participant ID column", self.identifier)
+        form.addRow(self.table_note)
         form.addRow("Missing value codes", self.missing)
         layout.addLayout(form)
         layout.addWidget(self.authorized)
@@ -121,6 +133,9 @@ class InputDialog(QDialog):
         layout.addWidget(buttons)
         self.kind.currentIndexChanged.connect(self.update_fields)
         self.source.changed.connect(self.update_version)
+        self.encoding.currentIndexChanged.connect(self.refresh_columns)
+        self.delimiter.currentIndexChanged.connect(self.refresh_columns)
+        self.form = form
         self.update_fields()
         self.update_version()
 
@@ -141,6 +156,7 @@ class InputDialog(QDialog):
                 "files": "Participant file folder",
                 "freesurfer": "FreeSurfer statistics",
                 "rbc": "RBC FreeSurfer tables",
+                "bids_events": "BIDS task event tables",
             }
             for kind in import_kinds(record):
                 self.kind.addItem(labels[kind], kind)
@@ -149,22 +165,31 @@ class InputDialog(QDialog):
 
     def refresh_columns(self):
         """Offer the actual table headers as possible participant ID columns."""
-        path = Path(self.path.text())
+        path = Path(self.path.text()).expanduser()
         columns = []
+        issue = ""
         if self.kind.currentData() == "table" and path.is_file():
             try:
-                columns = read_columns(path)
-            except (OSError, UnicodeError):
-                pass
+                columns = read_columns(
+                    path, encoding=self.encoding.currentData(), delimiter=self.delimiter.currentData()
+                )
+                if len(columns) < 2:
+                    issue = "Only one header was found. Check the delimiter if the file has several columns."
+            except (OSError, ValueError, csv.Error) as exc:
+                issue = str(exc)
         preferred = PUBLIC_TABLE_ID_COLUMNS.get(self.source.record_id, "participant_id")
         self.identifier.set_columns(columns, preferred=preferred)
+        self.table_note.setText(issue)
+        self.form.setRowVisible(self.table_note, bool(issue))
 
     def update_fields(self):
         """Enable the controls that apply to the selected input type."""
         table = self.kind.currentData() == "table"
         self.path_buttons[0].setEnabled(self.kind.currentData() not in {"files", None})
         self.path_buttons[1].setEnabled(not table and self.kind.currentData() is not None)
-        self.missing.setEnabled(table or self.kind.currentData() == "rbc")
+        for widget in (self.encoding, self.delimiter, self.identifier):
+            self.form.setRowVisible(widget, table)
+        self.missing.setEnabled(table or self.kind.currentData() in {"rbc", "bids_events"})
         self.refresh_columns()
 
     def edit_table(self, item):
@@ -181,6 +206,8 @@ class InputDialog(QDialog):
         self.kind.setEnabled(False)
         self.version.setText(item.version)
         self.missing.setText(", ".join(item.missing_codes))
+        self.encoding.setCurrentIndex(self.encoding.findData(item.encoding))
+        self.delimiter.setCurrentIndex(self.delimiter.findData(item.delimiter))
         self.refresh_columns()
         self.identifier.select(item.id_column)
         self.authorized.setChecked(True)
@@ -205,6 +232,8 @@ class InputDialog(QDialog):
             self.version.text().strip(),
             self.identifier.value,
             tuple(value.strip() for value in self.missing.text().split(",") if value.strip()),
+            encoding=self.encoding.currentData() if self.kind.currentData() == "table" else "auto",
+            delimiter=self.delimiter.currentData() if self.kind.currentData() == "table" else "auto",
         )
 
 
@@ -249,6 +278,8 @@ class DownloadDialog(QDialog):
         self.scope.currentIndexChanged.connect(self._scope_changed)
         self.destination = QLineEdit(str(application.settings.data_dir / "downloads"))
         self.features_only = QCheckBox("Only precomputed FreeSurfer tables (much smaller)")
+        self.events_only = QCheckBox("Only task events and their definitions")
+        self.events_only.toggled.connect(self._event_destination)
         self.terms = QCheckBox("I have checked the source access and use conditions.")
         self.source_note = wrapped("")
         form.addRow("Data resource", self.source)
@@ -261,6 +292,7 @@ class DownloadDialog(QDialog):
         layout.addLayout(form)
         layout.addWidget(self.observed_only)
         layout.addWidget(self.features_only)
+        layout.addWidget(self.events_only)
         self.release_picker = QPushButton("Choose participants from release…")
         self.release_picker.clicked.connect(self._choose_release_participants)
         layout.addWidget(self.release_picker)
@@ -310,6 +342,9 @@ class DownloadDialog(QDialog):
         self.form.setRowVisible(self.scope, False)
         self.form.setRowVisible(self.cohort_picker, False)
         self.cohort_picker.setEnabled(False)
+        self.events_only.hide()
+        with QSignalBlocker(self.events_only):
+            self.events_only.setChecked(False)
         rid = self.source.record_id
         if not rid:
             self.review_button.setText("Review download")
@@ -340,6 +375,7 @@ class DownloadDialog(QDialog):
         precomputed = not direct and offers_precomputed_tables(record)
         self.features_only.setVisible(precomputed)
         self.features_only.setChecked(precomputed)
+        self.events_only.setVisible(offers_event_tables(record))
         if direct:
             profile = self.application.guide.for_resource(rid)
             notes = [profile.access_note, profile.license_note]
@@ -360,6 +396,13 @@ class DownloadDialog(QDialog):
             self.form.setRowVisible(self.scope, True)
             self._scope_changed()
         self.destination.setText(str(self.application.settings.data_dir / "downloads" / rid))
+
+    def _event_destination(self, checked):
+        """Use a separate default folder for an events-only download."""
+        base = self.application.settings.data_dir / "downloads" / self.source.record_id
+        events = base.with_name(f"{base.name}_events")
+        if Path(self.destination.text()) in (base, events):
+            self.destination.setText(str(events if checked else base))
 
     def _scope_changed(self):
         """Explain the download scope and show only the controls it needs."""
@@ -430,12 +473,14 @@ class DownloadDialog(QDialog):
             return
         ids = self.release_ids if mode == "release" else None
         features_only = self.features_only.isChecked()
+        events_only = self.events_only.isChecked()
         destination = Path(self.destination.text())
         self.plan_review = None
         self.plan_error = ""
         self.plan_worker = OperationWorker(
             lambda _progress, _cancelled: self._plan(
-                record_id, cohort, ids, features_only, destination, full_collection=mode == "full",
+                record_id, cohort, ids, features_only, destination,
+                full_collection=mode == "full", events_only=events_only,
             )
         )
         self.plan_worker.completed.connect(self._plan_completed)
@@ -450,11 +495,12 @@ class DownloadDialog(QDialog):
         if self.plan_worker is None:
             super().done(result)
 
-    def _plan(self, record_id, cohort, ids, features_only, destination, *, full_collection=False):
+    def _plan(self, record_id, cohort, ids, features_only, destination, *, full_collection=False, events_only=False):
         """Build the plan and coverage report without accessing UI controls."""
         request = self.application.study.plan_download(
             record_id, cohort=cohort, participant_ids=ids, features_only=features_only,
             full_collection=full_collection,
+            events_only=events_only,
         )
         participants = cohort.participant_ids if cohort else ids
         rows = access_gaps(
@@ -640,6 +686,7 @@ class DataPage(QWidget):
             "table": "Participant table",
             "files": "Participant files",
             "rbc": "RBC tables",
+            "bids_events": "BIDS event tables",
             "freesurfer": "FreeSurfer statistics",
         }
         source_names = {record["id"]: record["name"] for record in self.application.catalog.search()}
@@ -766,6 +813,8 @@ class DataPage(QWidget):
             record = self.application.catalog.get(dialog.request.record_id)
             if is_public_file(record) or is_public_repository_table(record):
                 kind = "table" if is_downloadable_table(record) else ""
+            elif dialog.events_only.isChecked():
+                kind = "bids_events"
             else:
                 kind = "rbc" if dialog.features_only.isChecked() else "files"
             self.download_requested.emit(dialog.request, Path(dialog.destination.text()), kind)

@@ -27,15 +27,51 @@ hbn_field_values <- function(app, source, column, load_public = FALSE) {
   reticulate::py_to_r(app$fields$describe(source, column, load_public = load_public)$as_dict())
 }
 
+.hbn_filter_rules <- function(filters) {
+  api <- reticulate::import("hbn_dataassistant.api", convert = FALSE)
+  unname(lapply(filters, function(fields) do.call(api$Filter, fields)))
+}
+
+# Register an approved HBN table with the same encoding settings as the desktop.
+hbn_register_table <- function(app, name, record_id, path, version, id_column,
+                               encoding = "auto", delimiter = "auto",
+                               missing_codes = character(), authorized = FALSE) {
+  if (!isTRUE(authorized)) {
+    stop("Confirm authorization to use this HBN table.")
+  }
+  api <- reticulate::import("hbn_dataassistant.api", convert = FALSE)
+  item <- api$Input(name, record_id, path, "table", version, id_column,
+                    missing_codes = unname(as.list(missing_codes)), encoding = encoding, delimiter = delimiter)
+  app$workspace$register(item)
+  invisible(item)
+}
+
+# Load workspace tables and apply a list of the same preparation steps used in JSON plans.
+hbn_prepare <- function(app, names = NULL, preprocessing = list()) {
+  selected <- if (is.null(names)) NULL else unname(as.list(names))
+  app$study$prepare(names = selected, preprocessing = unname(preprocessing))
+}
+
+# Filter locally prepared data before exporting it.
+hbn_select_study <- function(app, data, filters = list(), cohort = NULL,
+                             require = character(), require_types = character()) {
+  app$study$select(data, filters = .hbn_filter_rules(filters), cohort = cohort,
+                   require = unname(as.list(require)), require_types = unname(as.list(require_types)))
+}
+
+# Use the shared export options, such as table_format, columns, or model_split.
+hbn_save_study <- function(app, selection, destination, ...) {
+  result <- app$study$save(selection, destination, ...)
+  reticulate::import_builtins(convert = TRUE)$str(result)
+}
+
 # Combine availability and measurement rules without downloading recordings.
 hbn_select_participants <- function(app, measurements = character(), modalities = character(),
                                     resources = character(), participant = NULL, filters = list(),
                                     include_reported = TRUE) {
-  api <- reticulate::import("hbn_dataassistant.api", convert = FALSE)
-  rules <- lapply(filters, function(fields) do.call(api$Filter, fields))
   app$archive$select(participant = participant, require = unname(as.list(measurements)),
                      modalities = unname(as.list(modalities)), records = unname(as.list(resources)),
-                     filters = unname(rules), include_reported = include_reported)
+                     filters = .hbn_filter_rules(filters), include_reported = include_reported)
 }
 
 # Save a participant table that R can read without building a full dataset.
@@ -75,15 +111,18 @@ hbn_release_participants <- function(app, record_id) {
 hbn_download <- function(app, record_id, destination = NULL, cohort = NULL,
                          table_only = FALSE, features_only = FALSE,
                          authorized = FALSE, participant_ids = NULL, progress = NULL,
-                         full_collection = FALSE, register = FALSE) {
+                         full_collection = FALSE, register = FALSE, events_only = FALSE) {
   .hbn_sync_nitrc_environment()
   # Pass an unnamed list so both single IDs and named vectors reach Python as sequences.
   if (!is.null(participant_ids)) {
     participant_ids <- unname(as.list(participant_ids))
   }
-  plan <- app$study$plan_download(record_id, cohort_path = cohort,
+  cohort_path <- if (is.character(cohort)) cohort else NULL
+  selected <- if (is.character(cohort)) NULL else cohort
+  plan <- app$study$plan_download(record_id, cohort = selected, cohort_path = cohort_path,
                                   table_only = table_only,
                                   features_only = features_only,
+                                  events_only = events_only,
                                   participant_ids = participant_ids,
                                   full_collection = full_collection)
   if (is.null(destination)) {

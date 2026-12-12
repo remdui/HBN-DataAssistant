@@ -10,8 +10,9 @@ from ..core.archives import archive_members
 from ..core.files import atomic_json, readable_input_file, registry_write, safe_relative
 from ..core.identity import path_identity, normalize, classify
 from .bids import raw_bids_version
+from .bids_events import read_bids_events
 from .file_inventory import StagedFiles
-from .tables import Table, read_input_table
+from .tables import TABLE_DELIMITERS, TEXT_ENCODINGS, Table, read_input_table
 from .filters import rules_by_table
 from .freesurfer import read_freesurfer
 from .rbc import read_rbc
@@ -28,6 +29,8 @@ class Input:
     version: str
     id_column: str = ""
     missing_codes: tuple[str, ...] = ()
+    encoding: str = "auto"
+    delimiter: str = "auto"
 
     def __post_init__(self):
         """Validate the input name and preserve an absolute path for later sessions."""
@@ -42,8 +45,12 @@ class Input:
             "columns",
         } or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", self.name):
             raise ValueError("Input name must use letters, numbers, underscores or hyphens")
-        if self.kind not in ("table", "freesurfer", "rbc", "files") or not self.version.strip():
+        if self.kind not in ("table", "freesurfer", "rbc", "files", "bids_events") or not self.version.strip():
             raise ValueError("Choose an input type and document its dataset version")
+        if self.encoding not in TEXT_ENCODINGS or self.delimiter not in TABLE_DELIMITERS:
+            raise ValueError("Choose a supported table encoding and delimiter.")
+        if self.kind != "table" and (self.encoding, self.delimiter) != ("auto", "auto"):
+            raise ValueError("Table encoding and delimiter apply to participant tables.")
         object.__setattr__(self, "path", str(Path(self.path).expanduser().resolve()))
         object.__setattr__(self, "missing_codes", tuple(self.missing_codes))
 
@@ -193,6 +200,12 @@ class ResearchData:
                 self.tables[item.name] = read_rbc(
                     item.path, item.missing_codes, cancelled=cancelled
                 )
+            elif item.kind == "bids_events":
+                self.tables[item.name] = read_bids_events(
+                    item.path, item.missing_codes, cancelled=cancelled
+                )
+                if "eeg_events" in allowed.get(item.name, ()):
+                    self.types.setdefault("eeg_events", set()).update(self.tables[item.name].participants)
             else:
                 self.files[item.name] = tuple(participant_files(item.path, cancelled=cancelled))
                 self._load_file_types(
@@ -264,7 +277,7 @@ class ResearchData:
         if (
             "participant_id" not in columns
             or len(columns) != len(transformed.columns)
-            or any(row.keys() != columns for row in transformed.rows)
+            or any("participant_id" not in row or not row.keys() <= columns for row in transformed.rows)
         ):
             raise ValueError("Preprocessed rows must match the declared columns")
         if [row["participant_id"] for row in transformed.rows] != [

@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFrame,
     QHBoxLayout,
+    QInputDialog,
     QLayout,
     QListWidget,
     QListWidgetItem,
@@ -25,6 +26,7 @@ from ..condition_labels import add_comparisons, describe_condition
 from ..filter_value import FilterValue
 from ..models import RecordTableModel
 from .columns import ColumnField
+from .recode import RecodeDialog
 from ..catalog.presentation import type_label
 from ..widgets import label, wrapped
 
@@ -36,7 +38,8 @@ class FiltersPage(QWidget):
     selection_changed = Signal(object)
     continue_requested = Signal()
     download_requested = Signal()
-    numeric_requested = Signal(str, str)
+    numeric_requested = Signal(str, str, str)
+    recode_requested = Signal(str, str, object)
 
     def __init__(self, study):
         """Set up input selection, filter controls, and the participant preview."""
@@ -171,6 +174,10 @@ class FiltersPage(QWidget):
         self.convert.clicked.connect(self._convert_column)
         self.convert.setEnabled(False)
         actions.addWidget(self.convert)
+        self.recode = QPushButton("Recode values…")
+        self.recode.clicked.connect(self._recode_column)
+        self.recode.setEnabled(False)
+        actions.addWidget(self.recode)
         actions.addStretch()
         layout.addLayout(actions)
         return section
@@ -272,16 +279,38 @@ class FiltersPage(QWidget):
             item = next((item for item in self.data.inputs if item.name == self.source.currentText()), None)
             profile = profile_field(table, column, item.record_id if item else "")
         self.value.configure(profile, self.operator.currentData())
-        self.convert.setEnabled(bool(profile and profile.kind == "number" and column != "participant_id"))
+        can_prepare = bool(profile and column != "participant_id")
+        self.convert.setEnabled(can_prepare)
+        self.recode.setEnabled(can_prepare)
 
     def _convert_column(self):
-        if self.column.value:
-            self.numeric_requested.emit(self.source.currentText(), self.column.value)
+        profile = self.value.profile
+        if not self.column.value or profile is None:
+            return
+        decimal = "."
+        if profile.kind != "number":
+            choices = ("Dot (.)", "Comma (,)")
+            selected, accepted = QInputDialog.getItem(
+                self, "Convert to numbers", "Decimal mark in the source column", choices, editable=False
+            )
+            if not accepted:
+                return
+            decimal = "." if selected == choices[0] else ","
+        self.numeric_requested.emit(self.source.currentText(), self.column.value, decimal)
 
-    def set_preprocessed(self, data):
+    def _recode_column(self):
+        column = self.column.value
+        if column and self.value.profile:
+            dialog = RecodeDialog(column, self.value.profile, self)
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                self.recode_requested.emit(self.source.currentText(), column, dialog.options)
+
+    def set_preprocessed(self, data, *, column=None):
         """Update value guidance and selection after preparing a measurement column."""
         self.data = data
-        self.update_field_summary()
+        self.update_columns()
+        if column is not None:
+            self.column.select(column)
         self.apply()
 
     def _value_guidance(self):

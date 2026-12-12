@@ -17,7 +17,7 @@ from .research import Filter, Input, Workspace, export
 from .research.download_plan import DownloadPlan
 from .research.field_values import FieldValues
 from .research.local_datasets import LocalDatasets
-from .research.preprocessing import numeric_columns
+from .research.preprocessing import apply_preprocessing, numeric_columns, recode_values
 from .research.tables import Table
 from .research.workspace import ResearchData
 
@@ -51,5 +51,7 @@ __all__ = [
     "Table",
     "Workspace",
     "export",
+    "apply_preprocessing",
     "numeric_columns",
+    "recode_values",
 ]

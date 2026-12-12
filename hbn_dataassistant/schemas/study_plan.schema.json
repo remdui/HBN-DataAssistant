@@ -20,6 +20,7 @@
           "participant_ids": {"$ref": "#/$defs/names", "minItems": 1},
           "table_only": {"type": "boolean"},
           "features_only": {"type": "boolean"},
+          "events_only": {"type": "boolean"},
           "full_collection": {"type": "boolean"},
           "suffixes": {"$ref": "#/$defs/names"}
         }
@@ -36,10 +37,12 @@
           "name": {"$ref": "#/$defs/text"},
           "record_id": {"$ref": "#/$defs/text"},
           "path": {"$ref": "#/$defs/text"},
-          "kind": {"enum": ["table", "files", "freesurfer", "rbc"]},
+          "kind": {"enum": ["table", "files", "freesurfer", "rbc", "bids_events"]},
           "version": {"$ref": "#/$defs/text"},
           "id_column": {"$ref": "#/$defs/text"},
-          "missing_codes": {"type": "array", "items": {"type": "string"}}
+          "missing_codes": {"type": "array", "items": {"type": "string"}},
+          "encoding": {"enum": ["auto", "utf-8", "utf-16", "windows-1252", "latin-1"]},
+          "delimiter": {"enum": ["auto", "comma", "tab", "semicolon"]}
         },
         "if": {"properties": {"kind": {"const": "table"}}},
         "then": {"required": ["id_column"]}
@@ -64,16 +67,36 @@
     },
     "preprocessing": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["operation", "input", "columns"],
-        "properties": {
-          "operation": {"const": "numeric_columns"},
-          "input": {"$ref": "#/$defs/text"},
-          "columns": {"$ref": "#/$defs/names", "minItems": 1}
+      "items": {"oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operation", "input", "columns"],
+          "properties": {
+            "operation": {"const": "numeric_columns"},
+            "input": {"$ref": "#/$defs/text"},
+            "columns": {"$ref": "#/$defs/names", "minItems": 1},
+            "decimal": {"enum": [".", ","]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operation", "input", "column", "output", "mapping"],
+          "properties": {
+            "operation": {"const": "recode_values"},
+            "input": {"$ref": "#/$defs/text"},
+            "column": {"$ref": "#/$defs/text"},
+            "output": {"$ref": "#/$defs/text"},
+            "mapping": {
+              "type": "object", "minProperties": 1,
+              "propertyNames": {"$ref": "#/$defs/text"},
+              "additionalProperties": {"type": ["string", "number", "null"]}
+            },
+            "unmapped": {"enum": ["error", "keep"]}
+          }
         }
-      }
+      ]}
     },
     "selection": {
       "type": "object",

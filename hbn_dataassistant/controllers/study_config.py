@@ -14,7 +14,7 @@ from ..core.provenance import digest
 from ..core.validation import validator
 from ..research import Filter, Input
 from ..research.download_plan import DownloadPlan
-from ..research.preprocessing import numeric_columns
+from ..research.preprocessing import apply_preprocessing
 from ..research.storage import available_bytes, require_space, volume_directory
 from .study_recipe import file_fingerprints, table_fingerprints
 
@@ -132,6 +132,7 @@ def _read_plan(study, config, *, authorized=None, output_destination=None,
             cohort=criteria.get("cohort") if cohort_path is None and selection is None and not full else None,
             table_only=item.get("table_only", False),
             features_only=item.get("features_only", False),
+            events_only=item.get("events_only", False),
             suffixes=item.get("suffixes", ()),
         )
         transfers.append(Transfer(request, transfer_folder, temporary, inputs))
@@ -235,9 +236,7 @@ def _prepare(study, plan, inputs, progress, cancelled):
 
 def _preprocess(plan, data, cancelled):
     """Apply the same transformations in the study preview and the export."""
-    for step in plan.specification.get("preprocessing", ()):
-        data = numeric_columns(data, step["input"], step["columns"], cancelled=cancelled)
-    return data
+    return apply_preprocessing(data, plan.specification.get("preprocessing", ()), cancelled=cancelled)
 
 
 def _verify_selection(study, plan, data, cancelled):

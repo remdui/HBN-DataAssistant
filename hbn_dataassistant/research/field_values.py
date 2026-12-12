@@ -100,7 +100,7 @@ class FieldValues:
 
 def profile_field(table, field, record_id=""):
     """Find repeated codes and ranges from the selected table, with scoped labels."""
-    counts = Counter(str(row[field]) for row in table.rows if row[field] is not None)
+    counts = Counter(str(value) for row in table.rows if (value := row.get(field)) is not None)
     labels = PUBLIC_LABELS.get(record_id, {}).get(field, {})
     values = tuple(counts)
     numeric = [number(value) for value in values]

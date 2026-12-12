@@ -14,6 +14,7 @@ from ..providers.repository import published_file
 from ..providers.inventories import INVENTORY_ADAPTERS
 from ..providers.urls import is_public_https, is_public_s3_bucket, public_locator_url
 from .bids import shared_metadata
+from .bids_events import EVENT_DOWNLOAD_SUFFIXES, is_event_context
 
 
 @dataclass(frozen=True)
@@ -140,12 +141,15 @@ def plan(index, cohort, record_id, *, suffixes=()):
     version = versions.pop()
     scope = next(iter(chosen.values()))["index_scope"]
     record = catalog.get(record_id)
-    if not suffixes and record["category"] in {"mri_bids", "eeg_bids", "eye_tracking"}:
+    event_context = suffixes == EVENT_DOWNLOAD_SUFFIXES
+    if event_context or not suffixes and record["category"] in {"mri_bids", "eeg_bids", "eye_tracking"}:
         context = [
             row for row in index.manifest_root_files(record_id, version, scope, cohort.snapshots)
-            if _is_public_manifest_file(row) and shared_metadata(row["path"])
+            if _is_public_manifest_file(row) and (
+                is_event_context(row["path"]) if event_context else shared_metadata(row["path"])
+            )
         ]
-        if any(row["path"] == "dataset_description.json" for row in context):
+        if event_context or any(row["path"] == "dataset_description.json" for row in context):
             chosen.update({row["id"]: row for row in context})
     files = tuple(
         _plan_file(
@@ -212,13 +216,15 @@ def plan_public_listing(catalog, record, snapshots, *, participants=None, suffix
         not suffixes and record["category"] in {"mri_bids", "eeg_bids", "eye_tracking"}
         and "dataset_description.json" in paths
     )
+    event_context = suffixes == EVENT_DOWNLOAD_SUFFIXES
     for row in rows:
         path = row["relative_path"]
         if suffixes and not path.endswith(suffixes):
             continue
         pid = path_identity(path)
         if requested is not None and pid not in requested:
-            if not (include_context and shared_metadata(path)):
+            keep_context = include_context and shared_metadata(path) or event_context and is_event_context(path)
+            if not keep_context:
                 continue
         if pid:
             ids.add(pid)

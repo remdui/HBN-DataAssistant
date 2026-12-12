@@ -1,5 +1,7 @@
 """Read participant tables without assuming that rows represent unique people."""
 
+from codecs import BOM_UTF16_BE, BOM_UTF16_LE
+from contextlib import contextmanager
 import csv
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -12,6 +14,15 @@ ID_HEADERS = {
     "participantid", "participants", "participant", "identifier",
     "identifiers", "eid", "subjectid", "id",
 }
+TEXT_ENCODINGS = {
+    "auto": "Automatic · UTF-8 or Unicode marker",
+    "utf-8": "UTF-8",
+    "utf-16": "UTF-16 with marker",
+    "windows-1252": "Windows-1252",
+    "latin-1": "Latin-1",
+}
+TABLE_DELIMITERS = {"auto": "From file extension", "comma": "Comma", "tab": "Tab", "semicolon": "Semicolon"}
+SEPARATORS = {"comma": ",", "tab": "\t", "semicolon": ";"}
 
 
 def identifier_column(fields):
@@ -43,11 +54,42 @@ def _delimiter(path: Path) -> str:
     return "\t" if path.suffix.lower() == ".tsv" else ","
 
 
-def read_columns(path: str | Path) -> list[str]:
+@contextmanager
+def _open_table(path, encoding):
+    """Use a Unicode marker when present and require an explicit legacy encoding."""
+    if encoding not in TEXT_ENCODINGS:
+        raise ValueError(f"Unknown text encoding: {encoding}")
+    codec = "utf-8-sig" if encoding in {"auto", "utf-8"} else encoding
+    if encoding == "auto":
+        with path.open("rb") as stream:
+            if stream.read(2) in (BOM_UTF16_LE, BOM_UTF16_BE):
+                codec = "utf-16"
+    try:
+        with path.open(encoding=codec, newline="") as stream:
+            yield stream, codec
+    except UnicodeError as exc:
+        raise UnicodeError(f"{path.name}: cannot read this text as {codec}. Choose the file's text encoding.") from exc
+
+
+def _input_delimiter(path, delimiter):
+    """Resolve the same separator for header previews and complete reads."""
+    if delimiter == "auto":
+        return _delimiter(path)
+    if delimiter not in SEPARATORS:
+        raise ValueError(f"Unknown table delimiter: {delimiter}")
+    return SEPARATORS[delimiter]
+
+
+def read_columns(path: str | Path, *, encoding="auto", delimiter="auto") -> list[str]:
     """Read the header of a local CSV or TSV without loading any participant rows."""
     path = Path(path)
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        return next(csv.reader(stream, delimiter=_delimiter(path)), [])
+    with _open_table(path, encoding) as (stream, _):
+        return next(csv.reader(stream, delimiter=_input_delimiter(path, delimiter)), [])
+
+
+def read_input_columns(item):
+    """Read the headers using the registered file interpretation."""
+    return read_columns(item.path, encoding=item.encoding, delimiter=item.delimiter)
 
 
 def read_input_table(item, *, cancelled=lambda: False):
@@ -58,20 +100,23 @@ def read_input_table(item, *, cancelled=lambda: False):
         item.missing_codes,
         cancelled=cancelled,
         skip_unresolved=PUBLIC_TABLE_ID_COLUMNS.get(item.record_id) == item.id_column,
+        encoding=item.encoding,
+        delimiter=item.delimiter,
     )
 
 
 def read_table(
     path, id_column, missing_codes=(), cancelled=lambda: False, *,
-    skip_unresolved=False, headerless_ids=False,
+    skip_unresolved=False, headerless_ids=False, encoding="auto", delimiter="auto",
 ):
     """Normalize HBN IDs and missing codes, retaining repeated rows and recording omissions."""
     path = Path(path)
     missing = {"", *missing_codes}
     checksum = sha256(path)
-    with path.open(encoding="utf-8-sig", newline="") as stream:
+    separator = _input_delimiter(path, delimiter)
+    with _open_table(path, encoding) as (stream, codec):
         reader = csv.DictReader(
-            stream, delimiter=_delimiter(path), fieldnames=(id_column,) if headerless_ids else None,
+            stream, delimiter=separator, fieldnames=(id_column,) if headerless_ids else None,
         )
         fields = reader.fieldnames or []
         if id_column not in fields or len(set(fields)) != len(fields) or "" in fields:
@@ -109,6 +154,8 @@ def read_table(
     if unresolved and not rows:
         raise ValueError(f"{path.name}: no recognized HBN participant IDs.")
     provenance = {"sha256": checksum}
+    if encoding != "auto" or delimiter != "auto" or codec != "utf-8-sig":
+        provenance["table_reading"] = {"encoding": codec, "separator": separator}
     if unresolved:
         provenance["rows_without_hbn_id"] = unresolved
     return Table(("participant_id", *columns), tuple(rows), provenance)

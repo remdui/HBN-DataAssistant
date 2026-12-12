@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 from ...participant_archive.field_tables import PUBLIC_SOURCE_PREFIX
 from ...research import Filter
 from ...research.field_values import profile_field
-from ...research.tables import read_columns
+from ...research.tables import read_input_columns
 from ..condition_labels import add_comparisons
 from ..filter_value import FilterValue
 from ..dataset_builder.columns import ColumnField
@@ -109,7 +109,7 @@ class ConditionDialog(QDialog):
             elif source is not None:
                 fields = tuple(
                     "participant_id" if field == source.id_column else field
-                    for field in read_columns(source.path)
+                    for field in read_input_columns(source)
                 )
         except (OSError, ValueError) as exc:
             message = str(exc)

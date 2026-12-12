@@ -51,7 +51,7 @@ def _keyed_table(name, fields, rows, keys):
     """Reject ambiguous rows before writing an export."""
     result = {}
     for row in rows:
-        parts = tuple(row[field] for field in keys)
+        parts = tuple(row.get(field) for field in keys)
         if any(value is None or not str(value).strip() for value in parts):
             raise ValueError(f"{name} has a missing observation key. Check the rows and fields used to match.")
         key = (row["participant_id"], *(str(value) for value in parts))

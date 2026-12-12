@@ -242,7 +242,7 @@ def _prepare_output(
             reports.update(export_participants(bids))
     if tables:
         reports["columns.csv"] = (COLUMN_GUIDE, list(
-            column_guide(data.inputs, tables, analysis, merged, join_keys, field_resolver)
+            column_guide(data, tables, analysis, merged, join_keys, field_resolver)
         ))
     provenance["output"] = {
         "table_format": table_format, "table_files": [filename for filename, _ in analysis.values()],

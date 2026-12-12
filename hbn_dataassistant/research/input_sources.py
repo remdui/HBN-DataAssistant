@@ -4,6 +4,7 @@ from pathlib import Path
 
 from ..core.source_policy import has_public_manifest
 from .access import LORIS, NITRC
+from .bids_events import EVENT_DOWNLOAD_SUFFIXES, EVENT_SUFFIX, offers_event_tables
 from .download_plan import is_downloadable_table, is_public_file
 from .rbc import offers_precomputed_tables
 from .tables import identifier_column, read_columns
@@ -26,9 +27,19 @@ def import_kinds(record):
         return "freesurfer", "files"
     if record["access"] == NITRC and record["route"] == "nitrc_release":
         return ("files",)
+    if offers_event_tables(record):
+        return "files", "bids_events"
     if record.get("data_type_ids") and has_public_manifest(record):
         return ("files",)
     return ()
+
+
+def is_event_download(request):
+    """Identify a download limited to BIDS events and their JSON definitions."""
+    paths = [file.path for file in request.files]
+    return any(path.endswith(EVENT_SUFFIX) for path in paths) and all(
+        path.endswith(EVENT_DOWNLOAD_SUFFIXES) for path in paths
+    )
 
 
 def attach_download(workspace, request, destination, kind):

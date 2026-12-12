@@ -11,6 +11,7 @@ from ..core.files import readable_input_file
 from ..core.validation import validator
 from ..research.bids import raw_bids_version, shared_metadata
 from ..research.partitions import participant_split
+from ..research.preprocessing import PREPARATION_OPERATIONS
 
 
 def table_fingerprints(data):
@@ -49,9 +50,9 @@ def _preprocessing(data):
     steps = []
     for name, table in data.tables.items():
         for step in table.provenance.get("preprocessing", ()):
-            if step["name"] != "numeric_columns":
+            if step["name"] not in PREPARATION_OPERATIONS:
                 raise ValueError(f"{name}: custom preprocessing must be saved as a new input table first.")
-            steps.append({"operation": "numeric_columns", "input": name, **step["parameters"]})
+            steps.append({"operation": step["name"], "input": name, **step["parameters"]})
     return steps
 
 
@@ -74,6 +75,9 @@ def write_recipe(selection, path, output):
         fields = asdict(item)
         if not item.id_column:
             fields.pop("id_column")
+        for field in ("encoding", "delimiter"):
+            if fields[field] == "auto":
+                fields.pop(field)
         fields["missing_codes"] = list(item.missing_codes)
         inputs.append(fields)
     criteria = selection.criteria
