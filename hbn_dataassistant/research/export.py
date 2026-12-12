@@ -9,7 +9,7 @@ from ..core.provenance import now
 from .bids import BIDS_COLUMNS, export_metadata, export_participants, pipeline_inputs
 from .column_guide import COLUMN_GUIDE, column_guide
 from .coverage import COVERAGE_COLUMNS, input_coverage
-from .file_inventory import INVENTORY_COLUMNS, file_inventory
+from .file_inventory import INVENTORY_COLUMNS, file_inventory, published_locations
 from .export_package import ExportPackage
 from .output_formats import native_table_size, spss_names, validate_format
 from .references import REFERENCE_COLUMNS, source_references
@@ -210,9 +210,11 @@ def _prepare_output(
     if inventory:
         bids = list(pipeline_inputs(data, inventory, preserve_layout=file_layout == "source"))
         inventory.extend(export_metadata(bids))
-        reports["file_inventory.csv"] = (INVENTORY_COLUMNS, inventory)
+        reports["file_inventory.csv"] = (
+            INVENTORY_COLUMNS, list(published_locations(inventory, data.staged_files))
+        )
         if bids:
-            reports["bids_files.tsv"] = (BIDS_COLUMNS, bids)
+            reports["bids_files.tsv"] = (BIDS_COLUMNS, list(published_locations(bids, data.staged_files)))
             reports.update(export_participants(bids))
     if tables:
         reports["columns.csv"] = (COLUMN_GUIDE, list(

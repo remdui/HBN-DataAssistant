@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from hbn_dataassistant.api import Application, Filter, Input, numeric_columns
 from hbn_dataassistant.cli import main
+from hbn_dataassistant.research.download_plan import DownloadFile, DownloadPlan
 from hbn_dataassistant.research.downloads import Downloader
 from hbn_dataassistant.research.input_sources import attach_download, import_kinds
 
@@ -448,6 +449,62 @@ class StudyTests(unittest.TestCase):
         self.assertFalse((self.root / "scratch").exists())
         with (self.root / "output" / "demo.csv").open(newline="") as stream:
             self.assertEqual(list(csv.DictReader(stream)), [{"participant_id": B, "Age": "10"}])
+
+    def test_temporary_bids_keeps_repeated_scans_and_metadata_without_scratch_paths(self):
+        study = self.app.study
+        files = {
+            "dataset_description.json": b'{"Name":"Synthetic MRI","BIDSVersion":"1.11.0"}',
+            "task-rest_bold.json": b'{"RepetitionTime": 2}',
+            "participants.tsv": f"participant_id\tsite\nsub-{A}\tCBIC\nsub-{B}\tRU\n".encode(),
+        }
+        for participant, sessions in ((A, ("01", "02")), (B, ("01",))):
+            for session in sessions:
+                files[f"sub-{participant}/ses-{session}/func/sub-{participant}_ses-{session}_task-rest_bold.nii.gz"] = b"MRI"
+        request = DownloadPlan(
+            "rbc_bids", "test", tuple(DownloadFile(path, len(content), None, ()) for path, content in files.items()),
+            {}, (A, B),
+        )
+
+        def fake_transfer(request, destination, **_):
+            for relative, content in files.items():
+                file = destination / relative
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(content)
+
+        for copy_files in (True, False):
+            with self.subTest(copy_files=copy_files):
+                plan = {
+                    "downloads": [{"record_id": "rbc_bids", "destination": "scratch", "temporary": True}],
+                    "inputs": [{"name": "mri", "kind": "files", "record_id": "rbc_bids",
+                                "path": "scratch", "version": "test"}],
+                    "selection": {"pinned_participants": [A], "require_types": ["bold"]},
+                    "export": {"destination": f"output-{copy_files}", "file_layout": "source",
+                               "copy_files": copy_files},
+                }
+                with (patch.object(study, "plan_download", return_value=request),
+                      patch.object(study, "transfer", side_effect=fake_transfer)):
+                    reviewed, _ = study.preview_plan(plan, base_dir=self.root)
+                    result = study.run_plan(reviewed, authorized=True)
+                output = Path(result["export"])
+                with (output / "bids_files.tsv").open(newline="") as stream:
+                    rows = list(csv.DictReader(stream, delimiter="\t"))
+                self.assertEqual([(row["participant_id"], row["session"]) for row in rows],
+                                 [(A, "01"), (A, "02")])
+                with (output / "file_inventory.csv").open(newline="") as stream:
+                    inventory = list(csv.DictReader(stream))
+                self.assertTrue(all(not row["source_path"] and row["size_bytes"] for row in inventory))
+                self.assertTrue(all(not row["bids_root"] and row["source_relative_path"] for row in rows))
+                if copy_files:
+                    bids_root = output / "files/mri"
+                    self.assertTrue((bids_root / "dataset_description.json").is_file())
+                    self.assertTrue((bids_root / "task-rest_bold.json").is_file())
+                    self.assertEqual((bids_root / "participants.tsv").read_text(),
+                                     f"participant_id\tsite\nsub-{A}\tCBIC\n")
+                    self.assertTrue(all((output / row["exported_path"]).is_file() for row in rows))
+                else:
+                    self.assertFalse((output / "files").exists())
+                self.assertEqual(list(self.root.glob(".hbn-input-*")), [])
+                self.assertFalse((self.root / "scratch").exists())
 
     def test_insufficient_preflight_space_stops_before_transfer(self):
         config = self.root / "study.json"

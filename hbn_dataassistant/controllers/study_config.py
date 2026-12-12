@@ -250,7 +250,7 @@ def _verify_selection(study, plan, data):
     return selection
 
 
-def _temporary_inputs(study, transfer, staging, progress, cancelled):
+def _temporary_inputs(study, transfer, staging, progress, cancelled, *, copy_files):
     """Consume one acquisition before the next, reusing scratch space when possible."""
     transfer.destination.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(
@@ -258,7 +258,7 @@ def _temporary_inputs(study, transfer, staging, progress, cancelled):
             TemporaryDirectory(prefix=".hbn-input-", dir=transfer.destination.parent)
         )
     )
-    folder = stage / "data"
+    folder = stage / transfer.destination.name
     study.transfer(
         transfer.request, folder, authorized=True, progress=progress, cancelled=cancelled
     )
@@ -266,7 +266,9 @@ def _temporary_inputs(study, transfer, staging, progress, cancelled):
         replace(item, path=str(folder / Path(item.path).relative_to(transfer.destination)))
         for item in transfer.inputs
     ]
-    return study.prepare(inputs=inputs, progress=progress, cancelled=cancelled)
+    batch = study.prepare(inputs=inputs, progress=progress, cancelled=cancelled)
+    batch.remember_staged_files(copy_files=copy_files, cancelled=cancelled)
+    return batch
 
 
 def run_study_file(study, config, *, authorized, progress, cancelled, destination=None, base_dir=None):
@@ -291,16 +293,15 @@ def run_study_plan(study, plan, *, authorized, progress, cancelled):
 
     downloads, staged = [], []
     original = plan.local
+    copy_files = plan.output.get("copy_files", True)
     with ExitStack() as retained:
         for transfer in plan.transfers:
             if transfer.temporary:
                 with ExitStack() as scratch:
-                    lifetime = (
-                        retained
-                        if transfer.keep_until_export(plan.output.get("copy_files", True))
-                        else scratch
-                    )
-                    staged.append(_temporary_inputs(study, transfer, lifetime, progress, cancelled))
+                    lifetime = retained if transfer.keep_until_export(copy_files) else scratch
+                    staged.append(_temporary_inputs(
+                        study, transfer, lifetime, progress, cancelled, copy_files=copy_files
+                    ))
             else:
                 downloads.append(
                     str(
@@ -324,6 +325,7 @@ def run_study_plan(study, plan, *, authorized, progress, cancelled):
         for batch in staged:
             data.tables.update(batch.tables)
             data.files.update(batch.files)
+            data.staged_files.update(batch.staged_files)
             for measurement, ids in batch.types.items():
                 data.types.setdefault(measurement, set()).update(ids)
         if original is not None:

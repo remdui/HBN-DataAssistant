@@ -12,7 +12,7 @@ from ..core.identity import entities, normalize
 BIDS_COLUMNS = (
     "participant_id", "input", "resource", "version", "bids_root", "bids_version",
     "subject", "session", "task", "acquisition", "run", "recording", "echo", "direction",
-    "part", "split", "datatype", "suffix", "extension", "source_path",
+    "part", "split", "datatype", "suffix", "extension", "source_relative_path", "source_path",
     "exported_bids_root", "exported_path",
 )
 
@@ -98,7 +98,11 @@ def _recording(relative, participant):
 def pipeline_inputs(data, inventory, *, preserve_layout):
     """List primary recordings and identify copies that retain the source BIDS layout."""
     roots = {item.name: Path(item.path) for item in data.inputs if item.kind == "files"}
-    versions = {name: raw_bids_version(root) for name, root in roots.items()}
+    roots.update({name: stage.root for name, stage in data.staged_files.items()})
+    versions = {
+        name: data.staged_files[name].bids_version if name in data.staged_files else raw_bids_version(root)
+        for name, root in roots.items()
+    }
     for row in inventory:
         name = row["input"]
         relative = row["source_relative_path"]
@@ -110,7 +114,7 @@ def pipeline_inputs(data, inventory, *, preserve_layout):
             copied = preserve_layout and row["exported_path"]
             yield {
                 **{field: row[field] for field in ("participant_id", "input", "resource", "version", "source_path")},
-                "bids_root": str(root), "bids_version": versions[name], **recording,
+                "source_relative_path": relative, "bids_root": str(root), "bids_version": versions[name], **recording,
                 "exported_bids_root": f"files/{name}" if copied else None,
                 "exported_path": row["exported_path"] if copied else None,
             }

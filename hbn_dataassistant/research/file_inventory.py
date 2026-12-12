@@ -1,6 +1,7 @@
 """Describe selected recordings and companion files for downstream analysis."""
 
-from pathlib import PurePosixPath
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
 
 from ..core.files import safe_relative
 from ..core.identity import entities
@@ -12,6 +13,25 @@ INVENTORY_COLUMNS = (
 )
 
 
+@dataclass(frozen=True)
+class StagedFiles:
+    """Keep enough information to describe a temporary input after cleanup."""
+
+    root: Path
+    bids_version: str | None
+    sizes: dict[Path, int] | None
+
+
+def published_locations(rows, staged_files):
+    """Remove scratch locations from reports without changing the copy instructions."""
+    for row in rows:
+        if row["input"] in staged_files:
+            row = {**row, "source_path": None}
+            if "bids_root" in row:
+                row["bids_root"] = None
+        yield row
+
+
 def file_inventory(data, participants, *, copy_files, layout):
     """Keep the original file identity and plan where an optional copy will live."""
     if layout not in {"participant", "source"}:
@@ -19,6 +39,7 @@ def file_inventory(data, participants, *, copy_files, layout):
     inputs = {item.name: item for item in data.inputs}
     for name, files in data.files.items():
         item = inputs[name]
+        stage = data.staged_files.get(name)
         for participant, relative, source in files:
             if participant not in participants:
                 continue
@@ -28,12 +49,7 @@ def file_inventory(data, participants, *, copy_files, layout):
             if copy_files:
                 folder = f"files/{name}" if layout == "source" else f"files/{participant}/{name}"
                 exported = f"{folder}/{relative}"
-            try:
-                size = source.stat().st_size
-            except FileNotFoundError:
-                if copy_files:
-                    raise
-                size = None
+            size = _file_size(source, stage, copy_files)
             yield {
                 "participant_id": participant,
                 "input": name,
@@ -54,3 +70,14 @@ def file_inventory(data, participants, *, copy_files, layout):
                 "exported_path": exported,
                 "size_bytes": size,
             }
+
+
+def _file_size(source, stage, copy_files):
+    if stage and stage.sizes is not None:
+        return stage.sizes[source]
+    try:
+        return source.stat().st_size
+    except FileNotFoundError:
+        if copy_files:
+            raise
+        return None

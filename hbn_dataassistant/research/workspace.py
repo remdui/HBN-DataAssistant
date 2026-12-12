@@ -10,6 +10,7 @@ from ..core.archives import archive_members
 from ..core.files import atomic_json, readable_input_file, registry_write, safe_relative
 from ..core.identity import path_identity, normalize, classify
 from .bids import raw_bids_version
+from .file_inventory import StagedFiles
 from .tables import Table, read_input_table
 from .filters import rules_by_table
 from .freesurfer import read_freesurfer
@@ -176,6 +177,7 @@ class ResearchData:
         self.inputs = tuple(inputs)
         self.tables = {}
         self.files = {}
+        self.staged_files = {}
         self.types = {}
         allowed = allowed or {}
         for item in self.inputs:
@@ -204,6 +206,21 @@ class ResearchData:
                 self.types.setdefault("freesurfer_stats", set()).update(
                     self.tables[item.name].participants
                 )
+
+    def remember_staged_files(self, *, copy_files, cancelled):
+        """Read file sizes and BIDS versions before an inventory-only input is removed."""
+        for item in self.inputs:
+            if item.name not in self.files:
+                continue
+            root = Path(item.path)
+            sizes = None
+            if not copy_files:
+                sizes = {}
+                for _, _, path in self.files[item.name]:
+                    if cancelled():
+                        raise InterruptedError("File inventory cancelled")
+                    sizes[path] = path.stat().st_size
+            self.staged_files[item.name] = StagedFiles(root, raw_bids_version(root), sizes)
 
     def _load_file_types(self, name, allowed, inspect_archives, primary_suffixes, cancelled):
         """Recognize MRI and EEG files inside native releases without unpacking them."""
