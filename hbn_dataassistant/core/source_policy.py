@@ -8,6 +8,11 @@ PUBLIC_ACCESS = frozenset(
 MANIFEST_ROUTES = INVENTORY_ADAPTERS.keys()
 PARTICIPANT_AVAILABILITY_TABLE = "metadata_r11_1"
 PARTICIPANT_AVAILABILITY_ID_COLUMN = "Identifier"
+# These published tables include HBN labels that cannot be linked to a GUID.
+PUBLIC_TABLE_ID_COLUMNS = {
+    PARTICIPANT_AVAILABILITY_TABLE: PARTICIPANT_AVAILABILITY_ID_COLUMN,
+    "pod2_qc_table": "subject_id",
+}
 
 
 def has_public_manifest(record: dict) -> bool:

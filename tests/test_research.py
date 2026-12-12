@@ -125,6 +125,15 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(data.select(), (A,))
         self.assertEqual(data.tables["availability"].provenance["rows_without_hbn_id"], 1)
 
+    def test_published_diffusion_qc_documents_unresolved_rows(self):
+        table = self.file("participants.tsv", f"subject_id\texpert_qc_score\nsub-{A}\t0.85\nsub-unknown\t0.2\n")
+        self.workspace.register(Input("diffusion_qc", "pod2_qc_table", str(table), "table", "published", "subject_id"))
+        with self.assertRaisesRegex(ValueError, "unresolved identifier"):
+            self.workspace.register(Input("clinical_qc", "loris", str(table), "table", "reviewed", "subject_id"))
+        prepared = self.workspace.prepare().tables["diffusion_qc"]
+        self.assertEqual(prepared.participants, {A})
+        self.assertEqual(prepared.provenance["rows_without_hbn_id"], 1)
+
     def test_freesurfer_archive_and_repeated_outputs(self):
         folder = self.root / 'fs'
         folder.mkdir()

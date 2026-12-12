@@ -154,7 +154,9 @@ class ResearchPage(QWidget):
         if field_error:
             self.status.setText(f"HBN inputs ready. Could not record catalog fields: {field_error}")
         else:
-            self.status.setText("HBN inputs ready.")
+            omitted = sum(table.provenance.get("rows_without_hbn_id", 0) for table in data.tables.values())
+            note = f" Rows with unresolved participant IDs omitted: {omitted:,}." if omitted else ""
+            self.status.setText("HBN inputs ready." + note)
 
     def selection(self, result):
         """Pass the current selection to the export tab."""

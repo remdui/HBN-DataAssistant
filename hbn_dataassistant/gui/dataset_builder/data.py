@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 from ...research import Input
 from ...research.access import LORIS, NITRC, access_gaps
 from ..provider_access import open_provider, show_access_review
-from ...core.source_policy import PARTICIPANT_AVAILABILITY_ID_COLUMN, PARTICIPANT_AVAILABILITY_TABLE
+from ...core.source_policy import PUBLIC_TABLE_ID_COLUMNS
 from ...research.download_plan import is_public_file, is_public_table
 from ...research.input_sources import attach_download, import_kinds
 from ...core.source_policy import has_public_manifest
@@ -156,11 +156,7 @@ class InputDialog(QDialog):
                 columns = read_columns(path)
             except (OSError, UnicodeError):
                 pass
-        preferred = (
-            PARTICIPANT_AVAILABILITY_ID_COLUMN
-            if self.source.record_id == PARTICIPANT_AVAILABILITY_TABLE
-            else "participant_id"
-        )
+        preferred = PUBLIC_TABLE_ID_COLUMNS.get(self.source.record_id, "participant_id")
         self.identifier.set_columns(columns, preferred=preferred)
 
     def update_fields(self):

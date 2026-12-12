@@ -6,7 +6,7 @@ from pathlib import Path
 
 from ..core.identity import normalize
 from ..core.files import sha256
-from ..core.source_policy import PARTICIPANT_AVAILABILITY_ID_COLUMN, PARTICIPANT_AVAILABILITY_TABLE
+from ..core.source_policy import PUBLIC_TABLE_ID_COLUMNS
 
 ID_HEADERS = {
     "participantid", "participants", "participant", "identifier",
@@ -51,16 +51,13 @@ def read_columns(path: str | Path) -> list[str]:
 
 
 def read_input_table(item, *, cancelled=lambda: False):
-    """Apply the published availability table's ID policy during import and preparation."""
+    """Apply the known public table ID policy during import and preparation."""
     return read_table(
         item.path,
         item.id_column,
         item.missing_codes,
         cancelled=cancelled,
-        skip_unresolved=(
-            item.record_id == PARTICIPANT_AVAILABILITY_TABLE
-            and item.id_column == PARTICIPANT_AVAILABILITY_ID_COLUMN
-        ),
+        skip_unresolved=PUBLIC_TABLE_ID_COLUMNS.get(item.record_id) == item.id_column,
     )
 
 
@@ -91,8 +88,7 @@ def read_table(
                 raise ValueError(f"{path.name}: malformed row {number}")
             pid = normalize(row[id_column])
             if not pid:
-                # The public HBN availability table includes a few unresolved labels.
-                # Keep their count without inferring which participant they belong to.
+                # Count unresolved published labels without guessing their identity.
                 if skip_unresolved:
                     unresolved += 1
                     continue
