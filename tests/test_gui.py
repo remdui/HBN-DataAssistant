@@ -3,7 +3,7 @@ import importlib.util
 import os
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +11,29 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(importlib.util.find_spec("PySide6") is not None, "Optional PySide6 dependency not installed")
 class GuiSmokeTest(unittest.TestCase):
+    def test_download_review_offers_existing_files_when_transfer_is_zero(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication
+        from hbn_dataassistant.api import Application
+        from hbn_dataassistant.gui.dataset_builder.data import DownloadDialog
+        from hbn_dataassistant.research.download_plan import DownloadFile, DownloadPlan
+
+        qt = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            app = Application(runtime_dir=Path(folder) / "state", data_dir=Path(folder))
+            dialog = DownloadDialog(app)
+            self.assertTrue(dialog.source.select("metadata_r11_1"))
+            plan = DownloadPlan("metadata_r11_1", "test", (DownloadFile("metadata.csv", 12, None, ()),), {}, ())
+            space = {"known_download_bytes": 0, "available_bytes": 100,
+                     "unknown_download_files": 0, "reusable_files": 1}
+            dialog.plan_worker = Mock()
+            dialog.plan_review = plan, [], None, space
+            with patch("hbn_dataassistant.gui.dataset_builder.data.show_access_review", return_value=False) as review:
+                dialog._show_download_review()
+            self.assertEqual(review.call_args.kwargs["confirm_label"], "Use existing files")
+            self.assertIn("Use existing files in", review.call_args.kwargs["summary"])
+            qt.processEvents()
+
     def test_case_archive_review_rejects_a_different_matching_suffix(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtWidgets import QApplication

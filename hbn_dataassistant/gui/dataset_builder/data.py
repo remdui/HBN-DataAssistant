@@ -569,7 +569,7 @@ class DownloadDialog(QDialog):
             title="Confirm download",
             summary=self._transfer_summary(space),
             participants=participants,
-            confirm_label="Download",
+            confirm_label="Use existing files" if self._reuse_all(space) else "Download",
         ):
             super().accept()
 
@@ -598,8 +598,12 @@ class DownloadDialog(QDialog):
         sources = [self.application.catalog.get(rid)["name"] for rid in summary["sources"]]
         lines.append(" · ".join(sources))
         if confirm:
-            lines.extend(("", f"Download to {self.destination.text()}?"))
+            action = "Use existing files in" if self._reuse_all(space) else "Download to"
+            lines.extend(("", f"{action} {self.destination.text()}?"))
         return "\n".join(lines)
+
+    def _reuse_all(self, space):
+        return bool(self.request.files) and space["reusable_files"] == len(self.request.files)
 
 
 class DataPage(QWidget):
