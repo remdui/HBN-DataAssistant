@@ -586,15 +586,17 @@ class DownloadDialog(QDialog):
         lines = [f"{count:,} {'file' if count == 1 else 'files'}"]
         size = space["known_download_bytes"]
         unknown = space["unknown_download_files"]
-        qualifier = " (known sizes only)" if unknown else ""
-        transfer = f"{format_bytes(size)}{qualifier}" if size or not unknown else "size unknown"
+        if unknown:
+            transfer = f"at least {format_bytes(size)}" if size else "total unknown"
+        else:
+            transfer = format_bytes(size)
         lines.append(f"Estimated transfer: {transfer}")
         lines.append(f"Free space at destination: {format_bytes(space['available_bytes'])}")
         if space["reusable_files"]:
             lines.append(f"Files with a local receipt: {space['reusable_files']:,}")
         if unknown:
             noun = "file" if unknown == 1 else "files"
-            lines.append(f"No source or inspection size for {unknown:,} {noun}")
+            lines.append(f"{unknown:,} {noun} with an unknown size. The transfer may be larger.")
         if summary["requested_participants"]:
             record = self.application.catalog.get(self.request.record_id)
             coverage = "Matching participant rows" if is_downloadable_table(record) else "Participants with files"

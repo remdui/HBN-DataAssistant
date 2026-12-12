@@ -376,9 +376,8 @@ def download(app, args):
     if args.include_files:
         summary["paths"] = [item.path for item in request.files]
     if args.dry_run or args.probe_sizes:
-        summary["space"] = study.estimate_download(
-            request, args.destination, probe_sizes=args.probe_sizes
-        )
+        space = summary["space"] = study.estimate_download(request, args.destination, probe_sizes=args.probe_sizes)
+        summary.update(known_bytes=space["known_source_bytes"], unknown_sizes=space["unknown_source_files"])
     if not args.dry_run:
         path = study.transfer(
             request, args.destination, authorized=args.authorized, progress=_progress, remember=True,

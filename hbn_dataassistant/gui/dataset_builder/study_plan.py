@@ -93,8 +93,9 @@ def review_plan(parent, path, plan, report, guide, *, queued=False):
     if report["output_estimate_pending"]:
         lines.append("The app will check the final dataset size when its inputs are ready.")
     for volume in report["volumes"]:
+        lower_bound = "At least " if volume["unknown_download_files"] else ""
         lines.append(
-            f"{format_bytes(volume['estimated_peak_bytes'])} budgeted · "
+            f"{lower_bound}{format_bytes(volume['estimated_peak_bytes'])} budgeted · "
             f"{format_bytes(volume['available_bytes'])} free near {volume['near']}"
         )
     box = QMessageBox(parent)

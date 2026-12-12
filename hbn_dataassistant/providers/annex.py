@@ -36,16 +36,25 @@ def public_annex_object(repository, commit, relative, *, client=None):
     remote = settings["public_annex"].get(f"{owner}/{name}")
     if remote is None:
         return None
-    pointer = PurePosixPath(
-        (client or HTTPClient(timeout=8, max_bytes=1024))
-        .get(raw_github_file(repository, commit, relative))
-        .decode("ascii").strip()
-    )
+    raw = (client or HTTPClient(timeout=8, max_bytes=1024)).get(raw_github_file(repository, commit, relative))
+    parsed = annex_pointer(raw)
+    if parsed is None:
+        return None
+    name, size, algorithm, checksum = parsed
+    locator = {"kind": "s3", "bucket": remote["bucket"], "key": remote["prefix"] + "/" + name}
+    return AnnexObject(locator, size, algorithm, checksum)
+
+
+def annex_pointer(raw):
+    """Read the content length and checksum from a Git annex symlink."""
+    try:
+        pointer = PurePosixPath(raw.decode("ascii").strip())
+    except UnicodeDecodeError:
+        return None
     match = KEY.fullmatch(pointer.name)
     if not match or "objects" not in pointer.parts or pointer.parent.name != pointer.name:
         return None
     algorithm, size, checksum = match.groups()
     if len(checksum) != {"MD5": 32, "SHA256": 64}[algorithm]:
         raise ValueError("Invalid upstream annex checksum.")
-    locator = {"kind": "s3", "bucket": remote["bucket"], "key": remote["prefix"] + "/" + pointer.name}
-    return AnnexObject(locator, int(size), algorithm.lower(), checksum)
+    return pointer.name, int(size), algorithm.lower(), checksum

@@ -85,6 +85,8 @@ class Downloader:
                 raise ValueError("Received an HTML page instead of data")
             if response.headers.get("Content-Encoding", "identity").lower() != "identity":
                 raise ValueError("Unexpected HTTP content encoding")
+            if response.headers.get("Content-Range"):
+                raise ValueError("Received a partial response for a whole-file download")
             length = response.headers.get("Content-Length")
             if length is not None:
                 length = int(length)
@@ -111,9 +113,13 @@ class Downloader:
                 raise ValueError("NITRC archive was empty")
             if length is not None and size != length:
                 raise ValueError("Incomplete HTTP transfer")
+            etag = response.headers.get("ETag")
         if blob := location.locator.get("git_blob"):
             verify_blob(target, size, blob)
-        return self._verified_receipt(file, location, checksum.hexdigest(), size)
+        receipt = self._verified_receipt(file, location, checksum.hexdigest(), size)
+        if etag and not etag.startswith("W/"):
+            receipt["etag"] = etag
+        return receipt
 
     def _repository_transfer(self, file, location, target, cancelled):
         """Copy the selected file from a pinned DataLad checkout and verify it."""
@@ -211,7 +217,8 @@ class Downloader:
         finally:
             temporary.unlink(missing_ok=True)
 
-    def execute(self, plan, destination, *, progress=None, cancelled=lambda: False, transfer_progress=None):
+    def execute(self, plan, destination, *, progress=None, cancelled=lambda: False,
+                transfer_progress=None, sized_plan=None):
         """Download a plan into a folder, skipping files verified by its receipt."""
         destination = Path(destination).resolve()
         destination.mkdir(parents=True, exist_ok=True)
@@ -220,10 +227,17 @@ class Downloader:
         receipt = destination / ".hbn-download.json"
         state = self._read_receipt(receipt, plan)
         reusable = tuple(self._reusable(plan, destination, state))
-        space = download_space(plan, destination, reusable=reusable)
+        estimate = self._with_reused_sizes(sized_plan or plan, state, reusable)
+        disk_files = tuple(
+            sized if original.locations and original.locations[0].repository_url else original
+            for original, sized in zip(plan.files, estimate.files, strict=True)
+        )
+        # A mutable URL can serve a different file from the last recorded size.
+        # The response length is checked before its body is written.
+        space = download_space(replace(plan, files=disk_files), destination, reusable=reusable)
         require_space(destination, space["known_download_bytes"])
         atomic_json(receipt, state)
-        tracker = TransferTracker(plan, destination, reusable, transfer_progress) if transfer_progress else None
+        tracker = TransferTracker(estimate, destination, reusable, transfer_progress) if transfer_progress else None
         self.tracker = tracker
         try:
             if tracker:
@@ -279,9 +293,21 @@ class Downloader:
         """Use receipts to estimate disk use separately from the original transfer plan."""
         destination = Path(destination).resolve()
         state = self._read_receipt(destination / ".hbn-download.json", plan)
-        return download_space(
-            sized_plan or plan, destination, reusable=self._reusable(plan, destination, state)
+        reusable = tuple(self._reusable(plan, destination, state))
+        estimated = self._with_reused_sizes(sized_plan or plan, state, reusable)
+        return download_space(estimated, destination, reusable=reusable)
+
+    @staticmethod
+    def _with_reused_sizes(plan, state, reusable):
+        """Use the verified receipt's byte count for files already on disk."""
+        if not reusable:
+            return plan
+        reusable = set(reusable)
+        files = tuple(
+            replace(item, size=state["files"][item.path]["size_bytes"]) if item.path in reusable else item
+            for item in plan.files
         )
+        return replace(plan, files=files)
 
     def _reusable(self, plan, destination, state):
         """Find receipt entries likely reusable, leaving checksum checks to execution."""

@@ -95,36 +95,37 @@ def _api_tree(client, url, api, inventory):
 def _git_tree(url, scratch):
     """Read Git tree objects without checking out files or fetching annex content."""
     datalad_repository(url)
+    with TemporaryDirectory(prefix="hbn-git-tree-", dir=scratch) as temporary:
+        checkout = Path(temporary) / "tree"
+        _git("clone", "--filter=blob:none", "--no-checkout", "--no-tags", "--depth=1", "--",
+             url, checkout)
+        branch = _git("-C", checkout, "symbolic-ref", "--short", "HEAD").decode().strip()
+        revision = _git("-C", checkout, "rev-parse", "HEAD").decode().strip()
+        tree = _git("-C", checkout, "ls-tree", "-r", "-z", "--full-tree", "HEAD").split(b"\x00")
+    return _inventory(url, branch, revision, (_tree_entry(entry) for entry in tree if entry))
+
+
+def _git(*args, input=None):
+    """Read a public Git repository without applying local configuration or hooks."""
     env = {
         **os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_TERMINAL_PROMPT": "0",
     }
-
-    def git(*args):
-        try:
-            return subprocess.run(
-                ["git", "-c", "protocol.version=2", *map(str, args)],
-                check=True, capture_output=True, timeout=90, env=env,
-            ).stdout
-        except FileNotFoundError as exc:
-            raise ValueError("Install Git to list this repository when the provider API is unavailable.") from exc
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
-            raise ValueError("Cannot read the repository file listing from the provider. Retry later.") from exc
-
-    with TemporaryDirectory(prefix="hbn-git-tree-", dir=scratch) as temporary:
-        checkout = Path(temporary) / "tree"
-        git("clone", "--filter=blob:none", "--no-checkout", "--no-tags", "--depth=1", "--",
-            url, checkout)
-        branch = git("-C", checkout, "symbolic-ref", "--short", "HEAD").decode().strip()
-        revision = git("-C", checkout, "rev-parse", "HEAD").decode().strip()
-        tree = git("-C", checkout, "ls-tree", "-r", "-z", "--full-tree", "HEAD").split(b"\x00")
-    return _inventory(url, branch, revision, (_tree_entry(entry) for entry in tree if entry))
+    try:
+        return subprocess.run(
+            ["git", "-c", "protocol.version=2", *map(str, args)],
+            input=input, check=True, capture_output=True, timeout=90, env=env,
+        ).stdout
+    except FileNotFoundError as exc:
+        raise ValueError("Install Git to read this public repository.") from exc
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        raise ValueError("Cannot read the repository file listing from the provider. Retry later.") from exc
 
 
 def _tree_entry(entry):
     header, path = entry.split(b"\t", 1)
-    _, kind, sha = header.decode("ascii").split()
-    return {"type": kind, "sha": sha, "path": path.decode("utf-8")}
+    mode, kind, sha = header.decode("ascii").split()
+    return {"mode": mode, "type": kind, "sha": sha, "path": path.decode("utf-8")}
 
 
 def _inventory(url, branch, revision, entries):

@@ -36,6 +36,8 @@ hbn_dataassistant = [
     "resources/*.json",
     "resources/guide/*.json",
     "resources/records/*.json",
+    "resources/repository_sizes/*.gz",
+    "resources/repository_sizes/*.md",
     "resources/participant_index/*.json",
     "resources/participant_index/*.gz",
     "resources/participant_archive/*.json",

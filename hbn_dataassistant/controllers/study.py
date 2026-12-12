@@ -22,6 +22,7 @@ from ..research.download_plan import (
     table_plan,
 )
 from ..core.identity import normalize
+from ..core.catalog.load import read_json
 from ..core.provenance import digest
 from ..core.source_policy import has_public_manifest
 from ..providers.nemar import published_member
@@ -281,17 +282,29 @@ class StudyController:
                         raise ValueError("Download location is outside the verified NITRC release.")
         transport = downloader if downloader is not None else Downloader()
         updates = {"transfer_progress": transfer_progress} if transfer_progress is not None else {}
+        store = self.application.file_audit.store
+        if downloader is None:
+            updates["sized_plan"] = store.estimate(request)
         path = transport.execute(request, destination, progress=progress, cancelled=cancelled, **updates)
         if remember:
             self.application.datasets.record(path, record["name"], downloaded=True)
+            receipt = read_json(path / ".hbn-download.json")
+            store.record_download(request, receipt["files"])
         return path
 
     def estimate_download(self, request, destination, *, probe_sizes=False):
         """Report new transfer bytes and volume capacity without transferring file contents."""
         from ..research.sizes import fill_sizes
 
-        sized = fill_sizes(request) if probe_sizes else request
-        sized = self.application.file_audit.store.estimate(sized)
+        sized = self.application.file_audit.store.estimate(request)
+        if probe_sizes:
+            # A direct URL can be updated in place. Prefer its current HTTP length.
+            if len(request.files) == 1 and is_public_file(self.application.catalog.get(request.record_id)):
+                checked = fill_sizes(request)
+                if checked.files[0].size is not None:
+                    sized = checked
+            else:
+                sized = fill_sizes(sized)
         return Downloader().estimate(request, destination, sized_plan=sized)
 
     def download(

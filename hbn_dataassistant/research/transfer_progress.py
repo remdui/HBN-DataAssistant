@@ -80,6 +80,9 @@ class TransferTracker:
 
     def advanced(self, size, *, copying=False):
         """Track written bytes and keep UI updates bounded during fast transfers."""
+        expected = self.sizes[self.index]
+        if expected is not None and size > expected:
+            self.size(None)
         self.current = size
         now = monotonic()
         if now - self.last_update >= 0.2:
