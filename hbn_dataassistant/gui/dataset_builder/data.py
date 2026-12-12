@@ -385,6 +385,8 @@ class DownloadDialog(QDialog):
             notes = [profile.access_note, profile.license_note]
             if self.active_cohort and is_downloadable_table(record):
                 notes.append("This is a shared table. Apply the cohort to its rows in Filters.")
+            if self.active_cohort and "eeg_downsampled" in record.get("data_type_ids", ()):
+                notes.append("This download includes all files in the ZIP. The cohort is used to check coverage.")
             self.source_note.setText("\n".join(line for line in notes if line))
             self.source_note.setVisible(any(notes))
         else:
@@ -471,7 +473,8 @@ class DownloadDialog(QDialog):
                 if not cohort_path:
                     raise ValueError("Choose a saved cohort.")
                 cohort = self.application.load_cohort(cohort_path)
-            elif mode == "current" or is_downloadable_table(record):
+            elif (mode == "current" or is_downloadable_table(record)
+                  or (direct and "eeg_downsampled" in record.get("data_type_ids", ()))):
                 cohort = self.active_cohort
             elif mode == "release" and not self.release_ids:
                 raise ValueError("Choose participants from this release.")

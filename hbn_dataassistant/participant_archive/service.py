@@ -29,6 +29,7 @@ def observed_resource_labels(coverage):
         "release_archive": "Participant archives listed",
         "public_table_rows": "Table rows observed",
         "metadata_table": "Table rows observed",
+        "indexed_archive_directory": "Recordings observed in the shared ZIP",
     }
     return {
         row["record_id"]: labels.get(row["status"], "Participant files observed")

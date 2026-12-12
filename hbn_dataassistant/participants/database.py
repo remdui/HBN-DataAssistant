@@ -134,7 +134,7 @@ def validate(db):
                 "Clinical variables or attributes are not allowed in public candidates"
             )
         if db.execute(
-            "SELECT 1 FROM sources WHERE origin NOT IN ('manifest','public_table') OR access NOT IN ('public','public_anonymous_s3','public_subject_license','public_noncommercial') LIMIT 1"
+            "SELECT 1 FROM sources WHERE origin NOT IN ('manifest','public_table','public_archive') OR access NOT IN ('public','public_anonymous_s3','public_subject_license','public_noncommercial') LIMIT 1"
         ).fetchone():
             raise ValueError("Restricted source in public candidate")
         if db.execute(

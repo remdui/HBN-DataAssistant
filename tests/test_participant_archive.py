@@ -80,6 +80,20 @@ class ParticipantArchiveTest(unittest.TestCase):
         subset = study.plan_download(EEG, cohort=cohort, suffixes=[".edf"])
         self.assertEqual(len(subset.files), 1)
 
+    def test_downsampled_eeg_zip_filters_work_from_the_shipped_archive(self):
+        record_id = "eeg_bdf_r11_mini"
+        bundled = Path(__file__).resolve().parents[1] / "hbn_dataassistant" / "resources" / "participant_archive"
+        with patch.object(release, "BUNDLED_ARCHIVE", bundled):
+            cohort = self.archive.select(require=("eeg_downsampled",), records=(record_id,), include_reported=False)
+        self.assertEqual(cohort.count(), 20)
+        rows = list(cohort.files(record_ids=(record_id,)))
+        self.assertEqual({row["evidence_type"] for row in rows}, {"public_archive"})
+        self.assertEqual(len({row["id"] for row in rows}), 1)
+        plan = self.app.study.plan_download(record_id, cohort=cohort)
+        self.assertEqual(len(plan.files), 1)
+        self.assertEqual(plan.requested_participants, 20)
+        self.assertEqual(set(plan.participants), set(cohort.participant_ids))
+
     def test_quick_export_uses_selected_ids_and_preserves_unknown_availability(self):
         self._seed()
         path = self.root / "participants.tsv"

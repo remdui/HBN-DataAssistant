@@ -43,6 +43,8 @@ hbn --developer-mode archive bundle candidate reviewed-release --approvals appro
 
 Review the candidate’s approval template against the source terms. Approve only observations you can redistribute. Keep approved public evidence with its manifest and notices under [participant_archive/](../hbn_dataassistant/resources/participant_archive/). Keep restricted data and local evidence out of Git.
 
+After inspecting the public EEG Challenge ZIPs, use `python -m scripts.bundle_eeg_archives OUTPUT --data-dir /path/to/data --reviewer NAME`. It extends the existing reviewed bundle with recording availability confirmed against the corresponding public NEMAR release.
+
 For a catalog change that leaves approved sources intact, `archive rebase-release OLD_CATALOG_DIRECTORY RELEASE_DIR` checks whether the reviewed bundle can carry forward. Increase `knowledge_generation` in [archive_release.json](../hbn_dataassistant/resources/archive_release.json) only when users need a rebuild. A software version bump alone leaves the active archive in place.
 
 Validate with an empty runtime before releasing. Check that the bundled archive opens offline and that a saved cohort or study can still be read. Review [the notices](../NOTICE.md) and [test instructions](development.md).

@@ -304,19 +304,28 @@ def table_plan(catalog, record_id):
 
 
 def shared_file_plan(catalog, record_id, cohort):
-    """Use observed coverage and integrity metadata when a shared file has a table listing."""
+    """Report observed cohort coverage while keeping the shared download intact."""
     direct = direct_file_plan(catalog, record_id)
-    if not is_public_table(catalog.get(record_id)):
-        return direct
+    table = is_public_table(catalog.get(record_id))
+    kinds = ("metadata_table", "public_table_row") if table else ("public_archive",)
     rows = [
         row
         for row in cohort.files(record_ids=(record_id,))
-        if row["evidence_type"] in ("metadata_table", "public_table_row")
+        if row["evidence_type"] in kinds
         and row["locator"] == direct.files[0].locations[0].locator
     ]
     local = [row for row in rows if row["index_scope"] == "private"]
     if local:
         rows = local
+    if not table:
+        if rows or any(source["record_id"] == record_id and source["origin"] == "public_archive"
+                       for source in cohort.index.sources(snapshots=cohort.snapshots)):
+            return replace(
+                direct, snapshots=cohort.snapshots,
+                participants=tuple(sorted({row["participant_id"] for row in rows})),
+                requested_participants=cohort.count(),
+            )
+        return direct
     if not rows or len({row["id"] for row in rows}) != 1:
         return direct
     observed = rows[0]
