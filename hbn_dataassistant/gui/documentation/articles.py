@@ -88,6 +88,8 @@ def topic_html(guide, topic):
     ]
     if actions := topic.get("actions"):
         parts.append(_items([link(f"hbn-nav:{target}", title) for target, title in actions]))
+    if (featured := topic.get("featured_resource")) in guide.records:
+        parts.append(f'<p><b>{link("hbn-resource:" + featured, "Try a small public download")}</b></p>')
     for section in topic["sections"]:
         parts.extend((_heading(2, section["title"]), _paragraph(section["text"])))
     if topic.get("show_releases"):
@@ -118,8 +120,6 @@ def _resource_facts(guide, profile):
         facts.append(("Respondent", respondent.capitalize()))
     if instrument := record.get("loris_instrument"):
         facts.append(("LORIS export name", instrument))
-    if license_name := record.get("license_reported"):
-        facts.append(("Provider license", license_name))
     return "".join(f"<p><b>{escape(name)}</b> · {escape(value)}</p>" for name, value in facts)
 
 
@@ -133,6 +133,8 @@ def resource_html(guide, profile):
     ]
     if profile.access_note:
         parts.append(_paragraph(profile.access_note))
+    if profile.license_note:
+        parts.append(_paragraph(profile.license_note))
     if record["category"] == "release_notes" and (release := guide.release_for(record)):
         parts.append(_release_brief(release))
     if profile.warnings:

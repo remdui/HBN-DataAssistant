@@ -335,9 +335,6 @@ class DownloadDialog(QDialog):
         precomputed = not direct and offers_precomputed_tables(record)
         self.features_only.setVisible(precomputed)
         self.features_only.setChecked(precomputed)
-        self.source_note.setVisible(
-            not direct or (bool(self.active_cohort) and is_public_table(record))
-        )
         note = "Choose a saved cohort from Participants."
         if native_release and not self.application.nitrc.signed_in:
             note = "Review the archived file list. Sign in under Settings to download."
@@ -351,7 +348,14 @@ class DownloadDialog(QDialog):
                 note = f"Observed for {available:,} of {self.active_cohort.count():,} selected participants."
             else:
                 note = "Using the current cohort. Browse to use a different one."
+        if direct:
+            profile = self.application.guide.for_resource(rid)
+            notes = [profile.access_note, profile.license_note]
+            if self.active_cohort and is_public_table(record):
+                notes.append(note)
+            note = "\n".join(line for line in notes if line)
         self.source_note.setText(note)
+        self.source_note.setVisible(bool(note))
         self.destination.setText(str(self.application.settings.data_dir / "downloads" / rid))
 
     def _choose_release_participants(self):

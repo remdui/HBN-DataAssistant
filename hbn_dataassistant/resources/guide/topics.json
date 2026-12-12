@@ -6,9 +6,10 @@
     "sections": [
       {"title": "Choose the measures your study needs", "text": "Use the Catalog to look up an assessment, scan or recording. Open its guide to check how the data were collected, what access you need and what to cite."},
       {"title": "Find participants before downloading", "text": "Open Participants and add the measurements your study requires. Add a table condition when you need a value such as a score, scan site or quality metric. Check the overlap before choosing a download."},
-      {"title": "Build a small export first", "text": "Load the study inputs in Dataset builder. Keep only the columns and files you need, review coverage and disk space, then save an export and a study plan."}
+      {"title": "Build a small export first", "text": "After downloading a table, choose Continue to filters, then Load selected data. In Export, choose the columns you need. Save a study plan to repeat your choices later with Run saved study plan."}
     ],
     "actions": [["catalog", "Browse the Catalog"], ["participants", "Find participants"], ["dataset", "Open Dataset builder"]],
+    "featured_resource": "metadata_r11_1",
     "topics": ["study", "access", "exports", "terms"],
     "resources": ["metadata_r11_1", "mriqc_functional"],
     "sources": [["portal", "HBN scientific data portal"], ["faq", "HBN questions and answers"]],

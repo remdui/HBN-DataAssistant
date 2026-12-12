@@ -25,6 +25,8 @@ TOPIC_BY_SOURCE = {
 PHENOTYPE_GUIDES = ("pheno_dictionary_r11", "assessment_list_apr2026")
 
 ACCESS_GUIDANCE = {
+    "public": "Available without a provider account.",
+    "public_anonymous_s3": "Available without a provider account.",
     "dua_and_loris_account": "Use HBN's Data Usage Agreement and an approved LORIS account. Export the instrument in LORIS and import the CSV into Dataset builder.",
     "dua_and_coins_account": "COINS is a historical phenotypic access route. Check the provider and current HBN guidance before using it.",
     "nitrc_account_and_project_registration": "Sign in under Settings → Provider access. The selected native release requires access to the 1000 Functional Connectomes project.",
@@ -60,6 +62,7 @@ class ResourceGuide:
     related: tuple[tuple[str, str], ...]
     warnings: tuple[str, ...]
     access_note: str
+    license_note: str
 
 
 class ResearchGuide:
@@ -149,7 +152,16 @@ class ResearchGuide:
             self.choices(rid for rid in related if rid and rid != record_id),
             tuple(self.warnings[key] for key in record.get("warning_ids", ()) if key in self.warnings),
             ACCESS_GUIDANCE.get(record["access"], ""),
+            self._license_note(record, parent),
         )
+
+    @staticmethod
+    def _license_note(record, parent):
+        if license_name := record.get("license_reported"):
+            return f"Provider license · {license_name}"
+        if license_name := parent.get("license_reported"):
+            return f"Parent collection license · {license_name}"
+        return ""
 
     def _source_version(self, record, dataset, version):
         """Recover the pinned release for files recorded with an exact URL fingerprint."""
