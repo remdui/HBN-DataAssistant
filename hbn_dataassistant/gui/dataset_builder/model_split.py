@@ -76,6 +76,7 @@ class ModelSplitDialog(QDialog):
         self.note = wrapped("", "muted")
         layout.addLayout(form)
         layout.addWidget(self.note)
+        layout.addStretch()
         actions = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Apply | QDialogButtonBox.StandardButton.Cancel
         )

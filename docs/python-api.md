@@ -102,7 +102,7 @@ Study filters use the input name, original column, comparison, and value. Compar
 
 ### Prepare a model split
 
-Pass `model_split` to `estimate_export()`, `save()`, or `save_plan()`. Use an empty dictionary for the default seeded split. Specify a seed and percentages to control the assignment.
+Pass `model_split` to `estimate_export()`, `save()`, or `save_plan()`. An empty dictionary uses seed 42 and targets 70% training, 15% tuning, and 15% test, rounded to whole people. Specify a seed and percentages to control the assignment.
 
 ```python
 split = {"seed": 42, "tune_percent": 10, "test_percent": 20}
