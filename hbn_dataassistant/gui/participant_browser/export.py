@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFormLayout,
+    QGridLayout,
     QGroupBox,
     QLineEdit,
     QListWidget,
@@ -23,7 +24,7 @@ class ParticipantExportDialog(QDialog):
     def __init__(self, field_tables, archive_count, cohort, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Export participant table")
-        self.resize(650, 520)
+        self.resize(650, 550)
         self.field_tables = field_tables
         self.archive_count = archive_count
         self.selected_fields = {}
@@ -56,22 +57,26 @@ class ParticipantExportDialog(QDialog):
 
     def _availability(self):
         group = QGroupBox("Availability columns")
-        layout = QVBoxLayout(group)
+        layout = QGridLayout(group)
         self.measurements = QCheckBox("Observed measurements")
         self.reported = QCheckBox("Measurements reported by HBN")
         self.resources = QCheckBox("Dataset membership")
         availability = (self.measurements, self.reported, self.resources)
-        self.zeros = QCheckBox("Use 0 for entries with no archive evidence")
+        self.zeros = QCheckBox("Use 0 for unknown availability")
         self.zeros.setEnabled(False)
         for checkbox in availability:
-            checkbox.toggled.connect(lambda: self.zeros.setEnabled(any(box.isChecked() for box in availability)))
-            layout.addWidget(checkbox)
-        layout.addWidget(self.zeros)
+            checkbox.toggled.connect(self._update_zeros)
+        layout.addWidget(self.measurements, 0, 0)
+        layout.addWidget(self.reported, 0, 1)
+        layout.addWidget(self.resources, 1, 0)
+        layout.addWidget(self.zeros, 1, 1)
         layout.addWidget(wrapped(
-            "Each selection adds its own set of columns. A 1 means evidence was found. "
-            "Blank or 0 means evidence was unavailable.", "muted",
-        ))
+            "A 1 means evidence was found. Blank or 0 means evidence was unavailable.", "muted",
+        ), 2, 0, 1, 2)
         return group
+
+    def _update_zeros(self):
+        self.zeros.setEnabled(any(box.isChecked() for box in (self.measurements, self.reported, self.resources)))
 
     def _fields(self):
         group = QGroupBox("Optional fields from public HBN tables")
@@ -85,6 +90,7 @@ class ParticipantExportDialog(QDialog):
         self.search.setPlaceholderText("Find fields, for example Age or Sex")
         self.fields = QListWidget()
         self.fields.setAccessibleName("Fields to export")
+        self.fields.setMinimumHeight(135)
         self.field_status = wrapped("", "muted")
         for widget in (self.source, self.search, self.fields, self.field_status):
             layout.addWidget(widget)
@@ -126,7 +132,8 @@ class ParticipantExportDialog(QDialog):
         note = "Selected public tables are loaded if needed. Conflicting repeated values are left blank."
         if not self.available_fields:
             note = "This table has no verified fields available to select."
-        self.field_status.setText(f"{count:,} fields selected. {note}")
+        noun = "field" if count == 1 else "fields"
+        self.field_status.setText(f"{count:,} {noun} selected. {note}")
 
     def options(self):
         """Return the chosen export scope and columns."""
