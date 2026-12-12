@@ -154,8 +154,9 @@
     "id": "exports",
     "title": "Build and export a study",
     "summary": "Load HBN inputs in Dataset builder, choose participants, and prepare an export for your analysis.",
-    "keywords": "pipeline script command line CLI Python R reproducibility export join codebook table BIDS references open data model evaluation machine learning training tuning test holdout leakage",
+    "keywords": "downloads queue pipeline script command line CLI Python R reproducibility export join codebook table BIDS references open data model evaluation machine learning training tuning test holdout leakage",
     "sections": [
+      {"title": "Keep working during downloads", "text": "Queue more data from Catalog or Downloads. Jobs start in order. You can browse HBN and work with files you already have while they run."},
       {"title": "Select the rows", "text": "Apply filters and use Input coverage to check overlap. Choose separate tables for repeated measures or match visit and respondent fields where you can."},
       {"title": "Check the export", "text": "Use Preview rows to inspect values and matches. Choose a table format and check the disk estimate."},
       {"title": "Repeat the study", "text": "Save the study plan to rerun it in Dataset builder or with hbn workspace run."}

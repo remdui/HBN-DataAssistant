@@ -37,6 +37,14 @@ def time_remaining(seconds):
     return f"{hours} hr {leftover} min" if hours else f"{minutes} min"
 
 
+def waiting_files(files):
+    """Show the reviewed file list before transfer progress is available."""
+    return [
+        {"path": path, "status": "Waiting", "bytes": format_bytes(size) if size is not None else "—"}
+        for path, size in files
+    ]
+
+
 @dataclass
 class DownloadJob:
     """One transfer visible for the rest of the desktop session."""
@@ -51,6 +59,7 @@ class DownloadJob:
     updated_at: float = 0
     study: bool = False
     setup: Callable | None = None
+    output: Path | None = None
 
     def update(self, event):
         """Apply one file update and return the changed row index."""
@@ -59,10 +68,7 @@ class DownloadJob:
         self.status = PHASES[event.phase] if event.phase not in {"saved", "reused"} else "Preparing next file"
         if event.phase == "started":
             self.destination = event.destination
-            self.files = [
-                {"path": path, "status": "Waiting", "bytes": format_bytes(size) if size is not None else "Size unknown"}
-                for path, size in event.files
-            ]
+            self.files = waiting_files(event.files)
         elif event.file_index is not None:
             row = self.files[event.file_index]
             row["status"] = PHASES[event.phase]

@@ -27,7 +27,7 @@ This example uses three made-up participants. It runs without a provider account
 
 **Downloads** shows the current file, overall progress, and a time estimate when file sizes and transfer speed are known. Keep browsing and use **Add download…** or a Catalog resource to queue more data. Jobs run in order. **Remove from queue** drops a waiting job before it writes anything.
 
-Close the Downloads window to keep working while transfers run. **Stop** ends the active job. **Retry** verifies and reuses completed files. Finished jobs stay in the list for this session, and files on disk are listed under **Data → Downloads and exports**.
+Close the Downloads window to keep working while transfers run. **Stop download** ends the active transfer. **Retry** verifies and reuses completed files. For a finished study plan, choose **Open export folder**. Finished jobs stay in the list for this session, and files on disk are listed under **Data → Downloads and exports**.
 
 ## Review one participant
 

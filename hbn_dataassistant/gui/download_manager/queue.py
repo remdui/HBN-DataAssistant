@@ -8,7 +8,7 @@ from typing import Callable
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from ..workers import OperationWorker
-from .jobs import DownloadJob
+from .jobs import DownloadJob, waiting_files
 
 
 def overlaps(path, other):
@@ -28,6 +28,7 @@ class DownloadTask:
     reads: tuple[Path, ...] = ()
     retryable: bool = True
     study: bool = False
+    files: tuple[tuple[str, int | None], ...] = ()
 
 
 class DownloadQueue(QObject):
@@ -81,7 +82,10 @@ class DownloadQueue(QObject):
             return "The study editor is using that location. Choose another destination or wait."
         idle = not self.busy
         retry = (lambda: self._retry(task)) if task.retryable else None
-        job = DownloadJob(task.title, task.destination, retry=retry, status="Queued", study=task.study)
+        job = DownloadJob(
+            task.title, task.destination, retry=retry, status="Queued",
+            study=task.study, files=waiting_files(task.files),
+        )
         self.pending.append((task, job))
         self.view.add_queued(job)
         self._emit_counts()
@@ -158,5 +162,5 @@ class DownloadQueue(QObject):
             detail = task.completed(self.result)
         except (OSError, ValueError, KeyError) as error:
             detail = f"Files saved. Could not refresh the workspace: {error}"
-        self.view.finish("Complete", detail)
+        self.view.finish("Complete", detail, output=task.destination if task.study else None)
         self.notice.emit(detail or f"{task.title} · Complete.")

@@ -236,6 +236,7 @@ class ResearchPage(QWidget):
             ),
             lambda result: self._downloaded(request, kind, result),
             writes=(destination,),
+            files=tuple((item.path, item.size) for item in request.files),
         )
         if error := self.downloads.enqueue(task):
             QMessageBox.warning(self, "Could not queue download", error)
@@ -278,8 +279,11 @@ class ResearchPage(QWidget):
     def _set_up_download(self, request, path, kind):
         if not self.data_page.isEnabled():
             self.download_manager.show_notice("Wait for the current study operation to finish.")
-            return
-        self.data_page.add(request=request, destination=path, kind=kind)
+            return False
+        if title := self.downloads.conflict(path):
+            self.download_manager.show_notice(f"{title} is using this location.")
+            return False
+        return self.data_page.add(request=request, destination=path, kind=kind)
 
     def _inputs_added(self):
         self.filters.add_inputs(self.application.workspace.inputs(), checked=self.data is None and not self.busy)
@@ -350,7 +354,7 @@ class ResearchPage(QWidget):
         transfers = tuple(item.destination for item in plan.transfers)
         reads = tuple(Path(item.path) for item in plan.local)
         task = DownloadTask(
-            path.stem, plan.destination.parent,
+            path.stem, plan.destination,
             lambda progress, cancelled, updates: self.study.run_plan(
                 plan, authorized=True, progress=progress, cancelled=cancelled, transfer_progress=updates,
             ),

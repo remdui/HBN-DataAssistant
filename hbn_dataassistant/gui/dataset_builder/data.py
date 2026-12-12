@@ -763,7 +763,7 @@ class DataPage(QWidget):
         loris=False,
         record_id=None,
     ):
-        """Register a local input, optionally with fields filled from a completed download."""
+        """Return whether a local input was registered, with setup from a download if given."""
         dialog = InputDialog(self.application, self)
         if loris:
             dialog.setWindowTitle("Import approved LORIS CSV")
@@ -789,13 +789,16 @@ class DataPage(QWidget):
             )
             dialog.refresh_columns()
             dialog.authorized.setChecked(True)
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            try:
-                self.application.workspace.register(dialog.item())
-                self.refresh()
-                self.changed.emit()
-            except (ValueError, KeyError, OSError) as exc:
-                QMessageBox.warning(self, "Input not registered", str(exc))
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return False
+        try:
+            self.application.workspace.register(dialog.item())
+        except (ValueError, KeyError, OSError) as exc:
+            QMessageBox.warning(self, "Input not registered", str(exc))
+            return False
+        self.refresh()
+        (self.inputs_added if request is not None else self.changed).emit()
+        return True
 
     def remove(self):
         """Remove the selected registration and refresh the input list."""

@@ -74,7 +74,7 @@ class DownloadManager(QDialog):
         self.files = RecordTableModel(
             (("path", "File"), ("status", "Status"), ("bytes", "Size or progress")), self,
         )
-        grid = QTableView()
+        grid = self.file_grid = QTableView()
         grid.setAccessibleName("Download files")
         grid.setModel(self.files)
         grid.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
@@ -86,6 +86,7 @@ class DownloadManager(QDialog):
         grid.setColumnWidth(0, 330)
         grid.setColumnWidth(1, 150)
         right.addWidget(grid, 1)
+        right.addStretch()
         splitter.addWidget(panel)
         splitter.setStretchFactor(1, 1)
         splitter.setSizes([250, 710])
@@ -173,6 +174,7 @@ class DownloadManager(QDialog):
         """Keep a visible record of a job removed before it started."""
         index = next(index for index, item in enumerate(self.jobs) if item is job)
         job.finish("Removed", "Removed from the queue before downloading.")
+        job.files.clear()
         self._refresh_caption(index)
         self._select()
 
@@ -215,7 +217,7 @@ class DownloadManager(QDialog):
             if self._selected() is job:
                 self._render(job)
 
-    def finish(self, status, detail=""):
+    def finish(self, status, detail="", *, output=None):
         """Retain the result and offer a retry for an interrupted direct download."""
         if self.active is None:
             return
@@ -223,7 +225,8 @@ class DownloadManager(QDialog):
         job = self.jobs[index]
         self.active = None
         self.stopping = False
-        job.finish(status, detail)
+        job.finish(status, "Dataset exported" if output else detail)
+        job.output = output
         self._refresh_caption(index)
         self._select()
 
@@ -239,7 +242,7 @@ class DownloadManager(QDialog):
 
     @staticmethod
     def _caption(job):
-        return f"{job.title}\n{job.status}"
+        return f"{job.status}\n{job.title}"
 
     def _refresh_caption(self, index):
         item = self.history.item(index)
@@ -269,12 +272,14 @@ class DownloadManager(QDialog):
         self.title.setText(job.title if job else "No downloads yet")
         active = job is not None and self.active == self.history.currentRow()
         event = job.last if job else None
-        location = str(job.destination) if job else ""
-        if event and event.temporary:
+        location = str(job.output or job.destination) if job else ""
+        if event and event.temporary and job.output is None:
             location = f"Temporary input · {location}" if job.destination.is_dir() else "Temporary input removed"
         self.destination.setText(location)
         self.detail.setText((job.detail or job.status) if job else "")
-        self.folder.setEnabled(bool(job and job.destination.is_dir()))
+        self.folder.setEnabled(self._folder_path(job) is not None)
+        self.folder.setText("Open export folder" if job and job.output else "Open download folder")
+        self.file_grid.setVisible(bool(job and job.files))
         self.setup.setVisible(bool(job and job.setup and job.destination.is_dir()))
         self.retry.setVisible(bool(job and job.retry and job.status in {"Stopped", "Failed"}))
         queued = bool(job and job.status == "Queued")
@@ -334,9 +339,22 @@ class DownloadManager(QDialog):
             self.remove_requested.emit(job)
 
     def _set_up_input(self):
-        if (job := self._selected()) and job.setup:
-            job.setup()
+        if (job := self._selected()) and job.setup and job.setup():
+            job.setup = None
+            job.detail = "Download ready in Dataset builder."
+            self._select()
 
     def _open_folder(self):
-        if (job := self._selected()) and job.destination.is_dir():
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(job.destination)))
+        if folder := self._folder_path(self._selected()):
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+
+    @staticmethod
+    def _folder_path(job):
+        if job is None:
+            return None
+        path = job.output or job.destination
+        if path.is_dir():
+            return path
+        if job.output and path.is_file():
+            return path.parent
+        return None
