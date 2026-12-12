@@ -186,6 +186,23 @@ class StudyTests(unittest.TestCase):
         self.assertIn(A, (destination / "visits.csv").read_text())
         self.assertFalse((self.root / "recipe-dataset").exists())
 
+    def test_previewed_plan_keeps_its_registered_inputs(self):
+        study = self.app.study
+        initial = self.root / "visits.csv"
+        initial.write_text(f"ID,Visit\n{A},baseline\n", encoding="utf-8")
+        self.app.workspace.register(Input("visits", "loris", str(initial), "table", "test", "ID"))
+        output = self.root / "reviewed"
+        plan, report = study.preview_plan({"export": {"destination": str(output), "copy_files": False}})
+        self.assertEqual(report["participants"], 1)
+
+        later = self.root / "later.csv"
+        later.write_text(f"ID,Visit\n{B},followup\n", encoding="utf-8")
+        self.app.workspace.register(Input("later", "loris", str(later), "table", "test", "ID"))
+        study.run_plan(plan, authorized=True)
+
+        self.assertTrue((output / "visits.csv").is_file())
+        self.assertFalse((output / "later.csv").exists())
+
     def test_imaging_inventory_preserves_acquisition_and_source_paths(self):
         scans = self.root / "scans"
         image = scans / f"sub-{A}/ses-01/func/sub-{A}_ses-01_task-rest_run-2_bold.nii.gz"

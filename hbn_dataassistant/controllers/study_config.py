@@ -142,6 +142,9 @@ def _read_plan(study, config, *, authorized=None, output_destination=None,
 def preview_study(study, config, destination, *, base_dir=None, probe_sizes=False, cancelled):
     """Return a reviewed plan and its disk estimate."""
     plan = _read_plan(study, config, output_destination=destination, base_dir=base_dir, cancelled=cancelled)
+    if plan.local is None:
+        names = plan.specification.get("registered_inputs")
+        plan = replace(plan, local=study.application.workspace.selected_inputs(names))
     return plan, _space(study, plan, probe_sizes=probe_sizes, cancelled=cancelled)
 
 

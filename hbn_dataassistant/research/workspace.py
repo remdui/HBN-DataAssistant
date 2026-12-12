@@ -139,15 +139,19 @@ class Workspace:
         read_input_table(item)
         atomic_json(self.path, [asdict(item if source == current else source) for source in inputs])
 
-    def prepare(self, names=None, *, progress=None, cancelled=lambda: False):
-        """Read selected inputs and make them available for filtering."""
+    def selected_inputs(self, names=None):
+        """Resolve registered names without reading any measurement files."""
         items = self.inputs()
         if names is not None:
             wanted = set(names)
             if wanted - {item.name for item in items}:
                 raise ValueError("Unknown workspace input")
             items = [item for item in items if item.name in wanted]
-        return self.prepare_inputs(items, progress=progress, cancelled=cancelled)
+        return tuple(items)
+
+    def prepare(self, names=None, *, progress=None, cancelled=lambda: False):
+        """Read selected inputs and make them available for filtering."""
+        return self.prepare_inputs(self.selected_inputs(names), progress=progress, cancelled=cancelled)
 
     def prepare_inputs(self, items, *, progress=None, cancelled=lambda: False):
         """Load explicit inputs for a study without modifying the workspace registry."""
