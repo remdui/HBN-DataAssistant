@@ -16,7 +16,7 @@ def main():
     args = parser.parse_args()
     app = Application(runtime_dir=args.runtime_dir, data_dir=args.data_dir)
     for row in publish(app, args.destination, args.reviewer):
-        print(f"{row['record_id']}: {row['linked_files']:,} participants, "
+        print(f"{row['record_id']}: {row['participants']:,} participants, "
               f"{row['unmatched_participants']:,} IDs outside the reviewed release")
 
 

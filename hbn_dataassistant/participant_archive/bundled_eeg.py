@@ -80,8 +80,10 @@ def _add_archive(app, db, builder, record, release, reviewer):
         "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
         "commercial_use": "unknown",
     }
-    return sid, approval, {"record_id": rid, "status": "indexed_archive_directory",
-                           "files": 1, "linked_files": len(matches), "unmatched_participants": excluded}
+    return sid, approval, {
+        "record_id": rid, "status": "indexed_archive_directory", "files": 1, "linked_files": 1,
+        "participants": len(matches), "unmatched_participants": excluded,
+    }
 
 
 def publish(app, destination, reviewer, *, previous=BUNDLED_ARCHIVE):

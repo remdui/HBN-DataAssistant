@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "snapshot": "1c68fc7c7e487c2e816b049274e1477e1a8b230a1e7883547043c0c3ba6ab0bb",
+  "snapshot": "0b88641fbcd7f7ef17215ce789a1c16764dffeeb6debb71116d01d2c37e279a5",
   "catalog_snapshot": "e1deae7d4bd94446f3a4ee93c95ea6060a63f143259aaec02db7d75fb10713a8",
   "catalog_baseline": "1f56f9eb99603ce8fc4783a64f4fbe2398bc013b5158a9dca8343b50e9c8728a",
-  "created_at": "2026-12-12T23:02:31+00:00",
+  "created_at": "2026-12-12T23:24:42+00:00",
   "counts": {
     "participants": 6155,
     "files": 139164,
@@ -647,163 +647,185 @@
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r1_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 136,
+      "linked_files": 1,
+      "participants": 136,
       "record_id": "eeg_bdf_r1_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r2_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 150,
+      "linked_files": 1,
+      "participants": 150,
       "record_id": "eeg_bdf_r2_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r3_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 184,
+      "linked_files": 1,
+      "participants": 184,
       "record_id": "eeg_bdf_r3_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r4_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 324,
+      "linked_files": 1,
+      "participants": 324,
       "record_id": "eeg_bdf_r4_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r5_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 330,
+      "linked_files": 1,
+      "participants": 330,
       "record_id": "eeg_bdf_r5_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r6_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 135,
+      "linked_files": 1,
+      "participants": 135,
       "record_id": "eeg_bdf_r6_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r7_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 381,
+      "linked_files": 1,
+      "participants": 381,
       "record_id": "eeg_bdf_r7_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r8_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 257,
+      "linked_files": 1,
+      "participants": 257,
       "record_id": "eeg_bdf_r8_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r9_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 293,
+      "linked_files": 1,
+      "participants": 293,
       "record_id": "eeg_bdf_r9_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r10_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 533,
+      "linked_files": 1,
+      "participants": 533,
       "record_id": "eeg_bdf_r10_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 20,
+      "linked_files": 1,
+      "participants": 20,
       "record_id": "eeg_bdf_r11_mini",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     },
     {
       "files": 1,
-      "linked_files": 430,
+      "linked_files": 1,
+      "participants": 430,
       "record_id": "eeg_bdf_r11_full",
       "status": "indexed_archive_directory",
       "unmatched_participants": 0
     }
   ],
   "archive": "hbn-participant-index.sqlite3.gz",
-  "archive_sha256": "467125cd74997b3c7822d4811999b405fed788a99e3111ca13033a951d51e5b7",
-  "archive_bytes": 50251275,
-  "database_bytes": 214368256,
+  "archive_sha256": "3d44b63b075c894ac963beb80faf0a13c7627d2ad75c8b2391b80d2887c153a1",
+  "archive_bytes": 50265844,
+  "database_bytes": 214384640,
   "approvals": {
     "05111b122463186b0a9e159f92dbd7a7f4bad9acc80910b6995180c152cc0437": {
       "approved": true,
@@ -811,7 +833,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:21+00:00",
+      "reviewed_at": "2026-12-12T23:24:32+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -821,7 +843,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:24+00:00",
+      "reviewed_at": "2026-12-12T23:24:34+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -841,7 +863,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:25+00:00",
+      "reviewed_at": "2026-12-12T23:24:35+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -861,7 +883,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:20+00:00",
+      "reviewed_at": "2026-12-12T23:24:30+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -871,7 +893,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:31+00:00",
+      "reviewed_at": "2026-12-12T23:24:42+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -891,7 +913,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:21+00:00",
+      "reviewed_at": "2026-12-12T23:24:31+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -901,7 +923,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:29+00:00",
+      "reviewed_at": "2026-12-12T23:24:39+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -921,17 +943,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:31+00:00",
-      "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
-      "commercial_use": "unknown"
-    },
-    "4af498c256ed5d037238d9b0ce5bd07eeea8ad8f0b8914295bcb9eccbf9b1b93": {
-      "approved": true,
-      "evidence_id": "b297ab79748d049b95d3eb420ce15d1f77d532aaf49c2a3072f5a8ee1038f3e0",
-      "license": "CC-BY-SA-4.0",
-      "reference": "https://eeg2025.github.io/data/",
-      "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:29+00:00",
+      "reviewed_at": "2026-12-12T23:24:41+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -981,7 +993,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:18+00:00",
+      "reviewed_at": "2026-12-12T23:24:29+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -991,7 +1003,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:22+00:00",
+      "reviewed_at": "2026-12-12T23:24:32+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -1001,7 +1013,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:18+00:00",
+      "reviewed_at": "2026-12-12T23:24:28+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -1015,13 +1027,23 @@
       "attribution": "Child Mind Institute Healthy Brain Network via FCP-INDI; public Metadata R11.1. The index retains participant membership, permitted use flags and acquisition presence indicators.",
       "commercial_use": "unknown"
     },
+    "8509c9c1ede7a0ce0a2194691eb495c86e17f2e02ba7e963f5ee247289d434cc": {
+      "approved": true,
+      "evidence_id": "c9935bc6e280daa9eac647618baf531e2901307db6969bcda1607e0a682a522c",
+      "license": "CC-BY-SA-4.0",
+      "reference": "https://eeg2025.github.io/data/",
+      "reviewer": "Codex source review, authorized by the maintainer",
+      "reviewed_at": "2026-12-12T23:24:35+00:00",
+      "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
+      "commercial_use": "unknown"
+    },
     "8b978dcbf0c97394d57a32b44dbeaa2705fbe0b4c4deb4062c0bc17948901469": {
       "approved": true,
       "evidence_id": "68f8b1e1d68bd3511a23131f38c1939e03ebd2d036df37cacc3d5bf8f52d4be4",
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:28+00:00",
+      "reviewed_at": "2026-12-12T23:24:38+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -1031,7 +1053,17 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:19+00:00",
+      "reviewed_at": "2026-12-12T23:24:29+00:00",
+      "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
+      "commercial_use": "unknown"
+    },
+    "8ddc6520eec8774b2f6fa34fa50d76f999947188376eab04431a2cf4627d4da4": {
+      "approved": true,
+      "evidence_id": "7a3bf00a600b8b3b604c0654a0b3b2eeb7bb7507cb0650658aef00f72151ee53",
+      "license": "CC-BY-SA-4.0",
+      "reference": "https://eeg2025.github.io/data/",
+      "reviewer": "Codex source review, authorized by the maintainer",
+      "reviewed_at": "2026-12-12T23:24:40+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -1051,7 +1083,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:26+00:00",
+      "reviewed_at": "2026-12-12T23:24:36+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -1071,7 +1103,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:25+00:00",
+      "reviewed_at": "2026-12-12T23:24:36+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -1081,7 +1113,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:20+00:00",
+      "reviewed_at": "2026-12-12T23:24:30+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -1091,7 +1123,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:30+00:00",
+      "reviewed_at": "2026-12-12T23:24:40+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -1101,17 +1133,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:27+00:00",
-      "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
-      "commercial_use": "unknown"
-    },
-    "de81758ff4f1772707ca78dac70b263b6ddfd531ee5762f4d43178faac8f0c93": {
-      "approved": true,
-      "evidence_id": "aebbefdbb5b9d76bf4f89d420419e1440c71e76a148c014a5cc0e2da029251e8",
-      "license": "CC-BY-SA-4.0",
-      "reference": "https://eeg2025.github.io/data/",
-      "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:24+00:00",
+      "reviewed_at": "2026-12-12T23:24:37+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -1151,7 +1173,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:23+00:00",
+      "reviewed_at": "2026-12-12T23:24:33+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     },
@@ -1161,7 +1183,7 @@
       "license": "CC-BY-SA-4.0",
       "reference": "https://eeg2025.github.io/data/",
       "reviewer": "Codex source review, authorized by the maintainer",
-      "reviewed_at": "2026-12-12T23:02:27+00:00",
+      "reviewed_at": "2026-12-12T23:24:38+00:00",
       "attribution": "Healthy Brain Network, Shirazi et al., and the EEG Foundation Challenge",
       "commercial_use": "unknown"
     }
@@ -1240,12 +1262,6 @@
       "evidence_id": "9bdda0d727173790a9cbe584fac83e1c2fa795de1443ca50b6290b11b2b6aa6f"
     },
     {
-      "id": "4af498c256ed5d037238d9b0ce5bd07eeea8ad8f0b8914295bcb9eccbf9b1b93",
-      "record_id": "eeg_bdf_r10_mini",
-      "version": "archive-3e161ace12524a6f4beabc3e",
-      "evidence_id": "b297ab79748d049b95d3eb420ce15d1f77d532aaf49c2a3072f5a8ee1038f3e0"
-    },
-    {
       "id": "529a1b10d6b1d84f8780b344fb7abfb18a45d9821f16a8d21d9bc81b4378a38e",
       "record_id": "eeg_bids_r8",
       "version": "v1.0.0",
@@ -1294,6 +1310,12 @@
       "evidence_id": "13a1314736eec9dfca36a70e9eaccd1cf2ee98078a9a5d28c599ed1d1a86cfe7"
     },
     {
+      "id": "8509c9c1ede7a0ce0a2194691eb495c86e17f2e02ba7e963f5ee247289d434cc",
+      "record_id": "eeg_bdf_r6_mini",
+      "version": "archive-ee4a507eb08851e00990f585",
+      "evidence_id": "c9935bc6e280daa9eac647618baf531e2901307db6969bcda1607e0a682a522c"
+    },
+    {
       "id": "8b978dcbf0c97394d57a32b44dbeaa2705fbe0b4c4deb4062c0bc17948901469",
       "record_id": "eeg_bdf_r9_mini",
       "version": "archive-13329250cb618a6f97d7d4fd",
@@ -1304,6 +1326,12 @@
       "record_id": "eeg_bdf_r2_mini",
       "version": "archive-9a1cb370484570374c7f7298",
       "evidence_id": "c18f353095fe4c08a8d049edf3a3a89eb74645d841dbf832f5f4c5a086600ea9"
+    },
+    {
+      "id": "8ddc6520eec8774b2f6fa34fa50d76f999947188376eab04431a2cf4627d4da4",
+      "record_id": "eeg_bdf_r10_mini",
+      "version": "archive-236b0ccb9038ce379215e632",
+      "evidence_id": "7a3bf00a600b8b3b604c0654a0b3b2eeb7bb7507cb0650658aef00f72151ee53"
     },
     {
       "id": "9e4e377d0ffbaebd061e1a4ed45543f2b7d144d96689c8579c77349bf0ce14d1",
@@ -1346,12 +1374,6 @@
       "record_id": "eeg_bdf_r8_mini",
       "version": "archive-8366bb78c19301affbf9c15e",
       "evidence_id": "66f818c9419389d8268e23b4ec7d82bf808769ed36cd50152507ff3fdf9dd39e"
-    },
-    {
-      "id": "de81758ff4f1772707ca78dac70b263b6ddfd531ee5762f4d43178faac8f0c93",
-      "record_id": "eeg_bdf_r6_mini",
-      "version": "archive-fb234f960185f61df810e98d",
-      "evidence_id": "aebbefdbb5b9d76bf4f89d420419e1440c71e76a148c014a5cc0e2da029251e8"
     },
     {
       "id": "e13d9068d9162d4e02389cba6209bb2451b1511569fa2761d178431b7e32ea8c",
