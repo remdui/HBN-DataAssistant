@@ -145,6 +145,13 @@ class MainWindow(QMainWindow):
         self.nav_group.button(0).setChecked(True)
         self.nav_group.idClicked.connect(self._show_page)
         navigation.addStretch()
+        self.downloads_button = QPushButton("Downloads")
+        self.downloads_button.setObjectName("nav")
+        self.downloads_button.clicked.connect(self.research_page.download_manager.show_manager)
+        self.research_page.download_manager.activity_changed.connect(
+            lambda active: self.downloads_button.setText("Downloads (1 active)" if active else "Downloads")
+        )
+        navigation.addWidget(self.downloads_button)
         self.about_button = QPushButton("About")
         self.about_button.setObjectName("nav")
         self.about_button.clicked.connect(self.open_about)

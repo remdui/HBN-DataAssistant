@@ -98,6 +98,9 @@ def apply_theme(app, theme: str) -> None:
         QTableView {{ gridline-color: {border}; alternate-background-color: {bg}; }}
         QTreeWidget::item {{ min-height: 28px; }}
         QListWidget#guideContents::item {{ padding: 4px 8px; min-height: 20px; }}
+        QListWidget#downloadHistory::item {{ padding: 5px 8px; border-bottom: 1px solid {border}; }}
+        QProgressBar#downloadProgress {{ background: {panel}; border: 1px solid {border}; border-radius: 4px; }}
+        QProgressBar#downloadProgress::chunk {{ background: {accent}; border-radius: 3px; }}
         QTableView::item {{ padding-left: 9px; }}
         QHeaderView::section {{
             background: {bg}; color: {muted}; padding: 8px;

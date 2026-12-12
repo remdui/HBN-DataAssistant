@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 
 from ...research.access import registered_loris_inputs
 from ...research.storage import format_bytes
+from ..download_manager import DownloadManager
 from ..provider_access import nitrc_status_message, show_access_review
 from ..workers import OperationWorker
 from .data import DataPage
@@ -41,6 +42,8 @@ class ResearchPage(QWidget):
         self.data = None
         self.selected = None
         self.study = application.study
+        self.download_manager = DownloadManager(lambda rid: self.application.catalog.get(rid)["name"], self)
+        self.download_manager.stop_requested.connect(self.cancel)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 22, 26, 18)
         title = QHBoxLayout()
@@ -217,13 +220,18 @@ class ResearchPage(QWidget):
     def download(self, request, destination, kind):
         """Execute a confirmed download in the background."""
         self._start(
-            lambda progress, cancelled: self._download(request, destination, kind, progress, cancelled),
+            lambda progress, cancelled, transfers: self._download(
+                request, destination, kind, progress, cancelled, transfers
+            ),
             lambda result: self.downloaded(request, result[0], kind, result[1]),
+            download=(self.application.catalog.get(request.record_id)["name"], destination,
+                      lambda: self.download(request, destination, kind)),
         )
 
-    def _download(self, request, destination, kind, progress, cancelled):
+    def _download(self, request, destination, kind, progress, cancelled, transfers):
         path = self.study.transfer(
             request, destination, authorized=True, progress=progress, cancelled=cancelled, remember=True,
+            transfer_progress=transfers,
         )
         try:
             self.application.field_inventory.observe_download(request, path, kind)
@@ -293,12 +301,14 @@ class ResearchPage(QWidget):
 
     def _review_saved_plan(self, path, plan, report):
         if review_plan(self, path, plan, report, self.application.guide):
-            self._start(
-                lambda progress, cancelled: self.study.run_plan(
+            def execute(progress, cancelled, transfers=None):
+                return self.study.run_plan(
                     plan, authorized=True, progress=progress, cancelled=cancelled,
-                ),
-                self._saved_plan_completed,
-            )
+                    transfer_progress=transfers,
+                )
+
+            download = (path.stem, plan.destination.parent, None) if plan.transfers else None
+            self._start(execute, self._saved_plan_completed, download=download)
         else:
             self.status.setText("Study plan review closed.")
 
@@ -362,11 +372,18 @@ class ResearchPage(QWidget):
         """Show where the new dataset was saved."""
         self.status.setText(f"Dataset exported: {path}")
 
-    def _start(self, operation, callback):
+    def _start(self, operation, callback, *, download=None):
         """Start one research operation and connect progress and completion signals."""
         if self.busy:
             return
-        self.worker = OperationWorker(operation)
+        if download is None:
+            worker = OperationWorker(operation)
+        else:
+            worker = OperationWorker(lambda progress, cancelled: operation(
+                progress, cancelled, worker.transfer_progress.emit
+            ))
+            worker.transfer_progress.connect(self.download_manager.update)
+        self.worker = worker
         self._callback = callback
         self._completed = ()
         self.worker.completed.connect(self.completed)
@@ -379,6 +396,8 @@ class ResearchPage(QWidget):
         self.cancel_button.show()
         self.status.setText("Working…")
         self.busy_changed.emit(True)
+        if download is not None:
+            self.download_manager.begin(*download)
         self.worker.start()
 
     def completed(self, result):
@@ -387,6 +406,11 @@ class ResearchPage(QWidget):
 
     def failed(self, message):
         """Show a research operation's error in the status area."""
+        if self.download_manager.active is not None:
+            state = "Stopped" if self.worker.was_interrupted else "Failed"
+            self.download_manager.finish(state, message)
+            self.status.setText(f"{state} · {message}")
+            return
         self.status.setText("Operation failed: " + message)
         QMessageBox.warning(self, "Operation failed", message)
 
@@ -394,6 +418,7 @@ class ResearchPage(QWidget):
         """Request cancellation of the running research operation."""
         if self.worker:
             self.worker.requestInterruption()
+            self.download_manager.request_stop()
             self.status.setText("Cancelling at the next safe checkpoint…")
 
     def finished(self):
@@ -407,6 +432,7 @@ class ResearchPage(QWidget):
         self.busy_changed.emit(False)
         callback, completed = self._callback, self._completed
         if completed:
+            self.download_manager.finish("Complete")
             try:
                 callback(*completed)
             except (ValueError, KeyError, OSError) as exc:

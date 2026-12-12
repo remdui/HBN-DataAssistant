@@ -23,6 +23,10 @@ This example uses three made-up participants. It runs without a provider account
 
 **Save study plan…** records the workflow so you can run it again. In **Data → Downloads and exports**, you can delete app-managed files. **Remove from study** leaves the files on disk.
 
+## Follow a download
+
+**Downloads** shows each file, the overall byte and file counts, and a time estimate when the file sizes and transfer speed are known. Close the window to keep the transfer running in the background. If you stop a download, **Retry** verifies and reuses completed files and starts the unfinished file again. The manager keeps this session’s transfers in view.
+
 ## Review one participant
 
 Double-click a result in **Participants** or select it and choose **Open participant…**. You can also search by an exact ID for a participant with local data.
