@@ -162,7 +162,7 @@ class UpdatesPage(QWidget):
         inventory = self.inventory.isChecked()
 
         def check_sources(progress, cancelled):
-            return self.application.check_updates(
+            return self.application.maintenance.check_catalog(
                 targets=targets,
                 inventory=inventory,
                 progress=progress,
@@ -231,7 +231,7 @@ class UpdatesPage(QWidget):
             return
         report = self.report
         self.worker = OperationWorker(
-            lambda _progress, _cancelled: self.application.synchronize(report)
+            lambda _progress, _cancelled: self.application.maintenance.apply_catalog(report)
         )
         self.worker.completed.connect(self.applied)
         self.worker.failed.connect(self.failed)
@@ -247,7 +247,7 @@ class UpdatesPage(QWidget):
     def restore(self):
         """Activate the selected catalog snapshot and reload the displayed state."""
         try:
-            self.application.repository.restore(self.snapshots.currentData())
+            self.application.maintenance.restore_catalog(self.snapshots.currentData())
         except Exception as exc:
             QMessageBox.critical(self, "Restore failed", str(exc))
             return

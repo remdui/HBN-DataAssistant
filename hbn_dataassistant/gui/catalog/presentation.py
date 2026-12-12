@@ -131,10 +131,3 @@ def matches_access(record, choice):
             and not assessment_unshared(record)
         )
     return True
-
-
-def matches_release(record, release):
-    """Include assessments that the publisher marks as shared in Release 11."""
-    if release is None or str(record.get("release")) == release:
-        return True
-    return release in {"11", "11.0"} and record.get("assessment_protocol", {}).get("shared_release_11") is True

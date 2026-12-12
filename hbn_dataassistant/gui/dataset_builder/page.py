@@ -98,6 +98,7 @@ class ResearchPage(QWidget):
         self.filters.prepare_requested.connect(self.prepare)
         self.filters.selection_changed.connect(self.selection)
         self.filters.download_requested.connect(self.download_for_selection)
+        self.filters.numeric_requested.connect(self.convert_numeric)
         self.exports.requested.connect(self.export)
         self.exports.plan_requested.connect(self.save_plan)
 
@@ -158,6 +159,22 @@ class ResearchPage(QWidget):
             note = f" Rows with unresolved participant IDs omitted: {omitted:,}." if omitted else ""
             self.status.setText("HBN inputs ready." + note)
 
+    def convert_numeric(self, name, column):
+        """Prepare one measurement column with the same converter as scripted studies."""
+        from ...research.preprocessing import numeric_columns
+
+        data = self.data
+        if data is not None:
+            self._start(
+                lambda _progress, cancelled: numeric_columns(data, name, (column,), cancelled=cancelled),
+                self._numeric_ready,
+            )
+
+    def _numeric_ready(self, data):
+        self.data = data
+        self.filters.set_preprocessed(data)
+        self.status.setText("Measurement converted to numbers for this study.")
+
     def selection(self, result):
         """Pass the current selection to the export tab."""
         self.selected = result
@@ -183,7 +200,7 @@ class ResearchPage(QWidget):
 
     def _download(self, request, destination, kind, progress, cancelled):
         path = self.study.transfer(
-            request, destination, authorized=True, progress=progress, cancelled=cancelled,
+            request, destination, authorized=True, progress=progress, cancelled=cancelled, remember=True,
         )
         try:
             self.application.field_inventory.observe_download(request, path, kind)
@@ -194,9 +211,6 @@ class ResearchPage(QWidget):
     def downloaded(self, request, path, kind, field_error=""):
         """Offer to register a completed download when it is a supported input."""
         self.status.setText(f"Download complete: {path}")
-        self.data_page.local_datasets.record(
-            path, self.application.catalog.get(request.record_id)["name"], downloaded=True
-        )
         if self.data_page.use_download(request, path, kind):
             self.status.setText(f"Download added to the study: {path}")
         if field_error:
@@ -251,10 +265,7 @@ class ResearchPage(QWidget):
             self.status.setText("Study plan review closed.")
 
     def _saved_plan_completed(self, result):
-        """Put a completed plan's downloads and output in the desktop file manager."""
-        for folder in result["downloads"]:
-            path = Path(folder)
-            self.data_page.local_datasets.record(path, path.name, downloaded=True)
+        """Show the completed study path."""
         self.exported(Path(result["export"]))
 
     def _review_export(self, selection, destination, options, rows, space):
@@ -306,8 +317,7 @@ class ResearchPage(QWidget):
         )
 
     def exported(self, path):
-        """Record the new output so researchers can remove it from Local files."""
-        self.data_page.local_datasets.record(path, path.name)
+        """Show where the new dataset was saved."""
         self.status.setText(f"Dataset exported: {path}")
 
     def _start(self, operation, callback):

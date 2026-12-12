@@ -36,6 +36,7 @@ class FiltersPage(QWidget):
     selection_changed = Signal(object)
     continue_requested = Signal()
     download_requested = Signal()
+    numeric_requested = Signal(str, str)
 
     def __init__(self, study):
         """Set up input selection, filter controls, and the participant preview."""
@@ -165,6 +166,11 @@ class FiltersPage(QWidget):
         self.remove_rule_button.clicked.connect(self.remove_rule)
         self.remove_rule_button.hide()
         actions.addWidget(self.remove_rule_button)
+        self.convert = QPushButton("Convert selected column to numbers")
+        self.convert.setToolTip("Use numeric output for this measurement without changing the source table.")
+        self.convert.clicked.connect(self._convert_column)
+        self.convert.setEnabled(False)
+        actions.addWidget(self.convert)
         actions.addStretch()
         layout.addLayout(actions)
         return section
@@ -266,6 +272,17 @@ class FiltersPage(QWidget):
             item = next((item for item in self.data.inputs if item.name == self.source.currentText()), None)
             profile = profile_field(table, column, item.record_id if item else "")
         self.value.configure(profile, self.operator.currentData())
+        self.convert.setEnabled(bool(profile and profile.kind == "number" and column != "participant_id"))
+
+    def _convert_column(self):
+        if self.column.value:
+            self.numeric_requested.emit(self.source.currentText(), self.column.value)
+
+    def set_preprocessed(self, data):
+        """Update value guidance and selection after preparing a measurement column."""
+        self.data = data
+        self.update_field_summary()
+        self.apply()
 
     def _value_guidance(self):
         profile = self.value.profile

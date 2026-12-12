@@ -24,10 +24,9 @@ from PySide6.QtWidgets import (
 from ..catalog.presentation import type_label
 from ..condition_labels import describe_condition
 from ..models import RecordTableModel
-from ..widgets import label, wrapped
+from ..widgets import label, show_json, wrapped
 from ..workers import OperationWorker
 from ...participant_archive.field_tables import PUBLIC_SOURCE_PREFIX
-from ...core.catalog.measurements import measurement_sources
 from .conditions import ConditionDialog
 from .export import ParticipantExportDialog
 from .measurements import MeasurementFieldsDialog
@@ -55,6 +54,7 @@ class ParticipantsPage(QWidget):
         self.modalities = set()
         self.filters = []
         self.report = {}
+        self.maintenance_report = None
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 22, 26, 18)
         title = QHBoxLayout()
@@ -138,10 +138,13 @@ class ParticipantsPage(QWidget):
         self.status = wrapped("", "muted")
         row.addWidget(self.status, 1)
         self.coverage = self._button("Source coverage…", self.show_coverage)
-        self.update = self._button("Update archive…", self.update_archive) if self.developer_mode else None
+        self.update = self._button("Archive maintenance…", self.update_archive) if self.developer_mode else None
         row.addWidget(self.coverage)
         if self.update is not None:
             row.addWidget(self.update)
+            self.last_report = self._button("Last report…", self.show_maintenance_report)
+            self.last_report.hide()
+            row.addWidget(self.last_report)
         return row
 
     def _criteria(self):
@@ -202,10 +205,7 @@ class ParticipantsPage(QWidget):
 
     def find_field(self, *, record_id=None):
         """Find available and documented measures across the HBN releases."""
-        inputs = self.application.workspace.inputs()
-        sources = measurement_sources(self.application.field_inventory, inputs)
-        if record_id is not None:
-            sources = (source for source in sources if source.record_id == record_id)
+        sources = self.application.fields.sources(record_id=record_id)
         dialog = MeasurementFieldsDialog(sources, self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
@@ -503,32 +503,28 @@ class ParticipantsPage(QWidget):
         dialog.exec()
 
     def update_archive(self):
-        """Check published listings in the background without downloading scans."""
+        """Run a developer archive operation in the background."""
         if not self.developer_mode:
             return
-        dialog = QMessageBox(self)
-        dialog.setWindowTitle("Update the offline archive")
-        dialog.setText(
-            "Read HBN’s published file listings and small participant tables. "
-            "A full recheck can take time for large collections."
-        )
-        missing = dialog.addButton("Check missing sources", QMessageBox.ButtonRole.AcceptRole)
-        all_sources = dialog.addButton("Recheck all sources", QMessageBox.ButtonRole.ActionRole)
-        dialog.addButton(QMessageBox.StandardButton.Cancel)
-        dialog.setDefaultButton(missing)
-        dialog.exec()
-        selected = dialog.clickedButton()
-        if selected not in (missing, all_sources):
-            return
-        archive = self.application.archive
-        refresh = selected == all_sources
-        self.start(
-            lambda progress, cancelled: archive.update(
-                refresh=refresh, progress=progress, cancelled=cancelled
-            ),
-            self._updated,
-            updating=True,
-        )
+        from .maintenance import ArchiveMaintenanceDialog
+
+        dialog = ArchiveMaintenanceDialog(self.application, self)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.start(
+                lambda progress, cancelled: dialog.operation(progress=progress, cancelled=cancelled),
+                self._maintenance_completed, updating=True, message="Running archive maintenance…",
+            )
+
+    def _maintenance_completed(self, report):
+        self.maintenance_report = report
+        self.last_report.show()
+        self._updated(report)
+        self.result.setText("Archive maintenance finished. Open Last report for details.")
+
+    def show_maintenance_report(self):
+        """Show the saved report for the latest developer operation in this window."""
+        if self.maintenance_report is not None:
+            show_json(self, self.maintenance_report)
 
     def prepare_archive(self):
         """Prepare the bundled archive in the background on first launch or upgrade."""

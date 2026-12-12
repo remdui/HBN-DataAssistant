@@ -29,10 +29,9 @@ from ...research.access import LORIS, NITRC, access_gaps
 from ..provider_access import open_provider, show_access_review
 from ...core.source_policy import PUBLIC_TABLE_ID_COLUMNS
 from ...research.download_plan import is_public_file, is_public_table
-from ...research.input_sources import attach_download, import_kinds
+from ...research.input_sources import import_kinds
 from ...core.source_policy import has_public_manifest
 from ...research.storage import format_bytes
-from ...research.local_datasets import LocalDatasets
 from ...research.rbc import offers_precomputed_tables
 from ...research.tables import read_columns
 from ...providers.nitrc import LOGIN
@@ -548,7 +547,7 @@ class DataPage(QWidget):
         super().__init__()
         self.application = application
         self.cohort = None
-        self.local_datasets = LocalDatasets(application.runtime_dir)
+        self.local_datasets = application.datasets
         layout = QVBoxLayout(self)
         layout.setContentsMargins(15, 15, 15, 15)
         layout.setSpacing(12)
@@ -722,7 +721,7 @@ class DataPage(QWidget):
         workspace = self.application.workspace
         prior = workspace.inputs()
         try:
-            item = attach_download(workspace, request, destination, kind)
+            item = self.application.study.register_download(request, destination, kind=kind)
         except ValueError:
             item = None
         if item is not None:
@@ -744,7 +743,7 @@ class DataPage(QWidget):
 
     def open_local_files(self):
         """Manage app-created files independently of imported research inputs."""
-        dialog = LocalFilesDialog(self.local_datasets, self.application.workspace, self)
+        dialog = LocalFilesDialog(self.local_datasets, self)
         dialog.exec()
         if dialog.changed:
             self.refresh()

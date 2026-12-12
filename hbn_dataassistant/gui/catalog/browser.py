@@ -20,10 +20,11 @@ from PySide6.QtWidgets import (
 from ..models import RecordTableModel
 from ..widgets import label, wrapped
 from .details import ResourceDetails
-from .presentation import catalog_row, human_label, matches_access, matches_release
+from .presentation import catalog_row, human_label, matches_access
 from .taxonomy import matches_query, resource_topics, topic_matches
 from .topics import TopicTree
 from .reference import CatalogReference
+from ...participant_archive.service import observed_resource_labels
 
 
 class ResourceOrder(QSortFilterProxyModel):
@@ -253,7 +254,7 @@ class CatalogPage(QWidget):
         access = self.access.currentData()
         records = []
         for record in self.catalog.search(
-            provider=self.provider.currentData(), kind=self.kind.currentData()
+            provider=self.provider.currentData(), kind=self.kind.currentData(), release=release,
         ):
             entry, memberships = self.entries[record["id"]]
             evidence = self.archive_coverage.get(record["id"])
@@ -262,8 +263,6 @@ class CatalogPage(QWidget):
             if not topic_matches(path, memberships) or not matches_query(
                 entry, memberships, self.search.text()
             ):
-                continue
-            if not matches_release(record, release):
                 continue
             if matches_access(record, access):
                 records.append({**entry, "archive_evidence": evidence})
@@ -306,15 +305,6 @@ class CatalogPage(QWidget):
 
     def set_archive_coverage(self, coverage):
         """Let the catalog narrow resources to sources with observed participant evidence."""
-        labels = {
-            "release_archive": "Participant archives listed",
-            "public_table_rows": "Table rows observed",
-            "metadata_table": "Table rows observed",
-        }
-        self.archive_coverage = {
-            row["record_id"]: labels.get(row["status"], "Participant files observed")
-            for row in coverage
-            if row["status"] in labels or row.get("linked_files", 0)
-        }
+        self.archive_coverage = observed_resource_labels(coverage)
         self.observed.setEnabled(bool(self.archive_coverage))
         self.refresh_results()

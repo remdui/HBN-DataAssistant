@@ -12,10 +12,9 @@ from ..widgets import wrapped
 class LocalFilesDialog(QDialog):
     """Delete a selected app-created dataset after confirming the path."""
 
-    def __init__(self, library, workspace, parent=None):
+    def __init__(self, library, parent=None):
         super().__init__(parent)
         self.library = library
-        self.workspace = workspace
         self.changed = False
         self.setWindowTitle("Local downloads and exports")
         self.resize(810, 410)
@@ -72,11 +71,7 @@ class LocalFilesDialog(QDialog):
         ) != QMessageBox.StandardButton.Yes:
             return
         try:
-            removed = self.library.delete(path)
-            for item in self.workspace.inputs():
-                source = Path(item.path)
-                if source == path or any(source == file or source in file.parents for file in removed):
-                    self.workspace.remove(item.name)
+            self.library.delete(path)
             self.changed = True
             self.refresh()
         except (OSError, ValueError, KeyError) as exc:

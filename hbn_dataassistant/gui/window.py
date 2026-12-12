@@ -36,11 +36,13 @@ class MainWindow(QMainWindow):
 
     PAGES = {"catalog": 0, "participants": 1, "dataset": 2, "settings": 3, "documentation": 4}
 
-    def __init__(self, application, *, developer_mode=False):
+    def __init__(self, application, *, developer_mode=None):
         """Assemble the desktop interface around the shared application services."""
         super().__init__()
         self.application = application
-        self.developer_mode = developer_mode
+        if developer_mode is not None:
+            application.developer_mode = developer_mode
+        developer_mode = self.developer_mode = application.developer_mode
         self.setWindowTitle(APP_NAME)
         self.resize(1360, 860)
         self.setMinimumSize(920, 640)
@@ -330,7 +332,7 @@ class MainWindow(QMainWindow):
             super().closeEvent(event)
 
 
-def launch(application, *, developer_mode=False) -> int:
+def launch(application, *, developer_mode=None) -> int:
     """Start the Qt application and return its event loop exit code."""
     app = QApplication.instance() or QApplication([])
     app.setApplicationName(APP_NAME)
