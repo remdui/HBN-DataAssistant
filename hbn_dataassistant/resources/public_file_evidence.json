@@ -53,7 +53,7 @@
   },
   "eeg_bdf_r10_full": {
     "6453f4a907c3b6c8694e920e61ab7201e9a169071dad6d61ecf420a5fddb2bc6": {
-      "checked_at": "2026-12-12T22:09:40+00:00",
+      "checked_at": "2026-12-12T23:33:25+00:00",
       "version": "url-6943070f70213c64",
       "size_bytes": 24120267246,
       "evidence": "http_archive_directory",
@@ -71,7 +71,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -85,12 +109,18 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond",
+          "user_answer",
+          "correct_answer"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 5044,
       "header_failures": 0,
-      "headers_skipped": 5041,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"59dae11ee-63e1771e3757c\"",
       "last_modified": "Sat, 06 Sep 2025 00:57:56 GMT"
@@ -175,7 +205,7 @@
   },
   "eeg_bdf_r11_full": {
     "7135dfa92327aece67c754f01a0e244123ef5af89492bf13226546a153c28f20": {
-      "checked_at": "2026-12-12T22:10:03+00:00",
+      "checked_at": "2026-12-12T23:33:47+00:00",
       "version": "url-91e25d7ea1c30521",
       "size_bytes": 32284404667,
       "evidence": "http_archive_directory",
@@ -193,7 +223,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -207,12 +261,18 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond",
+          "user_answer",
+          "correct_answer"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 6806,
       "header_failures": 0,
-      "headers_skipped": 6803,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"7844cebbb-63e17b1e8d50a\"",
       "last_modified": "Sat, 06 Sep 2025 01:15:50 GMT"
@@ -297,7 +357,7 @@
   },
   "eeg_bdf_r1_full": {
     "0882c4d445044c9ad7b29974683881df0eb77fa1ff9d9d4b22b290c6ca869803": {
-      "checked_at": "2026-12-12T22:06:04+00:00",
+      "checked_at": "2026-12-12T23:30:06+00:00",
       "version": "url-34e18f53cfaca94f",
       "size_bytes": 15678547812,
       "evidence": "http_archive_directory",
@@ -315,7 +375,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -329,12 +413,19 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 2698,
       "header_failures": 0,
-      "headers_skipped": 2695,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"3a683a764-63eff747e9606\"",
       "last_modified": "Wed, 17 Sep 2025 13:45:52 GMT"
@@ -342,7 +433,7 @@
   },
   "eeg_bdf_r1_mini": {
     "3d5530e39c31d9eaf4622c1476cb229e3845ee7ebe9dab7507aca7adfb692a7b": {
-      "checked_at": "2026-12-12T22:05:52+00:00",
+      "checked_at": "2026-12-12T23:29:19+00:00",
       "version": "url-e40a2b8a143b7e14",
       "size_bytes": 2719561648,
       "evidence": "http_archive_directory",
@@ -360,7 +451,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -368,18 +483,28 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 731,
       "header_failures": 0,
-      "headers_skipped": 728,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"a21937b0-63e13fb45a8f8\"",
       "last_modified": "Fri, 05 Sep 2025 20:50:01 GMT"
@@ -387,7 +512,7 @@
   },
   "eeg_bdf_r2_full": {
     "03a8d47431c6003bcac613ca20b94cdd4f87e91970916e827695811155b1e039": {
-      "checked_at": "2026-12-12T22:06:28+00:00",
+      "checked_at": "2026-12-12T23:30:23+00:00",
       "version": "url-a6b41c090a5f68ac",
       "size_bytes": 17023146425,
       "evidence": "http_archive_directory",
@@ -405,7 +530,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -419,12 +568,19 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 2824,
       "header_failures": 0,
-      "headers_skipped": 2821,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"3f6a899b9-63e1502b2070f\"",
       "last_modified": "Fri, 05 Sep 2025 22:03:40 GMT"
@@ -432,7 +588,7 @@
   },
   "eeg_bdf_r2_mini": {
     "b19dc7e510a52da278c3d72bbf93ac2de63e13d8855cd667fd5f2b56f8ce1561": {
-      "checked_at": "2026-12-12T22:06:17+00:00",
+      "checked_at": "2026-12-12T23:30:11+00:00",
       "version": "url-f2bdc6a006a8c8fd",
       "size_bytes": 2974364440,
       "evidence": "http_archive_directory",
@@ -450,7 +606,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -458,18 +638,28 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 734,
       "header_failures": 0,
-      "headers_skipped": 731,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"b1493318-63e1400946d81\"",
       "last_modified": "Fri, 05 Sep 2025 20:51:30 GMT"
@@ -477,7 +667,7 @@
   },
   "eeg_bdf_r3_full": {
     "b93cf6a97e5f4de3c8ad29101d4d5d5fca5b529c2b696846093332167dd0e3b6": {
-      "checked_at": "2026-12-12T22:06:51+00:00",
+      "checked_at": "2026-12-12T23:30:43+00:00",
       "version": "url-7621966f888c64c4",
       "size_bytes": 21080694624,
       "evidence": "http_archive_directory",
@@ -495,7 +685,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -509,12 +723,19 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 3639,
       "header_failures": 0,
-      "headers_skipped": 3636,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"4e881df60-63e152f73cdae\"",
       "last_modified": "Fri, 05 Sep 2025 22:16:11 GMT"
@@ -522,7 +743,7 @@
   },
   "eeg_bdf_r3_mini": {
     "af32726b0e0dc3a516755549dbb72b1c06d15f71e9743e3bf133c447156db694": {
-      "checked_at": "2026-12-12T22:06:40+00:00",
+      "checked_at": "2026-12-12T23:30:28+00:00",
       "version": "url-02631f24de664450",
       "size_bytes": 2683247006,
       "evidence": "http_archive_directory",
@@ -540,7 +761,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -548,18 +793,28 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 735,
       "header_failures": 0,
-      "headers_skipped": 732,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"9fef199e-63e1406f36692\"",
       "last_modified": "Fri, 05 Sep 2025 20:53:17 GMT"
@@ -567,7 +822,7 @@
   },
   "eeg_bdf_r4_full": {
     "a49aac8f50350ee032204b9d6046258f8b13cd3c89d4aa5a6519345e69d275d2": {
-      "checked_at": "2026-12-12T22:07:16+00:00",
+      "checked_at": "2026-12-12T23:31:11+00:00",
       "version": "url-d28561a772c3a0c9",
       "size_bytes": 34582150584,
       "evidence": "http_archive_directory",
@@ -585,7 +840,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -599,12 +878,19 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 6698,
       "header_failures": 0,
-      "headers_skipped": 6695,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"80d41bdb8-63e1611502308\"",
       "last_modified": "Fri, 05 Sep 2025 23:19:20 GMT"
@@ -612,7 +898,7 @@
   },
   "eeg_bdf_r4_mini": {
     "ae1f356af8110a9d97c5f7bc5f09b2a538b20d25c682d129aab633c9668e8a88": {
-      "checked_at": "2026-12-12T22:07:04+00:00",
+      "checked_at": "2026-12-12T23:30:49+00:00",
       "version": "url-789c5f7d04891545",
       "size_bytes": 2348428102,
       "evidence": "http_archive_directory",
@@ -630,7 +916,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -638,18 +948,28 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 734,
       "header_failures": 0,
-      "headers_skipped": 731,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"8bfa2b46-63e140a822a1d\"",
       "last_modified": "Fri, 05 Sep 2025 20:54:16 GMT"
@@ -657,7 +977,7 @@
   },
   "eeg_bdf_r5_full": {
     "99d655edf63252b31ca14b353c4ecf17c7e691ab8bf35b06a968051967efc7c2": {
-      "checked_at": "2026-12-12T22:07:40+00:00",
+      "checked_at": "2026-12-12T23:31:38+00:00",
       "version": "url-2dc11ab8d4e69938",
       "size_bytes": 33446849297,
       "evidence": "http_archive_directory",
@@ -675,7 +995,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -689,12 +1033,19 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 6666,
       "header_failures": 0,
-      "headers_skipped": 6663,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"7c9966b11-63e166645eb4d\"",
       "last_modified": "Fri, 05 Sep 2025 23:43:06 GMT"
@@ -702,7 +1053,7 @@
   },
   "eeg_bdf_r5_mini": {
     "c1560de7d7bed49873730f90b7e90b19190fb5c648a5d865729f89ead3882ab0": {
-      "checked_at": "2026-12-12T22:07:29+00:00",
+      "checked_at": "2026-12-12T23:31:17+00:00",
       "version": "url-b84669373924d946",
       "size_bytes": 2216421535,
       "evidence": "http_archive_directory",
@@ -720,7 +1071,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -728,18 +1103,28 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 734,
       "header_failures": 0,
-      "headers_skipped": 731,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"841be89f-63e140e5adbba\"",
       "last_modified": "Fri, 05 Sep 2025 20:55:21 GMT"
@@ -747,7 +1132,7 @@
   },
   "eeg_bdf_r6_full": {
     "667cec01dfd7d6ab76cb2c5937d71a3f2847d71e386f264ef49dfea5bb8e6f7f": {
-      "checked_at": "2026-12-12T22:08:04+00:00",
+      "checked_at": "2026-12-12T23:31:50+00:00",
       "version": "url-4f8b8b5b32c0f760",
       "size_bytes": 13128693132,
       "evidence": "http_archive_directory",
@@ -765,7 +1150,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -779,12 +1188,19 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 2468,
       "header_failures": 0,
-      "headers_skipped": 2465,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"30e87f58c-63e167cb13a51\"",
       "last_modified": "Fri, 05 Sep 2025 23:49:22 GMT"
@@ -870,7 +1286,7 @@
   },
   "eeg_bdf_r7_full": {
     "23afca2698f0497af4baeaff82737094c12864c8b9a6a71af7193fabbcc3634f": {
-      "checked_at": "2026-12-12T22:08:28+00:00",
+      "checked_at": "2026-12-12T23:32:16+00:00",
       "version": "url-b53b9e6e4fd66eb7",
       "size_bytes": 35821526984,
       "evidence": "http_archive_directory",
@@ -888,7 +1304,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -902,12 +1342,19 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond",
+          "user_answer",
+          "correct_answer",
+          "target_count"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 6214,
       "header_failures": 0,
-      "headers_skipped": 6211,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"857211fc8-63e16bced6e81\"",
       "last_modified": "Sat, 06 Sep 2025 00:07:20 GMT"
@@ -915,7 +1362,7 @@
   },
   "eeg_bdf_r7_mini": {
     "7517c7d482e25a9e1429a28be7f86cc82b4819e0999227a3055a54fff16284d8": {
-      "checked_at": "2026-12-12T22:08:16+00:00",
+      "checked_at": "2026-12-12T23:31:56+00:00",
       "version": "url-ea40c173e5a7db7b",
       "size_bytes": 2157572611,
       "evidence": "http_archive_directory",
@@ -933,7 +1380,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -941,18 +1412,28 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 731,
       "header_failures": 0,
-      "headers_skipped": 728,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"8099f203-63e1416617f79\"",
       "last_modified": "Fri, 05 Sep 2025 20:57:36 GMT"
@@ -960,7 +1441,7 @@
   },
   "eeg_bdf_r8_full": {
     "28aa476eee9410868770dea21c290b7db0e7dd178a682706626036725dd13f23": {
-      "checked_at": "2026-12-12T22:08:52+00:00",
+      "checked_at": "2026-12-12T23:32:39+00:00",
       "version": "url-bc9e29a00b0b9a41",
       "size_bytes": 23879914958,
       "evidence": "http_archive_directory",
@@ -978,7 +1459,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -992,12 +1497,19 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond",
+          "user_answer",
+          "correct_answer",
+          "target_count"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 4654,
       "header_failures": 0,
-      "headers_skipped": 4651,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"58f5a95ce-63e16e7162737\"",
       "last_modified": "Sat, 06 Sep 2025 00:19:07 GMT"
@@ -1005,7 +1517,7 @@
   },
   "eeg_bdf_r8_mini": {
     "de50508be7a8c7c3df8adc8f428f5d551e3b40799572039e4a672b25e7effad5": {
-      "checked_at": "2026-12-12T22:08:41+00:00",
+      "checked_at": "2026-12-12T23:32:22+00:00",
       "version": "url-e28f4231e4b3752a",
       "size_bytes": 2307631864,
       "evidence": "http_archive_directory",
@@ -1023,7 +1535,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -1031,18 +1567,28 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 728,
       "header_failures": 0,
-      "headers_skipped": 725,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"898baaf8-63e141a70d1a7\"",
       "last_modified": "Fri, 05 Sep 2025 20:58:44 GMT"
@@ -1050,7 +1596,7 @@
   },
   "eeg_bdf_r9_full": {
     "6ac6eb6fa7ac39f7b11975953006c467306cf882e8dea4f29c70714a23ccf95c": {
-      "checked_at": "2026-12-12T22:09:16+00:00",
+      "checked_at": "2026-12-12T23:33:03+00:00",
       "version": "url-076a1c3bf7383e86",
       "size_bytes": 28220073641,
       "evidence": "http_archive_directory",
@@ -1068,7 +1614,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -1082,12 +1652,19 @@
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 5784,
       "header_failures": 0,
-      "headers_skipped": 5781,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"6920c26a9-63e17464aabe1\"",
       "last_modified": "Sat, 06 Sep 2025 00:45:44 GMT"
@@ -1095,7 +1672,7 @@
   },
   "eeg_bdf_r9_mini": {
     "6d35c49c80e7c6be500209b50ea07b599c9bc0dee83388ce8652b6667dc2ec11": {
-      "checked_at": "2026-12-12T22:09:05+00:00",
+      "checked_at": "2026-12-12T23:32:44+00:00",
       "version": "url-f721c32a9dda09b4",
       "size_bytes": 2306043374,
       "evidence": "http_archive_directory",
@@ -1113,7 +1690,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -1121,18 +1722,28 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 725,
       "header_failures": 0,
-      "headers_skipped": 722,
+      "headers_skipped": 0,
       "member_scan_complete": true,
       "etag": "\"89736dee-63e141e1b0c91\"",
       "last_modified": "Fri, 05 Sep 2025 20:59:45 GMT"
@@ -2573,7 +3184,7 @@
   },
   "official_download_script": {
     "8e51156a7726e9e6d0d57d27a55413fa4f8c5b356e92d8082fd3844e4da7ecf7": {
-      "checked_at": "2026-12-11T22:25:43+00:00",
+      "checked_at": "2026-12-12T23:39:06+00:00",
       "version": "url-f63af8a1a10847a8",
       "size_bytes": 1010987,
       "sha256": "73ee9f3612c8b43f0cff8992875c867adaa5122c3767b656b130d1174b68b3ed",
@@ -2598,7 +3209,10 @@
         ]
       },
       "headers_read": 1,
-      "header_failures": 3,
+      "header_failures": 0,
+      "headers_skipped": 0,
+      "headerless_tables": 1,
+      "resource_forks": 5,
       "member_scan_complete": true
     }
   },
@@ -2784,7 +3398,7 @@
   },
   "script_peer": {
     "3366a31d7f2002a6d9a1c469ab79ee4597d9bc2e3b647fb4e40deaabce77210d": {
-      "checked_at": "2026-12-11T22:18:28+00:00",
+      "checked_at": "2026-12-12T23:39:41+00:00",
       "version": "url-0138a6294779f7ab",
       "size_bytes": 12404,
       "sha256": "000ccb5291ad754a949b2d8ee18bc663db4e638ad000c052c51ab0d9e841a1de",
@@ -2808,7 +3422,10 @@
         ]
       },
       "headers_read": 1,
-      "header_failures": 1,
+      "header_failures": 0,
+      "headers_skipped": 0,
+      "headerless_tables": 0,
+      "resource_forks": 5,
       "member_scan_complete": true
     }
   },
