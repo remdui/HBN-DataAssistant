@@ -382,6 +382,20 @@ class StudyController:
 
         return estimate_study(self, Path(config), probe_sizes=probe_sizes)
 
+    def preview_plan(self, config, destination, *, cancelled=lambda: False):
+        """Review a saved plan with a new output folder and no file transfers."""
+        from .study_config import preview_study
+
+        return preview_study(self, Path(config), destination, cancelled)
+
+    def run_plan(self, plan, *, authorized=False, progress=None, cancelled=lambda: False):
+        """Run the exact configuration returned by preview_plan."""
+        from .study_config import run_study_plan
+
+        return run_study_plan(
+            self, plan, authorized=authorized, progress=progress, cancelled=cancelled,
+        )
+
     def save_plan(self, selection, path, **output):
         """Save local study choices in the same format used by the command line."""
         from .study_recipe import write_recipe

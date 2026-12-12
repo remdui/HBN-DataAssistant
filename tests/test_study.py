@@ -159,6 +159,28 @@ class StudyTests(unittest.TestCase):
             study.run_file(recipe, authorized=True)
         self.assertFalse((self.root / "changed").exists())
 
+    def test_previewed_plan_runs_the_reviewed_selection_at_the_new_destination(self):
+        source = self.root / "visits.csv"
+        source.write_text(f"ID,Visit\n{A},baseline\n{B},followup\n", encoding="utf-8")
+        study = self.app.study
+        data = study.prepare(inputs=[Input("visits", "loris", str(source), "table", "test", "ID")])
+        selected = study.select(data, pinned_participants=[A])
+        recipe = study.save_plan(selected, self.root / "recipe.json", copy_files=False)
+        destination = self.root / "reviewed"
+        plan, preview = study.preview_plan(recipe, destination)
+        self.assertEqual(preview["participants"], 1)
+        self.assertEqual(preview["output_destination"], str(destination))
+        self.assertFalse(destination.exists())
+        edited = json.loads(recipe.read_text())
+        edited["selection"]["pinned_participants"] = [B]
+        recipe.write_text(json.dumps(edited), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Confirm authorization"):
+            study.run_plan(plan)
+        result = study.run_plan(plan, authorized=True)
+        self.assertEqual(result["export"], str(destination))
+        self.assertIn(A, (destination / "visits.csv").read_text())
+        self.assertFalse((self.root / "recipe-dataset").exists())
+
     def test_imaging_inventory_preserves_acquisition_and_source_paths(self):
         scans = self.root / "scans"
         image = scans / f"sub-{A}/ses-01/func/sub-{A}_ses-01_task-rest_run-2_bold.nii.gz"

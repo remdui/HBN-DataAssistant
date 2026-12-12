@@ -16,7 +16,7 @@ The desktop app runs on Windows and Linux. The launcher can install the required
 2. In **Participants**, use **Add filter** to choose required data or a field from an HBN table. Find participants, then choose which HBN data to download.
 3. Use **Keep selected rows** to work with a small subset. In **Filters**, load your inputs and search for any column to add a condition. In **Export**, search for the columns you need and save the result to a new folder.
 
-The [examples](examples/README.md) include a desktop walkthrough with public HBN data and a scripted synthetic study.
+Open **Documentation** for HBN study design, assessment and imaging guides, access steps, release notes, and papers. It works offline. Every Catalog entry has a **Documentation and citations** button that leads to the relevant source pages and published references. The [examples](examples/README.md) include a desktop walkthrough and a scripted synthetic study.
 
 The download picker shows the full catalog, including resources that need an account. For native MRI or EEG archives, the app offers NITRC sign-in when required. For LORIS tables, it offers the provider and an approved CSV import. The public demographics table is under **Phenotypic assessments → Demographics**.
 
@@ -30,7 +30,7 @@ Open **Settings → Provider access** to sign in to NITRC, register an account, 
 
 ## Use it in a script
 
-- **Command line.** Run `python main.py catalog list --query EEG` to search or `python main.py workspace --help` to see the study commands.
+- **Command line.** Run `python main.py catalog list --query EEG` to search, `python main.py catalog references eeg_bids_r11` to find citations, or `python main.py workspace --help` to see the study commands.
 - **Python.** Install from this folder with `python -m pip install .`. The [Python example](examples/run_study.py) shows how to load a table, apply filters, and save the result.
 - **R.** The [R setup guide](integrations/R/README.md) shows how to use the Python package from R and open the exported CSV.
 
@@ -38,7 +38,7 @@ For native MRI and EEG, install with `python -m pip install ".[nitrc]"` to use a
 
 ## Before you use the export
 
-The export includes participant IDs, your selected tables, and `provenance.json`. Check **Input coverage** before exporting. The same counts are written to `input_coverage.csv` using the rows in your export. Use **Edit table setup** to change the identifier column or missing-value codes for a registered table. The release dictionaries are in **Catalog → Phenotypic assessments → Assessment access**.
+The export includes participant IDs, your selected tables, and `provenance.json`. Check **Input coverage** before exporting. The same counts are written to `input_coverage.csv` using the rows in your export. `references.tsv` links the data sources and their publications to the input versions you used. Use **Edit table setup** to change the identifier column or missing-value codes for a registered table. The release dictionaries are in **Catalog → Phenotypic assessments → Assessment access**.
 
 Field lists identify their evidence and version. Public headers show the original column names. A prepared study shows the fields available to filters and export. Approved local tables and downloaded derivatives add their observed field lists as you use them.
 
@@ -48,7 +48,7 @@ Keep separate tables to preserve every assessment or visit. Choose **Keep only a
 
 Recording inputs create a `file_inventory.csv` with source paths, session and acquisition labels, and paths to any copies. For recognized BIDS inputs, `bids_files.tsv` identifies the selected recordings and their roots. Copies that preserve the original layout carry shared BIDS metadata for downstream tools. [Export workflow examples](examples/README.md#exports-for-different-studies)
 
-Use **Save study plan** to repeat the export with `hbn workspace run study.json --authorized`. The plan records local input paths, the selected participants, and fingerprints for the loaded tables. Keep it with your study files.
+Use **Save study plan** to keep the selected participants, input paths and table fingerprints with your study. **Run saved study plan** in Dataset builder lets you review the inputs and disk space, then export to a new folder. From the command line, run `hbn workspace run study.json --authorized`.
 
 Participant availability depends on what has been indexed. An unknown entry means there is no evidence in the loaded index. Obtain restricted clinical tables through your approved access and keep them on approved storage.
 
@@ -58,7 +58,7 @@ See [Contributing](CONTRIBUTING.md) to report a moved file, add a release, or ch
 
 The software includes a reviewed public SQLite archive with participant IDs, file locations, and known file sizes. The desktop app prepares it on first launch, so you can browse it offline. **More filters → Observed in participant archive** narrows the Catalog to resources with participant evidence. The archive lives under the data folder in **Settings**. **Source coverage** shows the collections still awaiting evidence. [Archive attribution and source terms](hbn_dataassistant/resources/participant_archive/NOTICES.md)
 
-- **Find participants first.** A data availability filter can specify a modality or a particular recording or measurement. A participant bundle establishes availability of the bundle. A scan filter uses evidence of the scan itself. Use **Participant field** to filter on any field in a supported HBN table. **Load fields from HBN** stores the selected public table for offline queries.
+- **Find participants first.** A data availability filter can specify a modality or a particular recording or measurement. A participant bundle establishes availability of the bundle. A scan filter uses evidence of the scan itself. Use **Participant field** to filter on any field in a supported HBN table. **Load table from HBN** stores the selected public table for offline queries.
 - **Work with HBN data you already have.** Use **Import HBN files** for an existing HBN download or an approved LORIS export. Compatible downloads made in the app join the study automatically. Under **Filters**, **Find more data** carries the current selection into a new download review.
 
 See [archive maintenance](CONTRIBUTING.md#maintain-the-participant-archive) for commands to rebuild the archive, preview exact filenames, and inspect an authorized archive without keeping the downloaded copy.

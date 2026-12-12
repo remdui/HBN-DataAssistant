@@ -158,7 +158,7 @@
     "sections": [
       {"title": "Select people and observations", "text": "Use Participants to start with a cohort or load HBN files in Dataset builder. Add filters from those tables. Use Input coverage to check overlap. Keep repeated assessment rows separate unless you can match visits and respondents across instruments."},
       {"title": "Choose what the export contains", "text": "Export assessment tables and, when needed, recording copies. A BIDS copy can preserve the source folder layout and companion metadata. The export includes a column guide where applicable, sources and citations, file inventory and provenance."},
-      {"title": "Reproduce the export", "text": "Save a study plan in the Export tab. Use hbn workspace run for the same workflow from the command line. The Python study controller exposes the preparation, selection and export steps. The R integration can run the saved plan and read the output tables."}
+      {"title": "Reproduce the export", "text": "Save a study plan in the Export tab. Choose Run saved study plan in Dataset builder to review and run it into a new folder. Use hbn workspace run for the same workflow from the command line. The Python study controller exposes the preparation, selection and export steps. The R integration can run the saved plan and read the output tables."}
     ],
     "actions": [["dataset", "Open Dataset builder"]],
     "topics": ["releases", "papers"],

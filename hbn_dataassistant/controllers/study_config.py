@@ -43,7 +43,13 @@ class StudyPlan:
     output: dict
 
 
-def _read_plan(study, path, *, authorized=None):
+def _check_authorization(spec, authorized):
+    """Require the caller to confirm permission before executing a saved plan."""
+    if authorized is False and (spec.get("downloads") or "inputs" in spec):
+        raise ValueError("Confirm authorization for the downloads and local data in this study plan")
+
+
+def _read_plan(study, path, *, authorized=None, output_destination=None, cancelled=lambda: False):
     """Resolve the plan's destinations, inputs and criteria before any data is fetched."""
     path = path.expanduser().resolve()
     spec = read_json(path)
@@ -52,16 +58,15 @@ def _read_plan(study, path, *, authorized=None):
     except ValidationError as exc:
         location = ".".join(str(crumb) for crumb in exc.absolute_path) or "plan"
         raise ValueError(f"{path.name}: {location}: {exc.message}") from exc
-    if authorized is False and (spec.get("downloads") or "inputs" in spec):
-        raise ValueError(
-            "Confirm authorization for the downloads and local data in this study plan"
-        )
+    _check_authorization(spec, authorized)
 
     def absolute(value):
         return (path.parent / Path(value).expanduser()).resolve()
 
     output = dict(spec["export"])
     destination = absolute(output.pop("destination"))
+    if output_destination is not None:
+        destination = Path(output_destination).expanduser().resolve()
     if destination.exists():
         raise FileExistsError(destination)
     local = (
@@ -79,6 +84,8 @@ def _read_plan(study, path, *, authorized=None):
     transfers = []
     destinations = {destination}
     for item in spec.get("downloads", ()):
+        if cancelled():
+            raise InterruptedError("Study plan review cancelled.")
         folder = absolute(item["destination"])
         if any(
             folder == other or folder in other.parents or other in folder.parents
@@ -116,7 +123,13 @@ def estimate_study(study, path, *, probe_sizes=False):
     return _space(study, _read_plan(study, path), probe_sizes=probe_sizes)
 
 
-def _space(study, plan, *, probe_sizes=False, read_local=True):
+def preview_study(study, path, destination, cancelled):
+    """Return one reviewed plan and its disk estimate for desktop execution."""
+    plan = _read_plan(study, path, output_destination=destination, cancelled=cancelled)
+    return plan, _space(study, plan, cancelled=cancelled)
+
+
+def _space(study, plan, *, probe_sizes=False, read_local=True, cancelled=lambda: False):
     """Account for persistent downloads, scratch inputs and output on each volume."""
     volumes = {}
 
@@ -139,6 +152,8 @@ def _space(study, plan, *, probe_sizes=False, read_local=True):
     copy_files = plan.output.get("copy_files", True)
     transfers = []
     for transfer in plan.transfers:
+        if cancelled():
+            raise InterruptedError("Study plan review cancelled.")
         size = study.estimate_download(
             transfer.request, transfer.destination, probe_sizes=probe_sizes
         )
@@ -157,10 +172,12 @@ def _space(study, plan, *, probe_sizes=False, read_local=True):
 
     output = volume(plan.destination)
     deferred = bool(plan.transfers) or not read_local
+    participants = None
     if not deferred:
-        data = _prepare(study, plan, plan.local, None, lambda: False)
-        data = _preprocess(plan, data, lambda: False)
+        data = _prepare(study, plan, plan.local, None, cancelled)
+        data = _preprocess(plan, data, cancelled)
         selected = _verify_selection(study, plan, data)
+        participants = len(selected.participant_ids)
         estimate = study.estimate_export(selected, plan.destination, **plan.output)
         output["estimated_output_bytes"] = (
             estimate["output_bytes"] + estimate["estimated_overhead_bytes"]
@@ -183,6 +200,7 @@ def _space(study, plan, *, probe_sizes=False, read_local=True):
         "volumes": list(volumes.values()),
         "output_destination": str(plan.destination),
         "output_estimate_pending": deferred,
+        "participants": participants,
     }
 
 
@@ -241,7 +259,17 @@ def _temporary_inputs(study, transfer, staging, progress, cancelled):
 def run_study_file(study, path, *, authorized, progress, cancelled):
     """Preflight, consume the chosen inputs, and publish the resulting dataset."""
     plan = _read_plan(study, path, authorized=authorized is True)
-    estimate = _space(study, plan, read_local=False)
+    return run_study_plan(
+        study, plan, authorized=authorized, progress=progress, cancelled=cancelled,
+    )
+
+
+def run_study_plan(study, plan, *, authorized, progress, cancelled):
+    """Execute the same plan the researcher reviewed, even if its JSON file changes."""
+    _check_authorization(plan.specification, authorized is True)
+    if plan.destination.exists():
+        raise FileExistsError(plan.destination)
+    estimate = _space(study, plan, read_local=False, cancelled=cancelled)
     for disk in estimate["volumes"]:
         require_space(disk["near"], disk["estimated_peak_bytes"])
 

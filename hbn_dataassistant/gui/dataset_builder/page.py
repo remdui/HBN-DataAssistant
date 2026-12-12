@@ -1,6 +1,7 @@
 """Dataset builder composition root. Research operations live in the service layer."""
 
 import csv
+from pathlib import Path
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
@@ -19,6 +20,7 @@ from ..workers import OperationWorker
 from .data import DataPage
 from .filters import FiltersPage
 from .export_page import ExportPage
+from .study_plan import choose_plan, review_plan
 from ..widgets import label, wrapped
 
 
@@ -40,6 +42,9 @@ class ResearchPage(QWidget):
         layout.setContentsMargins(26, 22, 26, 18)
         title = QHBoxLayout()
         title.addWidget(label("Dataset builder", "heading"), 1)
+        self.run_plan_button = QPushButton("Run saved study plan…")
+        self.run_plan_button.clicked.connect(self.open_plan)
+        title.addWidget(self.run_plan_button)
         help_button = QPushButton("Help building a dataset")
         help_button.clicked.connect(lambda: self.help_requested.emit("exports"))
         title.addWidget(help_button)
@@ -222,6 +227,34 @@ class ResearchPage(QWidget):
         else:
             self.status.setText(f"Study plan saved to {path}.")
 
+    def open_plan(self):
+        """Review a previous study with a new output folder."""
+        if self.busy or not (selection := choose_plan(self, self.application.settings.data_dir)):
+            return
+        path, destination = selection
+        self._start(
+            lambda _progress, cancelled: self.study.preview_plan(path, destination, cancelled=cancelled),
+            lambda result: self._review_saved_plan(path, *result),
+        )
+
+    def _review_saved_plan(self, path, plan, report):
+        if review_plan(self, path, report, self.application.catalog):
+            self._start(
+                lambda progress, cancelled: self.study.run_plan(
+                    plan, authorized=True, progress=progress, cancelled=cancelled,
+                ),
+                self._saved_plan_completed,
+            )
+        else:
+            self.status.setText("Study plan review closed.")
+
+    def _saved_plan_completed(self, result):
+        """Put a completed plan's downloads and output in the desktop file manager."""
+        for folder in result["downloads"]:
+            path = Path(folder)
+            self.data_page.local_datasets.record(path, path.name, downloaded=True)
+        self.exported(Path(result["export"]))
+
     def _review_export(self, selection, destination, options, rows, space):
         """Show expected output size and destination capacity before creating a dataset."""
         count = len(selection.participant_ids)
@@ -287,6 +320,7 @@ class ResearchPage(QWidget):
         self.worker.progress.connect(self.status.setText)
         self.worker.finished.connect(self.finished)
         self.tabs.setEnabled(False)
+        self.run_plan_button.setEnabled(False)
         self.cancel_button.setEnabled(True)
         self.cancel_button.show()
         self.status.setText("Working…")
@@ -313,6 +347,7 @@ class ResearchPage(QWidget):
         self.worker.deleteLater()
         self.worker = None
         self.tabs.setEnabled(True)
+        self.run_plan_button.setEnabled(True)
         self.cancel_button.setEnabled(False)
         self.cancel_button.hide()
         self.busy_changed.emit(False)
