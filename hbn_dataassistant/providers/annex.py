@@ -4,11 +4,8 @@ from dataclasses import dataclass
 import hashlib
 from pathlib import PurePosixPath
 import re
-from urllib.parse import quote
-
-from ..core.files import safe_relative
 from .http import HTTPClient
-from .urls import _provider_settings, datalad_repository
+from .urls import _provider_settings, datalad_repository, raw_github_file
 
 KEY = re.compile(r"(MD5|SHA256)E-s([0-9]+)--([0-9a-f]{32,64})(?:\.[A-Za-z0-9_.-]+)?")
 
@@ -39,12 +36,9 @@ def public_annex_object(repository, commit, relative, *, client=None):
     remote = settings["public_annex"].get(f"{owner}/{name}")
     if remote is None:
         return None
-    if not re.fullmatch(r"[a-f0-9]{40}", commit):
-        raise ValueError("The annex file requires an exact Git commit.")
-    safe_relative(relative)
     pointer = PurePosixPath(
         (client or HTTPClient(timeout=8, max_bytes=1024))
-        .get(settings["raw_github"] + quote(f"{owner}/{name}/{commit}/{relative}"))
+        .get(raw_github_file(repository, commit, relative))
         .decode("ascii").strip()
     )
     match = KEY.fullmatch(pointer.name)

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from ..core.source_policy import has_public_manifest
 from .access import LORIS, NITRC
-from .download_plan import is_public_file, is_public_table
+from .download_plan import is_downloadable_table, is_public_file
 from .rbc import offers_precomputed_tables
 from .tables import identifier_column, read_columns
 from .workspace import Input
@@ -16,7 +16,7 @@ def import_kinds(record):
         return ()
     if record["access"] == LORIS:
         return ("table",) if record["kind"] == "assessment" or record["id"] == "loris" else ()
-    if is_public_table(record):
+    if is_downloadable_table(record):
         return ("table",)
     if offers_precomputed_tables(record):
         return "rbc", "files"

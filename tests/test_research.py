@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.error import URLError
 import tarfile
 
@@ -326,6 +326,54 @@ class DownloadTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 downloader.fetch(bad,destination/'other')
             self.assertFalse((destination/'other').exists())
+
+    def test_downloads_and_registers_a_verified_table_from_a_pinned_repository(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        body = (
+            f"participant_id\tsession_id\tage\tsex\nsub-{A}\tses-01\t11\tMale\n"
+            "legacy-unknown\tses-01\t9\tFemale\n"
+        ).encode()
+        oid = hashlib.sha1(f"blob {len(body)}\0".encode() + body, usedforsecurity=False).hexdigest()
+        commit = "1" * 40
+        member = "study-HBN_desc-participants.tsv"
+        client = Mock()
+        client.json.side_effect = [
+            {"private": False, "default_branch": "main"}, {"sha": commit},
+            {"truncated": False, "tree": [{"path": member, "type": "blob", "mode": "100644",
+                                           "size": len(body), "sha": oid}]},
+        ]
+        study = Application(runtime_dir=root / "runtime").study
+        with patch("hbn_dataassistant.research.download_plan.HTTPClient", return_value=client):
+            request = study.plan_download("rbc_participants", table_only=True)
+        client.get.assert_not_called()
+        self.assertEqual((request.version, request.files[0].size), (commit, len(body)))
+        url = request.files[0].locations[0].locator["url"]
+        self.assertTrue(url.endswith(f"/{commit}/{member}"))
+
+        class Response(io.BytesIO):
+            headers = {"Content-Length": str(len(body)), "Content-Type": "text/plain"}
+
+            def geturl(self):
+                return url
+
+        opener = Mock()
+        opener.open.return_value = Response(body)
+        destination = study.transfer(
+            request, root / "shared", authorized=True, downloader=Downloader(opener)
+        )
+        item = study.register_download(request, destination)
+        self.assertEqual(item.id_column, "participant_id")
+        table = study.prepare(inputs=[item]).tables[item.name]
+        self.assertEqual(table.provenance["rows_without_hbn_id"], 1)
+        study.transfer(request, destination, authorized=True, downloader=Downloader(opener))
+        opener.open.assert_called_once()
+
+        opener.open.return_value = Response(body.replace(b"Male", b"none"))
+        with self.assertRaisesRegex(OSError, "differ from the pinned Git object"):
+            study.transfer(request, root / "altered", authorized=True, downloader=Downloader(opener))
+        self.assertFalse((root / "altered" / member).exists())
 
     def test_existing_bids_download_only_fetches_added_context(self):
         class LocalDownloader(Downloader):

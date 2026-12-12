@@ -10,6 +10,7 @@ from ..core.provenance import digest
 from ..core.source_policy import PUBLIC_ACCESS, has_public_manifest
 from ..providers.http import HTTPClient
 from ..providers.nemar import published_member, published_member_url
+from ..providers.repository import published_file
 from ..providers.inventories import INVENTORY_ADAPTERS
 from ..providers.urls import is_public_https, is_public_s3_bucket, public_locator_url
 from .bids import shared_metadata
@@ -263,6 +264,32 @@ def is_public_table(record):
     )
 
 
+def is_public_repository_table(record):
+    """Recognize cataloged CSV or TSV members of public repositories."""
+    return (
+        record["access"] in PUBLIC_ACCESS
+        and record["route"] == "repository_member"
+        and record.get("relative_path", "").lower().endswith((".csv", ".tsv"))
+    )
+
+
+def is_downloadable_table(record):
+    """Include published tables whose download is resolved from Git."""
+    return is_public_table(record) or is_public_repository_table(record)
+
+
+def repository_table_plan(catalog, record_id):
+    """Plan a shared table at the current, exact public repository revision."""
+    record = catalog.get(record_id)
+    parent = catalog.get(record["parent_id"])
+    if not is_public_repository_table(record) or not has_public_manifest(parent):
+        raise ValueError("Select a published table from a cataloged public repository.")
+    version, size, locator = published_file(HTTPClient(), parent["url"], record["relative_path"])
+    location = Location(record_id, version, locator, access=record["access"])
+    file = DownloadFile(record["relative_path"], size, None, (location,))
+    return DownloadPlan(record_id, version, (file,), {}, ())
+
+
 def table_plan(catalog, record_id):
     """Prepare a download that must resolve to a directly listed CSV or TSV."""
     if not is_public_table(catalog.get(record_id)):
@@ -328,5 +355,5 @@ def download_records(catalog):
     return [
         record
         for record in catalog.search()
-        if is_public_file(record) or has_public_manifest(record)
+        if is_public_file(record) or is_public_repository_table(record) or has_public_manifest(record)
     ]

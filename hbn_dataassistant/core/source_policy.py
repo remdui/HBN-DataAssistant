@@ -12,6 +12,7 @@ PARTICIPANT_AVAILABILITY_ID_COLUMN = "Identifier"
 PUBLIC_TABLE_ID_COLUMNS = {
     PARTICIPANT_AVAILABILITY_TABLE: PARTICIPANT_AVAILABILITY_ID_COLUMN,
     "pod2_qc_table": "subject_id",
+    "rbc_participants": "participant_id",
 }
 
 

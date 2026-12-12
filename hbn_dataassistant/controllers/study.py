@@ -11,10 +11,13 @@ from ..research.download_plan import (
     DownloadPlan,
     Location,
     direct_file_plan,
+    is_downloadable_table,
     is_public_file,
+    is_public_repository_table,
     plan,
     plan_collection,
     plan_public_listing,
+    repository_table_plan,
     shared_file_plan,
     table_plan,
 )
@@ -94,6 +97,12 @@ class StudyController:
             if not requested or None in requested:
                 raise ValueError("Choose at least one valid HBN participant ID.")
             return self._plan_nitrc(record, requested, {})
+        if is_public_repository_table(record):
+            if features_only or suffixes:
+                raise ValueError("Choose the repository table as published.")
+            if cohort_path is not None:
+                self.application.load_cohort(cohort_path)
+            return repository_table_plan(catalog, record_id)
         if features_only:
             if (
                 table_only
@@ -298,12 +307,11 @@ class StudyController:
 
     def register_download(self, request, destination, *, kind=None):
         """Use a completed download as a workspace input when its shape is recognized."""
-        from ..research.download_plan import is_public_table
         from ..research.input_sources import attach_download, import_kinds
 
         record = self.application.catalog.get(request.record_id)
         if kind is None:
-            if is_public_table(record):
+            if is_downloadable_table(record):
                 kind = "table"
             elif offers_precomputed_tables(record) and all(
                 item.path.endswith(DOWNLOAD_SUFFIXES) for item in request.files

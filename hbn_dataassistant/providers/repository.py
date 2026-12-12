@@ -1,5 +1,6 @@
 """Observe public GitHub repository revisions without cloning data."""
 
+import hashlib
 import os
 import re
 import subprocess
@@ -8,7 +9,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import quote, urlsplit
 
 from ..core.files import safe_relative
-from .urls import GITHUB_HOST, GITHUB_REPOSITORIES_API, datalad_repository
+from .urls import GITHUB_HOST, GITHUB_REPOSITORIES_API, datalad_repository, raw_github_file
 
 
 def discover(client, url, inventory=False, *, scratch=None):
@@ -24,6 +25,50 @@ def discover(client, url, inventory=False, *, scratch=None):
         if not inventory:
             raise
         return _git_tree(url, scratch)
+
+
+def published_file(client, url, relative):
+    """Resolve a regular Git file without reading its contents during download review."""
+    owner, name = datalad_repository(url)
+    safe_relative(relative)
+    metadata, _ = discover(client, url)
+    commit = metadata["commit"]
+    api = f"{GITHUB_REPOSITORIES_API}/{owner}/{name}/git/trees/"
+    tree = commit
+    *folders, filename = relative.split("/")
+    for folder in folders:
+        tree = _find_entry(client, api + tree, folder, "tree")["sha"]
+    entry = _find_entry(client, api + tree, filename, "blob")
+    if entry.get("mode") not in {"100644", "100755"}:
+        raise ValueError("This repository table is not stored as a regular Git file.")
+    if not isinstance(entry.get("size"), int) or entry["size"] < 0:
+        raise ValueError("GitHub did not provide a valid size for this repository file.")
+    return commit, entry["size"], {
+        "kind": "http", "url": raw_github_file(url, commit, relative), "git_blob": entry["sha"],
+    }
+
+
+def _find_entry(client, url, name, kind):
+    """Find one exact tree or blob and validate the provider's object identifier."""
+    document = client.json(url)
+    if document.get("truncated") is not False or not isinstance(document.get("tree"), list):
+        raise ValueError("The provider did not return a complete repository directory.")
+    for entry in document["tree"]:
+        if entry["path"] == name and entry["type"] == kind:
+            if re.fullmatch(r"[0-9a-f]{40}", entry.get("sha", "")):
+                return entry
+            raise ValueError("Invalid Git object identifier")
+    raise ValueError(f"{name} is absent from the current public repository revision.")
+
+
+def verify_blob(path, size, expected):
+    """Verify raw file bytes against the Git tree entry at the pinned revision."""
+    checksum = hashlib.sha1(f"blob {size}\0".encode("ascii"), usedforsecurity=False)
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024**2), b""):
+            checksum.update(block)
+    if checksum.hexdigest() != expected:
+        raise ValueError("Downloaded bytes differ from the pinned Git object.")
 
 
 class IncompleteTree(ValueError):

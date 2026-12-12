@@ -28,7 +28,7 @@ from ...core.catalog.assessments import assessment_unshared
 from ...research.access import LORIS, NITRC, access_gaps
 from ..provider_access import open_provider, show_access_review
 from ...core.source_policy import PUBLIC_TABLE_ID_COLUMNS
-from ...research.download_plan import is_public_file, is_public_table
+from ...research.download_plan import is_downloadable_table, is_public_file, is_public_repository_table
 from ...research.input_sources import import_kinds
 from ...core.source_policy import has_public_manifest
 from ...research.storage import format_bytes
@@ -296,7 +296,7 @@ class DownloadDialog(QDialog):
             if self.application.nitrc.signed_in or record["id"] in self.coverage:
                 return "download", "Review download", ""
             return "nitrc", "Sign in to NITRC…", "This release requires NITRC project access."
-        if is_public_file(record) or has_public_manifest(record):
+        if is_public_file(record) or is_public_repository_table(record) or has_public_manifest(record):
             return "download", "Review download", ""
         if record.get("url") and record["access"] not in {"unavailable", "not_available"}:
             return "provider", "Open provider…", "This resource is supplied by its provider."
@@ -336,14 +336,14 @@ class DownloadDialog(QDialog):
             self.source_note.show()
             return
         native_release = record["access"] == NITRC
-        direct = is_public_file(record)
+        direct = is_public_file(record) or is_public_repository_table(record)
         precomputed = not direct and offers_precomputed_tables(record)
         self.features_only.setVisible(precomputed)
         self.features_only.setChecked(precomputed)
         if direct:
             profile = self.application.guide.for_resource(rid)
             notes = [profile.access_note, profile.license_note]
-            if self.active_cohort and is_public_table(record):
+            if self.active_cohort and is_downloadable_table(record):
                 notes.append("This is a shared table. Apply the cohort to its rows in Filters.")
             self.source_note.setText("\n".join(line for line in notes if line))
             self.source_note.setVisible(any(notes))
@@ -413,14 +413,15 @@ class DownloadDialog(QDialog):
             if not self.destination.text().strip():
                 raise ValueError("Choose the destination folder")
             record = self.application.catalog.get(record_id)
-            mode = None if is_public_file(record) else self.scope.currentData()
+            direct = is_public_file(record) or is_public_repository_table(record)
+            mode = None if direct else self.scope.currentData()
             cohort_path = self.cohort.text().strip() if mode == "saved" else None
             cohort = None
             if mode == "saved":
                 if not cohort_path:
                     raise ValueError("Choose a saved cohort.")
                 cohort = self.application.load_cohort(cohort_path)
-            elif mode == "current" or is_public_table(record):
+            elif mode == "current" or is_downloadable_table(record):
                 cohort = self.active_cohort
             elif mode == "release" and not self.release_ids:
                 raise ValueError("Choose participants from this release.")
@@ -523,7 +524,7 @@ class DownloadDialog(QDialog):
             lines.append(f"No source or inspection size for {unknown:,} {noun}")
         if summary["requested_participants"]:
             record = self.application.catalog.get(self.request.record_id)
-            coverage = "Matching participant rows" if is_public_table(record) else "Participants with files"
+            coverage = "Matching participant rows" if is_downloadable_table(record) else "Participants with files"
             lines.append(
                 f"{coverage}: {summary['participants']:,} of {summary['requested_participants']:,}"
             )
@@ -763,8 +764,8 @@ class DataPage(QWidget):
                 self._open_access_action(dialog.next_action, dialog.source.record_id)
                 return
             record = self.application.catalog.get(dialog.request.record_id)
-            if is_public_file(record):
-                kind = "table" if is_public_table(record) else ""
+            if is_public_file(record) or is_public_repository_table(record):
+                kind = "table" if is_downloadable_table(record) else ""
             else:
                 kind = "rbc" if dialog.features_only.isChecked() else "files"
             self.download_requested.emit(dialog.request, Path(dialog.destination.text()), kind)

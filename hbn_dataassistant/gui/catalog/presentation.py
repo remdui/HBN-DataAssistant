@@ -3,7 +3,7 @@
 from ...core.catalog.assessments import assessment_unshared
 from ...core.source_policy import PUBLIC_ACCESS, has_public_manifest
 from ...research.access import LORIS, NITRC
-from ...research.download_plan import is_public_file
+from ...research.download_plan import is_public_file, is_public_repository_table
 from .taxonomy import resource_topics
 
 CATEGORY_NAMES = {
@@ -103,7 +103,7 @@ def catalog_row(record, types):
 
 def resource_action(record):
     """Choose the next action supported by this catalog resource."""
-    if is_public_file(record) or has_public_manifest(record):
+    if is_public_file(record) or is_public_repository_table(record) or has_public_manifest(record):
         return "Set up download…"
     if record["access"] == LORIS:
         if assessment_unshared(record):

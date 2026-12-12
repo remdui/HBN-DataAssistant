@@ -80,6 +80,16 @@ def datalad_repository(url: str) -> tuple[str, str]:
     return owner, repository
 
 
+def raw_github_file(repository, commit, relative):
+    """Make a public file URL that identifies an exact Git revision."""
+    owner, name = datalad_repository(repository)
+    if not re.fullmatch(r"[a-f0-9]{40}", commit):
+        raise ValueError("A published Git file requires an exact commit.")
+    safe_relative(relative)
+    base = _provider_settings()["datalad"]["raw_github"]
+    return base + quote(f"{owner}/{name}/{commit}/{relative}")
+
+
 def public_locator_url(locator: dict) -> str:
     """Convert a stored HTTP or S3 object locator into an anonymous request URL."""
     if locator["kind"] == "s3":

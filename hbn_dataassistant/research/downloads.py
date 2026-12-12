@@ -15,6 +15,7 @@ from urllib.request import Request
 from ..core.files import atomic_json, safe_relative, sha256
 from ..core.provenance import digest
 from ..providers.http import PUBLIC_HEADERS, open_public_https, public_opener
+from ..providers.repository import verify_blob
 from ..providers.urls import public_locator_url
 from .access import NITRC
 from .bids import shared_metadata
@@ -102,6 +103,8 @@ class Downloader:
                 raise ValueError("NITRC archive was empty")
             if length is not None and size != length:
                 raise ValueError("Incomplete HTTP transfer")
+        if blob := location.locator.get("git_blob"):
+            verify_blob(target, size, blob)
         return self._verified_receipt(file, location, checksum.hexdigest(), size)
 
     def _repository_transfer(self, file, location, target, cancelled):
