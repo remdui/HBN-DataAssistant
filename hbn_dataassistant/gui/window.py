@@ -222,11 +222,13 @@ class MainWindow(QMainWindow):
         self.open_case_study(cohort)
         self.research_page.data_page.download()
 
-    def open_case_study(self, cohort, record_id=None):
+    def open_case_study(self, cohort, record_id=None, archive=None):
         """Open a scoped study or review a specific source for that participant."""
         self.open_page("dataset")
         self.research_page.set_cohort(cohort)
-        if record_id is not None:
+        if archive is not None:
+            self.research_page.data_page.download(record_id=record_id, archive=archive)
+        elif record_id is not None:
             self.research_page.data_page.download(record_id=record_id)
 
     def import_loris(self):

@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 )
 
 from ....core.identity import entities
+from ....core.source_policy import PUBLIC_ACCESS
 from ...catalog.presentation import human_label, resource_access_label, resource_action, type_label
 from ...models import RecordTableModel
 from ...widgets import label, wrapped
@@ -297,6 +298,7 @@ class SourcesPanel(QWidget):
         actions.addWidget(self.download)
         layout.addLayout(actions)
         self.grid.selectionModel().selectionChanged.connect(self._select)
+        self.details.selectionModel().selectionChanged.connect(self._download_action)
 
     def set_case(self, case):
         """Refresh the list after loading a public table."""
@@ -314,6 +316,15 @@ class SourcesPanel(QWidget):
         """Return the source selected in the top table."""
         return self.model.record(self.grid.currentIndex())
 
+    def selected_archive(self):
+        """Return the path when the highlighted row is an exact public archive."""
+        source = self.selected() or {}
+        row = self.detail_model.record(self.details.currentIndex()) or {}
+        if (source.get("access") in PUBLIC_ACCESS and row.get("evidence") == "manifest_path"
+                and row.get("role") == "archive"):
+            return row["path"]
+        return None
+
     def _select(self):
         source = self.selected() or {}
         self.detail_model.set_rows([
@@ -323,8 +334,14 @@ class SourcesPanel(QWidget):
             for row in source.get("evidence", ())
         ])
         record = self.records.get(source.get("record_id"))
-        action = resource_action(record) if record else ""
         self.catalog.setEnabled(bool(record))
         self.load.setEnabled(bool(source.get("can_load_values")))
+        self._download_action()
+
+    def _download_action(self):
+        record = self.records.get((self.selected() or {}).get("record_id"))
+        action = resource_action(record) if record else ""
         self.download.setEnabled(bool(action))
-        self.download.setText(action if action.startswith("View access") else "Review download…")
+        if self.selected_archive():
+            action = "Review this archive…"
+        self.download.setText(action if action.startswith(("View access", "Review this")) else "Review download…")

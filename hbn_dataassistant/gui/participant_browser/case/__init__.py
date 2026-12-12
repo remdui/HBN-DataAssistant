@@ -84,10 +84,11 @@ class ParticipantCaseDialog(QDialog):
 
     def _source_action(self, action):
         if source := self.sources.selected():
-            self._leave(action, source["record_id"])
+            archive = self.sources.selected_archive() if action == "download" else None
+            self._leave(action, source["record_id"], archive)
 
-    def _leave(self, action, record_id=None):
-        self.next_action = action, record_id
+    def _leave(self, action, record_id=None, archive=None):
+        self.next_action = action, record_id, archive
         self.accept()
 
     def _load_values(self):

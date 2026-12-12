@@ -26,6 +26,8 @@ from PySide6.QtWidgets import (
 
 from ...research import Input
 from ...core.catalog.assessments import assessment_unshared
+from ...core.files import safe_relative
+from ...core.provenance import digest
 from ...research.access import LORIS, NITRC, access_gaps
 from ..provider_access import open_provider, show_access_review
 from ...core.source_policy import PUBLIC_TABLE_ID_COLUMNS
@@ -253,6 +255,7 @@ class DownloadDialog(QDialog):
         self.plan_error = ""
         self.release_ids = ()
         self.active_cohort = cohort
+        self.case_archive = None
         layout = QVBoxLayout(self)
         layout.addWidget(wrapped("Choose a resource and review the files before downloading."))
         form = QFormLayout()
@@ -495,13 +498,31 @@ class DownloadDialog(QDialog):
         if self.plan_worker is None:
             super().done(result)
 
+    def use_case_archive(self, path):
+        """Scope this review and its destination to one listed participant archive."""
+        safe_relative(path)
+        if not self.active_cohort or self.active_cohort.count() != 1 or self.scope.currentData() != "current":
+            raise ValueError("Choose a single participant before reviewing an archive.")
+        self.case_archive = path
+        self.source.setEnabled(False)
+        self.observed_only.hide()
+        self.form.setRowVisible(self.scope, False)
+        self.source_note.setText(f"One listed archive · {Path(path).name}")
+        base = self.application.settings.data_dir / "downloads" / self.source.record_id
+        pid, = self.active_cohort.participant_ids
+        self.destination.setText(str(base / f"{pid}-{digest(path)[:10]}"))
+
     def _plan(self, record_id, cohort, ids, features_only, destination, *, full_collection=False, events_only=False):
         """Build the plan and coverage report without accessing UI controls."""
+        scope = {"suffixes": (self.case_archive,)} if self.case_archive is not None else {}
         request = self.application.study.plan_download(
             record_id, cohort=cohort, participant_ids=ids, features_only=features_only,
             full_collection=full_collection,
             events_only=events_only,
+            **scope,
         )
+        if self.case_archive is not None and tuple(file.path for file in request.files) != (self.case_archive,):
+            raise ValueError("The exact archive could not be confirmed in the current listing.")
         participants = cohort.participant_ids if cohort else ids
         rows = access_gaps(
             self.application, record_ids=(record_id,), cohort=cohort, participants=participants,
@@ -797,7 +818,7 @@ class DataPage(QWidget):
             self.refresh()
             self.changed.emit()
 
-    def download(self, checked=False, *, record_id=None):
+    def download(self, checked=False, *, record_id=None, archive=None):
         """Open the download form and send the confirmed plan to the dataset builder."""
         dialog = DownloadDialog(self.application, self, cohort=self.cohort)
         if record_id is not None:
@@ -805,6 +826,12 @@ class DataPage(QWidget):
                 QMessageBox.information(
                     self, "Download unavailable", "This resource cannot be downloaded here."
                 )
+                return
+        if archive is not None:
+            try:
+                dialog.use_case_archive(archive)
+            except ValueError as exc:
+                QMessageBox.warning(self, "Cannot review archive", str(exc))
                 return
         if dialog.exec() == QDialog.DialogCode.Accepted:
             if dialog.next_action:

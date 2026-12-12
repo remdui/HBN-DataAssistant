@@ -11,6 +11,33 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(importlib.util.find_spec("PySide6") is not None, "Optional PySide6 dependency not installed")
 class GuiSmokeTest(unittest.TestCase):
+    def test_case_archive_review_rejects_a_different_matching_suffix(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication
+        from hbn_dataassistant.api import Application
+        from hbn_dataassistant.controllers.study import StudyController
+        from hbn_dataassistant.gui.dataset_builder.data import DownloadDialog
+        from hbn_dataassistant.participants import Cohort
+        from hbn_dataassistant.research.download_plan import DownloadFile, DownloadPlan
+
+        qt = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            app = Application(runtime_dir=Path(folder) / "state", data_dir=Path(folder))
+            pid = "NDARAA123ABC"
+            cohort = Cohort(app.archive.index, (pid,), {}, {"archive_selection": True})
+            dialog = DownloadDialog(app, cohort=cohort)
+            self.assertTrue(dialog.source.select("archive_s3"))
+            path = f"release/{pid}.tar.gz"
+            dialog.use_case_archive(path)
+            self.assertFalse(dialog.source.isEnabled())
+            wrong = DownloadFile("other/" + path, 12, None, ())
+            plan = DownloadPlan("archive_s3", "test", (wrong,), {}, (pid,))
+            with patch.object(StudyController, "plan_download", return_value=plan) as build:
+                with self.assertRaisesRegex(ValueError, "exact archive could not be confirmed"):
+                    dialog._plan("archive_s3", cohort, None, False, Path(folder))
+            self.assertEqual(build.call_args.kwargs["suffixes"], (path,))
+            qt.processEvents()
+
     def test_window_and_filters(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtWidgets import QApplication, QLabel

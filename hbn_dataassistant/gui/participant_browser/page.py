@@ -48,7 +48,7 @@ class ParticipantsPage(QWidget):
     help_requested = Signal(str)
     access_requested = Signal(str)
     catalog_requested = Signal(str)
-    case_requested = Signal(object, object)
+    case_requested = Signal(object, object, object)
 
     def __init__(self, application, *, developer_mode=False):
         super().__init__()
@@ -531,12 +531,12 @@ class ParticipantsPage(QWidget):
         self.result.setText(message)
         dialog = ParticipantCaseDialog(self.application, case, self)
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.next_action:
-            action, record_id = dialog.next_action
+            action, record_id, archive = dialog.next_action
             if action == "catalog":
                 self.catalog_requested.emit(record_id)
             else:
                 # None opens the study without opening a download dialog.
-                self.case_requested.emit(dialog.case.cohort, record_id)
+                self.case_requested.emit(dialog.case.cohort, record_id, archive)
 
     def show_coverage(self):
         """Show which sources were checked and where coverage is incomplete."""

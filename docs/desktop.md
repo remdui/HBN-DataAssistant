@@ -31,6 +31,8 @@ Double-click a result in **Participants** or select it and choose **Open partici
 - **Local files** lists linked recordings and packages. Select a file and choose **Open containing folder**.
 - **HBN sources** separates published evidence from local data. Select a source to see its access and review a download for this participant.
 
+Select a listed public archive and choose **Review this archive…** to download just that file. Keep the download folder and its receipt to reuse the file in another review.
+
 **Export case ZIP…** saves the participant’s tables, availability evidence, and file references. Choose **Use in Dataset builder** when you need copies of the recordings with your export.
 
 [Case view with a synthetic assessment](images/participant-case.png)
