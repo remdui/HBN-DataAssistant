@@ -5,6 +5,7 @@ from functools import cache
 
 from ...providers.nemar import published_member, published_member_url
 from ..catalog.load import BUNDLED_CATALOG, read_json
+from ..provenance import digest
 from .references import Reference, dataset_reference, distinct, paper_reference, web_url
 
 DIRECTORY = BUNDLED_CATALOG / "guide"
@@ -53,6 +54,7 @@ class ResourceGuide:
 
     record: dict
     topic_id: str
+    source_version: str
     references: tuple[Reference, ...]
     sources: tuple[Reference, ...]
     related: tuple[tuple[str, str], ...]
@@ -122,8 +124,9 @@ class ResearchGuide:
         parent = self.records.get(record.get("parent_id"), {})
         dataset = parent or record
         topic_id = self._topic(record, dataset)
+        source_version = self._source_version(record, dataset, version)
         refs = []
-        if ref := dataset_reference(dataset, version, self.dataset_citations, is_parent=bool(parent)):
+        if ref := dataset_reference(dataset, source_version, self.dataset_citations, is_parent=bool(parent)):
             refs.append(ref)
         paper_ids = self._papers_for(record, dataset, topic_id)
         for key in paper_ids:
@@ -142,11 +145,29 @@ class ResearchGuide:
             related.extend((*release.get("record_ids", ()), *release.get("quality_file_ids", ())))
         topic = self.topics[topic_id]
         return ResourceGuide(
-            record, topic_id, distinct(refs), self._sources_for(record, parent, topic),
+            record, topic_id, source_version, distinct(refs), self._sources_for(record, parent, topic),
             self.choices(rid for rid in related if rid and rid != record_id),
             tuple(self.warnings[key] for key in record.get("warning_ids", ()) if key in self.warnings),
             ACCESS_GUIDANCE.get(record["access"], ""),
         )
+
+    def _source_version(self, record, dataset, version):
+        """Recover the pinned release for files recorded with an exact URL fingerprint."""
+        selected = version or record.get("version") or dataset.get("version", "")
+        manifest = self.records.get(dataset.get("manifest_record_id"), {})
+        pinned = dataset.get("version")
+        if record is dataset or dataset.get("provider") != "nemar" or not pinned or not manifest:
+            return selected
+        url = record.get("url", "")
+        if member := published_member(record):
+            if not member["path"]:
+                return selected
+            url = published_member_url(record, member)
+        root = manifest["url"].removesuffix("manifest.json")
+        if root.endswith(f"/{pinned}/") and url.startswith(root):
+            if not version or version == "url-" + digest(url)[:16]:
+                return pinned
+        return selected
 
     def export_links(self, record_id, version):
         """Return the primary data source and citations for one registered study input."""

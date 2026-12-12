@@ -7,6 +7,7 @@ import unittest
 
 from hbn_dataassistant.api import Application, Catalog, Input
 from hbn_dataassistant.core.guide import ResearchGuide
+from hbn_dataassistant.research.download_plan import direct_file_plan
 
 
 class ResearchGuideTests(unittest.TestCase):
@@ -36,6 +37,13 @@ class ResearchGuideTests(unittest.TestCase):
         self.assertEqual(alternate[0].url, "https://doi.org/10.82901/nemar.on005516")
         absent = self.guide.for_resource("nemar_nc_changes")
         self.assertTrue(absent.sources[0].url.endswith("/manifest.json"))
+        member = "nemar_r11_participants"
+        request = direct_file_plan(self.guide.catalog, member)
+        downloaded = self.guide.for_resource(member, version=request.version)
+        self.assertEqual(downloaded.source_version, "v1.0.0")
+        self.assertTrue(downloaded.references[0].url.endswith("nemar.on005516.v1.0.0"))
+        unverified = self.guide.export_links(member, "url-" + "0" * 16)
+        self.assertTrue(unverified[0].url.endswith("nemar.on005516"))
 
     def test_instrument_papers_and_library_are_searchable(self):
         resource = "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_clinician"

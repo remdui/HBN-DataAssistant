@@ -105,12 +105,13 @@ def topic_html(guide, topic):
     return "".join(parts)
 
 
-def _resource_facts(guide, record):
+def _resource_facts(guide, profile):
+    record = profile.record
     facts = [("Access", access_label(record["access"]))]
     if release := guide.release_for(record):
         facts.append(("HBN release", str(release["release"])))
-    if version := record.get("version"):
-        facts.append(("Source version", str(version)))
+    if profile.source_version:
+        facts.append(("Source version", profile.source_version))
     if measurements := record.get("data_type_ids"):
         facts.append(("Measurements", ", ".join(map(type_label, measurements))))
     if respondent := record.get("respondent"):
@@ -128,7 +129,7 @@ def resource_html(guide, profile):
     parts = [
         _heading(1, record["name"]),
         _paragraph(record.get("description", ""), "intro"),
-        _resource_facts(guide, record),
+        _resource_facts(guide, profile),
     ]
     if profile.access_note:
         parts.append(_paragraph(profile.access_note))
