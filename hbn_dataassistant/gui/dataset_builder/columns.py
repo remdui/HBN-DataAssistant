@@ -85,7 +85,10 @@ class ColumnField(QPushButton):
 
     def select(self, value):
         """Set a valid column or return the field to its prompt."""
-        self.value = value if value in self.columns else ""
+        selected = value if value in self.columns else ""
+        if self.value == selected:
+            return
+        self.value = selected
         self.setText(self.value or self.prompt)
         self.setToolTip(self.value)
         self.changed.emit()

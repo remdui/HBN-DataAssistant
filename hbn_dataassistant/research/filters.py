@@ -1,8 +1,9 @@
 """Explicit predicates for cohort selection on downloaded measurements."""
 
 from dataclasses import dataclass
-import math
 import operator
+
+from .field_values import iso_date, number
 
 NUMERIC = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le}
 OPERATORS = ("=", "!=", ">", ">=", "<", "<=", "contains", "present", "missing")
@@ -28,11 +29,11 @@ class Filter:
     value: str | int | float = ""
 
     def __post_init__(self):
-        """Check the operator and require finite comparison values for numeric rules."""
+        """Check the operator and require a number or a date for ordering rules."""
         if self.operator not in OPERATORS:
             raise ValueError(f"Unknown filter operator: {self.operator}")
-        if self.operator in NUMERIC and not math.isfinite(float(self.value)):
-            raise ValueError("Numeric filter requires a finite value")
+        if self.operator in NUMERIC and number(self.value) is None and iso_date(self.value) is None:
+            raise ValueError("Comparison requires a finite number or an ISO calendar date")
         if self.operator == "contains" and not str(self.value).strip():
             raise ValueError("Enter text to look for.")
 
@@ -48,11 +49,11 @@ class Filter:
         if self.operator == "contains":
             return str(self.value).casefold() in str(value).casefold()
         if self.operator in NUMERIC:
-            try:
-                number = float(value)
-            except (TypeError, ValueError, OverflowError):
-                return False
-            return math.isfinite(number) and NUMERIC[self.operator](number, float(self.value))
+            if (threshold := number(self.value)) is not None:
+                actual = number(value)
+            else:
+                threshold, actual = iso_date(self.value), iso_date(value)
+            return actual is not None and NUMERIC[self.operator](actual, threshold)
         if type(value) in (int, float):
             try:
                 equal = value == float(self.value)

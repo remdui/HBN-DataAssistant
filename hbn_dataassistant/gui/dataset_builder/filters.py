@@ -8,7 +8,6 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLayout,
-    QLineEdit,
     QListWidget,
     QListWidgetItem,
     QMessageBox,
@@ -21,7 +20,9 @@ from PySide6.QtWidgets import (
 
 from ...research import Filter
 from ...research.coverage import input_coverage
+from ...research.field_values import profile_field
 from ..condition_labels import add_comparisons, describe_condition
+from ..filter_value import FilterValue
 from ..models import RecordTableModel
 from .columns import ColumnField
 from ..catalog.presentation import type_label
@@ -97,6 +98,7 @@ class FiltersPage(QWidget):
         layout.addWidget(self.table, 1)
         self.source.currentTextChanged.connect(self.update_columns)
         self.column.changed.connect(self.update_field_summary)
+        self.value.changed.connect(self._value_guidance)
         self.inputs.itemChanged.connect(self.inputs_changed)
         self.required.itemChanged.connect(self.mark_dirty)
         self.types.itemChanged.connect(self.mark_dirty)
@@ -133,8 +135,7 @@ class FiltersPage(QWidget):
         self.column = ColumnField("Choose column…")
         self.operator = QComboBox()
         add_comparisons(self.operator)
-        self.value = QLineEdit()
-        self.value.setPlaceholderText("Value")
+        self.value = FilterValue()
         row = QHBoxLayout()
         for name, widget in (
             ("Input table", self.source),
@@ -170,10 +171,7 @@ class FiltersPage(QWidget):
 
     def _set_comparison(self, operation):
         """Only show a comparison value when the condition uses one."""
-        needs_value = operation not in {"present", "missing"}
-        self.value.setEnabled(needs_value)
-        if not needs_value:
-            self.value.clear()
+        self.value.configure(self.value.profile, operation, keep_value=True)
 
     def set_cohort(self, cohort):
         """Limit local results to the cohort carried over from Participants."""
@@ -257,18 +255,23 @@ class FiltersPage(QWidget):
         """Offer the columns from the currently selected table."""
         table = self.data.tables.get(self.source.currentText()) if self.data else None
         self.column.set_columns(table.columns if table else ())
+        self.update_field_summary()
 
     def update_field_summary(self):
         """Show observed and missing assessment rows for the selected field."""
         column = self.column.value
         table = self.data.tables.get(self.source.currentText()) if self.data else None
-        self.field_summary.setVisible(bool(column and table))
+        profile = None
         if table and column:
-            missing = sum(row[column] is None for row in table.rows)
-            self.field_summary.setText(
-                f"Loaded assessment rows · {len(table.rows) - missing:,} with a value, "
-                f"{missing:,} missing"
-            )
+            item = next((item for item in self.data.inputs if item.name == self.source.currentText()), None)
+            profile = profile_field(table, column, item.record_id if item else "")
+        self.value.configure(profile, self.operator.currentData())
+
+    def _value_guidance(self):
+        profile = self.value.profile
+        self.field_summary.setVisible(bool(profile))
+        if profile:
+            self.field_summary.setText(profile.guidance(self.operator.currentData(), self.value.text()))
 
     def add_rule(self):
         """Add a valid condition to the pending selection criteria."""
@@ -279,7 +282,7 @@ class FiltersPage(QWidget):
                 self.source.currentText(),
                 self.column.value,
                 self.operator.currentData(),
-                self.value.text(),
+                self.value.validated(self.operator.currentData()),
             )
             self.rules.append(rule)
             self.rule_list.addItem(describe_condition(rule))
