@@ -77,6 +77,9 @@ def review_plan(parent, path, plan, report, guide):
         size = format_bytes(source["known_download_bytes"])
         if source["unknown_download_files"]:
             size += f" plus {source['unknown_download_files']:,} files of unknown size"
+        if reusable := source["reusable_files"]:
+            noun = "file" if reusable == 1 else "files"
+            size += f" to download, {reusable:,} {noun} to reuse from disk"
         lines.append(f"{record['name']} · {size}")
     if not report["downloads"]:
         lines.append("Uses the local HBN inputs in the plan. No files to download.")
