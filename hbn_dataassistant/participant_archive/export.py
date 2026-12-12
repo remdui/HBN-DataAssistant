@@ -36,7 +36,7 @@ def _public_values(field_tables, columns, participants, load_public, cancelled):
 
 
 def export_participants(
-    archive, path, *, cohort=None, measurements=False, resources=False,
+    archive, path, *, cohort=None, measurements=False, reported_measurements=False, resources=False,
     columns=None, zero_for_unknown=False, load_public=False, cancelled=lambda: False,
 ):
     """Write all participants or a saved cohort to CSV or TSV, keeping unknowns blank by default."""
@@ -49,13 +49,19 @@ def export_participants(
         raise ValueError("There are no participants to export")
     values = _public_values(archive.field_tables, columns or {}, ids, load_public, cancelled)
     presence = {}
-    if measurements:
+    if measurements or reported_measurements:
         available = cohort.availability()
         for item in archive.catalog.section("data_types"):
             key = item["id"]
-            presence[f"measurement:{key}"] = {
-                pid for pid, data in available.items() if set(data.get(key, ())) - {"reported_available"}
-            }
+            if measurements:
+                presence[f"measurement:{key}"] = {
+                    pid for pid, data in available.items()
+                    if any(state != "reported_available" for state in data.get(key, ()))
+                }
+            if reported_measurements:
+                presence[f"measurement_reported:{key}"] = {
+                    pid for pid, data in available.items() if "reported_available" in data.get(key, ())
+                }
     if resources:
         by_resource = cohort.index.record_members(ids, cohort.snapshots, observed_only=True)
         table_ids = {record["id"] for record in archive.field_tables.records()}

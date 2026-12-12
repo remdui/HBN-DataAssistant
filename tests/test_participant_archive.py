@@ -109,6 +109,22 @@ class ParticipantArchiveTest(unittest.TestCase):
         self.assertEqual(row[f"dataset:{EEG}"], "0")
         self.assertEqual(row[f"{META}:Age"], "")
 
+    def test_quick_export_distinguishes_reported_and_observed_measurements(self):
+        self._seed()
+        cohort = self.archive.select()
+        availability = {
+            A: {"bold": ["reported_available"], "t1w": ["file_observed", "reported_available"]},
+            B: {"bold": ["file_observed"]},
+        }
+        path = self.root / "evidence.csv"
+        with patch.object(type(cohort), "availability", return_value=availability):
+            self.archive.export_participants(path, cohort=cohort, measurements=True, reported_measurements=True)
+        with path.open(newline="") as stream:
+            reported, observed = csv.DictReader(stream)
+        self.assertEqual((reported["measurement:bold"], reported["measurement_reported:bold"]), ("", "1"))
+        self.assertEqual((observed["measurement:bold"], observed["measurement_reported:bold"]), ("1", ""))
+        self.assertEqual((reported["measurement:t1w"], reported["measurement_reported:t1w"]), ("1", "1"))
+
     def test_select_by_evidence_and_age_and_resolve_exact_files(self):
         self._seed()
         self.assertEqual(self.archive.status()["participants"], 2)

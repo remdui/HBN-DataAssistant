@@ -25,6 +25,7 @@ class ParticipantExportDialog(QDialog):
         self.setWindowTitle("Export participant table")
         self.resize(650, 520)
         self.field_tables = field_tables
+        self.archive_count = archive_count
         self.selected_fields = {}
         self.available_fields = ()
         layout = QVBoxLayout(self)
@@ -51,27 +52,26 @@ class ParticipantExportDialog(QDialog):
 
     def _has_participants(self):
         cohort = self.scope.currentData()
-        return cohort is None or bool(cohort.count())
+        return bool(self.archive_count if cohort is None else cohort.count())
 
     def _availability(self):
         group = QGroupBox("Availability columns")
         layout = QVBoxLayout(group)
-        self.measurements = QCheckBox("One column per measurement type")
-        self.resources = QCheckBox("One column per dataset")
+        self.measurements = QCheckBox("Observed measurements")
+        self.reported = QCheckBox("Measurements reported by HBN")
+        self.resources = QCheckBox("Dataset membership")
+        availability = (self.measurements, self.reported, self.resources)
         self.zeros = QCheckBox("Use 0 for entries with no archive evidence")
         self.zeros.setEnabled(False)
-        for checkbox in (self.measurements, self.resources):
-            checkbox.toggled.connect(self._update_zeros)
+        for checkbox in availability:
+            checkbox.toggled.connect(lambda: self.zeros.setEnabled(any(box.isChecked() for box in availability)))
             layout.addWidget(checkbox)
         layout.addWidget(self.zeros)
         layout.addWidget(wrapped(
-            "1 means the archive has evidence. A blank or 0 means no evidence was recorded "
-            "for that participant and column. Coverage varies by source.", "muted",
+            "Each selection adds its own set of columns. A 1 means evidence was found. "
+            "Blank or 0 means evidence was unavailable.", "muted",
         ))
         return group
-
-    def _update_zeros(self):
-        self.zeros.setEnabled(self.measurements.isChecked() or self.resources.isChecked())
 
     def _fields(self):
         group = QGroupBox("Optional fields from public HBN tables")
@@ -133,6 +133,7 @@ class ParticipantExportDialog(QDialog):
         return {
             "cohort": self.scope.currentData(),
             "measurements": self.measurements.isChecked(),
+            "reported_measurements": self.reported.isChecked(),
             "resources": self.resources.isChecked(),
             "zero_for_unknown": self.zeros.isEnabled() and self.zeros.isChecked(),
             "columns": {source: tuple(fields) for source, fields in self.selected_fields.items() if fields},

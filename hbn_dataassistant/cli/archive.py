@@ -79,7 +79,10 @@ def add_parser(commands):
     export = actions.add_parser("export", help="Save a quick participant table as CSV or TSV")
     export.add_argument("destination", type=Path)
     export.add_argument("--cohort", type=Path, help="Export a saved cohort instead of the full archive")
-    export.add_argument("--measurements", action="store_true", help="Add one column per measurement type")
+    export.add_argument("--measurements", action="store_true", help="Add observed measurement availability")
+    export.add_argument(
+        "--reported-measurements", action="store_true", help="Add separate columns for HBN-reported measurements"
+    )
     export.add_argument("--datasets", action="store_true", help="Add one column per dataset")
     export.add_argument(
         "--field", nargs=2, action="append", default=[], metavar=("RESOURCE", "COLUMN"),
@@ -192,7 +195,8 @@ def run(app, args):
             columns.setdefault(resource, []).append(column)
         path = archive.export_participants(
             args.destination, cohort=app.load_cohort(args.cohort) if args.cohort else None,
-            measurements=args.measurements, resources=args.datasets, columns=columns,
+            measurements=args.measurements, reported_measurements=args.reported_measurements,
+            resources=args.datasets, columns=columns,
             zero_for_unknown=args.zero_for_unknown, load_public=args.load_public,
         )
         result = {"destination": str(path)}

@@ -48,7 +48,7 @@ The archive installs the reviewed SQLite bundle on first use. Call `app.archive.
 
 `app.archive.measurement_coverage()` separates observed evidence from availability reported only in HBN’s metadata. Use `include_reported=False` on a selection when you need observed evidence. Use `app.browse_resources()` to apply the workspace’s LORIS and NITRC visibility preferences.
 
-A `Cohort` contains the participant IDs, criteria, and pinned snapshots. `summary()` returns counts by resource. Pass `include_ids=True` when you need the IDs. Use `app.load_cohort(path)` to reopen a saved cohort, `app.archive.participant(id, cohort=cohort)` to inspect evidence for one participant, or `app.archive.export_participants(path, cohort=cohort, measurements=True, resources=True)` for a quick CSV or TSV. Unknown availability is blank by default. You can add public table columns with `columns={"metadata_r11_1": ["Age", "Sex"]}`.
+A `Cohort` contains the participant IDs, criteria, and pinned snapshots. `summary()` returns counts by resource. Pass `include_ids=True` when you need the IDs. Use `app.load_cohort(path)` to reopen a saved cohort, `app.archive.participant(id, cohort=cohort)` to inspect evidence for one participant, or `app.archive.export_participants(path, cohort=cohort, measurements=True, resources=True)` for a quick CSV or TSV. Set `reported_measurements=True` to add separate columns for measurements reported by HBN. Unknown availability is blank by default. You can add public table columns with `columns={"metadata_r11_1": ["Age", "Sex"]}`.
 
 ## Review a download and use it in a study
 

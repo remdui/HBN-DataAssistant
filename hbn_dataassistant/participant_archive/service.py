@@ -472,7 +472,7 @@ class ParticipantArchive:
         return self.index.participant(participant_id, snapshots=snapshots)
 
     def export_participants(
-        self, path, *, cohort=None, measurements=False, resources=False, columns=None,
+        self, path, *, cohort=None, measurements=False, reported_measurements=False, resources=False, columns=None,
         zero_for_unknown=False, load_public=False, cancelled=lambda: False,
     ):
         """Write a CSV or TSV for the archive or for a selected cohort."""
@@ -480,7 +480,8 @@ class ParticipantArchive:
 
         return export_participants(
             self, path, cohort=cohort, measurements=measurements, resources=resources,
-            columns=columns, zero_for_unknown=zero_for_unknown, load_public=load_public,
+            columns=columns, reported_measurements=reported_measurements,
+            zero_for_unknown=zero_for_unknown, load_public=load_public,
             cancelled=cancelled,
         )
 
