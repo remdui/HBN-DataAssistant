@@ -36,6 +36,25 @@ class AuditTests(unittest.TestCase):
         self.root = Path(self.enterContext(TemporaryDirectory()))
         self.app = Application(runtime_dir=self.root / "settings")
 
+    def test_pinned_git_sizes_follow_relative_links_only_within_the_tree(self):
+        from scripts.bundle_repository_sizes import _relative_sizes
+
+        links = [
+            {"path": "anat/link.nii.gz", "sha": "direct"},
+            {"path": "other/link.nii.gz", "sha": "second"},
+            {"path": "unsafe", "sha": "outside"},
+            {"path": "cycle", "sha": "cycle"},
+        ]
+        relative = {
+            "direct": "original.nii.gz", "second": "../anat/link.nii.gz",
+            "outside": "../unknown.nii.gz", "cycle": "cycle",
+        }
+        ordinary = [{"path": "anat/original.nii.gz", "sha": "data"}]
+        self.assertEqual(
+            _relative_sizes(links, relative, {}, ordinary, {"data": 4200}),
+            {"anat/link.nii.gz": 4200, "other/link.nii.gz": 4200},
+        )
+
     def test_size_probe_uses_total_range_without_reading_body(self):
         plan = self.app.study.plan_download(METADATA)
 

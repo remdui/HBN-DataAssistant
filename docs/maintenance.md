@@ -14,7 +14,7 @@ Use a separate runtime and data folder when checking upstream changes. Developer
 | Pinned NEMAR citations | `python -m scripts.refresh_nemar_citations` |
 | Public file Last-Modified dates | `python -m scripts.refresh_resource_dates` |
 | Reviewed public file sizes and headers | `python -m scripts.bundle_file_evidence` |
-| Sizes for a pinned DataLad repository | `python -m scripts.bundle_repository_sizes RESOURCE_ID --scratch /path/to/data` |
+| Sizes for a pinned DataLad repository | `python -m scripts.bundle_repository_sizes RESOURCE_ID --include-git-blobs --scratch /path/to/data` |
 
 Keep the provider file date, HBN release announcement, and inspection date separate.
 
@@ -32,7 +32,7 @@ For sizes and headers, run `hbn --developer-mode archive audit RESOURCE_ID --max
 
 Use `hbn --developer-mode archive members RESOURCE_ID` to read a complete local member list. For files in a collection, pass the file key printed by the audit. For native releases use `archive inspect RELEASE_ID --release --max-mib 64 --authorized`.
 
-The repository size manifests use Git annex keys, so they can be rebuilt without fetching scans or recordings. Inspect the reported revision and file counts before bundling. Use the same `--data-dir` for the file audit and `scripts.bundle_file_evidence`. The shipped summaries contain byte counts, formats, and field names. Keep local member maps containing participant paths out of Git unless approved through the public release review.
+The repository size manifests use Git object sizes, relative links, and annex keys. Use `--filtered` to fetch larger Git objects on demand. Check the revision and file counts before bundling. Use the same `--data-dir` for the file audit and `scripts.bundle_file_evidence`. The shipped summaries contain byte counts, formats, and field names. Keep local member maps containing participant paths out of Git unless approved through the public release review.
 
 ## Ship a reviewed archive
 

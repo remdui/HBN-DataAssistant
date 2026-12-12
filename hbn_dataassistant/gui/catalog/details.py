@@ -199,7 +199,8 @@ class ResourceDetails(QScrollArea):
         size = format_bytes(observation["size_bytes"])
         if observation.get("evidence") == "git_annex":
             size += f" · {observation['known_files']:,} of {observation['git_files']:,} listed files"
-            note = f"From Git annex keys at revision {observation['commit'][:12]}"
+            source = "Git files and annex keys" if observation.get("regular_sizes") else "Git annex keys"
+            note = f"From {source} at revision {observation['commit'][:12]}"
             if observation["submodules"]:
                 note += ". Submodule contents are separate."
         elif observation.get("sha256"):
