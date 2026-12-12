@@ -27,12 +27,12 @@ hbn archive select --modality MRI --modality EEG \
   --filter public:metadata_r11_1 Age '>=' 10 --save cohort.json
 hbn archive plan cohort.json metadata_r11_1 rbc_freesurfer \
   --features-only rbc_freesurfer --probe-sizes
-hbn archive export participants.tsv --cohort cohort.json --measurements --datasets
+hbn archive export participants.tsv --cohort cohort.json --measurements --reported-measurements --datasets
 ```
 
 Use `--require-type t1w` for a specific measurement and `--require-resource RESOURCE_ID` for evidence from one catalog resource. Add `--check-listings` to check the selected public sources missing from the offline archive. Use `archive show PARTICIPANT_ID` to inspect evidence for one participant, or `archive status` for source coverage. Include `--ids` on a selection when you need individual IDs in the result. For a presence filter, pass `present ''` or `missing ''` as the operator and its empty value.
 
-Availability filters include acquisitions reported in HBN metadata by default. To require observed files or rows, use `archive select --observed-only`.
+Availability filters include acquisitions reported in HBN metadata by default. To require observed files or rows, use `archive select --observed-only`. The table export can include separate columns for observed and HBN-reported measurements. A blank is the default when the corresponding evidence is unavailable.
 
 ```sh
 hbn workspace download eeg_bids_r11 work/eeg --full-collection --dry-run

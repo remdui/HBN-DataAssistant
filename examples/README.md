@@ -10,7 +10,7 @@
 | EEG, eye tracking, and imaging methods | Retain the source dataset with the recording, events, channel information, and sidecars. Use the recording inventory to choose sessions, tasks, and runs. Keep the provider’s task documentation with your analysis. [MNE-BIDS reader](https://mne.tools/mne-bids/stable/generated/mne_bids.read_raw_bids.html) · [fMRIPrep usage](https://fmriprep.org/en/latest/usage.html) |
 | Population and methods research | Use the saved study plan and coverage table to document how each measure limits the analysis sample. Review HBN’s recruitment and visit structure when interpreting results. [HBN study design](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Project.html) |
 
-Collection and release status differ by modality. HBN’s actigraphy page lists the data as unreleased, and biological samples have their own availability and access terms. Check the Catalog and HBN’s source pages when planning those studies. [Actigraphy status](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Actigraphy.html) · [HBN data FAQ](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/FAQ.html)
+The Catalog lists the raw wrist actigraphy archives separately from HBN’s pending full release and the historical Release 9 processed tables. Check the individual entry for its availability. Biological samples have separate access terms. [Actigraphy overview](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Actigraphy.html) · [Release 9 actigraphy](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_actigraphy_R9.html) · [HBN data FAQ](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/FAQ.html)
 
 ### Match assessment rows
 
@@ -20,7 +20,7 @@ The merge keeps each observed key, leaves blanks where a table has no matching r
 
 ### Open selected recordings in a BIDS pipeline
 
-`bids_files.tsv` lists primary recordings from inputs with a recognized local raw BIDS root. Choose **Copy with source layout** for copies with shared BIDS metadata. If the source has a `participants.tsv`, its columns are kept for the copied participants. Use `exported_bids_root` relative to the export folder, or `bids_root` if you kept the original files in place. Pass that root and the `subject` labels to fMRIPrep. MNE-BIDS also uses the exact recording entities.
+`bids_files.tsv` lists primary recordings from inputs with a recognized local raw BIDS root. Choose **Copy with source layout** for copies with shared BIDS metadata. If the source has a `participants.tsv`, its columns are kept for the copied participants. Use `exported_bids_root` relative to the export folder, or `bids_root` if you kept the original files in place. Inventory-only exports of temporary downloads have relative filenames and source versions. To open them in a pipeline, keep a copy of the BIDS source. Pass the root and `subject` labels to fMRIPrep. MNE-BIDS also uses the exact recording entities. [BIDS metadata inheritance](https://bids-specification.readthedocs.io/en/stable/common-principles.html#the-inheritance-principle)
 
 ```python
 import csv

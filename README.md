@@ -34,7 +34,7 @@ HBN-DataAssistant is copyright © 2026 Remy Duijsens and is released under the [
 
 Open **Settings → Provider access** to sign in to NITRC, register an account, or request project access. The app remembers the NITRC session in the OS credential store when available. The command line and Python can use that same session. For clinical data, request LORIS access through HBN, export the approved CSV in LORIS, and choose **Import approved CSV…**.
 
-**Dataset builder → Data access details…** lists restricted resources and clinical inputs to obtain. Cohort, download, and export reviews show which counts came from a provider’s release table and which came from matching participant IDs. Select a NITRC release and choose **Check selected release listing** to count IDs from its public archive listing when available. A release total does not establish how many additional files a study would gain.
+**Dataset builder → Access details…** lists restricted resources and clinical inputs to obtain. Cohort, download, and export reviews show which counts came from a provider’s release table and which came from matching participant IDs. Select a NITRC release and choose **Check selected release listing** to count IDs from its public archive listing when available. A release total does not establish how many additional files a study would gain.
 
 ## Use it in a script
 
