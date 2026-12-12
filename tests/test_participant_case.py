@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 from hbn_dataassistant.api import Application, Input
 from hbn_dataassistant.participants import Cohort
+from hbn_dataassistant.research.participant_case import inspect_case_archive
 
 
 A, B = "NDARAA123ABC", "NDARBB456DEF"
@@ -79,6 +80,8 @@ class ParticipantCaseTest(unittest.TestCase):
         self.assertTrue(all(B not in str(file.path) for file in case.files))
         self.assertEqual(next(file.member for file in case.files if file.path == path), f"{A}/{A}.bdf")
         self.assertFalse(case.issues)
+        case = inspect_case_archive(case, path)
+        self.assertEqual([row["member"] for row in case.archive_members[str(path)]], [f"{A}/{A}.bdf"])
 
         destination = self.study.export_participant(case, self.root / "case.zip")
         with ZipFile(destination) as archive:
@@ -88,6 +91,7 @@ class ParticipantCaseTest(unittest.TestCase):
             self.assertNotIn(".nii.gz", " ".join(archive.namelist()))
             inventory = archive.read("local_files.tsv").decode()
             self.assertNotIn(B, inventory)
+            self.assertNotIn(B, archive.read("archive_members.tsv").decode())
             report = list(csv.DictReader(StringIO(inventory), delimiter="\t"))
             self.assertTrue(any(row["ses"] == "01" for row in report))
         self.assertEqual(self.app.datasets.entries()[str(destination)]["participants"], [A])

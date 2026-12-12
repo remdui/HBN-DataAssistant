@@ -42,13 +42,20 @@ def _reports(case):
             **{field: labels.get(field) for field in ("ses", "task", "run")},
         })
     packages = [{"participant_id": pid, **asdict(item), "path": str(item.path)} for item in case.packages]
-    return {
+    reports = {
         "participants.tsv": (("participant_id",), [{"participant_id": pid}]),
         "availability.tsv": (("participant_id", "resource", "name", "access", "local", "version",
                               "path", "measurement", "state", "evidence", "role"), resources),
         "local_files.tsv": (("participant_id", "resource", "version", "path", "member", "evidence", "ses", "task", "run"), files),
         "local_packages.tsv": (("participant_id", "name", "kind", "path", "evidence", "record_id"), packages),
     }
+    if case.archive_members:
+        reports["archive_members.tsv"] = (
+            ("participant_id", "archive", "member", "size_bytes"),
+            [{"participant_id": pid, "archive": path, **member}
+             for path, members in case.archive_members.items() for member in members],
+        )
+    return reports
 
 
 def export_case(case, destination, *, cancelled=lambda: False):

@@ -2,8 +2,10 @@
 
 from collections import defaultdict
 from dataclasses import replace
+from pathlib import Path
 
-from ...core.identity import normalize
+from ...core.archives import archive_members
+from ...core.identity import normalize, path_identity
 from ...participants import Cohort
 from ..tables import Table
 from .local import find_local_data
@@ -92,3 +94,18 @@ def inspect_participant(app, participant_id, *, cohort=None, cancelled=lambda: F
         raise ParticipantCaseNotFound("This participant was not found in the archive or local workspace.")
     return ParticipantCase(scope, archived, sources, tables, tuple(local.files.values()),
                            tuple(local.packages), tuple(local.issues))
+
+
+def inspect_case_archive(case, path, *, cancelled=lambda: False):
+    """List this participant's archive members without extracting the archive."""
+    file = next((item for item in case.files if item.path == Path(path) and item.is_archive), None)
+    if file is None:
+        raise ValueError("Choose an archive from this participant's local files.")
+    pid = case.participant_id
+    owned = path_identity(file.relative_path) == pid
+    entries = tuple(
+        {"member": name, "size_bytes": size}
+        for name, size in archive_members(file.path, cancelled)
+        if path_identity(f"{pid}/{name}" if owned else name) == pid
+    )
+    return replace(case, archive_members={**case.archive_members, str(file.path): entries})

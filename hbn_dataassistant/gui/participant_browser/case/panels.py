@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QLineEdit, QListWidget, QMessageBox,
@@ -176,6 +176,8 @@ class MeasurementsPanel(QWidget):
 class FilesPanel(QWidget):
     """Show participant-linked paths and the downloads or exports that contain them."""
 
+    inspect_archive = Signal(object)
+
     def __init__(self, records):
         super().__init__()
         self.records = records
@@ -197,7 +199,11 @@ class FilesPanel(QWidget):
         self.path.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.file_folder = QPushButton("Open containing folder")
         self.file_folder.clicked.connect(lambda: self._open(self.files, self.file_model))
-        layout.addLayout(_folder_row(self.file_folder, self.path))
+        self.archive_button = QPushButton("View archive contents…")
+        self.archive_button.clicked.connect(self._inspect)
+        actions = _folder_row(self.file_folder, self.path)
+        actions.insertWidget(1, self.archive_button)
+        layout.addLayout(actions)
         self.files.selectionModel().selectionChanged.connect(self._file_changed)
         layout.addWidget(label("Downloads and exports", "subheading"))
         self.packages, self.package_model = _table(
@@ -216,7 +222,7 @@ class FilesPanel(QWidget):
             {"name": file.path.name, "source": self.records.get(file.record_id, {}).get("name", file.record_id),
              "session": entities(file.member or file.relative_path).get("ses"), "path": file.path,
              "evidence": "File or folder name" if file.evidence == "Participant in path" else file.evidence,
-             "member": file.member}
+             "member": file.member, "archive": file.is_archive}
             for file in case.files
         ]
         self._filter()
@@ -240,11 +246,16 @@ class FilesPanel(QWidget):
     def _file_changed(self):
         row = self.file_model.record(self.files.currentIndex())
         self.file_folder.setEnabled(bool(row))
+        self.archive_button.setVisible(bool(row and row["archive"]))
         self.path.setText((row["member"] or str(row["path"])) if row else "No matching local files.")
         self.path.setToolTip(str(row["path"]) if row else "")
 
     def _package_changed(self):
         self.package_folder.setEnabled(bool(self.package_model.record(self.packages.currentIndex())))
+
+    def _inspect(self):
+        if row := self.file_model.record(self.files.currentIndex()):
+            self.inspect_archive.emit(row["path"])
 
     def _open(self, view, model):
         if row := model.record(view.currentIndex()):

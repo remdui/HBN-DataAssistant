@@ -28,12 +28,12 @@ This example uses three made-up participants. It runs without a provider account
 Double-click a result in **Participants** or select it and choose **Open participant…**. You can also search by an exact ID for a participant with local data.
 
 - **Measurements** shows source tables and individual observations. Use the observation picker to compare visits, respondents, or scans. Double-click a value to read it in full.
-- **Local files** lists linked recordings and packages. Select a file and choose **Open containing folder**.
+- **Local files** lists linked recordings and packages. Open the containing folder or choose **View archive contents…** to see a local archive’s file list without extracting it.
 - **HBN sources** separates published evidence from local data. Select a source to see its access and review a download for this participant.
 
 Select a listed public archive and choose **Review this archive…** to download just that file. Keep the download folder and its receipt to reuse the file in another review.
 
-**Export case ZIP…** saves the participant’s tables, availability evidence, and file references. Choose **Use in Dataset builder** when you need copies of the recordings with your export.
+**Export case ZIP…** saves the participant’s tables, availability evidence, file references, and any archive contents you reviewed. Choose **Use in Dataset builder** when you need copies of the recordings with your export.
 
 [Case view with a synthetic assessment](images/participant-case.png)
 

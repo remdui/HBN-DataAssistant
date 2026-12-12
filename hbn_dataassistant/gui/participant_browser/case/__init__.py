@@ -2,10 +2,12 @@
 
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QMessageBox, QPushButton, QTabWidget, QVBoxLayout
 
+from ....research.participant_case import inspect_case_archive
 from ...dataset_builder.destination import choose_destination
 from ...widgets import label, wrapped
 from ...workers import OperationWorker
 from .panels import FilesPanel, MeasurementsPanel, SourcesPanel
+from .archive import ArchiveContentsDialog
 
 
 class ParticipantCaseDialog(QDialog):
@@ -35,6 +37,7 @@ class ParticipantCaseDialog(QDialog):
         self.sources.catalog.clicked.connect(lambda: self._source_action("catalog"))
         self.sources.download.clicked.connect(lambda: self._source_action("download"))
         self.sources.load.clicked.connect(self._load_values)
+        self.local.inspect_archive.connect(self._inspect_archive)
         self.status = wrapped("", "muted")
         self.status.hide()
         layout.addWidget(self.status)
@@ -108,6 +111,18 @@ class ParticipantCaseDialog(QDialog):
     def _public_ready(self, case):
         self._set_case(case)
         self.status.setText("Public table loaded.")
+
+    def _inspect_archive(self, path):
+        def finish(case):
+            self.case = case
+            entries = case.archive_members[str(path)]
+            self.status.setText(f"{len(entries):,} participant files in {path.name}.")
+            ArchiveContentsDialog(path.name, entries, self).exec()
+
+        self._start(
+            lambda _progress, cancelled: inspect_case_archive(self.case, path, cancelled=cancelled),
+            finish, "Reading archive contents…",
+        )
 
     def _export(self):
         path = choose_destination(

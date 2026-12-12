@@ -37,6 +37,11 @@ class CaseFile:
     relative_path: str
     member: str = ""
 
+    @property
+    def is_archive(self):
+        """Report whether archive headers can be read by the case viewer."""
+        return self.path.name.lower().endswith((".zip", ".tar", ".tar.gz", ".tgz", ".tar.xz", ".tar.bz2"))
+
 
 @dataclass(frozen=True)
 class CasePackage:
@@ -70,6 +75,7 @@ class ParticipantCase:
     files: tuple[CaseFile, ...]
     packages: tuple[CasePackage, ...]
     issues: tuple[str, ...]
+    archive_members: dict = field(default_factory=dict)
 
     @property
     def participant_id(self) -> str:
