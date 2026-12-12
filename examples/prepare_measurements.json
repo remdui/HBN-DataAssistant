@@ -1,0 +1,15 @@
+[
+  {
+    "operation": "recode_values",
+    "input": "example",
+    "column": "Score",
+    "output": "Score_clean",
+    "mapping": {"-999": null},
+    "unmapped": "keep"
+  },
+  {
+    "operation": "numeric_columns",
+    "input": "example",
+    "columns": ["Age", "Score_clean"]
+  }
+]

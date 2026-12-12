@@ -1,6 +1,6 @@
 # Python API
 
-Install the package from the project directory with `python -m pip install .`. Add the `formats` extra for Excel and SPSS, and the `nitrc` extra if you want to use a NITRC session saved in your operating system’s credential store.
+Install the package from the project directory with `python -m pip install .`. Add the `formats` extra for Excel and SPSS, `parquet` for Parquet, and `nitrc` for a NITRC session saved in your operating system’s credential store.
 
 ```python
 from hbn_dataassistant.api import Application, Filter, Input
@@ -67,6 +67,8 @@ For a collection, choose a `cohort`, a saved `cohort_path`, or `full_collection=
 
 A `DownloadPlan` contains the selected files, sizes when known, and source versions. Review `request.summary()` for counts and `estimate_download()` for estimated new bytes, reusable files, and free space at the destination. `probe_sizes=True` makes a bounded number of provider requests. `app.study.download()` combines planning and transferring. `register_download()` adds the downloaded data to the workspace when the file layout and participant identifiers can be recognized. For tables with a different identifier column, register an `Input` explicitly.
 
+Pass `events_only=True` when planning a supported BIDS collection to acquire task events and their definitions. Register that download to use the events as one table. You can also prepare an existing BIDS event folder with `Input(kind="bids_events", ...)`. The event rows include participant, session, task, run, source filename, and timing for trial-level work.
+
 Native NITRC releases use the desktop’s saved session on the same machine or the `HBN_NITRC_USERNAME` and `HBN_NITRC_PASSWORD` environment variables. Set credentials through your job’s secret settings. `app.nitrc.restore()` verifies a saved session, and `app.nitrc.sign_in_from_environment()` verifies credentials supplied by the job. `app.study.release_participants(record_id)` checks the native archive listing. LORIS data is imported from an approved local CSV.
 
 ## Prepare data, filter rows, and export
@@ -98,7 +100,21 @@ Study filters use the input name, original column, comparison, and value. Compar
 
 `ResearchData.tables` contains parsed `Table` objects. For example, `data.tables["demographics"].rows` can be passed to a dataframe library. `numeric_columns(data, "demographics", ["Age"])` returns prepared data with numeric measurements and a recorded preparation step. For custom Python transformations, use `data.transform_table(name, callback, label=..., parameters=...)`. The callback must preserve participant identifiers and row order.
 
-`estimate_export()` reports output size and input coverage. Choose CSV, TSV, Excel (`xlsx`) or SPSS (`sav`). The output can be a folder or a ZIP. Pass `columns={"demographics": ["Age"]}` to choose output columns for that input. Use `matching_rows=True` to retain only assessment rows that pass their table conditions, or `merge=True, join_keys=...` to match repeated observations by explicit visit or respondent fields. `file_layout="source"` keeps the original BIDS or FreeSurfer layout. `copy_files=False` records file locations while leaving the source files in place.
+`estimate_export()` reports output size and input coverage. Choose CSV, TSV, Excel (`xlsx`), SPSS (`sav`), or Parquet (`parquet`). The output can be a folder or a ZIP. Pass `columns={"demographics": ["Age"]}` to choose output columns for that input. Use `matching_rows=True` to retain only assessment rows that pass their table conditions, or `merge=True, join_keys=...` to match repeated observations by explicit visit or respondent fields. `file_layout="source"` keeps the original BIDS or FreeSurfer layout. `copy_files=False` records file locations while leaving the source files in place.
+
+### Prepare values from a source dictionary
+
+For table inputs, `encoding` can be `auto`, `utf-8`, `utf-16`, `windows-1252`, or `latin-1`. The default reads Unicode markers and otherwise expects UTF-8. Choose `delimiter="semicolon"` for semicolon-separated files or leave the delimiter on `auto` to use the filename extension.
+
+```python
+data = app.study.prepare(names=["example"], preprocessing=[
+    {"operation": "recode_values", "input": "example", "column": "Score",
+     "output": "Score_clean", "mapping": {"-999": None}, "unmapped": "keep"},
+    {"operation": "numeric_columns", "input": "example", "columns": ["Score_clean"]},
+])
+```
+
+The source column is kept. By default, an observed code without a rule stops recoding. Use `unmapped="keep"` when the mapping only needs to handle specific codes. `recode_values()` and `apply_preprocessing()` also work on data you already prepared. Use `decimal=","` for decimal commas. Saved plans replay the steps before participant selection. With Parquet, explicitly prepared numeric values stay numeric and unconverted source text stays text.
 
 ### Prepare a model split
 

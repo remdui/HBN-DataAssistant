@@ -7,6 +7,7 @@
 | Child development, education, and behavioral research | Start with the relevant assessment and demographics. Keep age at assessment, visit labels, and child, parent, or teacher reports as separate fields when they affect your analysis. Use **Input coverage** to check how many participants have each measure. |
 | Clinical psychology and psychiatry | Keep the instrument, informant, visit, and diagnosis certainty fields available. Choose **Keep only assessment rows that pass the table filters** for a visit-specific selection. The HBN dictionaries describe the fields and coding for each release. [HBN phenotypic documentation](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Phenotypic.html) · [Release 11 notes](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/release/release_notes11_0.html) |
 | Neuropsychology and multimodal studies | Load cognitive or behavioral scores alongside the relevant MRI or EEG inputs. Use documented visit and informant fields to match observations, and keep scanner site, scan QC, and derivative versions when your analysis needs them. [HBN MRI and EEG guide](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/MRI_EEG.html) · [Reproducible Brain Charts downloads](https://reprobrainchart.github.io/docs/get_data) |
+| Precision health and prediction | Define the outcome and when it is measured. Keep clinician consensus and uncertainty codes, acquisition metadata, and the original QC results with your study. Reuse participant assignments when adding new modalities. [HBN diagnostic terms](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/File/_pheno/HBN_DiagnosticProcess_v3.pdf) · [Reproducible Brain Charts data paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12950001/) |
 | EEG, eye tracking, and imaging methods | Retain the source dataset with the recording, events, channel information, and sidecars. Use the recording inventory to choose sessions, tasks, and runs. Keep the provider’s task documentation with your analysis. [MNE-BIDS reader](https://mne.tools/mne-bids/stable/generated/mne_bids.read_raw_bids.html) · [fMRIPrep usage](https://fmriprep.org/en/latest/usage.html) |
 | Population and methods research | Use the saved study plan and coverage table to document how each measure limits the analysis sample. Review HBN’s recruitment and visit structure when interpreting results. [HBN study design](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Project.html) |
 
@@ -17,6 +18,21 @@ The Catalog lists the raw wrist actigraphy archives separately from HBN’s pend
 In **Export**, choose **Merge by visit or informant**. For each repeated table, choose the corresponding fields in the same order. For example, match `Visit` to `Timepoint` first and `Informant` to `Rater` second. Mark demographics as participant-level data to carry those fields across observations. Use the source dictionaries to establish that the key values mean the same thing.
 
 The merge keeps each observed key, leaves blanks where a table has no matching row, and stops if a table has duplicate or missing keys. The participant filters establish who is eligible. The observation keys establish which rows are aligned in the export. `columns.csv` maps renamed columns to their source fields and records documented types when the input release matches the dictionary.
+
+### Prepare a coded assessment
+
+HBN’s instrument dictionaries describe questions and scores. Use the dictionary for the release and respondent you imported. When an instrument codes a missing answer, create a recoded column so the original code stays available for review. Studies such as ABCD and HBCD also document missingness separately from observed values. [HBN phenotypic access](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Phenotypic.html) · [HBCD tabulated data](https://docs.hbcdstudy.org/latest/datacuration/phenotypes/)
+
+In the desktop app, check the header when importing a table. Set **Text encoding** and **Field delimiter** for files saved with a different locale. In **Filters**, choose a column and select **Recode values…**. Enter the exact source code and replacement. Leave the replacement blank to mark that code as missing. You can filter by the new column while keeping the original in the export.
+
+This command uses the included synthetic table. It marks `-999` as missing only in the new score column, then converts age and the clean score to numbers.
+
+```sh
+hbn workspace add example loris examples/synthetic_measurements.csv --kind table --version synthetic --id-column SubjectID --authorized
+hbn workspace export prepared-study --input example --prepare examples/prepare_measurements.json
+```
+
+In a semicolon-separated table with decimal commas, choose the correct delimiter first. Use **Convert selected column to numbers** and select the decimal mark. The preparation uses the decimal mark you specify and rejects ambiguous punctuation.
 
 ### Open selected recordings in a BIDS pipeline
 
@@ -44,6 +60,17 @@ raw = read_raw_bids(path)
 
 For native archives and inputs without a recognized BIDS root, use `file_inventory.csv` to find the original files and follow the provider’s format and preparation instructions.
 
+### Work with EEG task events
+
+For behavior or event timing, download just the task event tables from a BIDS EEG release. In the desktop app, choose **Only task events and their definitions**. From the command line, use a small saved cohort.
+
+```sh
+hbn workspace download eeg_bids_r11 eeg-events --cohort cohort.json --events-only --authorized --register
+hbn workspace export event-study --input eeg_bids_r11 --table-format tsv
+```
+
+The registered event table adds participant ID, BIDS session, task, and run to each event. It also keeps the source file and event number, so you can link repeated trials back to the recording. Source event codes and task-specific fields keep their meanings and spelling. Use the accompanying JSON definitions and HED annotations when choosing comparable conditions across tasks or releases. For an EEG analysis pipeline, keep the recordings and event definitions together. [HBN EEG releases and HED](https://neuromechanist.github.io/data/hbn/) · [BIDS events](https://bids-specification.readthedocs.io/en/stable/modality-agnostic-files/events.html)
+
 ### Package a study for analysis
 
 Set **Table format** to TSV for R or Python, or to Excel or SPSS if you use those tools. Choose **ZIP file** for a portable copy. These choices are saved in the study plan. With registered inputs, the command line can make the same package.
@@ -51,6 +78,8 @@ Set **Table format** to TSV for R or Python, or to Excel or SPSS if you use thos
 ```bash
 hbn workspace export study.zip --table-format tsv --container zip --file-layout source
 ```
+
+Use Parquet for large analysis tables or when source codes and prepared numbers need distinct data types. Install the `parquet` extra for writing. Read with `pandas.read_parquet()` in Python or `arrow::read_parquet()` in R. [Apache Arrow Parquet guide](https://arrow.apache.org/docs/python/parquet/parquet.html)
 
 ### Export regional FreeSurfer measures with demographics
 

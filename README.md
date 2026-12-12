@@ -56,7 +56,7 @@ Keep separate tables to preserve every assessment or visit. Choose **Keep only a
 
 Recording inputs create a `file_inventory.csv` with source paths, session and acquisition labels, and paths to any copies. For recognized BIDS inputs, `bids_files.tsv` identifies the selected recordings and their roots. Copies that preserve the original layout carry shared BIDS metadata for downstream tools. [Export workflow examples](examples/README.md#exports-for-different-studies)
 
-In **Dataset builder → Export**, choose CSV, TSV, Excel (`.xlsx`), or SPSS (`.sav`) for your tables. Install `python -m pip install ".[gui,formats]"` to enable the two native formats in the desktop app. Excel splits tables that exceed its worksheet limits and uses a shared `export_row` key to link them. SPSS exports include `spss_variables.tsv` to map SPSS variable names back to the original headers. See **Documentation → Open the export in your software** for import guides.
+In **Dataset builder → Export**, choose CSV, TSV, Excel (`.xlsx`), SPSS (`.sav`), or Parquet. Install `python -m pip install ".[gui,formats,parquet]"` to add the optional writers to the desktop app. Parquet keeps source text codes as text and stores prepared numbers as numeric values. Excel splits tables that exceed its worksheet limits and uses a shared `export_row` key to link them. SPSS exports include `spss_variables.tsv` to map SPSS variable names back to the original headers. See **Documentation → Open the export in your software** for import guides.
 
 Save a folder or a ZIP. The root `participants` table lists each selected ID. Link it to the assessment tables or the per-file inventory by `participant_id`. Choose **Copy with source layout** for BIDS and FreeSurfer tools, or **Copy into participant folders** for case review. Both retain original acquisition names and paths, including repeats. Extract ZIPs before pointing an imaging pipeline at their contents.
 
@@ -73,6 +73,8 @@ The availability picker shows counts for observed files or rows and acquisitions
 Open **Participants → Add filter → Participant field** to search available tables and published assessment dictionaries. Try **IQ** or `WISC_FSIQ`. WISC, WASI, WAIS and KBIT scores are separate measures. For a restricted assessment, use **View access and import** to register an approved LORIS CSV. The imported columns can then be filtered locally.
 
 Public field values are available offline once you load their table. Open **Source coverage** to see how participant availability was established for each source.
+
+When importing an approved table, choose its text encoding and delimiter if the header does not display as expected. In **Dataset builder → Filters**, use **Recode values…** to make a new column from exact codes in a release-specific dictionary. Saved study plans keep the preparation steps with the input version. [Preparation example](examples/README.md#prepare-a-coded-assessment)
 
 See [Contributing](CONTRIBUTING.md) to report a moved file, add a release, or change the code.
 

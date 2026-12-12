@@ -17,6 +17,28 @@ For TSV, set `"table_format": "tsv"` in the plan's `export` and use `read.delim(
 
 Use `hbn_catalog(app, "EEG")` to look up resources. You can preview a public download with `hbn_download(app, "nemar_r6_participants", table_only = TRUE)`.
 
+## Prepare an assessment table from R
+
+This example uses the included synthetic file. It keeps the original score and marks the synthetic missing code only in a new column.
+
+```r
+hbn_register_table(app, "example", "loris", "examples/synthetic_measurements.csv",
+                   "synthetic", "SubjectID", authorized = TRUE)
+steps <- list(
+  list(operation = "recode_values", input = "example", column = "Score",
+       output = "Score_clean", mapping = list("-999" = NULL), unmapped = "keep"),
+  list(operation = "numeric_columns", input = "example", columns = list("Score_clean"))
+)
+prepared <- hbn_prepare(app, names = "example", preprocessing = steps)
+selected <- hbn_select_study(app, prepared, filters = list(
+  list(source = "example", column = "Score_clean", operator = "present", value = "")
+))
+folder <- hbn_save_study(app, selected, "data/r-prepared-study", matching_rows = TRUE)
+read.csv(file.path(folder, "example.csv"))
+```
+
+For a file saved with a different locale, supply `encoding` and `delimiter` when registering. Pass `table_format = "parquet"` to export Parquet if the Python environment has the `parquet` extra. Read that output in R with `arrow::read_parquet()`.
+
 ## Find participants and save a table
 
 The participant archive can find a cohort before you download recordings. This example looks for T1-weighted MRI and EEG, then saves both kinds of availability evidence.
@@ -29,6 +51,8 @@ read.delim(table, check.names = FALSE)
 ```
 
 Set `include_reported = FALSE` to require observed data. For measurement values, pass `filters` as a list of rules. Each rule has `source`, `column`, `operator`, and `value`, using the source and field names returned by `hbn_fields()`. The [Python guide](../../docs/python-api.md#select-participants-before-downloading) describes how to load public fields or use approved local tables.
+
+For BIDS EEG task events, pass the cohort to `hbn_download()` with `events_only = TRUE`. Set `register = TRUE` to prepare and filter the combined event table in R. The [event example](../../examples/README.md#work-with-eeg-task-events) describes the source labels and definitions.
 
 ## Native MRI
 
