@@ -30,6 +30,8 @@ hbn archive status
 
 For sizes and headers, run `hbn --developer-mode archive audit RESOURCE_ID --max-mib 24 --authorized`. Use `--full-collection` to walk a listed collection. The audit reads ZIP directories and samples table headers through HTTP ranges when a whole file exceeds the budget. Increase both transfer limits and add `--full-contents` to scan all supported headers in an archive. Temporary downloads are discarded as each file finishes.
 
+For the public EEG Challenge ZIPs, `python -m scripts.audit_zip_headers --data-dir /path/to/data --authorized` groups HTTP range requests for the remaining table headers. It checks each downloaded table against its ZIP checksum before recording the fields.
+
 Use `hbn --developer-mode archive members RESOURCE_ID` to read a complete local member list. For files in a collection, pass the file key printed by the audit. For native releases use `archive inspect RELEASE_ID --release --max-mib 64 --authorized`.
 
 The repository size manifests use Git object sizes, relative links, and annex keys. Use `--filtered` to fetch larger Git objects on demand. Check the revision and file counts before bundling. Use the same `--data-dir` for the file audit and `scripts.bundle_file_evidence`. The shipped summaries contain byte counts, formats, and field names. Keep local member maps containing participant paths out of Git unless approved through the public release review.

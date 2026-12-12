@@ -176,6 +176,37 @@ class AuditTests(unittest.TestCase):
         self.assertNotIn(name, str(inspected))
         self.assertEqual(audit.store.members(record_id, file_key(plan.files[0]))[0][:2], [name, 256 * 1024])
 
+    def test_batch_zip_headers_validate_multipart_ranges_and_member_crc(self):
+        from zipfile import ZIP_DEFLATED
+        from hbn_dataassistant.participant_archive.audit.remote import RangeReader
+        from scripts.audit_zip_headers import fetch_group, table_windows, unpack_member
+
+        source = io.BytesIO()
+        with ZipFile(source, "w", compression=ZIP_DEFLATED) as archive:
+            archive.writestr("first.tsv", "onset\tduration\n0\t1\n")
+            archive.writestr("recording.bdf", b"unrequested signal bytes")
+            archive.writestr("second.tsv", "onset\ttrial_type\n1\trest\n")
+        raw = source.getvalue()
+        with ZipFile(source) as archive:
+            group = list(table_windows(archive))
+        self.assertEqual(len(group), 2)
+        locator = Location("test", "test", {"kind": "http", "url": "https://data.example/file"})
+        reader = RangeReader(locator, len(raw), 16_384, lambda: False)
+        reader.etag = '"release"'
+        body = b""
+        for info, (start, end) in group:
+            body += f"--marker\r\nContent-Range: bytes {start}-{end}/{len(raw)}\r\n\r\n".encode()
+            body += raw[start:end + 1] + b"\r\n"
+        body += b"--marker--\r\n"
+        response = Response(body, {
+            "ETag": reader.etag, "Content-Type": "multipart/byteranges; boundary=marker",
+        })
+        response.status = 206
+        with patch("scripts.audit_zip_headers.open_public_https", return_value=(response, "test")):
+            result = [(info.filename, unpack_member(info, chunk).readline())
+                      for info, chunk in fetch_group(reader, group)]
+        self.assertEqual(result, [("first.tsv", b"onset\tduration\n"), ("second.tsv", b"onset\ttrial_type\n")])
+
     def test_unknown_file_stops_at_byte_limit(self):
         plan = self.app.study.plan_download(METADATA)
         target = self.root / plan.files[0].path

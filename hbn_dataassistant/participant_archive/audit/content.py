@@ -90,7 +90,7 @@ class ArchiveContents:
         if self.cancelled():
             raise InterruptedError("Inspection cancelled")
 
-    def add(self, name, size, opener):
+    def add(self, name, size, opener, *, read_header=True):
         """Record a safe file name and read one bounded line from delimited tables."""
         self.check()
         while name.startswith("./"):
@@ -105,10 +105,11 @@ class ArchiveContents:
             self.measurements[measurement] += 1
         if self.member_entries is not None:
             self.member_entries.append((name, size, measurement))
-        if kind.removesuffix(".gz") in {".csv", ".tsv"}:
-            self._read_header(name, kind, opener)
+        if read_header and kind.removesuffix(".gz") in {".csv", ".tsv"}:
+            self.read_header(name, kind, opener)
 
-    def _read_header(self, name, kind, opener):
+    def read_header(self, name, kind, opener):
+        """Record one verified member header or count why it could not be read."""
         table_kind = kind.removesuffix(".gz")
         title = _table_name(name.removesuffix(".gz"), f"{table_kind[1:].upper()} tables in archive")
         if ((self.sample_headers and (title in self._sampled or len(self._sampled) >= 4))
@@ -133,13 +134,13 @@ class ArchiveContents:
         else:
             self.header_failures += 1
 
-    def read_zip(self, archive):
+    def read_zip(self, archive, *, read_headers=True):
         """Record all ordinary member names and lengths from a ZIP directory."""
         for member in archive.infolist():
             self.check()
             symlink = (member.external_attr >> 16) & 0o170000 == 0o120000
             if not member.is_dir() and not symlink:
-                self.add(member.filename, member.file_size, lambda: archive.open(member))
+                self.add(member.filename, member.file_size, lambda: archive.open(member), read_header=read_headers)
 
     def report(self):
         return {
