@@ -80,6 +80,8 @@ class MainWindow(QMainWindow):
         self.documentation.catalog_requested.connect(self.open_catalog_record)
         self.documentation.download_requested.connect(self.open_resource)
         self.participants_page.help_requested.connect(self.open_guide_topic)
+        self.participants_page.access_requested.connect(self.open_resource)
+        self.participants_page.catalog_requested.connect(self.open_catalog_record)
         self.research_page.help_requested.connect(self.open_guide_topic)
         self.updates_page.busy_changed.connect(self.discovery_busy)
         self.participants_page.busy_changed.connect(self.participants_busy)

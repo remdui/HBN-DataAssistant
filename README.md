@@ -64,6 +64,10 @@ Use **Save study plan** to keep the selected participants, input paths and table
 
 Participant availability depends on what has been indexed. An unknown entry means there is no evidence in the loaded index. Obtain restricted clinical tables through your approved access and keep them on approved storage.
 
+Open **Participants → Add filter → Participant field** to search available tables and published assessment dictionaries. Try **IQ** or `WISC_FSIQ`. WISC, WASI, WAIS and KBIT scores are separate measures. For a restricted assessment, use **View access and import** to register an approved LORIS CSV. The imported columns can then be filtered locally.
+
+Use `hbn archive update --public-tables` to prepare all supported public participant tables for offline filtering. This checks small tables and their participant IDs. See **Source coverage** for availability from recordings and other source listings.
+
 See [Contributing](CONTRIBUTING.md) to report a moved file, add a release, or change the code.
 
 ## The offline participant archive

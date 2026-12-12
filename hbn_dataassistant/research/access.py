@@ -1,6 +1,7 @@
 """Explain gaps using catalog access rules and observed participant evidence."""
 
 from ..core.source_policy import has_public_manifest
+from ..core.catalog.assessments import instrument_key
 
 NITRC = "nitrc_account_and_project_registration"
 LORIS = "dua_and_loris_account"
@@ -122,7 +123,7 @@ def access_gaps(
                 "name": record["name"],
                 "provider": record["provider"],
                 "release": record.get("release"),
-                "instrument": record.get("loris_instrument"),
+                "instrument": instrument_key(record),
                 "reason": reason,
                 "provider_reported_release_participants": reported,
                 "cohort_participants": len(ids) if ids is not None else None,

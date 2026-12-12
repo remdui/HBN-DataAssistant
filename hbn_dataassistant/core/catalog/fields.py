@@ -5,6 +5,7 @@ from functools import cache
 from pathlib import Path
 
 from .load import BUNDLED_CATALOG, read_json
+from .assessments import instrument_key
 from ..files import atomic_json
 from ...research.download_plan import is_public_file
 from ...research.rbc import REGIONAL_STATS_SUFFIX, WHOLE_BRAIN_SUFFIX
@@ -68,7 +69,7 @@ class FieldInventory:
                 tuple(group.columns) == cached and group.source == record["url"] for group in sets
             ):
                 sets.append(FieldSet("Public table", "", "Cached source header", cached, record["url"]))
-        if entry := published.get("instruments", {}).get(record.get("loris_instrument", "").casefold()):
+        if entry := published.get("instruments", {}).get(instrument_key(record).casefold()):
             sets.append(FieldSet(**entry))
         if record_id == "pheno_dictionary_r11":
             sets.extend(

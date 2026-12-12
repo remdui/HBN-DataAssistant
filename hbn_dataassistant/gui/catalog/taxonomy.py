@@ -109,8 +109,11 @@ def topic_matches(path, topics):
 def matches_query(record, topics, query):
     """Search the same resource names and topics in both catalog pickers."""
     fields = ("id", "name", "description", "loris_instrument", "type_label", "provider", "url")
+    from ...core.catalog.assessments import assessment_keywords
+
     text = " ".join(
         [str(record.get(key) or "") for key in fields]
+        + [assessment_keywords(record)]
         + [name for topic in topics for name in topic]
     ).casefold()
     return all(term in text for term in query.casefold().split())

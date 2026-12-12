@@ -7,6 +7,7 @@ import unittest
 
 from hbn_dataassistant.api import Application, Catalog, Input
 from hbn_dataassistant.core.guide import ResearchGuide
+from hbn_dataassistant.core.catalog.measurements import measurement_sources
 from hbn_dataassistant.research.download_plan import direct_file_plan
 
 
@@ -14,6 +15,22 @@ class ResearchGuideTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.guide = ResearchGuide(Catalog())
+
+    def test_iq_search_finds_documented_wisc_scores_before_access(self):
+        with TemporaryDirectory() as root:
+            app = Application(runtime_dir=Path(root))
+            record = "assessment_wechsler_intelligence_scale_for_children_5_child"
+            self.assertIn(record, {row["id"] for row in app.catalog.search("IQ")})
+            field_list = app.field_inventory.for_resource(record)
+            self.assertIn("WISC_FSIQ", field_list[-1].columns)
+            source = next(item for item in measurement_sources(app.field_inventory, ())
+                          if item.record_id == record)
+            self.assertEqual(source.state, "LORIS export needed")
+            self.assertIn("WISC_FSIQ", source.match("IQ"))
+            self.assertEqual(
+                set(source.match("WISC_FSIQ")),
+                {"WISC_FSIQ", "WISC_FSIQ_Sum", "WISC_FSIQ_Percentile"},
+            )
 
     def test_every_catalog_entry_has_offline_context_and_a_source(self):
         for record_id in self.guide.records:

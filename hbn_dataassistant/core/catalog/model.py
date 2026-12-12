@@ -10,6 +10,7 @@ import hashlib
 import json
 
 from ..source_policy import PUBLIC_ACCESS as PUBLIC_ACCESS
+from .assessments import assessment_keywords
 from .load import BUNDLED_CATALOG, load_catalog
 
 
@@ -155,7 +156,8 @@ class Catalog:
                     "data_type_ids",
                     "verification",
                 )
-            ).casefold()
+            )
+            haystack = (haystack + " " + assessment_keywords(record)).casefold()
             if all(term in haystack for term in terms):
                 result.append(deepcopy(record))
         return result

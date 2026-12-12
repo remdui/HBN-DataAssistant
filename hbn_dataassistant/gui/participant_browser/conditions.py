@@ -23,7 +23,7 @@ from ..workers import OperationWorker
 class ConditionDialog(QDialog):
     """Offer the same comparisons for every available field."""
 
-    def __init__(self, field_tables, inputs, parent, *, study, rule=None):
+    def __init__(self, field_tables, inputs, parent, *, study, rule=None, initial=None):
         super().__init__(parent)
         self.fields = field_tables
         self.study = study
@@ -66,16 +66,19 @@ class ConditionDialog(QDialog):
         self.column.changed.connect(self._field_changed)
         self.value.changed.connect(self._guidance)
         self.operator.currentIndexChanged.connect(self._comparison)
-        if rule is not None:
+        selected = (rule.source, rule.column) if rule is not None else initial
+        if selected:
             for index in range(self.source.count()):
-                if self._source_key(self.source.itemData(index)) == rule.source:
+                if self._source_key(self.source.itemData(index)) == selected[0]:
                     self.source.setCurrentIndex(index)
                     break
+        if rule is not None:
             self.operator.setCurrentIndex(self.operator.findData(rule.operator))
         self._columns()
-        if rule is not None and self._source_key(self.source.currentData()) == rule.source:
-            self.column.select(rule.column)
-            self.value.setText(str(rule.value))
+        if selected and self._source_key(self.source.currentData()) == selected[0]:
+            self.column.select(selected[1])
+            if rule is not None:
+                self.value.setText(str(rule.value))
 
     @staticmethod
     def _source_key(source):

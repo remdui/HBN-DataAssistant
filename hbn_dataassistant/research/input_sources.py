@@ -15,7 +15,7 @@ def import_kinds(record):
     if record["category"] == "competition":
         return ()
     if record["access"] == LORIS:
-        return ("table",) if record.get("loris_instrument") or record["id"] == "loris" else ()
+        return ("table",) if record["kind"] == "assessment" or record["id"] == "loris" else ()
     if is_public_table(record):
         return ("table",)
     if offers_precomputed_tables(record):

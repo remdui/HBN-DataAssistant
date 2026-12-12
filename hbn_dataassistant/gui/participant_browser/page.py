@@ -27,8 +27,10 @@ from ..models import RecordTableModel
 from ..widgets import label, wrapped
 from ..workers import OperationWorker
 from ...participant_archive.field_tables import PUBLIC_SOURCE_PREFIX
+from ...core.catalog.measurements import measurement_sources
 from .conditions import ConditionDialog
 from .export import ParticipantExportDialog
+from .measurements import MeasurementFieldsDialog
 from .types import MODALITY_NAMES, MeasurementDialog
 
 
@@ -39,6 +41,8 @@ class ParticipantsPage(QWidget):
     busy_changed = Signal(bool)
     index_changed = Signal()
     help_requested = Signal(str)
+    access_requested = Signal(str)
+    catalog_requested = Signal(str)
 
     def __init__(self, application):
         super().__init__()
@@ -152,7 +156,7 @@ class ParticipantsPage(QWidget):
         self.add_filter = QPushButton("Add filter…")
         menu = QMenu(self.add_filter)
         menu.addAction("Data availability…", self.choose_measurements)
-        menu.addAction("Participant field…", lambda: self.choose_condition())
+        menu.addAction("Participant field…", self.find_field)
         self.add_filter.setMenu(menu)
         row.addWidget(self.add_filter)
         self.clear = self._button("Clear filters", self.clear_filters)
@@ -171,7 +175,7 @@ class ParticipantsPage(QWidget):
             if count
             else "The offline archive is empty. Update it to collect source listings."
         )
-        self.search_button.setEnabled(bool(count))
+        self.search_button.setEnabled(self._can_search())
         self.export_table.setEnabled(bool(count) and not self.busy)
         self.coverage.setEnabled(bool(self.report))
         self.cohort = None
@@ -184,8 +188,30 @@ class ParticipantsPage(QWidget):
 
     def refresh_local(self):
         """Invalidate a previous query when its registered table inputs change."""
+        self.search_button.setEnabled(not self.busy and self._can_search())
         if any(not rule.source.startswith(PUBLIC_SOURCE_PREFIX) for rule in self.filters):
             self._criteria_changed()
+
+    def _can_search(self):
+        return bool(self.report.get("participants")) or any(
+            item.kind != "files" for item in self.application.workspace.inputs()
+        )
+
+    def find_field(self):
+        """Find available and documented measures across the HBN releases."""
+        inputs = self.application.workspace.inputs()
+        sources = measurement_sources(self.application.field_inventory, inputs)
+        dialog = MeasurementFieldsDialog(sources, self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        picked = dialog.selection()
+        source, fields = picked["source"], picked["fields"]
+        if source.source:
+            self.choose_condition(initial=(source.source, fields[0] if len(fields) == 1 else ""))
+        elif source.state == "LORIS export needed":
+            self.access_requested.emit(source.record_id)
+        else:
+            self.catalog_requested.emit(source.record_id)
 
     def choose_measurements(self):
         """Let researchers narrow a modality to particular scans or measurements."""
@@ -199,12 +225,13 @@ class ParticipantsPage(QWidget):
             self.show_filters()
             self._criteria_changed()
 
-    def choose_condition(self, index=None):
+    def choose_condition(self, index=None, *, initial=None):
         """Open the same field picker for public and approved HBN tables."""
         tables = [item for item in self.application.workspace.inputs() if item.kind != "files"]
         dialog = ConditionDialog(
             self.application.archive.field_tables, tables, self,
             study=self.application.study, rule=self.filters[index] if index is not None else None,
+            initial=initial,
         )
         if dialog.exec() == QDialog.DialogCode.Accepted:
             if index is None:
@@ -529,7 +556,7 @@ class ParticipantsPage(QWidget):
         self._update_row_selection()
         self.update.setEnabled(True)
         self.export_table.setEnabled(bool(self.report.get("participants")))
-        self.search_button.setEnabled(bool(self.report.get("participants")))
+        self.search_button.setEnabled(self._can_search())
         selected = bool(self.cohort and self.cohort.participant_ids)
         self.save.setEnabled(selected)
         self.use.setEnabled(selected)

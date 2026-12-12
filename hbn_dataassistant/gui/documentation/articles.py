@@ -1,6 +1,7 @@
 """Render readable local guide pages with explicit actions and escaped links."""
 
 from html import escape
+from ...core.catalog.assessments import instrument_key
 
 from ..catalog.presentation import access_label, type_label
 
@@ -127,7 +128,7 @@ def _resource_facts(guide, profile):
         facts.append(("Measurements", ", ".join(map(type_label, measurements))))
     if respondent := record.get("respondent"):
         facts.append(("Respondent", respondent.capitalize()))
-    if instrument := record.get("loris_instrument"):
+    if instrument := instrument_key(record):
         facts.append(("LORIS export name", instrument))
     return "".join(f"<p><b>{escape(name)}</b> · {escape(value)}</p>" for name, value in facts)
 
