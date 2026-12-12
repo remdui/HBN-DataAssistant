@@ -56,6 +56,10 @@ hbn workspace run example-study.json --output results --authorized
 
 Use `workspace export DESTINATION` for a one-off export, and add `--dry-run` to see size and coverage. Export and save-plan share options for output columns (`--column INPUT COLUMN`), table format, copies, ZIP packaging, and matching assessment rows. Use `--join-key INPUT COLUMN` for explicit observation keys and `--numeric INPUT COLUMN` to prepare numeric measurements. Repeat those options to select several fields. Run `workspace export --help` for the complete list.
 
+For a model dataset, add `--model-split --tune-percent 10 --test-percent 20 --split-seed 42` to an export or saved plan. This assigns whole participants to training, tuning, and test sets. For a group holdout, use `--holdout imaging_metadata AcquisitionSite RU` in place of `--test-percent 20`, using your input name, source column, and recorded value. The tuning percentage then applies to those outside the held-out group. Use `--dry-run` to check the counts before exporting.
+
+Use `--reuse-split earlier-export/participant_splits.tsv` when exporting different measurements for the same people or a subset. Every selected participant needs an assignment in that file.
+
 Use `workspace list` for registered inputs and `workspace edit-table` to change the ID column, version, or missing codes. `workspace remove NAME` unregisters an input. Use `workspace datasets` to list recorded downloads and exports. To remove an app-created dataset, use `workspace delete-dataset PATH --yes`.
 
 ## Maintain a release

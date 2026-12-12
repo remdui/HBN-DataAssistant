@@ -165,14 +165,19 @@
     "id": "exports",
     "title": "Build and export a study",
     "summary": "Use the same inputs and selection rules in the desktop app, command line, Python or R. A small first export helps you check the table layout and coverage.",
-    "keywords": "pipeline script command line CLI Python R reproducibility export join codebook table BIDS references open data",
+    "keywords": "pipeline script command line CLI Python R reproducibility export join codebook table BIDS references open data model evaluation machine learning training tuning test holdout leakage",
     "sections": [
       {"title": "Select people and observations", "text": "Use Participants to start with a cohort or load HBN files in Dataset builder. Add filters from those tables. Use Input coverage to check overlap. Keep repeated assessment rows separate unless you can match visits and respondents across instruments."},
       {"title": "Choose what the export contains", "text": "Export assessment tables and, when needed, recording copies. A BIDS copy can preserve the source folder layout and companion metadata. The export includes a column guide where applicable, sources and citations, file inventory and provenance."},
+      {"title": "Prepare a cohort for model evaluation", "text": "Choose Model split in Export to assign training, tuning and test sets. All visits and recordings from a participant receive the same assignment. To test on a held-out scanner site, use an acquisition-site field with one confirmed value per person. Reuse participant_splits.tsv when exporting new measurements and join it by participant_id. Use split_coverage.tsv to check how each input is represented. Fit preprocessing steps such as imputation and scaling within the training data."},
       {"title": "Reproduce the export", "text": "Save a study plan in the Export tab. Choose Run saved study plan in Dataset builder to review and run it to a new folder or ZIP. Use hbn workspace run for the same workflow from the command line. The Python study controller exposes the preparation, selection and export steps. The R integration can run the saved plan and read the output tables."}
     ],
     "actions": [["dataset", "Open Dataset builder"]],
     "topics": ["tool_exports", "releases", "papers"],
+    "web_resources": [
+      ["https://github.com/RSNA/CLAIM/blob/main/claim_full.md", "CLAIM reporting checklist for medical imaging AI"],
+      ["https://www.bmj.com/content/385/bmj-2023-078378", "TRIPOD+AI reporting guidance"]
+    ],
     "sources": [["bids_spec", "BIDS specification"]],
     "papers": ["bids"]
   },

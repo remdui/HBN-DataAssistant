@@ -24,6 +24,7 @@ from ...research.output_formats import FORMATS, available, validate_format
 from ...research.table_join import validate_join
 from .destination import choose_destination
 from .join import ObservationJoinDialog
+from .model_split import ModelSplitDialog
 
 
 class ExportPage(QWidget):
@@ -54,6 +55,7 @@ class ExportPage(QWidget):
         settings.addLayout(package_choice, 1)
         layout.addLayout(settings)
         self.join_keys = None
+        self.model_split = None
         self.table_layout = QComboBox()
         self.table_layout.setAccessibleName("Table layout")
         self.table_layout.addItem("Separate tables", "separate")
@@ -116,6 +118,10 @@ class ExportPage(QWidget):
         self.plan.setToolTip("Reuse these inputs, filters, and export options from the command line or Python.")
         self.plan.clicked.connect(self.choose_plan)
         actions.addWidget(self.plan)
+        self.split_button = QPushButton("Model split…")
+        self.split_button.setToolTip("Keep repeated recordings and assessments together during model evaluation.")
+        self.split_button.clicked.connect(self._choose_split)
+        actions.addWidget(self.split_button)
         actions.addStretch()
         actions.addWidget(self.button)
         layout.addLayout(actions)
@@ -124,6 +130,8 @@ class ExportPage(QWidget):
 
     def set_selection(self, data, ids, *, filtered_tables=False):
         """Refresh available columns and show how many participants will be exported."""
+        self.data = data
+        self.ids = ids
         has_tables = bool(data and data.tables)
         self.table_options.setVisible(has_tables)
         self.matching_rows.setVisible(bool(filtered_tables))
@@ -141,6 +149,13 @@ class ExportPage(QWidget):
         )
         self.button.setEnabled(bool(ids))
         self.plan.setEnabled(bool(ids))
+        self.split_button.setEnabled(bool(ids))
+
+    def _choose_split(self):
+        dialog = ModelSplitDialog(self.data, self.ids, self.model_split, self)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.model_split = dialog.settings
+            self.split_button.setText("Model split set…" if self.model_split is not None else "Model split…")
 
     def _file_layout_changed(self):
         messages = {
@@ -246,6 +261,8 @@ class ExportPage(QWidget):
             if self.join_keys is None:
                 raise ValueError("Choose observation keys for the merged tables.")
             options["join_keys"] = self.join_keys
+        if self.model_split is not None:
+            options["model_split"] = self.model_split
         return options
 
     def _checked_options(self):

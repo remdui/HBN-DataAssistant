@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox, QTextEdit
 from ...research.storage import format_bytes
 from ..condition_labels import describe_condition
 from .destination import choose_destination
+from .model_split import describe_split
 
 
 def choose_plan(parent, directory):
@@ -69,6 +70,10 @@ def review_plan(parent, path, plan, report, guide):
     lines.append(f"Package · {container} · {table_format} tables")
     if report["participants"] is not None:
         lines.append(f"Participants selected · {report['participants']:,}")
+    if "model_split" in report:
+        lines.append(describe_split(report["model_split"]))
+    elif "model_split" in plan.output:
+        lines.append("Model split counts will be known when the inputs are ready.")
     for source in report["downloads"]:
         record = guide.records[source["resource"]]
         size = format_bytes(source["known_download_bytes"])

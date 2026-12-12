@@ -21,6 +21,7 @@ from .data import DataPage
 from .filters import FiltersPage
 from .export_page import ExportPage
 from .study_plan import choose_plan, review_plan
+from .model_split import describe_split
 from ..widgets import label, wrapped
 
 
@@ -283,6 +284,8 @@ class ResearchPage(QWidget):
             summary += "\nOnly matching assessment rows will be kept in the filtered tables."
         if options.get("join_keys"):
             summary += "\nAssessment rows will be matched using the chosen observation keys."
+        if space.get("model_split"):
+            summary += "\n" + describe_split(space["model_split"])
         incomplete = sum(row["participants_without_data"] > 0 for row in space["input_coverage"])
         if incomplete:
             summary += f"\nInputs missing data for some selected participants: {incomplete:,}."

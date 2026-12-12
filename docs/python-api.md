@@ -100,6 +100,21 @@ Study filters use the input name, original column, comparison, and value. Compar
 
 `estimate_export()` reports output size and input coverage. Choose CSV, TSV, Excel (`xlsx`) or SPSS (`sav`). The output can be a folder or a ZIP. Pass `columns={"demographics": ["Age"]}` to choose output columns for that input. Use `matching_rows=True` to retain only assessment rows that pass their table conditions, or `merge=True, join_keys=...` to match repeated observations by explicit visit or respondent fields. `file_layout="source"` keeps the original BIDS or FreeSurfer layout. `copy_files=False` records file locations while leaving the source files in place.
 
+### Prepare a model split
+
+Pass `model_split` to `estimate_export()`, `save()`, or `save_plan()`. Use an empty dictionary for the default seeded split. Specify a seed and percentages to control the assignment.
+
+```python
+split = {"seed": 42, "tune_percent": 10, "test_percent": 20}
+preview = app.study.estimate_export(selected, "output/model-study", model_split=split)
+print(preview["model_split"]["counts"])
+app.study.save(selected, "output/model-study", model_split=split)
+```
+
+For a group holdout, supply `holdout={"input": "imaging_metadata", "column": "AcquisitionSite", "value": "RU"}` in the split dictionary and omit `test_percent`. Each selected participant needs one known group in that table. The `Site` field or equivalent should describe the acquisition group you intend to test. Join the exported `participant_splits.tsv` to features, labels, or the file inventory using `participant_id`. R users can run the saved plan through `hbn_run()` and read the assignments with `read.delim()`.
+
+To keep assignments across exports, pass `model_split={"assignment_file": "output/model-study/participant_splits.tsv"}`. Relative assignment paths in a JSON plan are relative to the plan file. `save_plan()` records a checksum for reused assignments so edits are caught before output is written.
+
 ## Save a plan and run it elsewhere
 
 ```python

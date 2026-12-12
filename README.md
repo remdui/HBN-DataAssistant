@@ -64,6 +64,8 @@ Catalog and Documentation show separate dates for HBN release events, pinned NEM
 
 Use **Save study plan** to keep the selected participants, input paths, and fingerprints for the tables and recording inventory. The inventory check uses filenames, sizes, and modification times. **Run saved study plan** in Dataset builder lets you review the inputs and disk space, then export to a new folder. From the command line, run `hbn workspace run study.json --authorized`.
 
+For machine learning, choose **Model split…** in Export. The app keeps each person's visits and recordings together, can hold out a recorded group such as a scanner site, and includes the assignments and coverage in the dataset. [Model evaluation example](examples/README.md#prepare-a-cohort-for-model-evaluation)
+
 Participant availability depends on what has been indexed. An unknown entry means there is no evidence in the loaded index. Obtain restricted clinical tables through your approved access and keep them on approved storage.
 
 The availability picker shows counts for observed files or rows and acquisitions reported in HBN’s public metadata. Turn off **Include availability reported by HBN** if you need to require observed evidence. If a measurement has no indexed evidence, use **Add filter → Resource availability** to check an exact public file listing.

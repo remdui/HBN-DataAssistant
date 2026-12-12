@@ -62,6 +62,14 @@ python -m examples.export_surface_metrics /path/to/surface-example --authorized
 
 Run this from the project folder after reviewing the data use terms. It defaults to a sample of four participants and a 24 MiB transfer limit. Use `--cohort cohort.json --limit N` to choose a small saved cohort. The example joins RBC metadata by participant and session when possible. For one scan with a single metadata row, it matches by participant when the scan has no session label. The source defines age as age at scan or intake. Scan numbers distinguish repeated outputs within a participant in source label order. The accompanying provenance file records the source revisions and join rules. The example removes downloaded inputs and leaves the CSV and provenance in the output folder.
 
+### Prepare a cohort for model evaluation
+
+After choosing the cohort, open **Dataset builder → Export → Model split…**. Choose a seeded participant split or hold out a group using a recorded column, such as acquisition site. For a site holdout, pick the field that identifies the scanner site of the scans you are studying. A missing or conflicting group value stops the split so you can review that participant's data.
+
+Join `participant_splits.tsv` to your features and labels by `participant_id`. Choose **Reuse saved assignments** when exporting another set of measurements for the same cohort or a subset. Extract the assignment table first if the earlier export is a ZIP. Open `split_coverage.tsv` to compare how many people and records each input contributes to each split. Saved plans pin the assignment file by checksum. Recreating a generated split uses the same cohort and seed. Selecting a different cohort can change newly generated assignments.
+
+Fit imputation, scaling, site harmonization, and feature selection inside the training data or training folds. Check outcome counts before fitting and use measurements available at the time you intend to make the prediction. A held-out HBN site measures transfer across sites within HBN. Use a separate cohort to test performance in another population. [CLAIM checklist](https://github.com/RSNA/CLAIM/blob/main/claim_full.md) · [TRIPOD+AI guidance](https://www.bmj.com/content/385/bmj-2023-078378)
+
 ## Desktop
 
 1. In **Participants**, choose **Add filter → Participant field**. Select **Participant availability and basic demographics** and load the fields. Choose a field and comparison, then find participants.
