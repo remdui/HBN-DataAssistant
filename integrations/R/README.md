@@ -36,3 +36,5 @@ Choose a new destination on reruns. The same plan opens in the desktop app and C
 To keep a primary table’s rows, use `anchor_join = list(anchor = "scans", keys = list(demographics = list()))`. This example attaches demographics by participant ID. Use a named field mapping to also match on visit or session. `attr(frame, "hbn_provenance")` gives the selection and match counts.
 
 See [HBN access and credentials](../../docs/data.md#access) and the [examples](../../examples/README.md).
+
+Use `hbn_participant_case(app, participant_id, destination = "case.zip")` to save the tables and file inventory for one participant.

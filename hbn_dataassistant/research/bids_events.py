@@ -68,7 +68,7 @@ def _read_events(path, relative, participant, missing, cancelled):
     return header, rows
 
 
-def read_bids_events(path, missing_codes=(), *, cancelled=lambda: False):
+def read_bids_events(path, missing_codes=(), *, participant_id=None, cancelled=lambda: False):
     """Stack participant event files, retaining BIDS labels and file checksums."""
     source = Path(path)
     root = source.parent if source.is_file() else source
@@ -96,6 +96,8 @@ def read_bids_events(path, missing_codes=(), *, cancelled=lambda: False):
                 raise ValueError(f"{file.name}: no clear HBN participant identifier in the event path.")
             # A shared task file cannot identify one participant.
             continue
+        if participant_id is not None and participant != participant_id:
+            continue
         checksum = sha256(file)
         header, events = _read_events(file, relative, participant, missing, cancelled)
         if sha256(file) != checksum:
@@ -106,6 +108,6 @@ def read_bids_events(path, missing_codes=(), *, cancelled=lambda: False):
             sidecars[sidecar.relative_to(root).as_posix()] = sha256(sidecar)
         columns.update(dict.fromkeys(header))
         rows.extend(events)
-    if not checksums:
+    if not checksums and participant_id is None:
         raise ValueError("Choose HBN participant files ending in _events.tsv or a folder containing them.")
     return Table(tuple(columns), tuple(rows), {"source_sha256": checksums, "event_sidecars_sha256": sidecars})

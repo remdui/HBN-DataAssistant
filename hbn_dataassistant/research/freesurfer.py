@@ -83,7 +83,7 @@ def _archive(path, relative):
                     yield relative + "/" + name, _read(stream)
 
 
-def _inputs(root, cancelled):
+def _inputs(root, cancelled, participant_id=None):
     """Iterate the supported statistics files in a directory or archive."""
     paths = [root] if root.is_file() else sorted(root.rglob("*"))
     for path in paths:
@@ -92,6 +92,9 @@ def _inputs(root, cancelled):
         if not readable_input_file(root.parent if root.is_file() else root, path):
             continue
         relative = path.name if root.is_file() else path.relative_to(root).as_posix()
+        owner = path_identity(root.name + "/" + relative)
+        if participant_id is not None and owner is not None and owner != participant_id:
+            continue
         if path.name in STATS:
             with path.open("rb") as stream:
                 yield relative, _read(stream)
@@ -99,18 +102,20 @@ def _inputs(root, cancelled):
             yield from _archive(path, relative)
 
 
-def read_freesurfer(root, cancelled=lambda: False):
+def read_freesurfer(root, cancelled=lambda: False, *, participant_id=None):
     """Keep one row per subject output directory; do not average repeated scans."""
     root = Path(root)
     groups = defaultdict(dict)
     digests = {}
-    for relative, content in _inputs(root, cancelled):
+    for relative, content in _inputs(root, cancelled, participant_id):
         if cancelled():
             raise InterruptedError("FreeSurfer extraction cancelled")
-        digests[relative] = hashlib.sha256(content.encode("utf-8")).hexdigest()
         pid = path_identity(root.name + "/" + relative)
         if not pid:
             raise ValueError(f"Unresolved participant in FreeSurfer path: {relative}")
+        if participant_id is not None and pid != participant_id:
+            continue
+        digests[relative] = hashlib.sha256(content.encode("utf-8")).hexdigest()
         path = PurePosixPath(relative)
         output = str(path.parent.parent if path.parent.name == "stats" else path.parent)
         row = groups[(pid, output)]
@@ -118,7 +123,7 @@ def read_freesurfer(root, cancelled=lambda: False):
         if row.keys() & features.keys():
             raise ValueError(f"Duplicate FreeSurfer measurements in {output}")
         row.update(features)
-    if not groups:
+    if not groups and participant_id is None:
         raise ValueError("No supported FreeSurfer statistics files found")
     columns = sorted({key for row in groups.values() for key in row})
     return Table(

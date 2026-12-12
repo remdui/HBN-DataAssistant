@@ -168,6 +168,10 @@ def add_parser(commands):
     download.add_argument("--register", action="store_true", help="Add the downloaded data to the workspace")
     download.add_argument("--include-files", action="store_true", help="List selected paths in the report")
     sub.add_parser("datasets", help="List managed downloads and exports")
+    case = sub.add_parser("participant-case", help="Review or export one participant's local case")
+    case.add_argument("participant_id")
+    case.add_argument("--cohort", type=Path, help="Reuse a saved cohort's source snapshots")
+    case.add_argument("--output", type=Path, help="Write the case tables and file inventory to this ZIP")
     delete = sub.add_parser("delete-dataset", help="Delete only files in a recorded download or export")
     delete.add_argument("path", type=Path)
     delete.add_argument("--yes", action="store_true", required=True, help="Confirm removal at this path")
@@ -189,7 +193,14 @@ def run(app, args):
 
     workspace = app.workspace
     command = args.workspace_command
-    if command == "list":
+    if command == "participant-case":
+        cohort = app.load_cohort(args.cohort) if args.cohort else None
+        case = app.study.inspect_participant(args.participant_id, cohort=cohort)
+        result = case.summary()
+        if args.output:
+            result["output"] = str(app.study.export_participant(case, args.output))
+        print(json.dumps(result, indent=2))
+    elif command == "list":
         print(json.dumps([asdict(item) for item in workspace.inputs()], indent=2))
     elif command == "add":
         workspace.register(

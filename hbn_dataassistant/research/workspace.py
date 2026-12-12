@@ -55,13 +55,14 @@ class Input:
         object.__setattr__(self, "missing_codes", tuple(self.missing_codes))
 
 
-def participant_files(path, cancelled=lambda: False):
+def participant_files(path, cancelled=lambda: False, *, participant_id=None):
     """Associate paths by GUID, not by arbitrary directory ordering."""
     root = Path(path)
     if not root.is_dir():
         raise ValueError("Raw file inputs must be directories")
     bids = raw_bids_version(root)
-    for file in sorted(root.rglob("*")):
+    subjects = root / f"sub-{participant_id}" if bids and participant_id else root
+    for file in sorted(subjects.rglob("*")):
         if cancelled():
             raise InterruptedError("File scan cancelled")
         relative = file.relative_to(root)
@@ -76,7 +77,7 @@ def participant_files(path, cancelled=lambda: False):
         if root not in file.resolve().parents:
             raise ValueError("File outside input directory")
         identity_path = relative if bids else root.name + "/" + relative
-        if pid := path_identity(identity_path):
+        if (pid := path_identity(identity_path)) and (participant_id is None or pid == participant_id):
             yield pid, relative, file
 
 

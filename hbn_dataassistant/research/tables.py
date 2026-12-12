@@ -125,7 +125,7 @@ def read_input_columns(item):
     return read_columns(item.path, encoding=item.encoding, delimiter=item.delimiter)
 
 
-def read_input_table(item, *, cancelled=lambda: False):
+def read_input_table(item, *, participant_id=None, cancelled=lambda: False):
     """Apply the known public table ID policy during import and preparation."""
     return read_table(
         item.path,
@@ -135,12 +135,13 @@ def read_input_table(item, *, cancelled=lambda: False):
         skip_unresolved=PUBLIC_TABLE_ID_COLUMNS.get(item.record_id) == item.id_column,
         encoding=item.encoding,
         delimiter=item.delimiter,
+        participant_id=participant_id,
     )
 
 
 def read_table(
     path, id_column, missing_codes=(), cancelled=lambda: False, *,
-    skip_unresolved=False, headerless_ids=False, encoding="auto", delimiter="auto",
+    skip_unresolved=False, headerless_ids=False, encoding="auto", delimiter="auto", participant_id=None,
 ):
     """Normalize HBN IDs and missing codes, retaining repeated rows and recording omissions."""
     path = Path(path)
@@ -173,6 +174,8 @@ def read_table(
                 raise ValueError(
                     f"{path.name}: unresolved identifier at row {number}. Correct or map it before import."
                 )
+            if participant_id is not None and pid != participant_id:
+                continue
             rows.append(
                 {
                     "participant_id": pid,
@@ -184,7 +187,7 @@ def read_table(
             )
     if sha256(path) != checksum:
         raise ValueError(f"Table changed while reading: {path.name}")
-    if unresolved and not rows:
+    if unresolved and not rows and participant_id is None:
         raise ValueError(f"{path.name}: no recognized HBN participant IDs.")
     provenance = {"sha256": checksum}
     if encoding != "auto" or delimiter != "auto" or codec != "utf-8-sig":

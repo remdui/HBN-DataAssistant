@@ -52,6 +52,8 @@ Use `workspace list` to check input names. `--column INPUT COLUMN` selects field
 
 Set `"temporary": true` on a download in a [study plan](../hbn_dataassistant/schemas/study_plan.schema.json) to discard the input files after use.
 
+Use `hbn workspace participant-case PARTICIPANT_ID --output case.zip` to save a single participant’s tables and file inventory.
+
 ## Workspace settings
 
 `hbn settings show` displays the workspace. Use `hbn settings set --data-dir PATH` to choose another data drive. For one command, put `--runtime-dir` or `--data-dir` before the command group.

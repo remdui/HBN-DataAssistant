@@ -19,15 +19,15 @@ class LocalDatasets:
         """Return the recorded downloads and exports without scanning the drive."""
         return json.loads(self.registry.read_text(encoding="utf-8")) if self.registry.exists() else {}
 
-    def record(self, root, name, *, downloaded=False):
+    def record(self, root, name, *, downloaded=False, participants=()):
         """Record a completed download or a newly created export."""
         root = Path(root).resolve()
         with registry_write(self.registry):
-            self._record(root, name, downloaded)
+            self._record(root, name, downloaded, tuple(sorted(set(participants))))
 
-    def _record(self, root, name, downloaded):
+    def _record(self, root, name, downloaded, participants):
         if root.is_file() and not downloaded:
-            self._record_zip(root, name)
+            self._record_zip(root, name, participants)
             return
         marker = ".hbn-download.json" if downloaded else "provenance.json"
         receipt = root / marker
@@ -49,6 +49,7 @@ class LocalDatasets:
             "marker": marker,
             "receipt_sha256": sha256(receipt),
             "size": sum(stat.st_size for stat in stats.values()),
+            "participants": participants,
         }
         atomic_json(self.registry, entries)
 
@@ -65,12 +66,13 @@ class LocalDatasets:
         stat = path.stat()
         return [stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns]
 
-    def _record_zip(self, path, name):
+    def _record_zip(self, path, name, participants):
         identity = self._identity(path)
         entries = self.entries()
         entries[str(path)] = {
             "name": name, "kind": "Export", "container": "zip", "size": identity[2],
             "identity": identity, "receipt_sha256": self._zip_receipt(path),
+            "participants": participants,
         }
         atomic_json(self.registry, entries)
 
@@ -89,6 +91,31 @@ class LocalDatasets:
         if path.resolve() != path or (path.exists() and not path.is_file()):
             raise ValueError(f"The recorded file path changed: {path}")
         return path
+
+    def recorded_file(self, root, entry, relative):
+        """Return a still-present file whose identity matches the local registry."""
+        expected = entry["files"].get(relative)
+        if expected is None:
+            return None
+        try:
+            path = self._file(root, relative)
+            return path if self._identity(path) == expected else None
+        except (OSError, ValueError):
+            return None
+
+    def read_receipt(self, root, entry):
+        """Read the recorded receipt without opening or trusting replaced files."""
+        if entry.get("container") == "zip":
+            if root.is_symlink() or self._identity(root) != entry["identity"]:
+                raise ValueError(f"{root.name}: the recorded ZIP changed.")
+            if self._zip_receipt(root) != entry["receipt_sha256"]:
+                raise ValueError(f"{root.name}: the recorded ZIP receipt changed.")
+            with ZipFile(root) as archive, archive.open("provenance.json") as receipt:
+                return json.load(receipt)
+        marker = self.recorded_file(root, entry, entry["marker"])
+        if marker is None or sha256(marker) != entry["receipt_sha256"]:
+            raise ValueError(f"{root.name}: the recorded receipt is missing or changed.")
+        return json.loads(marker.read_text(encoding="utf-8"))
 
     def delete(self, root):
         """Delete the recorded files and remove empty directories below the dataset root."""

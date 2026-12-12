@@ -56,7 +56,8 @@ class ExportContents:
     inventory: list
 
 
-def _output_size(contents, container, destination, cancelled):
+def estimate_package_size(contents, container, destination, cancelled):
+    """Estimate the serialized tables, file copies, and temporary space for a package."""
     counter = _ByteCounter()
     scratch = 0
     near = volume_directory(destination)
@@ -236,7 +237,7 @@ def estimate_export(
         table_format=table_format, container=container, model_split=model_split,
         anchor_join=anchor_join, cancelled=cancelled,
     )
-    size, overhead = _output_size(contents, container, destination, cancelled)
+    size, overhead = estimate_package_size(contents, container, destination, cancelled)
     result = {
         "output_bytes": size,
         "estimated_overhead_bytes": overhead,
@@ -291,7 +292,7 @@ def export(
         table_format=table_format, container=container, model_split=model_split,
         anchor_join=anchor_join, cancelled=cancelled,
     )
-    size, overhead = _output_size(contents, container, destination, cancelled)
+    size, overhead = estimate_package_size(contents, container, destination, cancelled)
     require_space(destination, size + overhead)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with ExportPackage(destination, container, cancelled) as package:

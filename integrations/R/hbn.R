@@ -175,3 +175,14 @@ hbn_estimate <- function(app, config, probe_sizes = FALSE) {
   .hbn_sync_nitrc_environment()
   reticulate::py_to_r(app$study$estimate_file(config, probe_sizes = probe_sizes))
 }
+
+# Review or export one participant's measurements and local file inventory.
+hbn_participant_case <- function(app, participant_id, cohort = NULL, destination = NULL) {
+  case <- app$study$inspect_participant(participant_id, cohort = cohort)
+  result <- reticulate::py_to_r(case$summary())
+  if (!is.null(destination)) {
+    path <- app$study$export_participant(case, destination)
+    result$output <- reticulate::import_builtins(convert = TRUE)$str(path)
+  }
+  result
+}

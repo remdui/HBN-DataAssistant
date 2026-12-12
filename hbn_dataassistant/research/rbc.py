@@ -62,7 +62,7 @@ def _scan_key(relative, session):
     return str(path.parent), path.name.removesuffix(suffix), session or ""
 
 
-def read_rbc(root, missing_codes=(), cancelled=lambda: False):
+def read_rbc(root, missing_codes=(), cancelled=lambda: False, *, participant_id=None):
     """One row per participant/output/session; repeated outputs remain distinct."""
     root = Path(root)
     paths = [root] if root.is_file() else sorted(root.rglob("*.tsv"))
@@ -75,6 +75,9 @@ def read_rbc(root, missing_codes=(), cancelled=lambda: False):
         if not readable_input_file(root.parent if root.is_file() else root, path):
             continue
         relative = path.name if root.is_file() else path.relative_to(root).as_posix()
+        pid_from_path = path_identity(relative)
+        if participant_id is not None and pid_from_path != participant_id:
+            continue
         table = read_table(path, "subject_id", ("NaN", "n/a", *missing_codes), cancelled=cancelled)
         required = {"session_id"}
         regional = path.name.endswith(REGIONAL_STATS_SUFFIX)
@@ -83,7 +86,6 @@ def read_rbc(root, missing_codes=(), cancelled=lambda: False):
         if not required <= set(table.columns):
             raise ValueError(f"Unrecognized RBC table format: {path.name}")
         hashes[relative] = table.provenance["sha256"]
-        pid_from_path = path_identity(relative)
         for row in table.rows:
             pid = row["participant_id"]
             if pid_from_path != pid:
@@ -103,7 +105,7 @@ def read_rbc(root, missing_codes=(), cancelled=lambda: False):
                     f"Repeated RBC measure in {path.name}; select a single output revision"
                 )
             groups[key].update(features)
-    if not groups:
+    if not groups and participant_id is None:
         raise ValueError("No supported RBC FreeSurfer tables found")
     columns = sorted({name for row in groups.values() for name in row})
     rows = tuple(

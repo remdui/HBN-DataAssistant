@@ -71,3 +71,5 @@ Use this form with your own input names and headers. An empty mapping matches by
 ## Reuse a workspace or plan
 
 `Application()` uses the desktop workspace. Use `Application(runtime_dir="project/state", data_dir="project/data")` for a separate study. Optional extras are listed in [pyproject.toml](../pyproject.toml). See the [study plan schema](../hbn_dataassistant/schemas/study_plan.schema.json), [runnable examples](../examples/README.md), and [API entry point](../hbn_dataassistant/api.py).
+
+Use `app.study.inspect_participant(participant_id)` to read the case’s tables, local files, and source evidence. Pass the result to `app.study.export_participant(case, "case.zip")` to save the case.

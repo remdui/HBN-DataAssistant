@@ -413,6 +413,21 @@ class StudyController:
             join_keys=join_keys, anchor_join=anchor_join, limit=limit, cancelled=cancelled,
         )
 
+    def inspect_participant(self, participant_id, *, cohort=None, cancelled=lambda: False):
+        """Review one person's archived evidence and accessible local data."""
+        from ..research.participant_case import inspect_participant
+
+        return inspect_participant(self.application, participant_id, cohort=cohort, cancelled=cancelled)
+
+    def export_participant(self, case, destination, *, cancelled=lambda: False, remember=True):
+        """Save the case's selected rows and local file references to a new ZIP."""
+        from ..research.participant_case.export import export_case
+
+        path = export_case(case, destination, cancelled=cancelled)
+        if remember:
+            self.application.datasets.record(path, path.name, participants=(case.participant_id,))
+        return path
+
     def save(
         self,
         selection: StudySelection,
@@ -458,7 +473,7 @@ class StudyController:
             cancelled=cancelled,
         )
         if remember:
-            self.application.datasets.record(path, path.name)
+            self.application.datasets.record(path, path.name, participants=selection.participant_ids)
         return path
 
     def estimate_export(self, selection, destination, **options):

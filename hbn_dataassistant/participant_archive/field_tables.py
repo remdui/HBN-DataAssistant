@@ -97,17 +97,19 @@ class FieldTables:
         """Check whether this table is ready for an offline comparison."""
         return self._path(self._record(record_id)).is_file()
 
-    def read(self, record_id):
+    def read(self, record_id, *, participant_id=None, cancelled=lambda: False):
         """Read the source with the same HBN identifier and missing-value checks as study inputs."""
         record = self._record(record_id)
         path = self._path(record)
         if not path.is_file():
             raise ValueError(f"Load the fields for {record_id} before applying its filters.")
         if self._is_participant_list(record):
-            return read_table(path, "participant_id", headerless_ids=True)
+            return read_table(path, "participant_id", headerless_ids=True,
+                              participant_id=participant_id, cancelled=cancelled)
         evidence = self.audit.direct_observation(record) if self.audit else None
         measured_source = evidence and evidence.get("sha256") == sha256(path)
         return read_table(
             path, identifier_column(read_columns(path)),
             skip_unresolved=record_id == PARTICIPANT_AVAILABILITY_TABLE or bool(measured_source),
+            participant_id=participant_id, cancelled=cancelled,
         )
