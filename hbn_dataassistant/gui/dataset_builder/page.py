@@ -238,7 +238,7 @@ class ResearchPage(QWidget):
         )
 
     def _review_saved_plan(self, path, plan, report):
-        if review_plan(self, path, report, self.application.catalog):
+        if review_plan(self, path, plan, report, self.application.guide):
             self._start(
                 lambda progress, cancelled: self.study.run_plan(
                     plan, authorized=True, progress=progress, cancelled=cancelled,

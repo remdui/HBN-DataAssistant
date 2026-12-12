@@ -3,9 +3,10 @@
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
+from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox, QTextEdit
 
 from ...research.storage import format_bytes
+from ..condition_labels import describe_condition
 
 
 def choose_plan(parent, directory):
@@ -31,19 +32,54 @@ def choose_plan(parent, directory):
     return Path(path), output
 
 
-def review_plan(parent, path, report, catalog):
+def _plan_details(plan, guide):
+    """Show the reviewed data versions and selection without listing participant IDs."""
+    spec = plan.specification
+    sources = []
+    for item in plan.local or ():
+        record = guide.records.get(item.record_id)
+        name = record["name"] if record else item.record_id
+        version = item.version
+        if record:
+            version = guide.for_resource(item.record_id, version=version).source_version
+        sources.append(f"{item.name} · {name} · {version}\n{item.path}")
+    if plan.local is None:
+        sources.extend(spec.get("registered_inputs") or ("All registered inputs",))
+    rules = [describe_condition(rule) for rule in plan.criteria.get("filters", ())]
+    if identifiers := plan.criteria.get("pinned_participants"):
+        rules.append(f"{len(identifiers):,} participant IDs saved in the plan.")
+    if plan.criteria.get("cohort") is not None:
+        rules.append("Uses the cohort referenced by the plan.")
+    if types := plan.criteria.get("require_types"):
+        rules.append("Required measurements · " + ", ".join(types))
+    if inputs := plan.criteria.get("require"):
+        rules.append("Required inputs · " + ", ".join(inputs))
+    sections = [
+        "Study inputs\n" + ("\n\n".join(sources) or "No registered inputs in this plan."),
+        "Participant selection\n" + ("\n".join(rules) or "All participants matching the inputs."),
+    ]
+    if columns := plan.output.get("columns"):
+        fields = [
+            f"{name} · {', '.join(names) if names else 'Participant ID only'}"
+            for name, names in columns.items()
+        ]
+        sections.append("Export columns\n" + "\n".join(fields))
+    return "\n\n".join(sections)
+
+
+def review_plan(parent, path, plan, report, guide):
     """Show what will run and ask the researcher to confirm source permissions."""
     lines = [f"Plan · {path.name}", f"Output · {report['output_destination']}"]
     if report["participants"] is not None:
         lines.append(f"Participants selected · {report['participants']:,}")
     for source in report["downloads"]:
-        record = catalog.get(source["resource"])
+        record = guide.records[source["resource"]]
         size = format_bytes(source["known_download_bytes"])
         if source["unknown_download_files"]:
             size += f" plus {source['unknown_download_files']:,} files of unknown size"
         lines.append(f"{record['name']} · {size}")
     if not report["downloads"]:
-        lines.append("Uses the local HBN inputs in the plan.")
+        lines.append("Uses the local HBN inputs in the plan. No files to download.")
     if report["output_estimate_pending"]:
         lines.append("The app will check the final dataset size when its inputs are ready.")
     for volume in report["volumes"]:
@@ -56,6 +92,9 @@ def review_plan(parent, path, report, catalog):
     box.setTextFormat(Qt.TextFormat.PlainText)
     box.setText("\n".join(lines))
     box.setInformativeText("Run this plan once you have permission to use its inputs and download sources.")
+    box.setDetailedText(_plan_details(plan, guide))
+    if details := box.findChild(QTextEdit):
+        details.setFixedHeight(180)
     run = box.addButton("Run study plan", QMessageBox.ButtonRole.AcceptRole)
     cancel = box.addButton(QMessageBox.StandardButton.Cancel)
     box.setDefaultButton(cancel)
