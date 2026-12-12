@@ -114,12 +114,33 @@
         "file_layout": {"enum": ["participant", "source"]},
         "table_format": {"enum": ["csv", "tsv", "xlsx", "sav"]},
         "container": {"enum": ["folder", "zip"]},
-        "columns": {"type": "object", "additionalProperties": {"$ref": "#/$defs/names"}}
+        "columns": {"type": "object", "additionalProperties": {"$ref": "#/$defs/names"}},
+        "model_split": {"$ref": "#/$defs/model_split"}
       }
     }
   },
   "$defs": {
     "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
-    "names": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+    "names": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "model_split": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+        "tune_percent": {"type": "integer", "minimum": 0, "maximum": 98},
+        "test_percent": {"type": "integer", "minimum": 1, "maximum": 99},
+        "holdout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["input", "column", "value"],
+          "properties": {
+            "input": {"$ref": "#/$defs/text"},
+            "column": {"$ref": "#/$defs/text"},
+            "value": {"$ref": "#/$defs/text"}
+          }
+        }
+      },
+      "not": {"required": ["test_percent", "holdout"]}
+    }
   }
 }

@@ -78,6 +78,14 @@ def add_parser(commands):
             selection.add_argument(
                 "--column", nargs=2, action="append", default=[], metavar=("INPUT", "COLUMN")
             )
+            selection.add_argument("--model-split", action="store_true", help="Export training, tuning, and test assignments by participant")
+            selection.add_argument("--tune-percent", type=int, help="Percentage for tuning, or 0 to skip")
+            selection.add_argument("--test-percent", type=int, help="Percentage for testing when no group is held out")
+            selection.add_argument("--split-seed", type=int, help="Seed for the participant split")
+            selection.add_argument(
+                "--holdout", nargs=3, metavar=("INPUT", "COLUMN", "VALUE"),
+                help="Use one recorded group, such as a scanner site, as the test set",
+            )
             if command == "export":
                 selection.add_argument("--dry-run", action="store_true", help="Show the estimated output and coverage")
     study = sub.add_parser("run", help="Run a complete study from a JSON plan")
@@ -247,6 +255,10 @@ def _select_or_export(app, args):
         copy_files=not args.tables_only, columns=_group_columns(args.column),
         table_format=args.table_format, container=args.container, file_layout=args.file_layout,
     )
+    if model_split := _model_split_options(args):
+        options["model_split"] = model_split
+    elif args.model_split:
+        options["model_split"] = {}
     if args.workspace_command == "save-plan":
         print(study.save_plan(selection, args.destination, **options))
     elif args.dry_run:
@@ -261,6 +273,19 @@ def _group_columns(pairs):
     for name, column in pairs:
         grouped.setdefault(name, []).append(column)
     return grouped
+
+
+def _model_split_options(args):
+    """Translate explicitly chosen flags into the shared split settings."""
+    settings = {
+        name: value
+        for name, value in (("tune_percent", args.tune_percent), ("test_percent", args.test_percent),
+                            ("seed", args.split_seed))
+        if value is not None
+    }
+    if args.holdout:
+        settings["holdout"] = dict(zip(("input", "column", "value"), args.holdout))
+    return settings
 
 
 def download(app, args):

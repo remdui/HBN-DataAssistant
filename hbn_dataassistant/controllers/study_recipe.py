@@ -10,6 +10,7 @@ from ..core.provenance import digest
 from ..core.files import readable_input_file
 from ..core.validation import validator
 from ..research.bids import raw_bids_version, shared_metadata
+from ..research.partitions import participant_split
 
 
 def table_fingerprints(data):
@@ -58,6 +59,8 @@ def write_recipe(selection, path, output):
     """Save local inputs, cohort membership, filters, and export choices as JSON."""
     if not selection.participant_ids:
         raise ValueError("Select participants before saving a study plan.")
+    if output.get("model_split") is not None:
+        participant_split(selection.data.tables, selection.participant_ids, output["model_split"])
     path = Path(path).expanduser().resolve()
     inputs = []
     for item in selection.data.inputs:

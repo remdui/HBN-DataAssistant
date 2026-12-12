@@ -12,6 +12,7 @@ from .coverage import COVERAGE_COLUMNS, input_coverage
 from .file_inventory import INVENTORY_COLUMNS, file_inventory, published_locations
 from .export_package import ExportPackage
 from .output_formats import native_table_size, spss_names, validate_format
+from .partitions import PARTITION_COLUMNS, participant_split
 from .references import REFERENCE_COLUMNS, source_references
 from .filters import Filter, rules_by_table
 from .storage import available_bytes, require_space, volume_directory
@@ -192,9 +193,29 @@ def validate_output(table_format, container, destination):
         raise ValueError("Use a .zip filename for a ZIP dataset.")
 
 
+def _add_split_reports(data, ids, tables, settings, reports, provenance):
+    """Write reusable participant assignments and per-input counts for each split."""
+    split, details = participant_split(data.tables, ids, settings)
+    assignments = {pid: name for name, members in split.items() for pid in members}
+    reports["participant_splits.tsv"] = (
+        PARTITION_COLUMNS, [{"participant_id": pid, "split": name} for pid, name in sorted(assignments.items())]
+    )
+    reports["split_coverage.tsv"] = (
+        ("split", *COVERAGE_COLUMNS),
+        [
+            {"split": name, **row}
+            for name, members in split.items()
+            if members
+            for row in input_coverage(data, members, tables=tables)
+        ],
+    )
+    provenance["model_split"] = details
+
+
 def _prepare_output(
     data, ids, *, merge, copy_files, columns, criteria, access_report,
     matching_rows, file_layout, join_keys, field_resolver, reference_resolver, table_format, container,
+    model_split,
 ):
     tables = _selected_tables(data, ids, columns, criteria, matching_rows)
     merged = _merge(data, tables, ids, merge, join_keys)
@@ -203,6 +224,8 @@ def _prepare_output(
     reports = {
         "input_coverage.csv": (COVERAGE_COLUMNS, input_coverage(data, ids, tables=tables)),
     }
+    if model_split is not None:
+        _add_split_reports(data, ids, tables, model_split, reports, provenance)
     if reference_resolver:
         references = list(source_references(data.inputs, reference_resolver))
         if references:
@@ -233,7 +256,7 @@ def estimate_export(
     data, participants, destination, *, merge=False, copy_files=True,
     columns=None, criteria=None, access_report=None, matching_rows=False, file_layout="participant",
     join_keys=None, field_resolver=None, reference_resolver=None, table_format="csv", container="folder",
-    cancelled=lambda: False,
+    model_split=None, cancelled=lambda: False,
 ):
     """Estimate output tables, copied files, and the space needed for packaging."""
     validate_output(table_format, container, destination)
@@ -242,10 +265,10 @@ def estimate_export(
         criteria=criteria, access_report=access_report, matching_rows=matching_rows,
         file_layout=file_layout, join_keys=join_keys, field_resolver=field_resolver,
         reference_resolver=reference_resolver,
-        table_format=table_format, container=container,
+        table_format=table_format, container=container, model_split=model_split,
     )
     size, overhead = _output_size(contents, container, destination, cancelled)
-    return {
+    result = {
         "output_bytes": size,
         "estimated_overhead_bytes": overhead,
         "available_bytes": available_bytes(destination),
@@ -253,6 +276,9 @@ def estimate_export(
         "imaging_files": len(contents.inventory),
         "bids_files": len(contents.tables.get("bids_files.tsv", ((), ()))[1]),
     }
+    if model_split is not None:
+        result["model_split"] = contents.provenance["model_split"]
+    return result
 
 
 def export(
@@ -272,6 +298,7 @@ def export(
     reference_resolver=None,
     table_format="csv",
     container="folder",
+    model_split=None,
     progress=None,
     cancelled=lambda: False,
 ):
@@ -290,7 +317,7 @@ def export(
         criteria=criteria, access_report=access_report, matching_rows=matching_rows,
         file_layout=file_layout, join_keys=join_keys, field_resolver=field_resolver,
         reference_resolver=reference_resolver,
-        table_format=table_format, container=container,
+        table_format=table_format, container=container, model_split=model_split,
     )
     size, overhead = _output_size(contents, container, destination, cancelled)
     require_space(destination, size + overhead)
