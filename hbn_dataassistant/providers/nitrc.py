@@ -46,10 +46,20 @@ class SessionStatus:
     state: str
     remembered: bool = False
     notice: str = ""
+    browser_required: bool = False
+
+
+class BrowserVerificationRequired(ValueError):
+    """NITRC returned a browser check before the account page."""
+
+    def __init__(self):
+        super().__init__("NITRC is asking for browser verification. Open NITRC in a browser to continue there.")
 
 
 def _service_notice(error, service):
     """Describe a failed request without exposing URLs, cookies, or account details."""
+    if isinstance(error, BrowserVerificationRequired):
+        return str(error)
     if isinstance(error, HTTPError):
         if 500 <= error.code < 600:
             return f"{service} returned a server error (HTTP {error.code}). Try again shortly."
@@ -105,9 +115,12 @@ class _Page(HTMLParser):
         self.form = None
         self.login_form = None
         self.fields = {}
+        self.browser_check = False
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "script" and values.get("id") == "anubis_challenge":
+            self.browser_check = True
         if tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
             self._heading = []
         if tag == "a":
@@ -152,6 +165,8 @@ def _parse(response):
     page = _Page()
     page.feed(payload.decode("utf-8", errors="replace"))
     page.close()
+    if page.browser_check:
+        raise BrowserVerificationRequired()
     return page
 
 
@@ -365,7 +380,8 @@ class NitrcSession:
         except (OSError, ValueError) as error:
             self.inventories.clear()
             self.status = SessionStatus(
-                "unavailable", remembered, _service_notice(error, SIGN_IN_SERVICE)
+                "unavailable", remembered, _service_notice(error, SIGN_IN_SERVICE),
+                browser_required=isinstance(error, BrowserVerificationRequired),
             )
             raise
         if state == "signed_out" or (
@@ -388,8 +404,7 @@ class NitrcSession:
         with self._lock:
             if not username.strip() or not password:
                 raise ValueError("Enter your NITRC login name and password.")
-            if remember and self.status.remembered and not self._forget():
-                raise OSError("Clear the saved NITRC session before signing in again.")
+            remembered = self.status.remembered
             self._jar.clear()
             self.inventories.clear()
             try:
@@ -414,17 +429,18 @@ class NitrcSession:
                     return_to="/my/",
                     login="Log In",
                 )
-                with self._open(action, data=urlencode(fields).encode()):
-                    pass
+                with self._open(action, data=urlencode(fields).encode()) as response:
+                    _parse(response)
                 self._refresh()
             except (OSError, ValueError) as error:
                 self._jar.clear()
                 self.status = SessionStatus(
-                    "unavailable", notice=_service_notice(error, SIGN_IN_SERVICE)
+                    "unavailable", remembered, _service_notice(error, SIGN_IN_SERVICE),
+                    browser_required=isinstance(error, BrowserVerificationRequired),
                 )
                 return self.status
             if self.status.state == "signed_out":
-                self.status = SessionStatus("credentials_rejected")
+                self.status = SessionStatus("credentials_rejected", remembered)
             elif remember:
                 self.status = SessionStatus(self.status.state, self._remember())
             return self.status

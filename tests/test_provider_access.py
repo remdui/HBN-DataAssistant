@@ -108,6 +108,25 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(session.restore().state, "unavailable")
             self.assertEqual(store.get_password(SERVICE, SESSION_KEY), "[]")
 
+    def test_browser_verification_preserves_saved_session(self):
+        store = Store()
+        store.set_password(SERVICE, SESSION_KEY, "[]")
+        session = NitrcSession(store_factory=lambda: store)
+
+        def challenge(url, *, data=None):
+            self.assertIsNone(data)
+            response = io.BytesIO(b'<script type="application/json" id="anubis_challenge">{}</script>')
+            response.geturl = lambda: url
+            return response
+
+        with patch.object(session, "_open", side_effect=challenge):
+            for status in (session.restore(), session.sign_in("researcher", "example")):
+                self.assertEqual(status.state, "unavailable")
+                self.assertTrue(status.browser_required)
+                self.assertTrue(status.remembered)
+                self.assertIn("browser verification", status.notice)
+            self.assertEqual(store.get_password(SERVICE, SESSION_KEY), "[]")
+
     def test_remember_restore_expire_and_remove_session(self):
         store = Store()
         session = NitrcSession(store_factory=lambda: store)

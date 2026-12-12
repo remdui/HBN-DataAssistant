@@ -172,6 +172,16 @@ class GuiSmokeTest(unittest.TestCase):
                 window.provider_access.worker.wait()
                 qt.processEvents()
                 retry.assert_called_once_with()
+            application.nitrc.status = SessionStatus(
+                "unavailable", remembered=True, notice="NITRC is asking for browser verification.",
+                browser_required=True,
+            )
+            window.provider_access.refresh()
+            self.assertTrue(window.provider_access.browser_button.isVisible())
+            self.assertFalse(window.provider_access.sign_in_button.isVisible())
+            self.assertTrue(downloads.source.select("metadata_r11_1"))
+            self.assertTrue(downloads.source.select("nitrc_mri_r11"))
+            self.assertEqual(downloads.review_button.text(), "Open NITRC in browser…")
             apply_theme(qt, "dark")
             qt.processEvents()
             window.close()

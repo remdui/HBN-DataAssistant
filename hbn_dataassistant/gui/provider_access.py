@@ -75,10 +75,12 @@ class ProviderAccess(QWidget):
         buttons = QHBoxLayout()
         self.sign_in_button = QPushButton("Sign in to NITRC…")
         self.retry_button = QPushButton("Retry NITRC connection")
+        self.browser_button = QPushButton("Open NITRC in browser")
         self.sign_out_button = QPushButton("Sign out")
         for button, callback in (
             (self.sign_in_button, self.sign_in),
             (self.retry_button, lambda: self.start(self.session.restore)),
+            (self.browser_button, lambda: open_provider(LOGIN)),
             (self.sign_out_button, lambda: self.start(self.session.sign_out)),
             (QPushButton("Register"), lambda: open_provider(REGISTER)),
             (QPushButton("Request project access"), lambda: open_provider(PROJECT_ACCESS)),
@@ -158,7 +160,9 @@ class ProviderAccess(QWidget):
         elif status.state == "unavailable" and status.remembered:
             message += " Your saved sign-in is still available."
         self.status.setText("Checking NITRC access…" if self.busy else message)
+        self.sign_in_button.setVisible(not status.browser_required)
         self.sign_in_button.setEnabled(not self.busy)
+        self.browser_button.setVisible(status.browser_required)
         self.retry_button.setVisible(status.state == "unavailable" and status.remembered)
         self.retry_button.setEnabled(not self.busy)
         self.sign_out_button.setEnabled(

@@ -34,6 +34,7 @@ from ...research.storage import format_bytes
 from ...research.local_datasets import LocalDatasets
 from ...research.rbc import offers_precomputed_tables
 from ...research.tables import read_columns
+from ...providers.nitrc import LOGIN
 from ..catalog.picker import ResourceField
 from ..models import RecordTableModel
 from .release_picker import ReleasePicker
@@ -288,6 +289,9 @@ class DownloadDialog(QDialog):
         if record["access"] == LORIS:
             return "loris", "Access and import…", "LORIS access and an approved export are required."
         if record["access"] == NITRC and self.application.nitrc.supports_release(record):
+            status = self.application.nitrc.status
+            if status.browser_required:
+                return "nitrc_browser", "Open NITRC in browser…", status.notice
             if self.application.nitrc.signed_in or record["id"] in self.coverage:
                 return "download", "Review download", ""
             return "nitrc", "Sign in to NITRC…", "This release requires NITRC project access."
@@ -746,6 +750,8 @@ class DataPage(QWidget):
         """Ask for the account or approved input required by the selected resource."""
         if action == "nitrc":
             self.nitrc_requested.emit()
+        elif action == "nitrc_browser":
+            open_provider(LOGIN)
         elif action == "provider":
             open_provider(self.application.catalog.get(record_id)["url"])
         elif action == "loris":
