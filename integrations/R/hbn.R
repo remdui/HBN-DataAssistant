@@ -1,5 +1,6 @@
 # The R bridge uses the same installed Python package as the command line.
-hbn_connect <- function(python = NULL, runtime_dir = NULL, catalog_dir = NULL) {
+hbn_connect <- function(python = NULL, runtime_dir = NULL, catalog_dir = NULL,
+                        data_dir = NULL, developer_mode = FALSE) {
   if (!requireNamespace("reticulate", quietly = TRUE)) {
     stop("Install the R package reticulate before connecting to HBN-DataAssistant.")
   }
@@ -7,12 +8,23 @@ hbn_connect <- function(python = NULL, runtime_dir = NULL, catalog_dir = NULL) {
     reticulate::use_python(python, required = TRUE)
   }
   api <- reticulate::import("hbn_dataassistant.api", convert = FALSE)
-  api$Application(runtime_dir = runtime_dir, catalog_dir = catalog_dir)
+  api$Application(runtime_dir = runtime_dir, catalog_dir = catalog_dir,
+                  data_dir = data_dir, developer_mode = developer_mode)
 }
 
 # Return catalog records as ordinary R lists.
 hbn_catalog <- function(app, query = "") {
   reticulate::py_to_r(app$catalog$search(query))
+}
+
+# Find original column names and the source identifier to use in a filter.
+hbn_fields <- function(app, query = "", record_id = NULL) {
+  reticulate::py_to_r(app$fields$search(query, record_id = record_id))
+}
+
+# Read the observed codes or range for a field in a loaded table.
+hbn_field_values <- function(app, source, column, load_public = FALSE) {
+  reticulate::py_to_r(app$fields$describe(source, column, load_public = load_public)$as_dict())
 }
 
 # Python keeps its own environment mapping after reticulate starts it.
@@ -40,7 +52,7 @@ hbn_release_participants <- function(app, record_id) {
 hbn_download <- function(app, record_id, destination = NULL, cohort = NULL,
                          table_only = FALSE, features_only = FALSE,
                          authorized = FALSE, participant_ids = NULL, progress = NULL,
-                         full_collection = FALSE) {
+                         full_collection = FALSE, register = FALSE) {
   .hbn_sync_nitrc_environment()
   # Pass an unnamed list so both single IDs and named vectors reach Python as sequences.
   if (!is.null(participant_ids)) {
@@ -54,15 +66,19 @@ hbn_download <- function(app, record_id, destination = NULL, cohort = NULL,
   if (is.null(destination)) {
     return(reticulate::py_to_r(plan$summary()))
   }
-  result <- app$study$transfer(plan, destination, authorized = authorized, progress = progress)
+  result <- app$study$transfer(plan, destination, authorized = authorized, progress = progress,
+                              remember = TRUE)
+  if (register) {
+    app$study$register_download(plan, result)
+  }
   builtins <- reticulate::import_builtins(convert = TRUE)
   builtins$str(result)
 }
 
 # Run the CLI's JSON format and return counts and paths as an R list.
-hbn_run <- function(app, config, authorized = FALSE) {
+hbn_run <- function(app, config, authorized = FALSE, destination = NULL) {
   .hbn_sync_nitrc_environment()
-  reticulate::py_to_r(app$study$run_file(config, authorized = authorized))
+  reticulate::py_to_r(app$study$run_file(config, authorized = authorized, destination = destination))
 }
 
 # Preview transfer and output disk space for a study plan.

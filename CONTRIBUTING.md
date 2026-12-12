@@ -22,7 +22,7 @@ To check a collection's file list for the participant archive, run `hbn --develo
 
 ## Change the code
 
-The [study controller](hbn_dataassistant/controllers/study.py) is where shared study actions belong. Keep display and input handling in the desktop or command-line code. Use `hbn_dataassistant.api` for examples that people can run in their own scripts.
+The [study controller](hbn_dataassistant/controllers/study.py) is where shared study actions belong. Keep display and input handling in the desktop or command-line code. The [Python API guide](docs/python-api.md) explains the public interface and the [command-line guide](docs/cli.md) lists the corresponding commands.
 
 ```sh
 python -m pip install -e ".[gui]"
@@ -35,7 +35,7 @@ Set `QT_QPA_PLATFORM=offscreen` if you run the desktop tests without a display.
 
 The archive uses the data folder from Settings. The repository holds the readers, commands, and reviewed public release. Locally collected evidence stays in the data folder. Published sources, restricted listings and approved clinical exports can have different access terms.
 
-Launch `hbn gui --developer-mode` to show the catalog and archive maintenance controls. Researchers receive the bundled archive when they install an application release.
+Launch `hbn gui --developer-mode` for the Catalog Updates tab and the Participants **Archive maintenance** dialog. Both use the same developer operations as `Application(developer_mode=True).maintenance` and the command-line tools. Researchers receive the bundled archive when they install an application release.
 
 ```sh
 hbn --developer-mode archive update

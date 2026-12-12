@@ -35,3 +35,5 @@ folder <- hbn_download(app, release, "data/mri-r11",
 ```
 
 Repeat the download with the same participant selection and destination to reuse the verified archive. Keep the `.hbn-download.json` receipt in that folder. To filter and export, use `hbn_run()` with a [study plan](../../examples/study.json) that has a `files` input pointing to the download folder. Set `require_types` to `["t1w"]` in the plan’s `selection` to keep participants with T1-weighted MRI.
+
+Use `hbn_fields(app, "WISC_FSIQ")` to find a documented measure and `hbn_field_values(app, "public:metadata_r11_1", "Sex", load_public = TRUE)` to read the codes in a public table. Pass `destination` to `hbn_run()` to repeat a study in a new output folder. The [Python guide](../../docs/python-api.md) also describes the application methods available through reticulate.

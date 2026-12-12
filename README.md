@@ -36,8 +36,8 @@ Open **Settings → Provider access** to sign in to NITRC, register an account, 
 
 ## Use it in a script
 
-- **Command line.** Run `python main.py catalog list --query EEG` to search, `python main.py catalog references eeg_bids_r11` to find citations, or `python main.py workspace --help` to see the study commands.
-- **Python.** Install from this folder with `python -m pip install .`. The [Python example](examples/run_study.py) shows how to load a table, apply filters, and save the result.
+- **Command line.** The [command-line guide](docs/cli.md) covers discovery, filters, exports, saved plans, and maintenance.
+- **Python.** Install from this folder with `python -m pip install .`. The [Python API guide](docs/python-api.md) starts with a study workflow and covers the developer API.
 - **R.** The [R setup guide](integrations/R/README.md) shows how to use the Python package from R and open the exported CSV.
 
 For native MRI and EEG, install with `python -m pip install ".[nitrc]"` to use a saved desktop session from a command-line or Python environment on the same machine. On a server or in an automated job, provide `HBN_NITRC_USERNAME` and `HBN_NITRC_PASSWORD` through your job’s secret settings. The app uses those credentials when it needs a NITRC session and keeps that session in memory. Restricted commands name any missing variables when there is no saved session. Public downloads and local analysis need no NITRC credentials. See the [one-participant MRI example](examples/README.md#native-mri-from-the-command-line-or-python).

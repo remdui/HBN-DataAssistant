@@ -1,0 +1,4 @@
+include CONTRIBUTING.md
+include docs/*.md
+recursive-include examples *.csv *.json *.md *.py
+recursive-include integrations/R *.R *.md
