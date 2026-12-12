@@ -76,7 +76,7 @@ def _maintenance_command(args):
     return (
         args.command == "catalog" and args.catalog_command in {"check", "sync", "rebuild", "restore"}
         or args.command == "archive" and args.archive_command in {
-            "update", "rebuild", "inspect", "audit", "stage-release", "bundle", "rebase-release",
+            "update", "rebuild", "inspect", "audit", "members", "stage-release", "bundle", "rebase-release",
         }
         or args.command == "participants" and args.participant_command in {
             "build", "index-local", "restore", "review-template", "export", "import", "install-release",

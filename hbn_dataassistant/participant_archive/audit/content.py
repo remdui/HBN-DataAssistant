@@ -2,6 +2,7 @@
 
 from collections import Counter
 import csv
+import gzip
 import json
 from pathlib import PurePosixPath
 import tarfile
@@ -68,7 +69,7 @@ def _bids_fields(path):
 class ArchiveContents:
     """Accumulate counts and bounded field lists with no individual member paths."""
 
-    def __init__(self, allowed, cancelled):
+    def __init__(self, allowed, cancelled, *, member_entries=None, sample_headers=False, full_contents=False):
         self.allowed = allowed
         self.cancelled = cancelled
         self.formats = Counter()
@@ -78,7 +79,12 @@ class ArchiveContents:
         self._headers = 0
         self._unpacked = 0
         self.header_failures = 0
+        self.header_skips = 0
         self.complete = True
+        self.member_entries = member_entries
+        self.sample_headers = sample_headers
+        self._sampled = set()
+        self.full_contents = full_contents
 
     def check(self):
         if self.cancelled():
@@ -94,21 +100,46 @@ class ArchiveContents:
         self.members += 1
         self._unpacked += size
         self.formats[kind] += 1
-        if measurement := classify(name, self.allowed)[0]:
+        measurement = classify(name, self.allowed)[0]
+        if measurement:
             self.measurements[measurement] += 1
-        if kind in {".csv", ".tsv"} and self._headers < MAX_MEMBER_HEADERS:
-            self._headers += 1
-            try:
-                with opener() as stream:
-                    fields = _table_fields(stream, kind)
-            except (ValueError, csv.Error, OSError, RuntimeError):
-                self.header_failures += 1
-            else:
-                if fields:
-                    title = _table_name(name, f"{kind[1:].upper()} tables in archive")
-                    self.fields.setdefault(title, {}).update(dict.fromkeys(fields))
+        if self.member_entries is not None:
+            self.member_entries.append((name, size, measurement))
+        if kind.removesuffix(".gz") in {".csv", ".tsv"}:
+            self._read_header(name, kind, opener)
+
+    def _read_header(self, name, kind, opener):
+        table_kind = kind.removesuffix(".gz")
+        title = _table_name(name.removesuffix(".gz"), f"{table_kind[1:].upper()} tables in archive")
+        if ((self.sample_headers and (title in self._sampled or len(self._sampled) >= 4))
+                or (not self.full_contents and self._headers >= MAX_MEMBER_HEADERS)):
+            self.header_skips += 1
+            return
+        self._sampled.add(title)
+        self._headers += 1
+        try:
+            with opener() as stream:
+                if kind.endswith(".gz"):
+                    with gzip.GzipFile(fileobj=stream) as expanded:
+                        fields = _table_fields(expanded, table_kind)
                 else:
-                    self.header_failures += 1
+                    fields = _table_fields(stream, kind)
+        except InterruptedError:
+            raise
+        except (ValueError, csv.Error, OSError, RuntimeError, EOFError):
+            fields = ()
+        if fields:
+            self.fields.setdefault(title, {}).update(dict.fromkeys(fields))
+        else:
+            self.header_failures += 1
+
+    def read_zip(self, archive):
+        """Record all ordinary member names and lengths from a ZIP directory."""
+        for member in archive.infolist():
+            self.check()
+            symlink = (member.external_attr >> 16) & 0o170000 == 0o120000
+            if not member.is_dir() and not symlink:
+                self.add(member.filename, member.file_size, lambda: archive.open(member))
 
     def report(self):
         return {
@@ -119,6 +150,7 @@ class ArchiveContents:
             "fields": {name: list(fields) for name, fields in self.fields.items()},
             "headers_read": self._headers - self.header_failures,
             "header_failures": self.header_failures,
+            "headers_skipped": self.header_skips,
             "member_scan_complete": self.complete,
         }
 
@@ -126,29 +158,25 @@ class ArchiveContents:
 def _inspect_members(path, kind, report):
     if kind == ".zip":
         with zipfile.ZipFile(path) as archive:
-            for member in archive.infolist():
-                report.check()
-                symlink = (member.external_attr >> 16) & 0o170000 == 0o120000
-                if not member.is_dir() and not symlink:
-                    report.add(member.filename, member.file_size, lambda: archive.open(member))
+            report.read_zip(archive)
     else:
         expanded = 0
         with tarfile.open(path, "r|*") as archive:
             for member in archive:
                 report.check()
                 expanded += member.size + 512
-                if expanded > MAX_TAR_BYTES:
+                if expanded > MAX_TAR_BYTES and not report.full_contents:
                     report.complete = False
                     break
                 if member.isfile():
                     report.add(member.name, member.size, lambda: archive.extractfile(member))
 
 
-def inspect_contents(path, allowed, cancelled):
+def inspect_contents(path, allowed, cancelled, *, member_entries=None, full_contents=False):
     """Inspect one temporary file and return format evidence suitable for the catalog."""
     kind = _format(path.name)
     if kind in ARCHIVES:
-        report = ArchiveContents(allowed, cancelled)
+        report = ArchiveContents(allowed, cancelled, member_entries=member_entries, full_contents=full_contents)
         _inspect_members(path, kind, report)
         return {"format": kind, **report.report()}
     if kind in {".csv", ".tsv"}:

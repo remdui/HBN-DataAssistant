@@ -53,178 +53,992 @@
   },
   "eeg_bdf_r10_full": {
     "6453f4a907c3b6c8694e920e61ab7201e9a169071dad6d61ecf420a5fddb2bc6": {
-      "checked_at": "2026-12-11T22:18:52+00:00",
+      "checked_at": "2026-12-12T22:09:40+00:00",
       "version": "url-6943070f70213c64",
       "size_bytes": 24120267246,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 10101,
+      "unpacked_bytes": 25740831029,
+      "formats": {
+        "(no extension)": 2,
+        ".tsv": 5044,
+        ".json": 2539,
+        ".bdf": 2516
+      },
+      "measurements": {
+        "eeg_downsampled": 2516
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 5041,
+      "member_scan_complete": true,
+      "etag": "\"59dae11ee-63e1771e3757c\"",
+      "last_modified": "Sat, 06 Sep 2025 00:57:56 GMT"
     }
   },
   "eeg_bdf_r10_mini": {
     "8caaf3cc73abce9aba9133f7a8e6260a82d3eb001f7efb3c6bbe2e57de30f51d": {
-      "checked_at": "2026-12-11T22:18:51+00:00",
+      "checked_at": "2026-12-12T22:09:29+00:00",
       "version": "url-54f98182347bab82",
       "size_bytes": 2259593294,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1136,
+      "unpacked_bytes": 2353978279,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 672,
+        ".json": 243,
+        ".bdf": 220
+      },
+      "measurements": {
+        "eeg_downsampled": 220
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 669,
+      "member_scan_complete": true,
+      "etag": "\"86aea84e-63e1422af3af0\"",
+      "last_modified": "Fri, 05 Sep 2025 21:01:02 GMT"
     }
   },
   "eeg_bdf_r11_full": {
     "7135dfa92327aece67c754f01a0e244123ef5af89492bf13226546a153c28f20": {
-      "checked_at": "2026-12-11T22:18:54+00:00",
+      "checked_at": "2026-12-12T22:10:03+00:00",
       "version": "url-91e25d7ea1c30521",
       "size_bytes": 32284404667,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 13625,
+      "unpacked_bytes": 35219553504,
+      "formats": {
+        "(no extension)": 2,
+        ".tsv": 6806,
+        ".json": 3420,
+        ".bdf": 3397
+      },
+      "measurements": {
+        "eeg_downsampled": 3397
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 6803,
+      "member_scan_complete": true,
+      "etag": "\"7844cebbb-63e17b1e8d50a\"",
+      "last_modified": "Sat, 06 Sep 2025 01:15:50 GMT"
     }
   },
   "eeg_bdf_r11_mini": {
     "f87ef4f41095c6cb27c3dbbb3b90e9304d195b4bdd3ac689c21055f203063795": {
-      "checked_at": "2026-12-11T22:18:53+00:00",
+      "checked_at": "2026-12-12T22:09:52+00:00",
       "version": "url-1149a5af4b7b6ce0",
       "size_bytes": 1995671645,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1136,
+      "unpacked_bytes": 2129803114,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 672,
+        ".json": 243,
+        ".bdf": 220
+      },
+      "measurements": {
+        "eeg_downsampled": 220
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 669,
+      "member_scan_complete": true,
+      "etag": "\"76f3885d-63e14270b9424\"",
+      "last_modified": "Fri, 05 Sep 2025 21:02:15 GMT"
     }
   },
   "eeg_bdf_r1_full": {
     "0882c4d445044c9ad7b29974683881df0eb77fa1ff9d9d4b22b290c6ca869803": {
-      "checked_at": "2026-12-11T22:18:37+00:00",
+      "checked_at": "2026-12-12T22:06:04+00:00",
       "version": "url-34e18f53cfaca94f",
       "size_bytes": 15678547812,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 5410,
+      "unpacked_bytes": 16514399964,
+      "formats": {
+        "(no extension)": 5,
+        ".tsv": 2698,
+        ".json": 1365,
+        ".bdf": 1342
+      },
+      "measurements": {
+        "eeg_downsampled": 1342
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 2695,
+      "member_scan_complete": true,
+      "etag": "\"3a683a764-63eff747e9606\"",
+      "last_modified": "Wed, 17 Sep 2025 13:45:52 GMT"
     }
   },
   "eeg_bdf_r1_mini": {
     "3d5530e39c31d9eaf4622c1476cb229e3845ee7ebe9dab7507aca7adfb692a7b": {
-      "checked_at": "2026-12-11T22:18:36+00:00",
+      "checked_at": "2026-12-12T22:05:52+00:00",
       "version": "url-e40a2b8a143b7e14",
       "size_bytes": 2719561648,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1232,
+      "unpacked_bytes": 2855175078,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 731,
+        ".json": 261,
+        ".bdf": 239
+      },
+      "measurements": {
+        "eeg_downsampled": 239
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 728,
+      "member_scan_complete": true,
+      "etag": "\"a21937b0-63e13fb45a8f8\"",
+      "last_modified": "Fri, 05 Sep 2025 20:50:01 GMT"
     }
   },
   "eeg_bdf_r2_full": {
     "03a8d47431c6003bcac613ca20b94cdd4f87e91970916e827695811155b1e039": {
-      "checked_at": "2026-12-11T22:18:38+00:00",
+      "checked_at": "2026-12-12T22:06:28+00:00",
       "version": "url-a6b41c090a5f68ac",
       "size_bytes": 17023146425,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 5659,
+      "unpacked_bytes": 17913727476,
+      "formats": {
+        "(no extension)": 2,
+        ".tsv": 2824,
+        ".json": 1428,
+        ".bdf": 1405
+      },
+      "measurements": {
+        "eeg_downsampled": 1405
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 2821,
+      "member_scan_complete": true,
+      "etag": "\"3f6a899b9-63e1502b2070f\"",
+      "last_modified": "Fri, 05 Sep 2025 22:03:40 GMT"
     }
   },
   "eeg_bdf_r2_mini": {
     "b19dc7e510a52da278c3d72bbf93ac2de63e13d8855cd667fd5f2b56f8ce1561": {
-      "checked_at": "2026-12-11T22:18:37+00:00",
+      "checked_at": "2026-12-12T22:06:17+00:00",
       "version": "url-f2bdc6a006a8c8fd",
       "size_bytes": 2974364440,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1237,
+      "unpacked_bytes": 3095205562,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 734,
+        ".json": 262,
+        ".bdf": 240
+      },
+      "measurements": {
+        "eeg_downsampled": 240
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 731,
+      "member_scan_complete": true,
+      "etag": "\"b1493318-63e1400946d81\"",
+      "last_modified": "Fri, 05 Sep 2025 20:51:30 GMT"
     }
   },
   "eeg_bdf_r3_full": {
     "b93cf6a97e5f4de3c8ad29101d4d5d5fca5b529c2b696846093332167dd0e3b6": {
-      "checked_at": "2026-12-11T22:18:40+00:00",
+      "checked_at": "2026-12-12T22:06:51+00:00",
       "version": "url-7621966f888c64c4",
       "size_bytes": 21080694624,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 7289,
+      "unpacked_bytes": 22315998801,
+      "formats": {
+        "(no extension)": 3,
+        ".tsv": 3639,
+        ".json": 1835,
+        ".bdf": 1812
+      },
+      "measurements": {
+        "eeg_downsampled": 1812
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 3636,
+      "member_scan_complete": true,
+      "etag": "\"4e881df60-63e152f73cdae\"",
+      "last_modified": "Fri, 05 Sep 2025 22:16:11 GMT"
     }
   },
   "eeg_bdf_r3_mini": {
     "af32726b0e0dc3a516755549dbb72b1c06d15f71e9743e3bf133c447156db694": {
-      "checked_at": "2026-12-11T22:18:39+00:00",
+      "checked_at": "2026-12-12T22:06:40+00:00",
       "version": "url-02631f24de664450",
       "size_bytes": 2683247006,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1238,
+      "unpacked_bytes": 2823636589,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 735,
+        ".json": 262,
+        ".bdf": 240
+      },
+      "measurements": {
+        "eeg_downsampled": 240
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 732,
+      "member_scan_complete": true,
+      "etag": "\"9fef199e-63e1406f36692\"",
+      "last_modified": "Fri, 05 Sep 2025 20:53:17 GMT"
     }
   },
   "eeg_bdf_r4_full": {
     "a49aac8f50350ee032204b9d6046258f8b13cd3c89d4aa5a6519345e69d275d2": {
-      "checked_at": "2026-12-11T22:18:42+00:00",
+      "checked_at": "2026-12-12T22:07:16+00:00",
       "version": "url-d28561a772c3a0c9",
       "size_bytes": 34582150584,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 13408,
+      "unpacked_bytes": 36806942321,
+      "formats": {
+        "(no extension)": 3,
+        ".tsv": 6698,
+        ".json": 3365,
+        ".bdf": 3342
+      },
+      "measurements": {
+        "eeg_downsampled": 3342
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 6695,
+      "member_scan_complete": true,
+      "etag": "\"80d41bdb8-63e1611502308\"",
+      "last_modified": "Fri, 05 Sep 2025 23:19:20 GMT"
     }
   },
   "eeg_bdf_r4_mini": {
     "ae1f356af8110a9d97c5f7bc5f09b2a538b20d25c682d129aab633c9668e8a88": {
-      "checked_at": "2026-12-11T22:18:41+00:00",
+      "checked_at": "2026-12-12T22:07:04+00:00",
       "version": "url-789c5f7d04891545",
       "size_bytes": 2348428102,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1237,
+      "unpacked_bytes": 2456464072,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 734,
+        ".json": 262,
+        ".bdf": 240
+      },
+      "measurements": {
+        "eeg_downsampled": 240
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 731,
+      "member_scan_complete": true,
+      "etag": "\"8bfa2b46-63e140a822a1d\"",
+      "last_modified": "Fri, 05 Sep 2025 20:54:16 GMT"
     }
   },
   "eeg_bdf_r5_full": {
     "99d655edf63252b31ca14b353c4ecf17c7e691ab8bf35b06a968051967efc7c2": {
-      "checked_at": "2026-12-11T22:18:44+00:00",
+      "checked_at": "2026-12-12T22:07:40+00:00",
       "version": "url-2dc11ab8d4e69938",
       "size_bytes": 33446849297,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 13343,
+      "unpacked_bytes": 35903084319,
+      "formats": {
+        "(no extension)": 2,
+        ".tsv": 6666,
+        ".json": 3349,
+        ".bdf": 3326
+      },
+      "measurements": {
+        "eeg_downsampled": 3326
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 6663,
+      "member_scan_complete": true,
+      "etag": "\"7c9966b11-63e166645eb4d\"",
+      "last_modified": "Fri, 05 Sep 2025 23:43:06 GMT"
     }
   },
   "eeg_bdf_r5_mini": {
     "c1560de7d7bed49873730f90b7e90b19190fb5c648a5d865729f89ead3882ab0": {
-      "checked_at": "2026-12-11T22:18:43+00:00",
+      "checked_at": "2026-12-12T22:07:29+00:00",
       "version": "url-b84669373924d946",
       "size_bytes": 2216421535,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1237,
+      "unpacked_bytes": 2432864932,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 734,
+        ".json": 262,
+        ".bdf": 240
+      },
+      "measurements": {
+        "eeg_downsampled": 240
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 731,
+      "member_scan_complete": true,
+      "etag": "\"841be89f-63e140e5adbba\"",
+      "last_modified": "Fri, 05 Sep 2025 20:55:21 GMT"
     }
   },
   "eeg_bdf_r6_full": {
     "667cec01dfd7d6ab76cb2c5937d71a3f2847d71e386f264ef49dfea5bb8e6f7f": {
-      "checked_at": "2026-12-11T22:18:46+00:00",
+      "checked_at": "2026-12-12T22:08:04+00:00",
       "version": "url-4f8b8b5b32c0f760",
       "size_bytes": 13128693132,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 4948,
+      "unpacked_bytes": 14537686947,
+      "formats": {
+        "(no extension)": 3,
+        ".tsv": 2468,
+        ".json": 1250,
+        ".bdf": 1227
+      },
+      "measurements": {
+        "eeg_downsampled": 1227
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 2465,
+      "member_scan_complete": true,
+      "etag": "\"30e87f58c-63e167cb13a51\"",
+      "last_modified": "Fri, 05 Sep 2025 23:49:22 GMT"
     }
   },
   "eeg_bdf_r6_mini": {
     "1f65b7985ca7411b1ca9944b4db08c90fd454a4abf07fc518762731fa40cf1cd": {
-      "checked_at": "2026-12-11T22:18:45+00:00",
+      "checked_at": "2026-12-12T22:07:53+00:00",
       "version": "url-15f0103661f20c9c",
       "size_bytes": 2091922063,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1222,
+      "unpacked_bytes": 2236317667,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 725,
+        ".json": 259,
+        ".bdf": 237
+      },
+      "measurements": {
+        "eeg_downsampled": 237
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 722,
+      "member_scan_complete": true,
+      "etag": "\"7cb0328f-63e14125d02c4\"",
+      "last_modified": "Fri, 05 Sep 2025 20:56:28 GMT"
     }
   },
   "eeg_bdf_r7_full": {
     "23afca2698f0497af4baeaff82737094c12864c8b9a6a71af7193fabbcc3634f": {
-      "checked_at": "2026-12-11T22:18:47+00:00",
+      "checked_at": "2026-12-12T22:08:28+00:00",
       "version": "url-b53b9e6e4fd66eb7",
       "size_bytes": 35821526984,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 12439,
+      "unpacked_bytes": 39178082822,
+      "formats": {
+        "(no extension)": 2,
+        ".tsv": 6214,
+        ".json": 3123,
+        ".bdf": 3100
+      },
+      "measurements": {
+        "eeg_downsampled": 3100
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 6211,
+      "member_scan_complete": true,
+      "etag": "\"857211fc8-63e16bced6e81\"",
+      "last_modified": "Sat, 06 Sep 2025 00:07:20 GMT"
     }
   },
   "eeg_bdf_r7_mini": {
     "7517c7d482e25a9e1429a28be7f86cc82b4819e0999227a3055a54fff16284d8": {
-      "checked_at": "2026-12-11T22:18:46+00:00",
+      "checked_at": "2026-12-12T22:08:16+00:00",
       "version": "url-ea40c173e5a7db7b",
       "size_bytes": 2157572611,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1232,
+      "unpacked_bytes": 2279254449,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 731,
+        ".json": 261,
+        ".bdf": 239
+      },
+      "measurements": {
+        "eeg_downsampled": 239
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 728,
+      "member_scan_complete": true,
+      "etag": "\"8099f203-63e1416617f79\"",
+      "last_modified": "Fri, 05 Sep 2025 20:57:36 GMT"
     }
   },
   "eeg_bdf_r8_full": {
     "28aa476eee9410868770dea21c290b7db0e7dd178a682706626036725dd13f23": {
-      "checked_at": "2026-12-11T22:18:49+00:00",
+      "checked_at": "2026-12-12T22:08:52+00:00",
       "version": "url-bc9e29a00b0b9a41",
       "size_bytes": 23879914958,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 9319,
+      "unpacked_bytes": 25184564162,
+      "formats": {
+        "(no extension)": 2,
+        ".tsv": 4654,
+        ".json": 2343,
+        ".bdf": 2320
+      },
+      "measurements": {
+        "eeg_downsampled": 2320
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 4651,
+      "member_scan_complete": true,
+      "etag": "\"58f5a95ce-63e16e7162737\"",
+      "last_modified": "Sat, 06 Sep 2025 00:19:07 GMT"
     }
   },
   "eeg_bdf_r8_mini": {
     "de50508be7a8c7c3df8adc8f428f5d551e3b40799572039e4a672b25e7effad5": {
-      "checked_at": "2026-12-11T22:18:48+00:00",
+      "checked_at": "2026-12-12T22:08:41+00:00",
       "version": "url-e28f4231e4b3752a",
       "size_bytes": 2307631864,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1227,
+      "unpacked_bytes": 2423791954,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 728,
+        ".json": 260,
+        ".bdf": 238
+      },
+      "measurements": {
+        "eeg_downsampled": 238
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 725,
+      "member_scan_complete": true,
+      "etag": "\"898baaf8-63e141a70d1a7\"",
+      "last_modified": "Fri, 05 Sep 2025 20:58:44 GMT"
     }
   },
   "eeg_bdf_r9_full": {
     "6ac6eb6fa7ac39f7b11975953006c467306cf882e8dea4f29c70714a23ccf95c": {
-      "checked_at": "2026-12-11T22:18:51+00:00",
+      "checked_at": "2026-12-12T22:09:16+00:00",
       "version": "url-076a1c3bf7383e86",
       "size_bytes": 28220073641,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 11579,
+      "unpacked_bytes": 29652194809,
+      "formats": {
+        "(no extension)": 2,
+        ".tsv": 5784,
+        ".json": 2908,
+        ".bdf": 2885
+      },
+      "measurements": {
+        "eeg_downsampled": 2885
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 5781,
+      "member_scan_complete": true,
+      "etag": "\"6920c26a9-63e17464aabe1\"",
+      "last_modified": "Sat, 06 Sep 2025 00:45:44 GMT"
     }
   },
   "eeg_bdf_r9_mini": {
     "6d35c49c80e7c6be500209b50ea07b599c9bc0dee83388ce8652b6667dc2ec11": {
-      "checked_at": "2026-12-11T22:18:50+00:00",
+      "checked_at": "2026-12-12T22:09:05+00:00",
       "version": "url-f721c32a9dda09b4",
       "size_bytes": 2306043374,
-      "evidence": "provider_reported"
+      "evidence": "http_archive_directory",
+      "format": ".zip",
+      "members": 1222,
+      "unpacked_bytes": 2420747089,
+      "formats": {
+        "(no extension)": 1,
+        ".tsv": 725,
+        ".json": 259,
+        ".bdf": 237
+      },
+      "measurements": {
+        "eeg_downsampled": 237
+      },
+      "fields": {
+        "TSV tables in archive": [
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+        ],
+        "Channel tables": [
+          "name",
+          "type",
+          "units",
+          "sampling_frequency",
+          "reference",
+          "status"
+        ],
+        "Event tables": [
+          "onset",
+          "duration",
+          "value",
+          "event_code"
+        ]
+      },
+      "headers_read": 3,
+      "header_failures": 0,
+      "headers_skipped": 722,
+      "member_scan_complete": true,
+      "etag": "\"89736dee-63e141e1b0c91\"",
+      "last_modified": "Fri, 05 Sep 2025 20:59:45 GMT"
     }
   },
   "eeg_montage": {
@@ -1780,10 +2594,27 @@
   },
   "pod2_afq_profiles": {
     "9a40d38de7cc03ed9480bf7c7c7b943fe95f77be3797333986ec692ae8f4d938": {
-      "checked_at": "2026-12-11T22:19:13+00:00",
+      "checked_at": "2026-12-12T22:10:16+00:00",
       "version": "url-bc324dae5a040336",
       "size_bytes": 542987465,
-      "evidence": "provider_reported"
+      "evidence": "http_table_header",
+      "format": ".csv",
+      "fields": {
+        "Participant or measurement table": [
+          "(unnamed column 1)",
+          "Unnamed: 0",
+          "tractID",
+          "nodeID",
+          "dki_fa",
+          "dki_md",
+          "dki_mk",
+          "dki_awf",
+          "subjectID",
+          "sessionID"
+        ]
+      },
+      "etag": "\"da4f63d5d3288375abbaccbcc546a220-65\"",
+      "last_modified": "Sat, 09 Apr 2022 03:05:35 GMT"
     }
   },
   "pod2_qc_table": {

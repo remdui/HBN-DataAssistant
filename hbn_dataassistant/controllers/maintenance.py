@@ -63,6 +63,25 @@ class Maintenance:
             return archive.inspect_pending(record_id, **options)
         return archive.inspect_releases(record_id, participants, **options)
 
+    def archive_members(self, record_id, *, key=None):
+        """Return the local member map without opening the provider or the archive."""
+        from ..participant_archive.audit.store import file_key
+        from ..research.download_plan import direct_file_plan, is_public_file
+
+        catalog = self.application.catalog
+        if key is None:
+            if not is_public_file(catalog.get(record_id)):
+                raise ValueError("Supply the file key printed by archive audit.")
+            file, = direct_file_plan(catalog, record_id).files
+            key = file_key(file)
+        entries = self.application.file_audit.store.members(record_id, key)
+        if entries is None:
+            raise ValueError("No complete local file listing was recorded for this archive.")
+        return [
+            {"path": path, "size_bytes": size, "measurement": measurement}
+            for path, size, measurement in entries
+        ]
+
     def stage_release(self, destination, *, targets=(), progress=None, cancelled=lambda: False):
         """Prepare a public-only candidate and source-specific approval template."""
         return release.stage_public_release(

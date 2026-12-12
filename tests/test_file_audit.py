@@ -1,6 +1,7 @@
 """Verify bounded inspection, offline estimates and metadata without raw data."""
 
 import io
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -9,7 +10,10 @@ from urllib.error import URLError
 from zipfile import ZipFile
 
 from hbn_dataassistant.api import Application
+from hbn_dataassistant.participant_archive.audit import file_key
 from hbn_dataassistant.participant_archive.audit.content import inspect_contents
+from hbn_dataassistant.participant_archive.audit.repository_sizes import RepositorySizes, path_key
+from hbn_dataassistant.research.download_plan import DownloadFile, DownloadPlan, Location
 from hbn_dataassistant.research.downloads import Downloader
 from hbn_dataassistant.research.sizes import fill_sizes
 
@@ -47,6 +51,52 @@ class AuditTests(unittest.TestCase):
         with patch("hbn_dataassistant.research.sizes.open_public_https", side_effect=respond):
             self.assertEqual(fill_sizes(plan).files[0].size, 1234)
 
+    def test_annex_sizes_apply_only_to_the_bundled_revision(self):
+        record_id = "rbc_freesurfer"
+        path = "freesurfer/sub-example/sub-example_regionsurfacestats.tsv"
+        size = 12345
+        metadata = {
+            "commit": "a" * 40, "known_files": 1,
+            "repository": self.app.catalog.get(record_id)["url"],
+        }
+        bundled = RepositorySizes(metadata, path_key(path) + size.to_bytes(8, "big"))
+        location = Location(
+            record_id, metadata["commit"], {"kind": "repository", "commit": metadata["commit"]},
+            repository_url=metadata["repository"],
+        )
+        files = tuple(
+            DownloadFile(name, None, None, (location,)) for name in (
+                path, "freesurfer/not-a-file.tsv",
+            )
+        )
+        request = DownloadPlan(record_id, metadata["commit"], files, {}, ())
+        with (
+            patch("hbn_dataassistant.participant_archive.audit.repository_sizes.size_metadata", return_value=metadata),
+            patch("hbn_dataassistant.participant_archive.audit.repository_sizes.published_sizes", return_value=bundled),
+        ):
+            estimate = self.app.study.estimate_download(request, self.root / "output")
+            self.assertEqual(estimate["known_download_bytes"], size)
+            self.assertEqual(estimate["unknown_download_files"], 1)
+            revised = replace(request, version="another-commit")
+            self.assertEqual(self.app.study.estimate_download(revised, self.root)["unknown_download_files"], 2)
+
+    def test_actual_download_updates_advisory_size_and_preserves_receipt_reuse(self):
+        plan = self.app.study.plan_download(METADATA)
+        destination = self.root / "download"
+        before = self.app.study.estimate_download(plan, destination)
+        self.assertGreater(before["known_download_bytes"], 11)
+        progress = []
+        with patch("hbn_dataassistant.research.downloads.open_public_https", return_value=(
+            Response(b"actual data", {"Content-Length": "11"}), "test",
+        )):
+            self.app.study.transfer(
+                plan, destination, authorized=True, remember=True, transfer_progress=progress.append,
+            )
+        self.assertEqual(progress[0].total_bytes, before["known_download_bytes"])
+        self.assertEqual(progress[-1].total_bytes, 11)
+        self.assertEqual(self.app.study.estimate_download(plan, self.root / "new")["known_download_bytes"], 11)
+        self.assertEqual(self.app.study.estimate_download(plan, destination)["reusable_files"], 1)
+
     def test_inspection_updates_fields_and_reuses_sizes_after_cleanup(self):
         raw = b"Identifier,Visit,Additional_field\nNDARAA123ABC,baseline,112\n"
         observation = self.app.file_audit
@@ -74,6 +124,38 @@ class AuditTests(unittest.TestCase):
         with patch("hbn_dataassistant.research.sizes.fill_sizes", side_effect=AssertionError("network")):
             size = self.app.study.estimate_download(plan, self.root / "output")
         self.assertEqual(size["known_download_bytes"], len(raw))
+
+    def test_large_zip_is_counted_with_ranges_and_keeps_paths_local(self):
+        record_id = "eeg_bdf_r1_mini"
+        stream = io.BytesIO()
+        name = "sub-NDARAA123ABC/eeg/signal.bdf"
+        with ZipFile(stream, "w") as archive:
+            archive.writestr(name, b"0" * (256 * 1024))
+        data = stream.getvalue()
+        plan = self.app.study.plan_download(record_id)
+        planned = replace(plan, files=(replace(plan.files[0], size=len(data)),))
+
+        def partial(request, **_):
+            start, end = map(int, request.get_header("Range").removeprefix("bytes=").split("-"))
+            response = Response(data[start:end + 1], {
+                "Content-Range": f"bytes {start}-{end}/{len(data)}", "ETag": '"release"',
+            })
+            response.status = 206
+            return response, "test"
+
+        audit = self.app.file_audit
+        with (
+            patch("hbn_dataassistant.participant_archive.audit.fill_sizes", return_value=planned),
+            patch("hbn_dataassistant.participant_archive.audit.remote.open_public_https", side_effect=partial),
+        ):
+            result = audit.run([record_id], authorized=True, refresh=True, max_bytes=4096, per_file_bytes=4096)
+        inspected, = result["results"]
+        self.assertEqual(inspected["status"], "metadata_inspected")
+        self.assertLess(result["downloaded_bytes"], 4096)
+        self.assertEqual(inspected["observation"]["size_bytes"], len(data))
+        self.assertEqual(inspected["observation"]["members"], 1)
+        self.assertNotIn(name, str(inspected))
+        self.assertEqual(audit.store.members(record_id, file_key(plan.files[0]))[0][:2], [name, 256 * 1024])
 
     def test_unknown_file_stops_at_byte_limit(self):
         plan = self.app.study.plan_download(METADATA)

@@ -294,6 +294,11 @@ class StudyController:
 
     def estimate_download(self, request, destination, *, probe_sizes=False):
         """Report new transfer bytes and volume capacity without transferring file contents."""
+        sized = self.download_sizes(request, probe_sizes=probe_sizes)
+        return Downloader().estimate(request, destination, sized_plan=sized)
+
+    def download_sizes(self, request, *, probe_sizes=False):
+        """Return a copy with known source sizes for reporting, independent of destination."""
         from ..research.sizes import fill_sizes
 
         sized = self.application.file_audit.store.estimate(request)
@@ -305,7 +310,7 @@ class StudyController:
                     sized = checked
             else:
                 sized = fill_sizes(sized)
-        return Downloader().estimate(request, destination, sized_plan=sized)
+        return sized
 
     def download(
         self,

@@ -55,7 +55,7 @@ class MainWindow(QMainWindow):
             application.catalog,
             resolver=lambda row: self.application.resolve(row["id"]),
             field_resolver=lambda rid: self.application.field_inventory.for_resource(rid),
-            file_evidence=lambda row: self.application.file_audit.direct_observation(row),
+            file_evidence=lambda row: self.application.file_audit.catalog_observation(row),
             timeline=lambda rid: self.application.guide.timeline(rid),
             filterable=self._has_filter_table,
             browse=application.browse_resources,

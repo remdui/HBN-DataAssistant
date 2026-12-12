@@ -52,11 +52,17 @@ def add_parser(commands):
     bulk = audit.add_mutually_exclusive_group()
     bulk.add_argument("--public-tables", action="store_true", help="Include every listed public CSV or TSV")
     bulk.add_argument("--public-files", action="store_true", help="Include every direct public file")
-    audit.add_argument("--cohort", type=Path, help="Inspect a saved cohort for collection resources")
+    audit_scope = audit.add_mutually_exclusive_group()
+    audit_scope.add_argument("--cohort", type=Path, help="Inspect a saved cohort for collection resources")
+    audit_scope.add_argument("--full-collection", action="store_true", help="Inspect listed collection files")
     audit.add_argument("--max-mib", type=int, default=64, help="Total transfer budget")
     audit.add_argument("--per-file-mib", type=int, default=16, help="Per-file transfer budget")
     audit.add_argument("--refresh", action="store_true", help="Reinspect files with existing evidence")
+    audit.add_argument("--full-contents", action="store_true", help="Read all supported headers in downloaded archives")
     audit.add_argument("--authorized", action="store_true", required=True)
+    members = actions.add_parser("members", help="Read a locally inspected archive's exact file list")
+    members.add_argument("record_id")
+    members.add_argument("--file-key", help="File key printed by archive audit for a collection")
     select = actions.add_parser("select", help="Find participants and their available sources")
     select.add_argument("--participant")
     select.add_argument("--modality", action="append", default=[], help="Require a modality key, such as MRI or EEG")
@@ -169,7 +175,10 @@ def run(app, args):
             cohort=app.load_cohort(args.cohort) if args.cohort else None,
             max_bytes=args.max_mib * 1024**2, per_file_bytes=args.per_file_mib * 1024**2,
             authorized=args.authorized, refresh=args.refresh, progress=progress,
+            full_collection=args.full_collection, full_contents=args.full_contents,
         )
+    elif command == "members":
+        result = app.maintenance.archive_members(args.record_id, key=args.file_key)
     elif command == "select":
         cohort = archive.select(
             participant=args.participant,
@@ -214,14 +223,15 @@ def run(app, args):
         ]
         result = []
         for request in plans:
-            entry = request.summary()
+            entry = app.study.download_sizes(request).summary() if command == "plan" else request.summary()
             if command == "plan" and args.include_files:
                 entry["paths"] = [file.path for file in request.files]
             if command == "plan" and (args.destination or args.probe_sizes):
                 root = args.destination or app.settings.data_dir / "downloads"
-                entry["space"] = app.study.estimate_download(
+                space = entry["space"] = app.study.estimate_download(
                     request, root / request.record_id, probe_sizes=args.probe_sizes
                 )
+                entry.update(known_bytes=space["known_source_bytes"], unknown_sizes=space["unknown_source_files"])
             if command == "download":
                 path = app.study.transfer(
                     request,

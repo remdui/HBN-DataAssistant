@@ -13,9 +13,10 @@ from hbn_dataassistant.research.download_plan import direct_file_plan, is_public
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runtime-dir", type=Path)
+    parser.add_argument("--data-dir", type=Path, help="Local data folder used for the inspection")
     parser.add_argument("--output", type=Path, default=BUNDLED_AUDIT)
     args = parser.parse_args()
-    app = Application(runtime_dir=args.runtime_dir)
+    app = Application(runtime_dir=args.runtime_dir, data_dir=args.data_dir)
     evidence = {}
     for record in app.catalog.search():
         if not is_public_file(record):

@@ -138,11 +138,7 @@ class ResourceDetails(QScrollArea):
             field_summary = "No column header in the source"
             if count := observation.get("participant_list_rows"):
                 field_summary = f"{count:,} participant IDs in a list without a header"
-        size = format_bytes(observation["size_bytes"]) if observation else ""
-        size_note = ""
-        if observation and observation.get("checked_at"):
-            source = "Measured from the download" if observation.get("sha256") else "Reported by the provider"
-            size_note = f"{source} on {observation['checked_at'][:10]}"
+        size, size_note = self._size_fact(observation)
         self.values["File size"].setToolTip(size_note)
         dates = self.timeline(record["id"]) if self.timeline else ()
         date_labels = {
@@ -158,6 +154,12 @@ class ResourceDetails(QScrollArea):
             dates_text.append(f"File checked by the app · {observation['checked_at'][:10]}")
         formats = observation.get("formats", {}) if observation else {}
         contents = ", ".join(f"{count:,} {kind.lstrip('.').upper()}" for kind, count in sorted(formats.items()))
+        if observation and "unpacked_bytes" in observation:
+            scope = "Listed files" if observation["member_scan_complete"] else "Files scanned so far"
+            contents += f"\n{scope} · {format_bytes(observation['unpacked_bytes'])} unpacked"
+            skipped = observation.get("headers_skipped", 0) + observation.get("header_failures", 0)
+            if skipped:
+                contents += f"\n{skipped:,} table headers unchecked"
         protocol = "\n".join(f"{label} · {value}" for label, value in protocol_facts(record))
         for name, value in (("File size", size), ("Contents", contents), ("Assessment protocol", protocol)):
             self.values[name].setVisible(bool(value))
@@ -189,6 +191,26 @@ class ResourceDetails(QScrollArea):
         self.source.setEnabled(
             bool(record.get("url") or record.get("target_url") or record.get("source"))
         )
+
+    @staticmethod
+    def _size_fact(observation):
+        if not observation:
+            return "", ""
+        size = format_bytes(observation["size_bytes"])
+        if observation.get("evidence") == "git_annex":
+            size += f" · {observation['known_files']:,} of {observation['git_files']:,} listed files"
+            note = f"From Git annex keys at revision {observation['commit'][:12]}"
+            if observation["submodules"]:
+                note += ". Submodule contents are separate."
+        elif observation.get("sha256"):
+            note = "Measured from the download"
+        elif observation.get("evidence") == "http_archive_directory":
+            note = "Verified from the provider's ZIP byte ranges"
+        else:
+            note = "Reported by the provider"
+        if observed := observation.get("checked_at"):
+            note += f" · {observed[:10]}"
+        return size, note
 
     def _use_resource(self):
         """Hand the selected resource to the dataset builder."""

@@ -14,6 +14,7 @@ Use a separate runtime and data folder when checking upstream changes. Developer
 | Pinned NEMAR citations | `python -m scripts.refresh_nemar_citations` |
 | Public file Last-Modified dates | `python -m scripts.refresh_resource_dates` |
 | Reviewed public file sizes and headers | `python -m scripts.bundle_file_evidence` |
+| Sizes for a pinned DataLad repository | `python -m scripts.bundle_repository_sizes RESOURCE_ID --scratch /path/to/data` |
 
 Keep the provider file date, HBN release announcement, and inspection date separate.
 
@@ -27,7 +28,11 @@ hbn archive status
 
 `update` checks missing or failed sources by default. Use `--refresh` to recheck a source and `--signed-in` where native listings require NITRC. `rebuild` uses the evidence already collected. These commands do not ship the local archive.
 
-For sizes and headers, use `archive audit RESOURCE_ID --max-mib 24 --authorized`. For native archive members, use `archive inspect RELEASE_ID --release --max-mib 64 --authorized`. Both require developer mode and discard each temporary download after inspection. Use `--help` to review scope and limits.
+For sizes and headers, run `hbn --developer-mode archive audit RESOURCE_ID --max-mib 24 --authorized`. Use `--full-collection` to walk a listed collection. The audit reads ZIP directories and samples table headers through HTTP ranges when a whole file exceeds the budget. Increase both transfer limits and add `--full-contents` to scan all supported headers in an archive. Temporary downloads are discarded as each file finishes.
+
+Use `hbn --developer-mode archive members RESOURCE_ID` to read a complete local member list. For files in a collection, pass the file key printed by the audit. For native releases use `archive inspect RELEASE_ID --release --max-mib 64 --authorized`.
+
+The repository size manifests use Git annex keys, so they can be rebuilt without fetching scans or recordings. Inspect the reported revision and file counts before bundling. Use the same `--data-dir` for the file audit and `scripts.bundle_file_evidence`. The shipped summaries contain byte counts, formats, and field names. Keep local member maps containing participant paths out of Git unless approved through the public release review.
 
 ## Ship a reviewed archive
 
