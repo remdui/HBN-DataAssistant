@@ -67,6 +67,12 @@ class ExportFormatsTest(unittest.TestCase):
         self.assertEqual(registry.delete(output), {output})
         self.assertTrue(all(path.is_file() for path in paths))
         self.assertFalse(output.exists())
+        paths[1].unlink()
+        with self.assertRaisesRegex(ValueError, "Recording inventory changed.*mri"):
+            self.study.preview_plan(recipe, self.root / "changed")
+        with self.assertRaisesRegex(ValueError, "Recording inventory changed.*mri"):
+            self.study.run_file(recipe, authorized=True, destination=self.root / "changed")
+        self.assertFalse((self.root / "changed.zip").exists())
 
     @unittest.skipUnless(available("xlsx"), "optional Excel writer is missing")
     def test_excel_scores_are_numeric_and_codes_and_formulas_are_text(self):

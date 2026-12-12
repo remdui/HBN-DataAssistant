@@ -7,12 +7,40 @@ from pathlib import Path
 from jsonschema import ValidationError
 
 from ..core.provenance import digest
+from ..core.files import readable_input_file
 from ..core.validation import validator
+from ..research.bids import raw_bids_version, shared_metadata
 
 
 def table_fingerprints(data):
     """Fingerprint each table’s checksums and documented transformations."""
     return {name: digest(table.provenance) for name, table in data.tables.items()}
+
+
+def file_fingerprints(data, participants, *, cancelled=lambda: False):
+    """Detect changes to selected recording paths, sizes, and modification times."""
+    ids = set(participants)
+    roots = {item.name: Path(item.path) for item in data.inputs if item.kind == "files"}
+    result = {}
+    for name, files in data.files.items():
+        sources = {relative: path for pid, relative, path in files if pid in ids}
+        root = roots[name]
+        if sources and raw_bids_version(root):
+            sources.update({
+                path.name: path for path in root.iterdir()
+                if (shared_metadata(path.name) or path.name == "participants.tsv")
+                and readable_input_file(root, path)
+            })
+        inventory = []
+        for relative, path in sorted(sources.items()):
+            if cancelled():
+                raise InterruptedError("Recording inventory check cancelled.")
+            if not readable_input_file(root, path):
+                raise ValueError(f"{name}: reload the study input before saving or running the plan.")
+            details = path.stat()
+            inventory.append((relative, details.st_size, details.st_mtime_ns))
+        result[name] = digest(inventory)
+    return result
 
 
 def _preprocessing(data):
@@ -53,6 +81,8 @@ def write_recipe(selection, path, output):
             "destination": path.stem + "-dataset" + suffix,
         },
     }
+    if selection.data.files:
+        plan["file_fingerprints"] = file_fingerprints(selection.data, selection.participant_ids)
     if steps := _preprocessing(selection.data):
         plan["preprocessing"] = steps
     try:

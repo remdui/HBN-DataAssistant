@@ -62,7 +62,7 @@ Save a folder or a ZIP. The root `participants` table lists each selected ID. Li
 
 Catalog and Documentation show separate dates for HBN release events, pinned NEMAR versions, reported file modifications and local checks where available. Assessment entries also show the protocol period, respondent and Release 11 sharing status from HBN’s April 2026 inventory.
 
-Use **Save study plan** to keep the selected participants, input paths and table fingerprints with your study. **Run saved study plan** in Dataset builder lets you review the inputs and disk space, then export to a new folder. From the command line, run `hbn workspace run study.json --authorized`.
+Use **Save study plan** to keep the selected participants, input paths, and fingerprints for the tables and recording inventory. The inventory check uses filenames, sizes, and modification times. **Run saved study plan** in Dataset builder lets you review the inputs and disk space, then export to a new folder. From the command line, run `hbn workspace run study.json --authorized`.
 
 Participant availability depends on what has been indexed. An unknown entry means there is no evidence in the loaded index. Obtain restricted clinical tables through your approved access and keep them on approved storage.
 

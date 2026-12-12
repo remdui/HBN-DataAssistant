@@ -16,7 +16,7 @@ from ..research import Filter, Input
 from ..research.download_plan import DownloadPlan
 from ..research.preprocessing import numeric_columns
 from ..research.storage import available_bytes, require_space, volume_directory
-from .study_recipe import table_fingerprints
+from .study_recipe import file_fingerprints, table_fingerprints
 
 
 @dataclass(frozen=True)
@@ -189,7 +189,7 @@ def _space(study, plan, *, probe_sizes=False, read_local=True, cancelled=lambda:
     if not deferred:
         data = _prepare(study, plan, plan.local, None, cancelled)
         data = _preprocess(plan, data, cancelled)
-        selected = _verify_selection(study, plan, data)
+        selected = _verify_selection(study, plan, data, cancelled)
         participants = len(selected.participant_ids)
         estimate = study.estimate_export(selected, plan.destination, **plan.output)
         output["estimated_output_bytes"] = (
@@ -235,7 +235,7 @@ def _preprocess(plan, data, cancelled):
     return data
 
 
-def _verify_selection(study, plan, data):
+def _verify_selection(study, plan, data, cancelled):
     """Check that the inputs and membership still match a saved recipe."""
     expected = plan.specification.get("table_fingerprints", {})
     if expected:
@@ -244,6 +244,12 @@ def _verify_selection(study, plan, data):
         if changed:
             raise ValueError(f"Tables changed since the study plan was saved: {', '.join(changed)}")
     selection = study.select(data, **plan.criteria)
+    expected_files = plan.specification.get("file_fingerprints", {})
+    if expected_files:
+        actual = file_fingerprints(data, selection.participant_ids, cancelled=cancelled)
+        changed = [name for name, checksum in expected_files.items() if actual.get(name) != checksum]
+        if changed:
+            raise ValueError(f"Recording inventory changed since the study plan was saved: {', '.join(changed)}")
     origin = plan.specification.get("cohort_origin")
     if origin:
         selection = replace(selection, criteria={**selection.criteria, **origin})
@@ -332,7 +338,7 @@ def run_study_plan(study, plan, *, authorized, progress, cancelled):
             data.inputs = original
 
         data = _preprocess(plan, data, cancelled)
-        selection = _verify_selection(study, plan, data)
+        selection = _verify_selection(study, plan, data, cancelled)
         selection = replace(
             selection,
             criteria={
