@@ -75,6 +75,8 @@ def _read_plan(study, config, *, authorized=None, output_destination=None,
         return (folder / Path(value).expanduser()).resolve()
 
     output = dict(spec["export"])
+    if (split := output.get("model_split")) and "assignment_file" in split:
+        output["model_split"] = {**split, "assignment_file": str(absolute(split["assignment_file"]))}
     destination = absolute(output.pop("destination"))
     if output_destination is not None:
         destination = Path(output_destination).expanduser().resolve()

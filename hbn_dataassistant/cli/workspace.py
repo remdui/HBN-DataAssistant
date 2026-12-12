@@ -82,6 +82,7 @@ def add_parser(commands):
             selection.add_argument("--tune-percent", type=int, help="Percentage for tuning, or 0 to skip")
             selection.add_argument("--test-percent", type=int, help="Percentage for testing when no group is held out")
             selection.add_argument("--split-seed", type=int, help="Seed for the participant split")
+            selection.add_argument("--reuse-split", help="Keep assignments from an earlier participant split CSV or TSV")
             selection.add_argument(
                 "--holdout", nargs=3, metavar=("INPUT", "COLUMN", "VALUE"),
                 help="Use one recorded group, such as a scanner site, as the test set",
@@ -285,6 +286,8 @@ def _model_split_options(args):
     }
     if args.holdout:
         settings["holdout"] = dict(zip(("input", "column", "value"), args.holdout))
+    if args.reuse_split:
+        settings["assignment_file"] = args.reuse_split
     return settings
 
 

@@ -118,3 +118,30 @@ class ModelSplitTest(unittest.TestCase):
         self.assertEqual(status, 0, stderr.getvalue())
         self.assertEqual(json.loads(stdout.getvalue())["model_split"]["counts"]["test"], 3)
         self.assertFalse((self.root / "preview").exists())
+
+    def test_reuse_keeps_assignments_for_a_subset_and_pins_saved_file(self):
+        study = self.app.study
+        earlier = study.save(self.selection, self.root / "whole", model_split={}, copy_files=False)
+        assignments = earlier / "participant_splits.tsv"
+        with assignments.open(newline="") as stream:
+            whole = {row["participant_id"]: row["split"] for row in csv.DictReader(stream, delimiter="\t")}
+        subset = study.select(self.data, pinned_participants=IDS[:4])
+        options = {"assignment_file": str(assignments)}
+        plan = study.save_plan(subset, self.root / "subset.json", model_split=options, copy_files=False)
+        config = json.loads(plan.read_text())
+        self.assertIn("assignment_sha256", config["export"]["model_split"])
+        config["export"]["model_split"]["assignment_file"] = "whole/participant_splits.tsv"
+        plan.write_text(json.dumps(config), encoding="utf-8")
+        result = study.run_file(plan, authorized=True)
+        with (Path(result["export"]) / "participant_splits.tsv").open(newline="") as stream:
+            observed = {row["participant_id"]: row["split"] for row in csv.DictReader(stream, delimiter="\t")}
+        self.assertEqual(observed, {pid: whole[pid] for pid in IDS[:4]})
+        assignments.write_text(f"participant_id\tsplit\n{IDS[0]}\ttest\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "changed since it was reviewed"):
+            study.preview_plan(plan, self.root / "changed")
+        with self.assertRaisesRegex(ValueError, "missing 3 participants"):
+            study.estimate_export(subset, self.root / "missing", model_split=options)
+        with assignments.open("a", encoding="utf-8") as stream:
+            stream.write(f"{IDS[0]}\ttrain\n")
+        with self.assertRaisesRegex(ValueError, "participant repeated"):
+            study.estimate_export(subset, self.root / "ambiguous", model_split=options)

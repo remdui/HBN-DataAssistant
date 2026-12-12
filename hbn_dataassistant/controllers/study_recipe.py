@@ -59,8 +59,15 @@ def write_recipe(selection, path, output):
     """Save local inputs, cohort membership, filters, and export choices as JSON."""
     if not selection.participant_ids:
         raise ValueError("Select participants before saving a study plan.")
-    if output.get("model_split") is not None:
-        participant_split(selection.data.tables, selection.participant_ids, output["model_split"])
+    if (settings := output.get("model_split")) is not None:
+        _, details = participant_split(selection.data.tables, selection.participant_ids, settings)
+        if "assignment_file" in settings:
+            output = {
+                **output, "model_split": {
+                    "assignment_file": str(Path(settings["assignment_file"]).expanduser().resolve()),
+                    "assignment_sha256": details["assignment_sha256"],
+                },
+            }
     path = Path(path).expanduser().resolve()
     inputs = []
     for item in selection.data.inputs:

@@ -129,6 +129,8 @@
         "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
         "tune_percent": {"type": "integer", "minimum": 0, "maximum": 98},
         "test_percent": {"type": "integer", "minimum": 1, "maximum": 99},
+        "assignment_file": {"$ref": "#/$defs/text"},
+        "assignment_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "holdout": {
           "type": "object",
           "additionalProperties": false,
@@ -140,7 +142,13 @@
           }
         }
       },
-      "not": {"required": ["test_percent", "holdout"]}
+      "not": {"required": ["test_percent", "holdout"]},
+      "dependentRequired": {"assignment_sha256": ["assignment_file"]},
+      "if": {"required": ["assignment_file"]},
+      "then": {"not": {"anyOf": [
+        {"required": ["seed"]}, {"required": ["tune_percent"]},
+        {"required": ["test_percent"]}, {"required": ["holdout"]}
+      ]}}
     }
   }
 }

@@ -1,7 +1,11 @@
 """Assign whole participants to reproducible model development and test sets."""
 
 from collections.abc import Mapping
+import csv
+from pathlib import Path
 
+from ..core.files import sha256
+from ..core.identity import normalize
 from ..core.provenance import digest
 
 
@@ -9,6 +13,7 @@ DEFAULT_SEED = 42
 DEFAULT_TUNE_PERCENT = 15
 DEFAULT_TEST_PERCENT = 15
 PARTITION_COLUMNS = ("participant_id", "split")
+PARTITIONS = ("train", "tune", "test")
 
 
 def _integer(value, name, minimum, maximum):
@@ -48,8 +53,57 @@ def _sample_count(population, percent):
     return max(1, (population * percent + 50) // 100) if percent else 0
 
 
+def _read_assignments(path):
+    """Read one assignment per HBN identifier from a CSV or TSV."""
+    delimiter = "\t" if path.suffix.lower() == ".tsv" else ","
+    assignments = {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream, delimiter=delimiter)
+        fields = reader.fieldnames or ()
+        if not set(PARTITION_COLUMNS) <= set(fields) or len(fields) != len(set(fields)):
+            raise ValueError("The assignment file needs unique columns named participant_id and split.")
+        for line, row in enumerate(reader, 2):
+            pid = normalize(row["participant_id"])
+            group = (row["split"] or "").strip()
+            if not pid or group not in PARTITIONS or None in row:
+                raise ValueError(f"{path.name}: invalid participant or split on row {line}.")
+            if pid in assignments:
+                raise ValueError(f"{path.name}: participant repeated on row {line}. Each person needs one assignment.")
+            assignments[pid] = group
+    return assignments
+
+
+def _reuse_assignments(ids, settings):
+    """Apply saved labels to a subset while protecting the original test assignment."""
+    if settings.keys() - {"assignment_file", "assignment_sha256"}:
+        raise ValueError("A saved assignment file already defines the seed, percentages, and held-out group.")
+    if not isinstance(settings["assignment_file"], str) or not settings["assignment_file"].strip():
+        raise ValueError("Choose a saved assignment file.")
+    path = Path(settings["assignment_file"]).expanduser().resolve()
+    if path.suffix.lower() not in {".tsv", ".csv"}:
+        raise ValueError("Choose a CSV or TSV assignment file.")
+    checksum = sha256(path)
+    if "assignment_sha256" in settings and checksum != settings["assignment_sha256"]:
+        raise ValueError("The assignment file changed since it was reviewed.")
+    assignments = _read_assignments(path)
+    if sha256(path) != checksum:
+        raise ValueError("The assignment file changed while it was being read.")
+    selected = set(ids)
+    if missing := selected - assignments.keys():
+        raise ValueError(f"The saved assignments are missing {len(missing):,} participants from this selection.")
+    split = {name: set() for name in PARTITIONS}
+    for pid in selected:
+        split[assignments[pid]].add(pid)
+    return split, {
+        "method": "saved assignments", "assignment_file": path.name, "assignment_sha256": checksum,
+        "counts": {name: len(members) for name, members in split.items()},
+    }
+
+
 def participant_split(tables, ids, settings):
     """Return participant sets and the exact options needed to reproduce them."""
+    if isinstance(settings, Mapping) and "assignment_file" in settings:
+        return _reuse_assignments(ids, settings)
     if not isinstance(settings, Mapping) or settings.keys() - {
         "seed", "tune_percent", "test_percent", "holdout",
     }:
