@@ -44,12 +44,14 @@ class ParticipantsPage(QWidget):
     access_requested = Signal(str)
     catalog_requested = Signal(str)
 
-    def __init__(self, application):
+    def __init__(self, application, *, developer_mode=False):
         super().__init__()
         self.application = application
+        self.developer_mode = developer_mode
         self.worker = None
         self.cohort = None
         self.required = set()
+        self.records = set()
         self.modalities = set()
         self.filters = []
         self.report = {}
@@ -136,9 +138,10 @@ class ParticipantsPage(QWidget):
         self.status = wrapped("", "muted")
         row.addWidget(self.status, 1)
         self.coverage = self._button("Source coverage…", self.show_coverage)
-        self.update = self._button("Update archive…", self.update_archive)
+        self.update = self._button("Update archive…", self.update_archive) if self.developer_mode else None
         row.addWidget(self.coverage)
-        row.addWidget(self.update)
+        if self.update is not None:
+            row.addWidget(self.update)
         return row
 
     def _criteria(self):
@@ -173,7 +176,7 @@ class ParticipantsPage(QWidget):
         self.status.setText(
             f"{count:,} participant IDs in the offline archive"
             if count
-            else "The offline archive is empty. Update it to collect source listings."
+            else "The offline archive is empty. Published measures are available in the Catalog."
         )
         self.search_button.setEnabled(self._can_search())
         self.export_table.setEnabled(bool(count) and not self.busy)
@@ -197,10 +200,12 @@ class ParticipantsPage(QWidget):
             item.kind != "files" for item in self.application.workspace.inputs()
         )
 
-    def find_field(self):
+    def find_field(self, *, record_id=None):
         """Find available and documented measures across the HBN releases."""
         inputs = self.application.workspace.inputs()
         sources = measurement_sources(self.application.field_inventory, inputs)
+        if record_id is not None:
+            sources = (source for source in sources if source.record_id == record_id)
         dialog = MeasurementFieldsDialog(sources, self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
@@ -212,6 +217,12 @@ class ParticipantsPage(QWidget):
             self.access_requested.emit(source.record_id)
         else:
             self.catalog_requested.emit(source.record_id)
+
+    def add_resource_requirement(self, record_id):
+        """Require observed rows or files from the exact selected catalog resource."""
+        self.records.add(record_id)
+        self.show_filters()
+        self._criteria_changed()
 
     def choose_measurements(self):
         """Let researchers narrow a modality to particular scans or measurements."""
@@ -249,6 +260,9 @@ class ParticipantsPage(QWidget):
             self._add_filter_row(f"Any {MODALITY_NAMES[key]} data", "modality", key)
         for key in sorted(self.required, key=type_label):
             self._add_filter_row(f"Has {type_label(key)}", "measurement", key)
+        for rid in sorted(self.records, key=lambda rid: self.application.catalog.get(rid)["name"]):
+            name = self.application.catalog.get(rid)["name"]
+            self._add_filter_row(f"Listed in {name}", "resource", rid)
         for index, rule in enumerate(self.filters):
             description = describe_condition(rule)
             if rule.source.startswith(PUBLIC_SOURCE_PREFIX):
@@ -272,7 +286,7 @@ class ParticipantsPage(QWidget):
         kind, value = item.data(Qt.ItemDataRole.UserRole)
         if kind == "field":
             self.choose_condition(value)
-        else:
+        elif kind != "resource":
             self.choose_measurements()
 
     def remove_rule(self):
@@ -283,6 +297,8 @@ class ParticipantsPage(QWidget):
         kind, value = item.data(Qt.ItemDataRole.UserRole)
         if kind == "field":
             self.filters.pop(value)
+        elif kind == "resource":
+            self.records.discard(value)
         else:
             (self.modalities if kind == "modality" else self.required).discard(value)
         self.show_filters()
@@ -294,6 +310,7 @@ class ParticipantsPage(QWidget):
         self.modalities.clear()
         self.filters.clear()
         self.required.clear()
+        self.records.clear()
         self.show_filters()
         self._criteria_changed()
 
@@ -313,12 +330,13 @@ class ParticipantsPage(QWidget):
         criteria = {
             "participant": self.participant.text().strip(),
             "require": tuple(self.required),
+            "records": tuple(sorted(self.records)),
             "modalities": tuple(sorted(self.modalities)),
             "filters": tuple(self.filters),
         }
 
-        def find(_progress, _cancelled):
-            cohort = archive.select(**criteria)
+        def find(progress, _cancelled):
+            cohort = archive.select(**criteria, check_listings=True, progress=progress)
             availability = cohort.availability()
             for modality in ("MRI", "EEG"):
                 for pid in cohort.index.release_members(modality, cohort.snapshots):
@@ -331,13 +349,17 @@ class ParticipantsPage(QWidget):
     def show_cohort(self, result):
         """Display matched IDs and measurements read from their source evidence."""
         self.cohort, availability = result
+        live = [
+            f"{self.application.catalog.get(rid)['name']} listing"
+            for rid in self.cohort.criteria.get("live_resource_versions", ())
+        ]
         self.model.set_rows(
             [
                 {
                     "id": pid,
                     "measurements": ", ".join(
-                        item if item.endswith(" archive") else type_label(item)
-                        for item in availability.get(pid, {})
+                        [item if item.endswith(" archive") else type_label(item)
+                         for item in availability.get(pid, {})] + live
                     )
                     or "No measurement files observed",
                 }
@@ -430,6 +452,12 @@ class ParticipantsPage(QWidget):
                 }
                 for item in files
             ]
+            for rid, version in self.cohort.criteria.get("live_resource_versions", {}).items():
+                rows.append({
+                    "source": self.application.catalog.get(rid)["name"],
+                    "path": f"Public listing · {version}",
+                    "measurement": "Participant listed. Review download for individual files.",
+                })
             self._show_table(
                 row["id"],
                 (("source", "Resource"), ("path", "File"), ("measurement", "Evidence")),
@@ -476,6 +504,8 @@ class ParticipantsPage(QWidget):
 
     def update_archive(self):
         """Check published listings in the background without downloading scans."""
+        if not self.developer_mode:
+            return
         dialog = QMessageBox(self)
         dialog.setWindowTitle("Update the offline archive")
         dialog.setText(
@@ -529,7 +559,8 @@ class ParticipantsPage(QWidget):
         self.rules.setEnabled(False)
         self.remove_condition.setEnabled(False)
         self.narrow.setEnabled(False)
-        self.update.setEnabled(False)
+        if self.update is not None:
+            self.update.setEnabled(False)
         self.export_table.setEnabled(False)
         self.save.setEnabled(False)
         self.use.setEnabled(False)
@@ -554,7 +585,8 @@ class ParticipantsPage(QWidget):
         self.rules.setEnabled(True)
         self.remove_condition.setEnabled(True)
         self._update_row_selection()
-        self.update.setEnabled(True)
+        if self.update is not None:
+            self.update.setEnabled(True)
         self.export_table.setEnabled(bool(self.report.get("participants")))
         self.search_button.setEnabled(self._can_search())
         selected = bool(self.cohort and self.cohort.participant_ids)

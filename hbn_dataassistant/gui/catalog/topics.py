@@ -77,6 +77,18 @@ class TopicTree(QTreeWidget):
         """Return to the All resources row."""
         self.setCurrentItem(self.topLevelItem(0))
 
+    def select_topic(self, path):
+        """Expand and select a known family and topic."""
+        rows = QTreeWidgetItemIterator(self)
+        while (item := rows.value()) is not None:
+            if tuple(item.data(0, Qt.ItemDataRole.UserRole)) == tuple(path):
+                if parent := item.parent():
+                    parent.setExpanded(True)
+                self.setCurrentItem(item)
+                self.scrollToItem(item)
+                return
+            rows += 1
+
     def _selection(self, current, previous):
         if current is not None and current.parent() is None:
             current.setExpanded(True)

@@ -36,6 +36,9 @@ class GuiSmokeTest(unittest.TestCase):
             window.show()
             qt.processEvents()
             self.assertEqual(window.stack.count(), 5)
+            self.assertIsNone(window.updates_page)
+            self.assertIsNone(window.participants_page.update)
+            self.assertFalse(hasattr(window.settings_page, "startup_check"))
             shown = []
             with patch.object(AboutDialog, "exec", new=lambda dialog: shown.append(dialog)):
                 window.about_button.click()
@@ -47,7 +50,7 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertIn("CC BY-NC-SA", dialog.credits.toPlainText())
             self.assertEqual(window.stack.currentIndex(), 0)
             catalog = window.catalog_page
-            self.assertEqual(catalog.results.records.rowCount(), 452)
+            self.assertEqual(catalog.results.records.rowCount(), len(application.catalog.search()))
             eeg = next(
                 catalog.topics.topLevelItem(index)
                 for index in range(catalog.topics.topLevelItemCount())
@@ -74,11 +77,15 @@ class GuiSmokeTest(unittest.TestCase):
             fields = FieldsDialog(catalog.details.record, application.field_inventory.for_resource("metadata_r11_1"))
             fields.search.setText("commercial_use")
             self.assertEqual(fields.filter.rowCount(), 1)
+            with patch.object(window.participants_page, "find_field") as find_field:
+                catalog.details.participants.click()
+                find_field.assert_called_once_with(record_id="metadata_r11_1")
+            window.open_page("catalog")
             with patch.object(window.research_page.data_page, "download") as download:
                 catalog.details.action.click()
                 download.assert_called_once_with(record_id="metadata_r11_1")
             window.catalog_page.reset_filters()
-            self.assertEqual(catalog.results.records.rowCount(), 452)
+            self.assertEqual(catalog.results.records.rowCount(), len(application.catalog.search()))
             catalog.show_resource("eeg_bids_r11")
             catalog.details.guide.click()
             guide = window.documentation
@@ -157,6 +164,8 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertTrue(downloads.source.select("metadata_r11_1"))
             self.assertFalse(downloads.cohort.isEnabled())
             self.assertTrue(downloads.source.select("eeg_bids_r1"))
+            self.assertEqual(downloads.scope.currentData(), "full")
+            downloads.scope.setCurrentIndex(downloads.scope.findData("saved"))
             self.assertTrue(downloads.cohort.isEnabled())
             with patch.object(application.study.__class__, "release_participants", return_value=("NDARAA123ABC",)):
                 picker = ReleasePicker(application.study, "nitrc_mri_r11", window)

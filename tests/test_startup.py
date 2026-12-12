@@ -63,12 +63,19 @@ class CLITests(unittest.TestCase):
     def test_validate(self):
         result = self.invoke("validate")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)["records"], 452)
+        self.assertEqual(json.loads(result.stdout)["records"], 455)
 
     def test_query(self):
         result = self.invoke("catalog", "show", "metadata_r11_1")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["record"]["id"], "metadata_r11_1")
+
+    def test_maintenance_requires_developer_mode(self):
+        for command in (("catalog", "check"), ("archive", "rebuild")):
+            with self.subTest(command=command):
+                result = self.invoke(*command)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("--developer-mode", result.stderr)
 
     def test_error_exit(self):
         result = self.invoke("catalog", "show", "absent")

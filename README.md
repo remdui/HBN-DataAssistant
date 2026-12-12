@@ -15,7 +15,7 @@ The desktop app runs on Windows and Linux. The launcher can install the required
 Open **About** for the software version, copyright, license and acknowledgments.
 
 1. Open **Catalog** and choose a group such as **MRI**, **EEG and eye tracking**, or **Phenotypic assessments**. Select a resource to see its measurements, provider, and access conditions. Use **Browse fields** to search its published or observed columns.
-2. In **Participants**, use **Add filter** to choose required data or a field from an HBN table. Find participants, then choose which HBN data to download.
+2. Select **Set up download** to get a whole published collection. For a curated study, start with **Find participants** on a resource, or use **Participants → Add filter**. Combine required measurements and fields from HBN tables, then choose what to download for the matching cohort.
 3. Use **Keep selected rows** to work with a small subset. In **Filters**, load your inputs and search for any column to add a condition. In **Export**, search for the columns you need and save the result to a new folder.
 
 Open **Documentation** for HBN study design, assessment and imaging guides, access steps, release notes, and papers. It works offline. Every Catalog entry has a **Documentation and citations** button that leads to the relevant source pages and published references. The [examples](examples/README.md) include a desktop walkthrough and a scripted synthetic study.
@@ -58,7 +58,7 @@ In **Dataset builder → Export**, choose CSV, TSV, Excel (`.xlsx`), or SPSS (`.
 
 Save a folder or a ZIP. The root `participants` table lists each selected ID. Link it to the assessment tables or the per-file inventory by `participant_id`. Choose **Copy with source layout** for BIDS and FreeSurfer tools, or **Copy into participant folders** for case review. Both retain original acquisition names and paths, including repeats. Extract ZIPs before pointing an imaging pipeline at their contents.
 
-Catalog and Documentation show separate dates for HBN release events, pinned NEMAR versions, reported file modifications and local checks where available. Dates are linked to their sources in Documentation.
+Catalog and Documentation show separate dates for HBN release events, pinned NEMAR versions, reported file modifications and local checks where available. Assessment entries also show the protocol period, respondent and Release 11 sharing status from HBN’s April 2026 inventory.
 
 Use **Save study plan** to keep the selected participants, input paths and table fingerprints with your study. **Run saved study plan** in Dataset builder lets you review the inputs and disk space, then export to a new folder. From the command line, run `hbn workspace run study.json --authorized`.
 
@@ -66,13 +66,13 @@ Participant availability depends on what has been indexed. An unknown entry mean
 
 Open **Participants → Add filter → Participant field** to search available tables and published assessment dictionaries. Try **IQ** or `WISC_FSIQ`. WISC, WASI, WAIS and KBIT scores are separate measures. For a restricted assessment, use **View access and import** to register an approved LORIS CSV. The imported columns can then be filtered locally.
 
-Use `hbn archive update --public-tables` to prepare all supported public participant tables for offline filtering. This checks small tables and their participant IDs. See **Source coverage** for availability from recordings and other source listings.
+Public field values are available offline once you load their table. Open **Source coverage** to see how participant availability was established for each source.
 
 See [Contributing](CONTRIBUTING.md) to report a moved file, add a release, or change the code.
 
 ## The offline participant archive
 
-The software includes a reviewed public SQLite archive with participant IDs, file locations, and known file sizes. The desktop app prepares it on first launch, so you can browse it offline. **More filters → Observed in participant archive** narrows the Catalog to resources with participant evidence. The archive lives under the data folder in **Settings**. **Source coverage** shows the collections still awaiting evidence. [Archive attribution and source terms](hbn_dataassistant/resources/participant_archive/NOTICES.md)
+The software includes a reviewed public SQLite archive with participant IDs, file locations, and known file sizes. The desktop app prepares it on first launch, so you can browse it offline. **More filters → Observed in participant archive** narrows the Catalog to resources with participant evidence. For an eligible resource outside the archive, **Check participant availability** reads its published file listing when you search, without downloading the recordings. **Source coverage** shows what the offline archive has verified. [Archive attribution and source terms](hbn_dataassistant/resources/participant_archive/NOTICES.md)
 
 - **Find participants first.** A data availability filter can specify a modality or a particular recording or measurement. A participant bundle establishes availability of the bundle. A scan filter uses evidence of the scan itself. Use **Participant field** to filter on any field in a supported HBN table. The editor offers observed codes for fields with a short list of values and shows the observed range for numbers and ISO dates. **Load table from HBN** stores the selected public table for offline queries.
 - **Export a participant table.** In **Participants**, use **Export table** to save the current results or everyone in the archive as CSV or TSV. Add fields from public tables and availability columns for measurements or datasets. A `1` means the archive has evidence. A blank, or an optional `0`, means evidence is unavailable. Repeated public values that disagree are left blank. The same export is available through `hbn archive export --help` and `app.archive.export_participants(...)`.

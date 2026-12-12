@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
 )
 
 from ..widgets import label, show_json, wrapped
+from ...core.catalog.assessments import protocol_facts
+from ...core.source_policy import has_public_manifest
 from ...providers.nemar import published_member
 from ...research.storage import format_bytes
 from .fields import FieldsDialog
@@ -24,13 +26,16 @@ class ResourceDetails(QScrollArea):
 
     action_requested = Signal(str)
     guide_requested = Signal(str)
+    participants_requested = Signal(str)
 
-    def __init__(self, resolver, parent=None, *, field_resolver=None, file_evidence=None, timeline=None):
+    def __init__(self, resolver, parent=None, *, field_resolver=None, file_evidence=None,
+                 timeline=None, filterable=None):
         super().__init__(parent)
         self.resolver = resolver
         self.timeline = timeline
         self.field_resolver = field_resolver
         self.file_evidence = file_evidence
+        self.filterable = filterable
         self.record = None
         self.setWidgetResizable(True)
         self.setObjectName("resourceDetails")
@@ -63,6 +68,7 @@ class ResourceDetails(QScrollArea):
             "File format",
             "Contents",
             "Archive evidence",
+            "Assessment protocol",
         )):
             self.values[name] = wrapped("")
             self.fact_labels[name] = label(name, "muted")
@@ -72,6 +78,9 @@ class ResourceDetails(QScrollArea):
         self.action.setObjectName("primary")
         self.action.clicked.connect(self._use_resource)
         layout.addWidget(self.action)
+        self.participants = QPushButton("Find participants…")
+        self.participants.clicked.connect(self._find_participants)
+        layout.addWidget(self.participants)
         self.guide = QPushButton("Documentation and citations")
         self.guide.clicked.connect(self._open_guide)
         layout.addWidget(self.guide)
@@ -100,6 +109,7 @@ class ResourceDetails(QScrollArea):
         self.source.setVisible(record is not None)
         self.guide.setVisible(record is not None)
         self.action.hide()
+        self.participants.hide()
         self.fields_button.hide()
         if record is None:
             self.kind.clear()
@@ -122,7 +132,7 @@ class ResourceDetails(QScrollArea):
             field_summary = f"{len(field_sets):,} field lists"
         else:
             field_summary = "No field list recorded"
-        self.fields_button.setVisible(bool(field_sets or record.get("data_type_ids")))
+        self.fields_button.setVisible(bool(field_sets))
         observation = self.file_evidence(record) if self.file_evidence else None
         if observation and observation.get("header_present") is False:
             field_summary = "No column header in the source"
@@ -148,7 +158,8 @@ class ResourceDetails(QScrollArea):
             dates_text.append(f"File checked by the app · {observation['checked_at'][:10]}")
         formats = observation.get("formats", {}) if observation else {}
         contents = ", ".join(f"{count:,} {kind.lstrip('.').upper()}" for kind, count in sorted(formats.items()))
-        for name, value in (("File size", size), ("Contents", contents)):
+        protocol = "\n".join(f"{label} · {value}" for label, value in protocol_facts(record))
+        for name, value in (("File size", size), ("Contents", contents), ("Assessment protocol", protocol)):
             self.values[name].setVisible(bool(value))
             self.fact_labels[name].setVisible(bool(value))
         facts = {
@@ -161,13 +172,20 @@ class ResourceDetails(QScrollArea):
             "File format": ", ".join(record.get("formats", ())) or "—",
             "File size": size,
             "Contents": contents,
-            "Archive evidence": record.get("archive_evidence") or "—",
+            "Archive evidence": record.get("archive_evidence") or "No participant evidence in this installation",
+            "Assessment protocol": protocol,
         }
         for key, text in facts.items():
             self.values[key].setText(text)
         if title := resource_action(record):
             self.action.setText(title)
             self.action.show()
+        if record.get("archive_evidence") or (self.filterable and self.filterable(record)):
+            self.participants.setText("Find participants…")
+            self.participants.show()
+        elif has_public_manifest(record):
+            self.participants.setText("Check participant availability…")
+            self.participants.show()
         self.source.setEnabled(
             bool(record.get("url") or record.get("target_url") or record.get("source"))
         )
@@ -175,6 +193,9 @@ class ResourceDetails(QScrollArea):
     def _use_resource(self):
         """Hand the selected resource to the dataset builder."""
         self.action_requested.emit(self.record["id"])
+
+    def _find_participants(self):
+        self.participants_requested.emit(self.record["id"])
 
     def _open_guide(self):
         """Open the research notes for the exact resource selected."""

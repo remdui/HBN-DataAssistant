@@ -27,8 +27,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="main.py: do not automatically install dependencies",
     )
     parser.add_argument("--verbose", action="store_true", help="Enable diagnostic logging")
+    parser.add_argument("--developer-mode", action="store_true", help="Enable source and archive maintenance")
     commands = parser.add_subparsers(dest="command")
-    commands.add_parser("gui", help="Open the desktop application (default)")
+    gui = commands.add_parser("gui", help="Open the desktop application (default)")
+    gui.add_argument("--developer-mode", action="store_true", default=argparse.SUPPRESS)
     validate = commands.add_parser("validate", help="Validate curated catalog offline")
     validate.add_argument(
         "--self-test", action="store_true", help="Run catalog validator negative tests"
@@ -83,6 +85,16 @@ def emit_json(value) -> None:
     print(json.dumps(value, indent=2, ensure_ascii=True))
 
 
+def _maintenance_command(args):
+    """Keep live source checks and release creation on the maintainer path."""
+    return (
+        args.command == "catalog" and args.catalog_command in {"check", "sync", "rebuild", "restore"}
+        or args.command == "archive" and args.archive_command in {
+            "update", "rebuild", "inspect", "audit", "stage-release", "bundle", "rebase-release",
+        }
+    )
+
+
 def run(args: argparse.Namespace) -> int:
     """Open the requested runtime and dispatch to the selected command."""
     logging.basicConfig(
@@ -90,6 +102,9 @@ def run(args: argparse.Namespace) -> int:
         format="%(levelname)s %(name)s: %(message)s",
         stream=sys.stderr,
     )
+    if _maintenance_command(args) and not args.developer_mode:
+        print("Source maintenance requires --developer-mode before the command.", file=sys.stderr)
+        return 2
     try:
         from ..api import Application, CatalogError, SettingsError, SettingsStore, SnapshotConflict
     except ImportError as exc:
@@ -124,7 +139,7 @@ def run(args: argparse.Namespace) -> int:
             )
             from ..gui.window import launch
 
-            return launch(app)
+            return launch(app, developer_mode=args.developer_mode)
         if args.command == "workspace":
             from .workspace import run as run_workspace
 

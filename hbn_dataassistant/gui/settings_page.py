@@ -1,5 +1,6 @@
 """Settings editor; application controller owns persistence and validation."""
 
+from dataclasses import replace
 from pathlib import Path
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
@@ -14,7 +15,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from ..core.settings import Settings, SettingsError
+from ..core.settings import SettingsError
 from .widgets import label, wrapped
 
 
@@ -24,9 +25,10 @@ class SettingsPage(QWidget):
     save_requested = Signal(object)
     reload_requested = Signal()
 
-    def __init__(self, settings, config_file, parent=None, *, provider_access=None):
+    def __init__(self, settings, config_file, parent=None, *, provider_access=None, developer_mode=False):
         """Construct settings controls and load the current values."""
         super().__init__(parent)
+        self.developer_mode = developer_mode
         self.setObjectName("page")
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 20, 24, 16)
@@ -53,13 +55,14 @@ class SettingsPage(QWidget):
         layout.addWidget(panel)
         if provider_access is not None:
             layout.addWidget(provider_access)
-        advanced_button = QPushButton("Catalog settings")
-        advanced_button.setCheckable(True)
-        layout.addWidget(advanced_button)
-        advanced = self._catalog_options(config_file)
-        advanced_button.toggled.connect(advanced.setVisible)
-        advanced.hide()
-        layout.addWidget(advanced)
+        if developer_mode:
+            advanced_button = QPushButton("Catalog maintenance settings")
+            advanced_button.setCheckable(True)
+            layout.addWidget(advanced_button)
+            advanced = self._catalog_options(config_file)
+            advanced_button.toggled.connect(advanced.setVisible)
+            advanced.hide()
+            layout.addWidget(advanced)
         buttons = QHBoxLayout()
         save = QPushButton("Save settings")
         save.setObjectName("primary")
@@ -120,23 +123,27 @@ class SettingsPage(QWidget):
     def set_settings(self, settings):
         """Display the application's current validated settings."""
         self._active = settings
-        self.catalog_path.setText(str(settings.catalog_dir))
         self.data_path.setText(str(settings.data_dir))
         self.theme.setCurrentIndex(self.theme.findData(settings.theme))
-        self.startup_check.setChecked(settings.check_on_startup)
+        if self.developer_mode:
+            self.catalog_path.setText(str(settings.catalog_dir))
+            self.startup_check.setChecked(settings.check_on_startup)
 
     def _save(self):
         """Read and validate edits before passing them to the application."""
-        if not self.catalog_path.text().strip() or not self.data_path.text().strip():
-            QMessageBox.warning(self, "Invalid settings", "Both directories must be specified.")
+        data_dir = self.data_path.text().strip()
+        catalog_dir = self.catalog_path.text().strip() if self.developer_mode else self._active.catalog_dir
+        if not data_dir or not catalog_dir:
+            QMessageBox.warning(self, "Invalid settings", "Enter a folder path.")
             return
+        check_on_startup = (
+            self.startup_check.isChecked() if self.developer_mode else self._active.check_on_startup
+        )
         try:
-            settings = Settings(
-                Path(self.catalog_path.text().strip()),
-                Path(self.data_path.text().strip()),
-                self.theme.currentData(),
-                self.startup_check.isChecked(),
-                self._active.index_manifest_url,
+            settings = replace(
+                self._active, catalog_dir=Path(catalog_dir), data_dir=Path(data_dir),
+                theme=self.theme.currentData(),
+                check_on_startup=check_on_startup,
             )
         except (SettingsError, ValueError, OSError) as exc:
             QMessageBox.warning(self, "Invalid settings", str(exc))

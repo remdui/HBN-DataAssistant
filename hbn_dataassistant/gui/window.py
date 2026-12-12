@@ -36,10 +36,11 @@ class MainWindow(QMainWindow):
 
     PAGES = {"catalog": 0, "participants": 1, "dataset": 2, "settings": 3, "documentation": 4}
 
-    def __init__(self, application):
+    def __init__(self, application, *, developer_mode=False):
         """Assemble the desktop interface around the shared application services."""
         super().__init__()
         self.application = application
+        self.developer_mode = developer_mode
         self.setWindowTitle(APP_NAME)
         self.resize(1360, 860)
         self.setMinimumSize(920, 640)
@@ -54,16 +55,19 @@ class MainWindow(QMainWindow):
             field_resolver=lambda rid: self.application.field_inventory.for_resource(rid),
             file_evidence=lambda row: self.application.file_audit.direct_observation(row),
             timeline=lambda rid: self.application.guide.timeline(rid),
+            filterable=self._has_filter_table,
+            developer_mode=developer_mode,
         )
         self.provider_access = ProviderAccess(application)
         self.settings_page = SettingsPage(
-            application.settings, application.store.path, provider_access=self.provider_access
+            application.settings, application.store.path, provider_access=self.provider_access,
+            developer_mode=developer_mode,
         )
-        self.updates_page = UpdatesPage(application)
+        self.updates_page = UpdatesPage(application) if developer_mode else None
         self.documentation = DocumentationPage(
             application.guide, field_resolver=lambda rid: self.application.field_inventory.for_resource(rid),
         )
-        self.participants_page = ParticipantsPage(application)
+        self.participants_page = ParticipantsPage(application, developer_mode=developer_mode)
         self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
         self.research_page = ResearchPage(application)
         self.provider_access.changed.connect(self.research_page.refresh_access)
@@ -73,9 +77,13 @@ class MainWindow(QMainWindow):
         self.research_page.data_page.nitrc_requested.connect(self.sign_in_for_download)
         self.provider_access.import_requested.connect(self.import_loris)
         QTimer.singleShot(0, lambda: self.provider_access.start(application.nitrc.restore))
-        self.catalog_page.reference.tabs.addTab(self.updates_page, "Updates")
+        if self.updates_page is not None:
+            self.catalog_page.reference.tabs.addTab(self.updates_page, "Updates")
+            self.updates_page.busy_changed.connect(self.discovery_busy)
+            self.updates_page.snapshot_changed.connect(self.snapshot_changed)
         self.catalog_page.action_requested.connect(self.open_resource)
         self.catalog_page.guide_requested.connect(self.open_resource_guide)
+        self.catalog_page.participants_requested.connect(self.find_resource_participants)
         self.documentation.navigate.connect(self.open_page)
         self.documentation.catalog_requested.connect(self.open_catalog_record)
         self.documentation.download_requested.connect(self.open_resource)
@@ -83,12 +91,10 @@ class MainWindow(QMainWindow):
         self.participants_page.access_requested.connect(self.open_resource)
         self.participants_page.catalog_requested.connect(self.open_catalog_record)
         self.research_page.help_requested.connect(self.open_guide_topic)
-        self.updates_page.busy_changed.connect(self.discovery_busy)
         self.participants_page.busy_changed.connect(self.participants_busy)
         self.research_page.busy_changed.connect(self.research_busy)
         self.participants_page.index_changed.connect(self.index_changed)
         self.participants_page.use_requested.connect(self.open_cohort)
-        self.updates_page.snapshot_changed.connect(self.snapshot_changed)
         self.stack.addWidget(self.catalog_page)
         self.stack.addWidget(self.participants_page)
         self.stack.addWidget(self.research_page)
@@ -103,7 +109,7 @@ class MainWindow(QMainWindow):
         self.settings_page.save_requested.connect(self.apply_settings)
         self.settings_page.reload_requested.connect(self.reload_catalog)
         self.update_status()
-        if application.settings.check_on_startup:
+        if self.updates_page is not None and application.settings.check_on_startup:
             self.catalog_page.reference.tabs.setCurrentWidget(self.updates_page)
             self.catalog_page.reference.show()
             QTimer.singleShot(0, self.updates_page.check)
@@ -161,6 +167,23 @@ class MainWindow(QMainWindow):
         self.open_page("catalog")
         self.catalog_page.show_resource(record_id)
 
+    def _has_filter_table(self, record):
+        return self.application.archive.field_tables.supports(record) or any(
+            item.record_id == record["id"] and item.kind != "files"
+            for item in self.application.workspace.inputs()
+        )
+
+    def find_resource_participants(self, record_id):
+        """Start a field search or require evidence from the selected resource."""
+        if self.participants_page.busy:
+            return
+        self.open_page("participants")
+        record = self.application.catalog.get(record_id)
+        if self._has_filter_table(record):
+            self.participants_page.find_field(record_id=record_id)
+        else:
+            self.participants_page.add_resource_requirement(record_id)
+
     def open_resource_guide(self, record_id):
         """Read a catalog resource's sources and citations inside the app."""
         self.documentation.open_resource(record_id)
@@ -173,7 +196,7 @@ class MainWindow(QMainWindow):
 
     def open_resource(self, record_id):
         """Open a browser result in its existing download or local import form."""
-        if self.research_page.busy or self.participants_page.busy or self.updates_page.busy:
+        if self.research_page.busy or self.participants_page.busy or self._maintenance_busy():
             return
         record = self.application.catalog.get(record_id)
         if not resource_action(record):
@@ -215,18 +238,27 @@ class MainWindow(QMainWindow):
     def participants_busy(self, busy):
         """Protect the runtime settings during participant operations."""
         self.settings_page.setEnabled(not busy)
-        self.updates_page.setEnabled(not busy)
+        if self.updates_page is not None:
+            self.updates_page.setEnabled(not busy)
         self.research_page.setEnabled(not busy)
 
     def research_busy(self, busy):
         """Protect the runtime settings during dataset builder operations."""
         self.settings_page.setEnabled(not busy)
         self.participants_page.setEnabled(not busy)
-        self.updates_page.setEnabled(not busy)
+        if self.updates_page is not None:
+            self.updates_page.setEnabled(not busy)
+
+    def _maintenance_busy(self):
+        return self.updates_page is not None and self.updates_page.busy
+
+    def _refresh_maintenance(self):
+        if self.updates_page is not None:
+            self.updates_page.refresh()
 
     def index_changed(self):
         """Refresh the status after the participant index changes."""
-        self.updates_page.refresh()
+        self._refresh_maintenance()
         self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
         self.update_status()
 
@@ -247,7 +279,7 @@ class MainWindow(QMainWindow):
         self.research_page.set_cohort(None)
         self.catalog_page.set_catalog(self.application.catalog)
         self.documentation.set_guide(self.application.guide)
-        self.updates_page.refresh()
+        self._refresh_maintenance()
         self.participants_page.refresh()
         self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
         QTimer.singleShot(0, self.participants_page.prepare_archive)
@@ -257,6 +289,8 @@ class MainWindow(QMainWindow):
 
     def reload_catalog(self):
         """Reload the catalog and update its dependent pages."""
+        if not self.developer_mode:
+            return
         try:
             self.application.reload_catalog()
         except CatalogError as exc:
@@ -269,8 +303,10 @@ class MainWindow(QMainWindow):
         self.research_page.set_cohort(None)
         self.catalog_page.set_catalog(self.application.catalog)
         self.documentation.set_guide(self.application.guide)
-        self.updates_page.refresh()
+        self._refresh_maintenance()
         self.participants_page.refresh()
+        self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
+        QTimer.singleShot(0, self.participants_page.prepare_archive)
         self.settings_page.status.setText(
             "Active catalog reloaded and validated. Unsaved fields have not been applied."
         )
@@ -279,7 +315,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         """Keep the window open until active workers have finished."""
         if (
-            self.updates_page.busy
+            self._maintenance_busy()
             or self.participants_page.busy
             or self.research_page.busy
             or self.provider_access.busy
@@ -294,13 +330,13 @@ class MainWindow(QMainWindow):
             super().closeEvent(event)
 
 
-def launch(application) -> int:
+def launch(application, *, developer_mode=False) -> int:
     """Start the Qt application and return its event loop exit code."""
     app = QApplication.instance() or QApplication([])
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(__version__)
     apply_theme(app, application.settings.theme)
-    window = MainWindow(application)
+    window = MainWindow(application, developer_mode=developer_mode)
     window.show()
     QTimer.singleShot(0, window.participants_page.prepare_archive)
     return app.exec()

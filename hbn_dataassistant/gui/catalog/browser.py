@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 from ..models import RecordTableModel
 from ..widgets import label, wrapped
 from .details import ResourceDetails
-from .presentation import catalog_row, human_label, matches_access
+from .presentation import catalog_row, human_label, matches_access, matches_release
 from .taxonomy import matches_query, resource_topics, topic_matches
 from .topics import TopicTree
 from .reference import CatalogReference
@@ -110,8 +110,10 @@ class CatalogPage(QWidget):
 
     action_requested = Signal(str)
     guide_requested = Signal(str)
+    participants_requested = Signal(str)
 
-    def __init__(self, catalog, resolver, parent=None, *, field_resolver=None, file_evidence=None, timeline=None):
+    def __init__(self, catalog, resolver, parent=None, *, field_resolver=None, file_evidence=None, timeline=None,
+                 filterable=None, developer_mode=False):
         super().__init__(parent)
         self.archive_coverage = {}
         layout = QVBoxLayout(self)
@@ -123,7 +125,7 @@ class CatalogPage(QWidget):
         heading.addWidget(label("Catalog", "heading"))
         heading.addWidget(wrapped("Find recordings, measurements and assessments.", "muted"))
         title.addLayout(heading, 1)
-        reference_button = QPushButton("Catalog tools and updates…")
+        reference_button = QPushButton("Catalog reference…" if not developer_mode else "Catalog maintenance…")
         title.addWidget(reference_button)
         layout.addLayout(title)
         self.reference = CatalogReference(catalog, self)
@@ -133,11 +135,13 @@ class CatalogPage(QWidget):
         self.results = ResourceResults()
         self.details = ResourceDetails(
             resolver, field_resolver=field_resolver, file_evidence=file_evidence, timeline=timeline,
+            filterable=filterable,
         )
         self.details.setMinimumWidth(255)
         self.results.changed.connect(self.details.show_record)
         self.details.action_requested.connect(self.action_requested)
         self.details.guide_requested.connect(self.guide_requested)
+        self.details.participants_requested.connect(self.participants_requested)
         body = QHBoxLayout()
         body.setSpacing(12)
         self.topics = TopicTree()
@@ -259,7 +263,7 @@ class CatalogPage(QWidget):
                 entry, memberships, self.search.text()
             ):
                 continue
-            if release is not None and str(record.get("release")) != release:
+            if not matches_release(record, release):
                 continue
             if matches_access(record, access):
                 records.append({**entry, "archive_evidence": evidence})
@@ -288,10 +292,17 @@ class CatalogPage(QWidget):
         self.refresh_results()
 
     def show_resource(self, record_id):
-        """Return to a guide resource, widening the Catalog filters when needed."""
+        """Show a linked resource alongside the other data in its group."""
+        if record_id not in self.entries:
+            return
+        if self.topics.current_path() and self.results.select_resource(record_id):
+            return
         if not self.results.select_resource(record_id):
             self.reset_filters()
-            self.results.select_resource(record_id)
+        _, memberships = self.entries[record_id]
+        if memberships:
+            self.topics.select_topic(memberships[0])
+        self.results.select_resource(record_id)
 
     def set_archive_coverage(self, coverage):
         """Let the catalog narrow resources to sources with observed participant evidence."""
