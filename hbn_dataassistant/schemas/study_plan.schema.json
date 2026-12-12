@@ -135,7 +135,7 @@
         "copy_files": {"type": "boolean"},
         "matching_rows": {"type": "boolean"},
         "file_layout": {"enum": ["participant", "source"]},
-        "table_format": {"enum": ["csv", "tsv", "xlsx", "sav"]},
+        "table_format": {"enum": ["csv", "tsv", "xlsx", "sav", "parquet"]},
         "container": {"enum": ["folder", "zip"]},
         "columns": {"type": "object", "additionalProperties": {"$ref": "#/$defs/names"}},
         "model_split": {"$ref": "#/$defs/model_split"}

@@ -7,6 +7,7 @@ import re
 import tempfile
 
 from .tables import write_table
+from .parquet_tables import write_parquet
 
 
 FORMATS = {
@@ -14,6 +15,7 @@ FORMATS = {
     "tsv": ("TSV · tab-separated", ()),
     "xlsx": ("Excel workbook (.xlsx)", ("xlsxwriter",)),
     "sav": ("SPSS data file (.sav)", ("pandas", "pyreadstat")),
+    "parquet": ("Parquet table (.parquet)", ("pyarrow",)),
 }
 NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\Z")
 SPSS_RESERVED = {"all", "and", "by", "eq", "ge", "gt", "le", "lt", "ne", "not", "or", "to", "with"}
@@ -31,7 +33,8 @@ def validate_format(format_id):
     if format_id not in FORMATS:
         raise ValueError(f"Unknown table format: {format_id}")
     if not available(format_id):
-        raise ValueError(f"Install hbn-dataassistant[formats] to export {format_id.upper()} files.")
+        extra = "parquet" if format_id == "parquet" else "formats"
+        raise ValueError(f"Install hbn-dataassistant[{extra}] to export {format_id.upper()} files.")
 
 
 def spss_names(columns):
@@ -162,6 +165,8 @@ def write_output_table(path, columns, rows, *, cancelled=lambda: False):
         _excel(path, columns, rows, cancelled)
     elif format_id == "sav":
         _spss(path, columns, rows, cancelled)
+    elif format_id == "parquet":
+        write_parquet(path, columns, rows, cancelled=cancelled)
     else:
         raise ValueError(f"Unknown table format: {format_id}")
 

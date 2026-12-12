@@ -86,7 +86,7 @@ class ExportFormatsTest(unittest.TestCase):
 
     def test_column_guide_points_to_actual_files_and_variables_in_each_format(self):
         selection = self.selection()
-        for format_id in ("csv", "tsv", "xlsx", "sav"):
+        for format_id in ("csv", "tsv", "xlsx", "sav", "parquet"):
             if not available(format_id):
                 continue
             for merged in (False, True):
@@ -113,6 +113,24 @@ class ExportFormatsTest(unittest.TestCase):
                             self.assertEqual(columns["Test-score"], names[prefix + "Test-score"])
                         else:
                             self.assertEqual(columns["Test-score"], prefix + "Test-score")
+
+    @unittest.skipUnless(available("parquet"), "optional Parquet writer is missing")
+    def test_parquet_preserves_text_codes_and_typed_preparation_across_a_saved_plan(self):
+        import pyarrow as arrow
+        import pyarrow.parquet as parquet
+
+        data = self.study.prepare(inputs=[self.table], preprocessing=[
+            {"operation": "numeric_columns", "input": "assessments", "columns": ["Score"]},
+            {"operation": "recode_values", "input": "assessments", "column": "Visit code",
+             "output": "assessment_visit", "mapping": {"001": 1, "002": None}},
+        ])
+        plan = self.study.save_plan(self.study.select(data), self.root / "plan.json", table_format="parquet")
+        output = Path(self.study.run_file(plan, authorized=True)["export"])
+        table = parquet.read_table(output / "assessments.parquet")
+        self.assertEqual(table.schema.field("Score").type, arrow.float64())
+        self.assertEqual(table.column("assessment_visit").to_pylist(), [1, None])
+        self.assertEqual(table.column("Visit code").to_pylist(), ["001", "002"])
+        self.assertEqual(table.column("Text").to_pylist(), ["=1+1", "raw"])
 
     @unittest.skipUnless(available("xlsx"), "optional Excel writer is missing")
     def test_native_table_size_is_measured_beside_destination_and_cleans_up(self):
