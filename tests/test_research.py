@@ -163,6 +163,30 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(table.rows[0]['brain.eTIV'], '1200000')
         self.assertEqual(table.rows[0]['session_id'], 'ses-01')
 
+    def test_rbc_surface_measures_and_repeated_runs_are_retained(self):
+        folder = f"rbc/sub-{A}/ses-01"
+        for run, area in (("01", 20), ("02", 25)):
+            stem = f"sub-{A}_ses-01_run-{run}"
+            self.file(
+                f"{folder}/{stem}_regionsurfacestats.tsv",
+                "subject_id\tsession_id\tatlas\themisphere\tStructName\tGrayVol\tSurfArea"
+                "\tThickAvg\tThickStd\tFoldInd\tMean_piallgi\tSegId\n"
+                f"sub-{A}\t\taparc\tlh\tbankssts\t30\t{area}\t2.5\t0.4\t0\t1.7\t4\n",
+            )
+            self.file(
+                f"{folder}/{stem}_brainmeasures.tsv",
+                f"subject_id\tsession_id\teTIV\nsub-{A}\tses-01\t1200000\n",
+            )
+        table = read_rbc(self.root / "rbc")
+        self.assertEqual([row["aparc.lh.bankssts.area_mm2"] for row in table.rows], [20, 25])
+        self.assertEqual({row["session_id"] for row in table.rows}, {"ses-01"})
+        self.assertEqual({row["brain.eTIV"] for row in table.rows}, {"1200000"})
+        self.assertEqual(len({row["scan_label"] for row in table.rows}), 2)
+        self.assertEqual(table.rows[0]["aparc.lh.bankssts.ThickStd"], 0.4)
+        self.assertEqual(table.rows[0]["aparc.lh.bankssts.FoldInd"], 0)
+        self.assertEqual(table.rows[0]["aparc.lh.bankssts.Mean_piallgi"], 1.7)
+        self.assertNotIn("aparc.lh.bankssts.SegId", table.columns)
+
     def test_plan_mirrors_and_companions(self):
         path = f'sub-{A}/eeg/sub-{A}_task-rest_eeg.set'
         companion = path.replace('.set','.fdt')

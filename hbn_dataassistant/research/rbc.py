@@ -9,10 +9,15 @@ import math
 from pathlib import Path
 
 from ..core.files import readable_input_file
-from ..core.identity import path_identity
+from ..core.identity import entities, path_identity
 from .tables import Table, read_table
 
 REGIONAL = {"GrayVol": "volume_mm3", "SurfArea": "area_mm2", "ThickAvg": "thickness_mm"}
+OPTIONAL_REGIONAL = (
+    "NumVert", "ThickStd", "MeanCurv", "GausCurv", "FoldInd", "CurvInd",
+    "Mean_wgpct", "StdDev_wgpct", "Min_wgpct", "Max_wgpct", "Range_wgpct", "SNR_wgpct",
+    "Mean_piallgi", "StdDev_piallgi", "Min_piallgi", "Max_piallgi", "Range_piallgi",
+)
 REGIONAL_STATS_SUFFIX = "_regionsurfacestats.tsv"
 WHOLE_BRAIN_SUFFIX = "_brainmeasures.tsv"
 TABLE_SUFFIXES = (REGIONAL_STATS_SUFFIX, WHOLE_BRAIN_SUFFIX)
@@ -35,12 +40,26 @@ def _regional(row):
     if row["hemisphere"] not in ("lh", "rh"):
         raise ValueError("Unexpected RBC hemisphere")
     label = ".".join(row[field] for field in fields)
-    result = {}
-    for key, unit in REGIONAL.items():
-        value = row.get(key)
-        number = float(value) if value is not None else None
-        result[f"{label}.{unit}"] = number if number is not None and math.isfinite(number) else None
+    result = {f"{label}.{name}": _number(row[key]) for key, name in REGIONAL.items()}
+    for key in OPTIONAL_REGIONAL:
+        if (number := _number(row.get(key))) is not None:
+            result[f"{label}.{key}"] = number
     return result
+
+
+def _number(value):
+    """Keep finite measurements, including true zero values."""
+    number = float(value) if value is not None else None
+    return number if number is not None and math.isfinite(number) else None
+
+
+def _scan_key(relative, session):
+    """Use the source filename to keep repeated runs in the same folder distinct."""
+    path = Path(relative)
+    suffix = REGIONAL_STATS_SUFFIX if path.name.endswith(REGIONAL_STATS_SUFFIX) else WHOLE_BRAIN_SUFFIX
+    if not session and (label := entities(relative).get("ses")):
+        session = f"ses-{label}"
+    return str(path.parent), path.name.removesuffix(suffix), session or ""
 
 
 def read_rbc(root, missing_codes=(), cancelled=lambda: False):
@@ -69,7 +88,7 @@ def read_rbc(root, missing_codes=(), cancelled=lambda: False):
             pid = row["participant_id"]
             if pid_from_path != pid:
                 raise ValueError(f"RBC filename and table identifier disagree: {path.name}")
-            key = (pid, str(Path(relative).parent), row["session_id"] or "")
+            key = (pid, *_scan_key(relative, row["session_id"]))
             features = (
                 _regional(row)
                 if regional
@@ -88,9 +107,10 @@ def read_rbc(root, missing_codes=(), cancelled=lambda: False):
         raise ValueError("No supported RBC FreeSurfer tables found")
     columns = sorted({name for row in groups.values() for name in row})
     rows = tuple(
-        {"participant_id": pid, "output_id": output, "session_id": session or None, **features}
-        for (pid, output, session), features in sorted(groups.items())
+        {"participant_id": pid, "output_id": output, "scan_label": scan,
+         "session_id": session or None, **features}
+        for (pid, output, scan, session), features in sorted(groups.items())
     )
     return Table(
-        ("participant_id", "output_id", "session_id", *columns), rows, {"source_sha256": hashes}
+        ("participant_id", "output_id", "session_id", "scan_label", *columns), rows, {"source_sha256": hashes}
     )
