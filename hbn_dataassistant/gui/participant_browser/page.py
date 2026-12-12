@@ -30,6 +30,9 @@ from ..workers import OperationWorker
 from ...participant_archive.field_tables import PUBLIC_SOURCE_PREFIX
 from ...participant_archive.service import observed_resource_labels
 from ...core.source_policy import has_public_manifest
+from ...core.identity import normalize
+from ...research.participant_case.model import ParticipantCaseNotFound
+from .case import ParticipantCaseDialog
 from .conditions import ConditionDialog
 from .export import ParticipantExportDialog
 from .measurements import MeasurementFieldsDialog
@@ -45,6 +48,7 @@ class ParticipantsPage(QWidget):
     help_requested = Signal(str)
     access_requested = Signal(str)
     catalog_requested = Signal(str)
+    case_requested = Signal(object, object)
 
     def __init__(self, application, *, developer_mode=False):
         super().__init__()
@@ -100,6 +104,8 @@ class ParticipantsPage(QWidget):
         layout.addWidget(self.table, 1)
         action = QHBoxLayout()
         self.save = self._button("Save cohort…", self.save_cohort)
+        self.open_case = self._button("Open participant…", self.inspect_selected)
+        self.open_case.setEnabled(False)
         self.narrow = self._button("Keep selected participants", self.keep_selected_rows)
         self.narrow.setEnabled(False)
         self.table.selectionModel().selectionChanged.connect(self._update_row_selection)
@@ -107,6 +113,7 @@ class ParticipantsPage(QWidget):
         self.cancel = self._button("Cancel update", self.cancel_update)
         self.cancel.hide()
         action.addWidget(self.save)
+        action.addWidget(self.open_case)
         action.addWidget(self.narrow)
         action.addWidget(self.cancel)
         action.addStretch()
@@ -206,9 +213,8 @@ class ParticipantsPage(QWidget):
             self._criteria_changed()
 
     def _can_search(self):
-        return bool(self.report.get("participants")) or any(
-            item.kind != "files" for item in self.application.workspace.inputs()
-        )
+        return bool(self.report.get("participants") or self.application.workspace.inputs()
+                    or self.application.datasets.entries())
 
     def find_field(self, *, record_id=None):
         """Find available and documented measures across the HBN releases."""
@@ -368,8 +374,10 @@ class ParticipantsPage(QWidget):
             "filters": tuple(self.filters),
         }
 
-        def find(progress, _cancelled):
+        def find(progress, cancelled):
             cohort = archive.select(**criteria, check_listings=True, progress=progress)
+            if not cohort.participant_ids and (case := self._find_local_case(criteria, cancelled)):
+                return case.cohort, {case.participant_id: {"Local data": ["local"]}}
             availability = cohort.availability()
             for modality in ("MRI", "EEG"):
                 for pid in cohort.index.release_members(modality, cohort.snapshots):
@@ -378,6 +386,16 @@ class ParticipantsPage(QWidget):
             return cohort, availability
 
         self.start(find, self.show_cohort)
+
+    def _find_local_case(self, criteria, cancelled):
+        """An exact ID can be known from a local recording before it is indexed."""
+        pid = normalize(criteria["participant"])
+        if pid is None or any(criteria[key] for key in ("require", "records", "modalities", "filters")):
+            return None
+        try:
+            return self.application.study.inspect_participant(pid, cancelled=cancelled)
+        except ParticipantCaseNotFound:
+            return None
 
     def show_cohort(self, result):
         """Display matched IDs and measurements read from their source evidence."""
@@ -406,7 +424,7 @@ class ParticipantsPage(QWidget):
                 matched += f" · No {('indexed' if self.include_reported else 'observed')} evidence for {missing}."
                 matched += " Use Add filter → Resource availability to check a public listing."
         self.result.setText(
-            f"{matched} · Double-click a row to see its source evidence." if count else matched
+            f"{matched} · Double-click a row to review the participant." if count else matched
         )
         self.save.setEnabled(bool(count))
         self.use.setEnabled(bool(count))
@@ -430,6 +448,7 @@ class ParticipantsPage(QWidget):
     def _update_row_selection(self):
         rows = self.table.selectionModel().selectedRows()
         self.narrow.setEnabled(bool(not self.busy and self.cohort and 0 < len(rows) < self.cohort.count()))
+        self.open_case.setEnabled(bool(not self.busy and self.cohort and len(rows) == 1))
 
     def keep_selected_rows(self):
         """Retain a small, explicitly highlighted subset of the search results."""
@@ -489,31 +508,35 @@ class ParticipantsPage(QWidget):
             message="Exporting participant table…",
         )
 
+    def inspect_selected(self):
+        """Open the case for the single highlighted participant."""
+        selected = self.table.selectionModel().selectedRows()
+        if len(selected) == 1:
+            self.inspect(selected[0])
+
     def inspect(self, index):
-        """Show the source entries that establish availability for one participant."""
+        """Load the selected participant's case away from the desktop thread."""
         row = self.model.record(index)
-        if row and self.cohort:
-            files = self.cohort.index.files([row["id"]], snapshots=self.cohort.snapshots)
-            rows = [
-                {
-                    "source": self.application.catalog.get(item["record_id"])["name"],
-                    "path": item["path"],
-                    "measurement": self._evidence_label(item["data_type"], (item["state"],))
-                    if item["data_type"] else ("Participant listed in table" if item["role"] == "table" else "Archive membership"),
-                }
-                for item in files
-            ]
-            for rid, version in self.cohort.criteria.get("live_resource_versions", {}).items():
-                rows.append({
-                    "source": self.application.catalog.get(rid)["name"],
-                    "path": f"Public listing · {version}",
-                    "measurement": "Participant listed. Review download for individual files.",
-                })
-            self._show_table(
-                row["id"],
-                (("source", "Resource"), ("path", "File"), ("measurement", "Evidence")),
-                rows,
+        if row and (cohort := self.cohort) and not self.busy:
+            message = self.result.text()
+            self.start(
+                lambda _progress, cancelled: self.application.study.inspect_participant(
+                    row["id"], cohort=cohort, cancelled=cancelled
+                ),
+                lambda case: self._show_case(case, message),
+                message="Opening participant case…",
             )
+
+    def _show_case(self, case, message):
+        self.result.setText(message)
+        dialog = ParticipantCaseDialog(self.application, case, self)
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.next_action:
+            action, record_id = dialog.next_action
+            if action == "catalog":
+                self.catalog_requested.emit(record_id)
+            else:
+                # None opens the study without opening a download dialog.
+                self.case_requested.emit(dialog.case.cohort, record_id)
 
     def show_coverage(self):
         """Show which sources were checked and where coverage is incomplete."""
@@ -607,6 +630,7 @@ class ParticipantsPage(QWidget):
         self.rules.setEnabled(False)
         self.remove_condition.setEnabled(False)
         self.narrow.setEnabled(False)
+        self.open_case.setEnabled(False)
         if self.update is not None:
             self.update.setEnabled(False)
         self.export_table.setEnabled(False)

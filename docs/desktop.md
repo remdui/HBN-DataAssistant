@@ -23,6 +23,18 @@ This example uses three made-up participants. It runs without a provider account
 
 **Save study plan…** records the workflow so you can run it again. In **Data → Downloads and exports**, you can delete app-managed files. **Remove from study** leaves the files on disk.
 
+## Review one participant
+
+Double-click a result in **Participants** or select it and choose **Open participant…**. You can also search by an exact ID for a participant with local data.
+
+- **Measurements** shows source tables and individual observations. Use the observation picker to compare visits, respondents, or scans. Double-click a value to read it in full.
+- **Local files** lists linked recordings and packages. Select a file and choose **Open containing folder**.
+- **HBN sources** separates published evidence from local data. Select a source to see its access and review a download for this participant.
+
+**Export case ZIP…** saves the participant’s tables, availability evidence, and file references. Choose **Use in Dataset builder** when you need copies of the recordings with your export.
+
+[Case view with a synthetic assessment](images/participant-case.png)
+
 ## Choose an export layout
 
 - **Separate tables** keeps repeated visits and respondents in their original tables.

@@ -1,6 +1,6 @@
 # Documentation images
 
-The header is an illustration made with the built-in ImageGen tool. The Catalog and study plan screenshots come from the desktop app. The study plan uses the repository’s synthetic table.
+The header is an illustration made with the built-in ImageGen tool. The screenshots come from the desktop app. The study plan and participant case use synthetic tables.
 
 ## Header prompt
 

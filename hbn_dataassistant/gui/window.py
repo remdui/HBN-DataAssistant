@@ -101,6 +101,7 @@ class MainWindow(QMainWindow):
         self.research_page.busy_changed.connect(self.research_busy)
         self.participants_page.index_changed.connect(self.index_changed)
         self.participants_page.use_requested.connect(self.open_cohort)
+        self.participants_page.case_requested.connect(self.open_case_study)
         self.stack.addWidget(self.catalog_page)
         self.stack.addWidget(self.participants_page)
         self.stack.addWidget(self.research_page)
@@ -218,9 +219,15 @@ class MainWindow(QMainWindow):
 
     def open_cohort(self, cohort):
         """Go straight from selected participants to choosing a data source."""
-        self.nav_group.button(2).click()
-        self.research_page.set_cohort(cohort)
+        self.open_case_study(cohort)
         self.research_page.data_page.download()
+
+    def open_case_study(self, cohort, record_id=None):
+        """Open a scoped study or review a specific source for that participant."""
+        self.open_page("dataset")
+        self.research_page.set_cohort(cohort)
+        if record_id is not None:
+            self.research_page.data_page.download(record_id=record_id)
 
     def import_loris(self):
         self.nav_group.button(2).click()

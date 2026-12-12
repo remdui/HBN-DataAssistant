@@ -141,6 +141,7 @@
     "keywords": "versions snapshots missing unknown participant counts cohort duplicates R11 release notes demographics completeness",
     "sections": [
       {"title": "Read availability", "text": "Observed means the app found a row, file, or provider listing. Reported means HBN recorded availability in metadata. Unknown means the evidence is incomplete."},
+      {"title": "Review one participant", "text": "Open a participant from the results to review their measurements, local files, and HBN sources. Export the case to save its tables and file inventory, or send the participant to Dataset builder."},
       {"title": "Compare releases", "text": "Releases and providers may cover the same people. Count unique participants and keep the release or source version with your study."}
     ],
     "show_releases": true,
