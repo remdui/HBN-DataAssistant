@@ -103,15 +103,16 @@
   {
     "id": "activity",
     "title": "Actigraphy, sleep and behavior",
-    "summary": "HBN collected wrist-based activity and sleep information. The HBN portal lists the full actigraphy collection as awaiting release. Challenge subsets have their own scope and terms.",
+    "summary": "HBN collected wrist-based activity and sleep information. Raw participant archives are listed in the public bucket. The general HBN page still lists the full actigraphy release as pending.",
     "keywords": "wearables activity daily living motion sensor actigraph GENEActiv actigraphy actisleep voice video competitions WiDS Kaggle",
     "sections": [
       {"title": "Choose the right source for a sleep study", "text": "Check whether your question needs wrist recordings, sleep labels, or questionnaire measures from the phenotypic protocol. The public competition files cover their own samples and variables."},
+      {"title": "Release 9 processed files", "text": "The release page describes activity epochs, GGIR sleep and activity summaries, and valid wear minutes. The linked ZIPs returned HTTP 404 in the December 2026 check."},
       {"title": "Check identifiers and permissions", "text": "Use a published mapping before linking challenge IDs to other HBN tables. Check what the challenge terms allow. The official FAQ also describes the release status of HBN voice and video recordings."}
     ],
     "topics": ["phenotypes", "access"],
-    "resources": ["actigraphy", "voice_video", "challenge_sleep", "challenge_internet", "challenge_behavior", "challenge_wids"],
-    "sources": [["actigraphy", "HBN actigraphy release status"], ["behavior_protocol", "Behavior monitoring protocol"], ["open_science", "HBN open science challenges"]],
+    "resources": ["actigraphy_raw", "actigraphy_r9_processed", "actigraphy", "voice_video", "challenge_sleep", "challenge_internet", "challenge_behavior", "challenge_wids"],
+    "sources": [["actigraphy", "HBN actigraphy release status"], ["actigraphy_r9", "HBN Release 9 actigraphy files"], ["behavior_protocol", "Behavior monitoring protocol"], ["open_science", "HBN open science challenges"]],
     "examples": ["competitions"],
     "papers": ["hbn", "actisleep"]
   },

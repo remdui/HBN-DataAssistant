@@ -1,5 +1,6 @@
 """Labels and browsing groups for the catalog and participant views."""
 
+from ...core.catalog.assessments import assessment_unshared
 from ...core.source_policy import PUBLIC_ACCESS, has_public_manifest
 from ...research.access import LORIS, NITRC
 from ...research.download_plan import is_public_file
@@ -12,7 +13,7 @@ CATEGORY_NAMES = {
     "mri_bids": "BIDS MRI",
     "mri_derivatives": "MRI derivatives",
     "diffusion_derivatives": "Diffusion derivatives",
-    "phenotype_instrument": "Phenotypic assessment",
+    "phenotype_instrument": "Assessment",
     "phenotype_domain": "Assessment group",
     "phenotype": "Phenotypic data",
     "quality_control": "Quality control",
@@ -58,8 +59,8 @@ ACCESS_NAMES = {
     "public_anonymous_s3": "Public",
     "public_subject_license": "Public · participant terms",
     "public_noncommercial": "Public · noncommercial",
-    "dua_and_loris_account": "LORIS access required",
-    "dua_and_coins_account": "COINS access required",
+    "dua_and_loris_account": "LORIS approval",
+    "dua_and_coins_account": "COINS approval",
     "nitrc_account_and_project_registration": "NITRC project access",
     "application": "Application required",
     "repository_approval": "Repository approval",
@@ -95,7 +96,7 @@ def catalog_row(record, types):
     return {
         **record,
         "type_label": data_type,
-        "access_label": access_label(record["access"]),
+        "access_label": resource_access_label(record),
         "provider_label": PROVIDERS.get(record["provider"], record["provider"].upper()),
     }
 
@@ -105,10 +106,19 @@ def resource_action(record):
     if is_public_file(record) or has_public_manifest(record):
         return "Set up download…"
     if record["access"] == LORIS:
+        if assessment_unshared(record):
+            return ""
         return "View access and import…"
     if record["access"] == NITRC:
         return "Set up download…"
     return ""
+
+
+def resource_access_label(record):
+    """Show when HBN documents a measure but did not share its Release 11 rows."""
+    if assessment_unshared(record):
+        return "Not shared in R11"
+    return access_label(record["access"])
 
 
 def matches_access(record, choice):
@@ -116,5 +126,15 @@ def matches_access(record, choice):
     if choice == "public":
         return record["access"] in PUBLIC_ACCESS
     if choice == "restricted":
-        return record["access"] not in PUBLIC_ACCESS | {"unavailable", "not_available"}
+        return (
+            record["access"] not in PUBLIC_ACCESS | {"unavailable", "not_available"}
+            and not assessment_unshared(record)
+        )
     return True
+
+
+def matches_release(record, release):
+    """Include assessments that the publisher marks as shared in Release 11."""
+    if release is None or str(record.get("release")) == release:
+        return True
+    return release in {"11", "11.0"} and record.get("assessment_protocol", {}).get("shared_release_11") is True

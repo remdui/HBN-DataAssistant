@@ -1,9 +1,9 @@
 """Render readable local guide pages with explicit actions and escaped links."""
 
 from html import escape
-from ...core.catalog.assessments import instrument_key
+from ...core.catalog.assessments import instrument_keys, protocol_facts
 
-from ..catalog.presentation import access_label, type_label
+from ..catalog.presentation import resource_access_label, type_label
 
 
 def link(url, label):
@@ -119,17 +119,17 @@ def topic_html(guide, topic):
 
 def _resource_facts(guide, profile):
     record = profile.record
-    facts = [("Access", access_label(record["access"]))]
+    facts = [("Access", resource_access_label(record))]
     if release := guide.release_for(record):
         facts.append(("HBN release", str(release["release"])))
     if profile.source_version:
         facts.append(("Source version", profile.source_version))
     if measurements := record.get("data_type_ids"):
         facts.append(("Measurements", ", ".join(map(type_label, measurements))))
-    if respondent := record.get("respondent"):
-        facts.append(("Respondent", respondent.capitalize()))
-    if instrument := instrument_key(record):
-        facts.append(("LORIS export name", instrument))
+    if protocol := protocol_facts(record):
+        facts.extend(protocol)
+    elif names := instrument_keys(record):
+        facts.append(("LORIS export names", ", ".join(names)))
     return "".join(f"<p><b>{escape(name)}</b> · {escape(value)}</p>" for name, value in facts)
 
 
@@ -150,6 +150,8 @@ def resource_html(guide, profile):
         parts.append(_paragraph(profile.access_note))
     if profile.license_note:
         parts.append(_paragraph(profile.license_note))
+    if reference := record.get("assessment_protocol", {}).get("reference"):
+        parts.append(_heading(2, "Assessment reference") + _paragraph(reference))
     if record["category"] == "release_notes" and (release := guide.release_for(record)):
         parts.append(_release_brief(release))
     if profile.warnings:

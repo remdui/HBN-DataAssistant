@@ -11,14 +11,48 @@ INTELLIGENCE = {
 }
 
 
-def instrument_key(record):
-    """Return the catalog export name or a verified release dictionary key."""
-    known = INTELLIGENCE.get(record["id"], ("", ""))
-    return record.get("loris_instrument") or known[0]
+def assessment_unshared(record):
+    """Check the official inventory's Release 11 sharing flag."""
+    return record.get("assessment_protocol", {}).get("shared_release_11") is False
+
+
+def instrument_keys(record):
+    """Return documented export names, keeping separate editions distinct."""
+    inventory = record.get("assessment_protocol", {})
+    if assessment_unshared(record):
+        return ()
+    legacy = record.get("loris_instrument") or INTELLIGENCE.get(record["id"], ("", ""))[0]
+    names = (*inventory.get("loris_exports", ()), legacy)
+    return tuple(dict.fromkeys(name for name in names if name))
 
 
 def assessment_keywords(record):
-    """Find IQ assessments using terminology researchers use in practice."""
+    """Find assessments by published abbreviations and familiar IQ terms."""
+    inventory = record.get("assessment_protocol", {})
+    keywords = [inventory.get("abbreviation", ""), *inventory.get("loris_exports", ())]
     if known := INTELLIGENCE.get(record["id"]):
-        return f"{known[0]} {known[1]} IQ intelligence quotient full scale FSIQ"
-    return ""
+        keywords.extend((*known, "IQ intelligence quotient full scale FSIQ"))
+    return " ".join(keywords)
+
+
+def protocol_facts(record):
+    """Summarize assessment dates and eligibility separately from release dates."""
+    protocol = record.get("assessment_protocol")
+    if protocol is None:
+        return ()
+    shared = "Shared" if protocol["shared_release_11"] else "Not shared"
+    facts = [("Release 11 inventory", shared), ("Assessment method", protocol["method"])]
+    if respondent := record.get("respondent"):
+        facts.append(("Respondent", respondent.capitalize()))
+    if protocol.get("collected_from"):
+        period = " to ".join(filter(None, (protocol["collected_from"], protocol.get("collected_to"))))
+        facts.append(("Collection period", period))
+    if "age_min" in protocol and "age_max" in protocol:
+        facts.append(("Protocol ages", f'{protocol["age_min"]}–{protocol["age_max"]} years'))
+    elif "age_min" in protocol:
+        facts.append(("Protocol ages", f'From age {protocol["age_min"]}'))
+    if note := protocol.get("eligibility_note"):
+        facts.append(("Eligibility", note))
+    if names := instrument_keys(record):
+        facts.append(("LORIS export names", ", ".join(names)))
+    return facts

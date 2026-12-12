@@ -11,7 +11,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "demographics",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 16,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Barratt"
+      ],
+      "abbreviation": "Barratt",
+      "reference": "Barratt, W. (2006). The Barratt simplified measure of social status (BSMSS): Measuring SES. Unpublished manuscript. http://socialclassoncampus.blogspot.com/2012/06/barratt-simplified-measure-of-social.html"
+    }
   },
   {
     "id": "assessment_daily_medications_parent",
@@ -25,7 +39,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "demographics",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 18,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "DailyMeds"
+      ],
+      "abbreviation": "Daily Meds",
+      "reference": "Project developed internally."
+    }
   },
   {
     "id": "assessment_demographics_child",
@@ -39,7 +67,20 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "demographics",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 17,
+      "method": "Internal Information",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Basic_Demos"
+      ],
+      "reference": "Project developed internally."
+    }
   },
   {
     "id": "assessment_financial_support_questionnaire_parent",
@@ -53,7 +94,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "demographics",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 19,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-07",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "FSQ"
+      ],
+      "abbreviation": "FSQ",
+      "reference": "Project developed internally."
+    }
   },
   {
     "id": "assessment_adaptive_cognitive_evaluation_child",
@@ -67,7 +122,26 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 2,
+      "method": "iPad task",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-09",
+      "collected_to": "2020-03",
+      "loris_exports": [
+        "ACE_Boxed",
+        "ACE_BRT",
+        "ACE_Flanker",
+        "ACE_SAAT",
+        "ACE_Spatial_Span_B",
+        "ACE_Spatial_Span_F"
+      ],
+      "abbreviation": "ACE",
+      "reference": "https://neuroscape.ucsf.edu/technology/"
+    }
   },
   {
     "id": "assessment_kaufman_brief_intelligence_test_2_child",
@@ -81,7 +155,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 4,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 5,
+      "eligibility_note": "Participants with severe language delays",
+      "collected_from": "2015-07",
+      "collected_to": "2023-10",
+      "loris_exports": [
+        "KBIT"
+      ],
+      "abbreviation": "KBIT-2",
+      "reference": "Kaufman, A. S., & Kaufman, N. S. (2004). Kaufman Brief Intelligence Test -II. Bloomington, MN: Pearson."
+    }
   },
   {
     "id": "assessment_kaufman_brief_intelligence_test_2_revised_child",
@@ -95,7 +183,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 5,
+      "method": "Testing",
+      "shared_release_11": false,
+      "age_min": 5,
+      "eligibility_note": "Participants with severe language delays",
+      "collected_from": "2022-11",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "KBIT"
+      ],
+      "abbreviation": "KBIT-2 Revised",
+      "reference": "Kaufman Brief Intelligence Test (2nd ed.) Revised. NCS Pearson."
+    }
   },
   {
     "id": "assessment_nih_toolbox_child",
@@ -109,7 +211,22 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 6,
+      "method": "iPad task",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-07",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "NIH_final",
+        "NIH_Scores"
+      ],
+      "abbreviation": "NIH Toolbox",
+      "reference": "Gershon, R. C., Wagster, M. V., Hendrie, H. C., Fox, N. A., Cook, K. F., & Nowinski, C. J. (2013). NIH Toolbox for Assessment of Neurological and Behavioral Function. Neurology, 80, S2-S6."
+    }
   },
   {
     "id": "assessment_quotient_adhd_system_child",
@@ -123,7 +240,22 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 7,
+      "method": "Computer Task",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-07",
+      "collected_to": "2018-03",
+      "loris_exports": [
+        "Quotient",
+        "Quotient_Ext"
+      ],
+      "abbreviation": "Quotient",
+      "reference": "Sumner, CR New Tool for Objective Assessment of ADHD: The Quotient® ADHD System. The ADHD Report. 2010; 18(5), 6-9."
+    }
   },
   {
     "id": "assessment_rapid_automatic_naming_and_rapid_alternating_stimulus_test_child",
@@ -137,7 +269,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 8,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 17,
+      "collected_from": "2015-07",
+      "collected_to": "2016-08",
+      "loris_exports": [
+        "RANRAS"
+      ],
+      "abbreviation": "RAN/RAS",
+      "reference": "Wolf, M. & Denckla, M. B. (2005). Rapid Automatic Naming and Rapid Alternating Stimulus Test (RAN/RAS). Austin, TX: PRO-ED."
+    }
   },
   {
     "id": "assessment_temporal_discounting_task_child",
@@ -153,7 +299,21 @@
     "loris_instrument": "Temp_Disc_Final",
     "respondent": "child",
     "instrument_name_source": "release_notes_11_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 9,
+      "method": "Computer Task",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Temp_Disc_Final"
+      ],
+      "abbreviation": "MDT",
+      "reference": "Koffarnus, M. N., & Bickel, W. K. (2014). A 5-trial adjusting delay discounting task: Accurate discount rates in less than one minute. Experimental and Clinical Psychopharmacology, 22(3), 222-228. doi: 10.1037/a0035973"
+    }
   },
   {
     "id": "assessment_wechsler_abbreviated_scale_of_intelligence_ii_child",
@@ -167,7 +327,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 12,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 6,
+      "age_max": 16,
+      "collected_from": "2015-06",
+      "collected_to": "2019-11",
+      "loris_exports": [
+        "WASI"
+      ],
+      "abbreviation": "WASI-II",
+      "reference": "Wechsler, D. (1999). Wechsler Abbreviated Scale of Intelligence. San Antonio, TX: The Psychological Corporation."
+    }
   },
   {
     "id": "assessment_wechsler_adult_intelligence_scale_4_child",
@@ -181,7 +355,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 10,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 14,
+      "age_max": 21,
+      "collected_from": "2018-02",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "WAIS"
+      ],
+      "abbreviation": "WAIS-IV",
+      "reference": "Wechsler, D. (2008). Wechsler Adult Intelligence Scale—Fourth Edition. San Antonio, TX: Pearson."
+    }
   },
   {
     "id": "assessment_wechsler_adult_intelligence_scale_abbreviated_child",
@@ -197,7 +385,21 @@
     "loris_instrument": "WAIS_Abb",
     "respondent": "child",
     "instrument_name_source": "release_notes_5_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 11,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 17,
+      "age_max": 21,
+      "collected_from": "2016-12",
+      "collected_to": "2018-11",
+      "loris_exports": [
+        "WAIS_Abb"
+      ],
+      "abbreviation": "Digit Span",
+      "reference": "Wechsler, D. (2008). Wechsler Adult Intelligence Scale—Fourth Edition. San Antonio, TX: Pearson."
+    }
   },
   {
     "id": "assessment_wechsler_adult_intelligence_scale_digit_span_child",
@@ -211,7 +413,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 3,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 6,
+      "age_max": 21,
+      "collected_from": "2015-07",
+      "collected_to": "2017-06",
+      "loris_exports": [
+        "DigitSpan"
+      ],
+      "abbreviation": "Digit Span",
+      "reference": "Wechsler, D. (2008). Wechsler Adult Intelligence Scale—Fourth Edition. San Antonio, TX: Pearson."
+    }
   },
   {
     "id": "assessment_wechsler_individual_achievement_test_child",
@@ -225,7 +441,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 13,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "WIAT"
+      ],
+      "abbreviation": "WIAT-III; WIAT-4",
+      "reference": "Pearson (2009). Wechsler Individual Achievement test (3rd ed.). NCS Pearson (2020). Wechsler Individual Achievement Test. 4th ed. Author; Bloomington."
+    }
   },
   {
     "id": "assessment_wechsler_intelligence_scale_for_children_remote_child",
@@ -241,7 +471,21 @@
     "loris_instrument": "WISC_Remote",
     "respondent": "child",
     "instrument_name_source": "release_notes_10_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 15,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 6,
+      "age_max": 16,
+      "collected_from": "2020-06",
+      "collected_to": "2023-06",
+      "loris_exports": [
+        "WISC_Remote"
+      ],
+      "abbreviation": "WISC-V and WISC-V Integrated",
+      "reference": "Raiford, S. E. (2018). The Wechsler Intelligence Scale for Children—Fifth Edition Integrated. In D. P. Flanagan & E. M. McDonough (Eds.), Contemporary intellectual assessment: Theories, tests, and issues (4th ed., pp. 303–332). The Guilford Press."
+    }
   },
   {
     "id": "assessment_wechsler_intelligence_scale_for_children_5_child",
@@ -255,7 +499,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "cognition",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 14,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 6,
+      "age_max": 17,
+      "collected_from": "2016-07",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "WISC"
+      ],
+      "abbreviation": "WISC-V",
+      "reference": "Wechsler, D. (2014). The Wechsler intelligence scale for children—fifth edition. San Antonio, TX: The Psychological Corporation."
+    }
   },
   {
     "id": "assessment_clinical_evaluation_of_language_fundamentals_screening_test_child",
@@ -269,7 +527,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "language",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 52,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-12",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CELF"
+      ],
+      "abbreviation": "CELF-5 Screening",
+      "reference": "Wiig, E.H., Secord, W.A., & Semel, E. (2013) Clinical Evaluation of Language Fundamentals – Fifth Edition. Pearson, San Antonio, TX."
+    }
   },
   {
     "id": "assessment_clinical_evaluation_of_language_fundamentals_5_8_child",
@@ -284,7 +556,21 @@
     "domain": "language",
     "respondent": "child",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 53,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 8,
+      "collected_from": "2016-12",
+      "collected_to": "2021-12",
+      "loris_exports": [
+        "CELF_Full_5to8"
+      ],
+      "abbreviation": "CELF-5",
+      "reference": "Wiig, E.H., Secord, W.A., & Semel, E. (2013) Clinical Evaluation of Language Fundamentals – Fifth Edition. Pearson, San Antonio, TX."
+    }
   },
   {
     "id": "assessment_clinical_evaluation_of_language_fundamentals_9_21_child",
@@ -299,7 +585,21 @@
     "domain": "language",
     "respondent": "child",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 54,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 9,
+      "age_max": 21,
+      "collected_from": "2016-12",
+      "collected_to": "2021-12",
+      "loris_exports": [
+        "CELF_Full_9to21"
+      ],
+      "abbreviation": "CELF-5",
+      "reference": "Wiig, E.H., Secord, W.A., & Semel, E. (2013) Clinical Evaluation of Language Fundamentals – Fifth Edition. Pearson, San Antonio, TX."
+    }
   },
   {
     "id": "assessment_clinical_evaluation_of_language_fundamentals_metalinguistics_child",
@@ -313,7 +613,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "language",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 55,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 9,
+      "age_max": 21,
+      "collected_from": "2016-12",
+      "collected_to": "2021-12",
+      "loris_exports": [
+        "CELF_Meta"
+      ],
+      "abbreviation": "CELF-5 Metalinguistics",
+      "reference": "Wiig, E. H., & Secord, W. (2014). Clinical evaluation of language fundamentals Metalinguistics. Bloomington, MN: Pearson."
+    }
   },
   {
     "id": "assessment_comprehensive_test_of_phonological_processing_2_child",
@@ -327,7 +641,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "language",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 56,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CTOPP"
+      ],
+      "abbreviation": "CTOPP-2",
+      "reference": "Wagner, R., Torgesen, J, Rashotte, C., and Pearson, N.A. (2013) CTOPP-2 Comprehensive Test of Phonological Processing, Second Edition. Austin, TX: Pro-Ed."
+    }
   },
   {
     "id": "assessment_expressive_vocabulary_test_child",
@@ -342,7 +670,21 @@
     "domain": "language",
     "respondent": "child",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 57,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-12",
+      "collected_to": "2021-12",
+      "loris_exports": [
+        "EVT"
+      ],
+      "abbreviation": "EVT-2",
+      "reference": "Williams, K. T. (1997). Expressive vocabulary test second edition (EVT™ 2). J. Am. Acad. Child Adolesc. Psychiatry, 42, 864-872."
+    }
   },
   {
     "id": "assessment_goldman_fristoe_test_of_articulation_3_child",
@@ -357,7 +699,21 @@
     "domain": "language",
     "respondent": "child",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 58,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-09",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "GFTA"
+      ],
+      "abbreviation": "GFTA-3",
+      "reference": "Goldman, R. and Fristoe, M. (2015) Goldman-Fristoe Test of Articulation – Third Edition (GFTA-3). Circle Pines, MN: American Guidance Service, Inc."
+    }
   },
   {
     "id": "assessment_peabody_picture_vocabulary_test_child",
@@ -372,7 +728,21 @@
     "domain": "language",
     "respondent": "child",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 60,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-12",
+      "collected_to": "2021-12",
+      "loris_exports": [
+        "PPVT"
+      ],
+      "abbreviation": "PVT-2",
+      "reference": "Dunn, L. M., Dunn, L. M., Bulheller, S., & Häcker, H. (1965). Peabody picture vocabulary test. Circle Pines, MN: American Guidance Service."
+    }
   },
   {
     "id": "assessment_speech_and_language_tasks_child",
@@ -386,7 +756,18 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "language",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 59,
+      "method": "Interview",
+      "shared_release_11": false,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-12",
+      "collected_to": "2023-04",
+      "abbreviation": "Speech and Language Tasks",
+      "reference": "https://childmindinstitute759.sharepoint.com/:b:/s/CMI-SDI/Eb3YKlMrc_dPh38TQpuAQF0BL0npUKX2VVbgoC_7el0Y3w?e=hadN97 (for internal use only)"
+    }
   },
   {
     "id": "assessment_test_of_word_reading_efficiency_2_child",
@@ -400,7 +781,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "language",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 61,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 6,
+      "age_max": 21,
+      "collected_from": "2016-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "TOWRE"
+      ],
+      "abbreviation": "TOWRE-2",
+      "reference": "Torgesen, J., Wagner, R., and Rashotte, C. (2012) TOWRE-2: Test of Word Reading Efficiency-Second Edition. Austin, TX: Pro-Ed."
+    }
   },
   {
     "id": "assessment_autism_diagnostic_observation_schedule_2_child",
@@ -415,7 +810,18 @@
     "domain": "emotional_psychological",
     "respondent": "child",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 33,
+      "method": "Interview",
+      "shared_release_11": false,
+      "age_min": 2,
+      "age_max": 21,
+      "collected_from": "2018-09",
+      "collected_to": "2023-05",
+      "abbreviation": "ADOS-2",
+      "reference": "De Bildt, A., Sytema, S., Ketelaars, C., Kraijer, D., Multer, E., . . .Volkmar, F. (2004). Interrelationship between autism diagnostic observation schedule-generic (ADOS-G), autism diagnostic interview-revised (ADI-R), and the diagnostic and statistical manual of mental disorders (DSM-IV-TR) classification in children and adolescents with mental retardation. Journal of Autism and Developmental Disorders, 34, 129-137. Lord C., Luyster R. J., Gotham K., Guthrie W. (2012). Autism diagnostic observation schedule, second edition (ADOS-2) manual (Part II): Toddler module. Torrance, CA: Western Psychological Services."
+    }
   },
   {
     "id": "assessment_columbia_suicide_severity_rating_scale_child",
@@ -429,7 +835,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "emotional_psychological",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 26,
+      "method": "Interview",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-01",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CSSRS"
+      ],
+      "abbreviation": "CSSRS",
+      "reference": "Posner, K., Brown, G.K., Stanley, B., Brent, D.A., Yershova, K.V., Oquendo, M.A., Currier, G.W., Melvin, G., Greenhill, L., Shen, S., & Mann, J.J., The Columbia-Suicide Severity Rating Scale: Initial Validity and Internal Consistency Findings From Three Multisite Studies With Adolescents and Adults American Journal of Psychiatry, 2011; 168:1266-1277."
+    }
   },
   {
     "id": "assessment_family_history_research_diagnostic_criteria_parent",
@@ -443,7 +863,20 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "emotional_psychological",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 39,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "PreInt_FamHx_RDC"
+      ],
+      "reference": "Uher R., et al. A familial risk enriched cohort as a platform for testing early interventions to prevent severe mental illness. BMC Psychiatry 2014, :344"
+    }
   },
   {
     "id": "assessment_intake_interview_parent",
@@ -457,7 +890,26 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "emotional_psychological",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 38,
+      "method": "Questionnaire, Interview",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-11",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "PreInt_Demos_Fam",
+        "PreInt_Demos_Home",
+        "PreInt_DevHx",
+        "PreInt_EduHx",
+        "PreInt_Lang",
+        "PreInt_TxHx"
+      ],
+      "abbreviation": "Clinical Intake",
+      "reference": "Project developed internally."
+    }
   },
   {
     "id": "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_child",
@@ -476,7 +928,21 @@
     "parent_id": "loris",
     "data_type_ids": [
       "diagnoses"
-    ]
+    ],
+    "assessment_protocol": {
+      "inventory_row": 24,
+      "method": "Interview",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-12",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Diagnosis_KSADS_T"
+      ],
+      "abbreviation": "KSADS",
+      "reference": "Kaufman, J., et al. (1997). Schedule for affective disorders and schizophrenia for school-age children-resent and lifetime version (K-SADS-PL): Initial reliability and validity data. Journal of the American Academy of Child & Adolescent Psychiatry, 36(7), 980-988."
+    }
   },
   {
     "id": "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_parent",
@@ -495,7 +961,21 @@
     "parent_id": "loris",
     "data_type_ids": [
       "diagnoses"
-    ]
+    ],
+    "assessment_protocol": {
+      "inventory_row": 23,
+      "method": "Interview",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-12",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Diagnosis_KSADS_P"
+      ],
+      "abbreviation": "KSADS",
+      "reference": "Kaufman, J., et al. (1997). Schedule for affective disorders and schizophrenia for school-age children-resent and lifetime version (K-SADS-PL): Initial reliability and validity data. Journal of the American Academy of Child & Adolescent Psychiatry, 36(7), 980-988)."
+    }
   },
   {
     "id": "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_past_and_current_child",
@@ -509,7 +989,22 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "emotional_psychological",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 25,
+      "method": "Interview",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "2019-08",
+      "loris_exports": [
+        "KSADS_P",
+        "KSADS_C"
+      ],
+      "abbreviation": "KSADS",
+      "reference": "Kaufman, J., et al. (1997). Schedule for affective disorders and schizophrenia for school-age children-resent and lifetime version (K-SADS-PL): Initial reliability and validity data. Journal of the American Academy of Child & Adolescent Psychiatry, 36(7), 980-988."
+    }
   },
   {
     "id": "assessment_negative_life_events_scale_child",
@@ -523,7 +1018,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "emotional_psychological",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 28,
+      "method": "Interview",
+      "shared_release_11": true,
+      "age_min": 8,
+      "age_max": 21,
+      "collected_from": "2015-11",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "NLES_SR"
+      ],
+      "abbreviation": "NLES-SR",
+      "reference": "Sandler, I.N., Wolchik, S.A., Braver, S.L. & Fogas, B. (1991). Stability and quality of life events and psychological symptomatology in children of divorce. American Journal of Community Psychology, 19(4), 501-520."
+    }
   },
   {
     "id": "assessment_negative_life_events_scale_parent_report_parent",
@@ -537,7 +1046,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "emotional_psychological",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 27,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-11",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "NLES_P"
+      ],
+      "abbreviation": "NLES Parent",
+      "reference": "Sandler, I.N., Wolchik, S.A., Braver, S.L. & Fogas, B. (1991). Stability and quality of life events and psychological symptomatology in children of divorce. American Journal of Community Psychology, 19(4), 501-520."
+    }
   },
   {
     "id": "assessment_pregnancy_and_birth_questionnaire_parent",
@@ -551,7 +1074,20 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "emotional_psychological",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 37,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-09",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "PBQ"
+      ],
+      "reference": "Adapted from Pausova et al (2007). Genes, maternal smoking, and the offspring brain and body during adolescence: design of the Saguenay Youth Study. Human Brain Mapping 28(6): 502-18."
+    }
   },
   {
     "id": "assessment_yale_global_tic_severity_scale_child",
@@ -566,7 +1102,18 @@
     "domain": "emotional_psychological",
     "respondent": "child",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 31,
+      "method": "Interview",
+      "shared_release_11": false,
+      "age_min": 6,
+      "age_max": 21,
+      "collected_from": "2015-11",
+      "collected_to": "2020-04",
+      "abbreviation": "YGTSS",
+      "reference": "Leckman J.F., Riddle M.A., Hardin M.T., Ort S.L., Swartz K.L., Stevenson J., et al. (1989). The Yale Global Tic Severity Scale: Initial testing of a clinician-rated scale of tic severity. Journal of the American Academy of Child and Adolescent Psychiatry. 28, 566–573."
+    }
   },
   {
     "id": "assessment_yale_global_tic_severity_scale_parent",
@@ -581,7 +1128,18 @@
     "domain": "emotional_psychological",
     "respondent": "parent",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 36,
+      "method": "Interview",
+      "shared_release_11": false,
+      "age_min": 6,
+      "age_max": 21,
+      "collected_from": "2015-11",
+      "collected_to": "2020-04",
+      "abbreviation": "YGTSS",
+      "reference": "Leckman J.F., Riddle M.A., Hardin M.T., Ort S.L., Swartz K.L., Stevenson J., et al. (1989). The Yale Global Tic Severity Scale: Initial testing of a clinician-rated scale of tic severity. Journal of the American Academy of Child and Adolescent Psychiatry. 28, 566–573."
+    }
   },
   {
     "id": "assessment_yale_brown_obsessive_compulsive_scale_18_child",
@@ -596,7 +1154,18 @@
     "domain": "emotional_psychological",
     "respondent": "child",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 30,
+      "method": "Interview",
+      "shared_release_11": false,
+      "age_min": 18,
+      "age_max": 21,
+      "collected_from": "2016-03",
+      "collected_to": "2019-10",
+      "abbreviation": "Y-BOCS",
+      "reference": "Storch, E. A., Larson, M. J., Goodman, W. K., Rasmussen, S. A., Price, L. H., & Murphy, T. K. (2010). Development and Psychometric Evaluation of the Yale-Brown Obsessive-Compulsive Scale—Second Edition. Psychological Assessment, 22(2), 223-232."
+    }
   },
   {
     "id": "assessment_yale_brown_obsessive_compulsive_scale_18_parent",
@@ -611,7 +1180,18 @@
     "domain": "emotional_psychological",
     "respondent": "parent",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 35,
+      "method": "Interview",
+      "shared_release_11": false,
+      "age_min": 18,
+      "age_max": 21,
+      "collected_from": "2016-03",
+      "collected_to": "2019-10",
+      "abbreviation": "Y-BOCS",
+      "reference": "Storch, E. A., Larson, M. J., Goodman, W. K., Rasmussen, S. A., Price, L. H., & Murphy, T. K. (2010). Development and Psychometric Evaluation of the Yale-Brown Obsessive-Compulsive Scale—Second Edition. Psychological Assessment, 22(2), 223-232."
+    }
   },
   {
     "id": "assessment_yale_brown_obsessive_compulsive_scale_6_17_child",
@@ -626,7 +1206,18 @@
     "domain": "emotional_psychological",
     "respondent": "child",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 29,
+      "method": "Interview",
+      "shared_release_11": false,
+      "age_min": 6,
+      "age_max": 17,
+      "collected_from": "2016-03",
+      "collected_to": "2019-10",
+      "abbreviation": "CY-BOCS",
+      "reference": "Storch, E. A., Larson, M. J., Goodman, W. K., Rasmussen, S. A., Price, L. H., & Murphy, T. K. (2010). Development and Psychometric Evaluation of the Yale-Brown Obsessive-Compulsive Scale—Second Edition. Psychological Assessment, 22(2), 223-232."
+    }
   },
   {
     "id": "assessment_yale_brown_obsessive_compulsive_scale_6_17_parent",
@@ -641,7 +1232,18 @@
     "domain": "emotional_psychological",
     "respondent": "parent",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 34,
+      "method": "Interview",
+      "shared_release_11": false,
+      "age_min": 6,
+      "age_max": 17,
+      "collected_from": "2016-03",
+      "collected_to": "2019-10",
+      "abbreviation": "CY-BOCS",
+      "reference": "Storch, E. A., Larson, M. J., Goodman, W. K., Rasmussen, S. A., Price, L. H., & Murphy, T. K. (2010). Development and Psychometric Evaluation of the Yale-Brown Obsessive-Compulsive Scale—Second Edition. Psychological Assessment, 22(2), 223-232."
+    }
   },
   {
     "id": "assessment_abbreviated_math_anxiety_scale_child",
@@ -655,7 +1257,18 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 111,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 8,
+      "age_max": 21,
+      "collected_from": "2021-12",
+      "collected_to": "ongoing",
+      "abbreviation": "AMAS",
+      "reference": "D.R. Hopko, R. Mahadevan, R.L. Bare, & Melassa K. Hunt. (2003). The Abbreviated Math Anxiety Scale (AMAS): Construction, Validity, and Reliability. Assessment, 10, 178-182."
+    }
   },
   {
     "id": "assessment_abbreviated_math_anxiety_scale_parent",
@@ -669,7 +1282,18 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 114,
+      "method": "Questionnaire",
+      "shared_release_11": false,
+      "age_min": 8,
+      "age_max": 21,
+      "collected_from": "2021-12",
+      "collected_to": "ongoing",
+      "abbreviation": "AMAS",
+      "reference": "D.R. Hopko, R. Mahadevan, R.L. Bare, & Melassa K. Hunt. (2003). The Abbreviated Math Anxiety Scale (AMAS): Construction, Validity, and Reliability. Assessment, 10, 178-182."
+    }
   },
   {
     "id": "assessment_adult_self_report_child",
@@ -683,7 +1307,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 90,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 18,
+      "age_max": 21,
+      "collected_from": "2016-01",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "ASR"
+      ],
+      "abbreviation": "ASR",
+      "reference": "Achenbach T., Rescorla, L. (2003). Manual for the ASEBA Adult Forms & Profiles. Burlington, VT: University of Vermont, Research Center for Children, Youth, and Families."
+    }
   },
   {
     "id": "assessment_affective_reactivity_index_parent_report_parent",
@@ -697,7 +1335,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 88,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-08",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "ARI_P"
+      ],
+      "abbreviation": "ARI-P",
+      "reference": "Stringaris, A., Goodman, R., Ferdinando, S., Razdan, V., Muhrer, E., Leibenluft, E., & Brotman, M. (2012). The Affective Reactivity Index: A concise irritability scale for clinical and research settings. Journal of Child Psychology and Psychiatry. 53(11) pp. 1109-1117."
+    }
   },
   {
     "id": "assessment_affective_reactivity_index_self_report_child",
@@ -713,7 +1365,21 @@
     "loris_instrument": "ARI_SR",
     "respondent": "child",
     "instrument_name_source": "release_notes_11_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 89,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-08",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "ARI_S"
+      ],
+      "abbreviation": "ARI",
+      "reference": "Stringaris, A., Goodman, R., Ferdinando, S., Razdan, V., Muhrer, E., Leibenluft, E., & Brotman, M. (2012). The Affective Reactivity Index: A concise irritability scale for clinical and research settings. Journal of Child Psychology and Psychiatry. 53(11) pp. 1109-1117."
+    }
   },
   {
     "id": "assessment_autism_spectrum_screening_questionnaire_parent",
@@ -727,7 +1393,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 91,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "2023-08",
+      "loris_exports": [
+        "ASSQ"
+      ],
+      "abbreviation": "ASSQ",
+      "reference": "Ehlers S., Gillberg C., Wing, L. (1999). A screening questionnaire for Asperger syndrome and other high-functioning autism spectrum disorders in school age children. Journal of Autism Developmental Disorders 29, 129-41."
+    }
   },
   {
     "id": "assessment_beck_depression_inventory_ii_child",
@@ -741,7 +1421,18 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 112,
+      "method": "Questionnaire",
+      "shared_release_11": false,
+      "age_min": 18,
+      "age_max": 21,
+      "collected_from": "2016-01",
+      "collected_to": "2016-04",
+      "abbreviation": "BDI",
+      "reference": "Beck AT, Steer RA, Garbin MG J (1988). \"Psychometric properties of the Beck Depression Inventory Twenty-five years of evaluation\". Clinical Psychology Reviews, 8, 77–100."
+    }
   },
   {
     "id": "assessment_child_behavior_checklist_parent",
@@ -755,7 +1446,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 94,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CBCL"
+      ],
+      "abbreviation": "CBCL",
+      "reference": "Achenbach, T. M. (1991). Integrative Guide to the 1991 CBCL/4-18, YSR, and TRF Profiles. Burlington, VT: University of Vermont, Department of Psychology."
+    }
   },
   {
     "id": "assessment_child_behavior_checklist_preschool_parent",
@@ -769,7 +1474,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 95,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 6,
+      "collected_from": "2015-07",
+      "collected_to": "2018-10",
+      "loris_exports": [
+        "CBCL_Pre"
+      ],
+      "abbreviation": "CBCL",
+      "reference": "Achenbach, T. M. (1991). Integrative Guide to the 1991 CBCL/4-18, YSR, and TRF Profiles. Burlington, VT: University of Vermont, Department of Psychology."
+    }
   },
   {
     "id": "assessment_child_behavior_checklist_teacher_report_form_teacher",
@@ -783,7 +1502,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "teacher",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 131,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-07",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "TRF"
+      ],
+      "abbreviation": "TRF",
+      "reference": "Achenbach, T. M. (1991). Integrative Guide to the 1991 CBCL/4-18, YSR, and TRF Profiles. Burlington, VT: University of Vermont, Department of Psychology."
+    }
   },
   {
     "id": "assessment_child_behavior_checklist_teacher_report_form_preschool_teacher",
@@ -797,7 +1530,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "teacher",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 132,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 6,
+      "collected_from": "2015-12",
+      "collected_to": "2019-04",
+      "loris_exports": [
+        "TRF_Pre"
+      ],
+      "abbreviation": "TRF",
+      "reference": "Achenbach, T. M. (1991). Integrative Guide to the 1991 CBCL/4-18, YSR, and TRF Profiles. Burlington, VT: University of Vermont, Department of Psychology."
+    }
   },
   {
     "id": "assessment_child_flourishing_scale_parent",
@@ -813,7 +1560,21 @@
     "loris_instrument": "CFS",
     "respondent": "parent",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 98,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2018-11",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CFS"
+      ],
+      "abbreviation": "CFS",
+      "reference": "National Survey of Children’s Health 2016: http://childhealthdata.org/learn-about-the-nsch/topics_questions/2016-nsch-guide-to-topics-and-questions"
+    }
   },
   {
     "id": "assessment_child_mind_institute_symptom_checker_parent",
@@ -827,7 +1588,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 130,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "SympChck"
+      ],
+      "abbreviation": "CMI Symptom Checklist",
+      "reference": "http://childhealthdata.org/learn-about-the-nsch/topics_questions/2016-nsch-guide-to-topics-and-questions"
+    }
   },
   {
     "id": "assessment_children_s_depression_inventory_ii_child",
@@ -841,7 +1616,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 97,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 7,
+      "age_max": 17,
+      "collected_from": "2015-05",
+      "collected_to": "2023-01",
+      "loris_exports": [
+        "CDI_SR"
+      ],
+      "abbreviation": "CDI",
+      "reference": "Kovacs, M. (1985). The Children's Depression, Inventory (CDI). Psychopharmacology Bulletin, 21(4), 995-998."
+    }
   },
   {
     "id": "assessment_children_s_depression_inventory_parent_report_parent",
@@ -855,7 +1644,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 96,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 7,
+      "age_max": 17,
+      "collected_from": "2015-05",
+      "collected_to": "2023-03",
+      "loris_exports": [
+        "CDI_P"
+      ],
+      "abbreviation": "CDI",
+      "reference": "Kovacs, M. (1985). The Children's Depression, Inventory (CDI). Psychopharmacology Bulletin, 21(4): 995-998."
+    }
   },
   {
     "id": "assessment_columbia_impairment_scale_parent_report_parent",
@@ -869,7 +1672,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 99,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-12",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CIS_P"
+      ],
+      "abbreviation": "CIS-P",
+      "reference": "Bird, H. R., Shaffer, D., Fisher, P., & Gould, M. S. (1993). The Columbia Impairment Scale (CIS): Pilot findings on a measure of global impairment for children and adolescents. International Journal of Methods in Psychiatric Research."
+    }
   },
   {
     "id": "assessment_columbia_impairment_scale_self_report_child",
@@ -883,7 +1700,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 100,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-12",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CIS_SR"
+      ],
+      "abbreviation": "CIS",
+      "reference": "Bird, H. R., Shaffer, D., Fisher, P., & Gould, M. S. (1993). The Columbia Impairment Scale (CIS): Pilot findings on a measure of global impairment for children and adolescents. International Journal of Methods in Psychiatric Research."
+    }
   },
   {
     "id": "assessment_conners_adhd_rating_scales_self_report_short_form_child",
@@ -897,7 +1728,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 92,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 8,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "C3SR"
+      ],
+      "abbreviation": "Conners",
+      "reference": "Conners, C.K. (2001). Conners’ Rating Scales-Revised. North Tonawanda, NY: Multi-Health Systems, Inc."
+    }
   },
   {
     "id": "assessment_conners_adult_adhd_rating_scales_self_report_short_form_child",
@@ -911,7 +1756,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 93,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 18,
+      "age_max": 21,
+      "collected_from": "2018-11",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CAARS"
+      ],
+      "abbreviation": "CAARS",
+      "reference": "Conners, C.K., Erhardt, D., & Sparrow, E. (1999). Conners’ Adult ADHD Rating Scales. Toronto, ON: Multi-Health Systems, Inc."
+    }
   },
   {
     "id": "assessment_extended_strengths_and_weaknesses_assessment_of_normal_behavior_parent_report_parent",
@@ -925,7 +1784,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 102,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "ESWAN"
+      ],
+      "abbreviation": "ESWAN",
+      "reference": "Developed by the Child Mind Institute"
+    }
   },
   {
     "id": "assessment_grit_scale_child",
@@ -941,7 +1814,21 @@
     "loris_instrument": "GRIT",
     "respondent": "child",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 104,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 8,
+      "age_max": 21,
+      "collected_from": "2018-11",
+      "collected_to": "2023-05",
+      "loris_exports": [
+        "GRIT"
+      ],
+      "abbreviation": "GRIT",
+      "reference": "Duckworth, A.L., Peterson, C., Matthews, M.D., & Kelly, D.R. (2007). Grit: Perseverance and passion for long-term goals. Journal of Personality and Social Psychology, 9, 1087-1101. http://www.sas.upenn.edu/~duckwort/images/Grit%20JPSP.pdf"
+    }
   },
   {
     "id": "assessment_general_self_efficacy_child",
@@ -957,7 +1844,21 @@
     "loris_instrument": "GSE",
     "respondent": "child",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 105,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 8,
+      "age_max": 21,
+      "collected_from": "2018-11",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "GSE"
+      ],
+      "abbreviation": "GSE",
+      "reference": "Schwarzer, R., & Jerusalem, M. (1995). Generalized Self-Efficacy scale. In J. Weinman, S. Wright, & M. Johnston, Measures in health psychology: A user’s portfolio. Causal and control beliefs (pp. 35-37). Windsor, UK: NFER-NELSON."
+    }
   },
   {
     "id": "assessment_gilliam_autism_rating_scale_3_parent",
@@ -971,7 +1872,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 103,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2019-08",
+      "collected_to": "2023-10",
+      "loris_exports": [
+        "GARS"
+      ],
+      "abbreviation": "GARS",
+      "reference": "Gilliam, J. E. (2014). Gilliam Autism Rating Scale–Third Edition (GARS-3).Austin, TX: ProEd"
+    }
   },
   {
     "id": "assessment_inventory_of_callous_unemotional_traits_child",
@@ -985,7 +1900,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 107,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-06",
+      "collected_to": "2023-09",
+      "loris_exports": [
+        "ICU_SR"
+      ],
+      "abbreviation": "ICU",
+      "reference": "Essau, C.A., Sasagawa, S., & Frick, P.J. (2006). Callous-unemotional traits in a community sample of adolescents. Assessment, 132, 454-469."
+    }
   },
   {
     "id": "assessment_inventory_of_callous_unemotional_traits_parent_report_parent",
@@ -999,7 +1928,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 106,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "ICU_P"
+      ],
+      "abbreviation": "ICU",
+      "reference": "Essau, C.A., Sasagawa, S., & Frick, P.J. (2006). Callous-unemotional traits in a community sample of adolescents. Assessment, 132, 454-469."
+    }
   },
   {
     "id": "assessment_mood_and_feelings_questionnaire_parent",
@@ -1013,7 +1956,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 108,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "MFQ_P"
+      ],
+      "abbreviation": "MFQ-P",
+      "reference": "Angold, A., Costello, E. J., Messer, S. C., Pickles, A., Winder, F., & Silver, D. (1995). The development of a short questionnaire for use in epidemiological studies of depression in children and adolescents. International Journal of Methods in Psychiatric Research, 5: 237-249."
+    }
   },
   {
     "id": "assessment_mood_and_feelings_questionnaire_long_version_child",
@@ -1027,7 +1984,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 109,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 8,
+      "age_max": 21,
+      "collected_from": "2016-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "MFQ_SR"
+      ],
+      "abbreviation": "MFQ",
+      "reference": "Angold, A., Costello, E. J., Messer, S. C., Pickles, A., Winder, F., & Silver, D. (1995) The development of a short questionnaire for use in epidemiological studies of depression in children and adolescents. International Journal of Methods in Psychiatric Research, 5, 237 - 249."
+    }
   },
   {
     "id": "assessment_multigroup_ethnic_identity_measure_parent",
@@ -1041,7 +2012,18 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 115,
+      "method": "Questionnaire",
+      "shared_release_11": false,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2022-10",
+      "collected_to": "ongoing",
+      "abbreviation": "Ethnic Pride",
+      "reference": "Phinney, J. (1992). The Multigroup Ethnic Identity Measure: A new scale for use with adolescents and young adults from diverse groups. Journal of Adolescent Research, 7, 156-176."
+    }
   },
   {
     "id": "assessment_nvld_questionnaire_child",
@@ -1055,7 +2037,17 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 110,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 9,
+      "age_max": 21,
+      "collected_from": "2024-01",
+      "collected_to": "ongoing",
+      "reference": "Project developed internally."
+    }
   },
   {
     "id": "assessment_parent_mental_health_screen_parent",
@@ -1071,7 +2063,21 @@
     "loris_instrument": "PMHS",
     "respondent": "parent",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 118,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2019-01",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "PMHS"
+      ],
+      "abbreviation": "PMHS",
+      "reference": "American Psychiatric Association."
+    }
   },
   {
     "id": "assessment_peer_affiliation_and_social_acceptance_teacher",
@@ -1085,7 +2091,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "teacher",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 101,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2018-02",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Dishion_Teacher"
+      ],
+      "abbreviation": "PASA Dishion",
+      "reference": "Dishion, T. J., Kim, H., Stormshak, E. A., & O'Neill, M. (2014). A brief measure of peer affiliation and social acceptance (PASA): Validity in an ethnically diverse sample of early adolescents. Journal of Clinical Child & Adolescent Psychology, 43(4), 601-612"
+    }
   },
   {
     "id": "assessment_positive_behavior_scale_parent",
@@ -1101,7 +2121,21 @@
     "loris_instrument": "PBS",
     "respondent": "parent",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 117,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2018-11",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "PBS"
+      ],
+      "abbreviation": "PBS",
+      "reference": "Quint, J. C., Bos, J. M., & Polit, D. F. (1997). New Chance. Final Report on a Comprehensive Program for Young Mothers in Poverty and Their Children."
+    }
   },
   {
     "id": "assessment_positive_and_negative_affect_schedule_child",
@@ -1115,7 +2149,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 116,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2018-01",
+      "collected_to": "2023-05",
+      "loris_exports": [
+        "PANAS"
+      ],
+      "abbreviation": "PANAS",
+      "reference": "Watson, D., Clark, L. A., & Tellegen, A. (1988). Development and validation of brief measures of positive and negative affect: The PANAS scales. Journal of Psychology, 54(6), 1063-1070."
+    }
   },
   {
     "id": "assessment_repetitive_behavior_scale_parent",
@@ -1129,7 +2177,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 119,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-03",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "RBS"
+      ],
+      "abbreviation": "RBS",
+      "reference": "Lam, K. S. L. and M. G. Aman (2007). The Repetitive Behavior Scale-Revised: independent validation in individuals with autism spectrum disorders. Journal of Autism and Developmental Disorders, 37(5): 855-866."
+    }
   },
   {
     "id": "assessment_screen_for_child_anxiety_related_disorders_parent_report_parent",
@@ -1143,7 +2205,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 121,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "SCARED_P"
+      ],
+      "abbreviation": "SCARED-P",
+      "reference": "Birmaher, B., Brent, D. A., Chiappetta, L., Bridge, J., Monga, S., & Baugher, M. (1999). Psychometric properties of the Screen for Child Anxiety Related Emotional Disorders (SCARED): a replication study. Journal of the American Academy of Child and Adolescent Psychiatry, 38(10), 1230-1236."
+    }
   },
   {
     "id": "assessment_screen_for_child_anxiety_related_disorders_self_report_child",
@@ -1157,7 +2233,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 122,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 8,
+      "age_max": 21,
+      "collected_from": "2015-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "SCARED_SR"
+      ],
+      "abbreviation": "SCARED",
+      "reference": "Birmaher, B., Brent, D. A., Chiappetta, L., Bridge, J., Monga, S., & Baugher, M. (1999). Psychometric properties of the Screen for Child Anxiety Related Emotional Disorders (SCARED): a replication study. Journal of the American Academy of Child and Adolescent Psychiatry, 38(10), 545-553."
+    }
   },
   {
     "id": "assessment_sleep_disturbance_scale_for_children_child",
@@ -1171,7 +2261,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 125,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 6,
+      "age_max": 21,
+      "collected_from": "2016-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "SDS"
+      ],
+      "abbreviation": "SDSC",
+      "reference": "Bruni, O., Ottavianio, S., Guidetti, V., Romoli, M., Innocenzi, M., Cortesi, F., & Giannotti, F. (1996). The Sleep Disturbance Scale for Children (SDSC): Construction and validation of an instrument to evaluate sleep disturbances in childhood and adolescence. J. Sleep Rrs, 5, 251-261."
+    }
   },
   {
     "id": "assessment_social_aptitudes_scale_parent",
@@ -1185,7 +2289,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 120,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-12",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "SAS"
+      ],
+      "abbreviation": "SAS",
+      "reference": "Liddle, Elizabeth B., Martin J. Batty, and Robert Goodman. \"The social aptitudes scale: an initial validation.\" Social psychiatry and psychiatric epidemiology 44.6 (2009): 508-513."
+    }
   },
   {
     "id": "assessment_social_communication_questionnaire_parent",
@@ -1199,7 +2317,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 123,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "SCQ"
+      ],
+      "abbreviation": "SCQ",
+      "reference": "Chandler, S., Charman, T., Baird, G., et al (2007). Validation of the Social Communication Questionnaire in a population cohort of children with autism spectrum disorders. Journal of the American Academy of Child and Adolescent Psychiatry, 46, 1324 -1332."
+    }
   },
   {
     "id": "assessment_social_responsiveness_scale_preschool_2_parent",
@@ -1213,7 +2345,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 127,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 6,
+      "collected_from": "2016-05",
+      "collected_to": "2018-10",
+      "loris_exports": [
+        "SRS_Pre"
+      ],
+      "abbreviation": "SRS",
+      "reference": "Constantino, J.N., Davis, S.A., Todd, R.D., Schindler M.K., Gross, M.M., Brophy, S.L., et al. (2003). Validation of a brief quantitative measure of autistic traits: comparison of the Social Responsiveness Scale with the Autism Diagnostic Interview-Revised. Journal of Autism Developmental Disorders. 33, 427-433."
+    }
   },
   {
     "id": "assessment_social_responsiveness_scale_2_parent",
@@ -1227,7 +2373,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 126,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "SRS"
+      ],
+      "abbreviation": "SRS",
+      "reference": "Bruni, T. P. (2014). Test Review: Social Responsiveness Scale–Second Edition (SRS-2). Journal of Psychoeducational Assessment, 32(4), 365-369."
+    }
   },
   {
     "id": "assessment_state_trait_anxiety_inventory_child",
@@ -1241,7 +2401,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 128,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 18,
+      "age_max": 21,
+      "collected_from": "2016-01",
+      "collected_to": "2018-10",
+      "loris_exports": [
+        "STAI"
+      ],
+      "abbreviation": "STAI",
+      "reference": "Spielberger, C. D., Gorsuch, R.L., and Lushene. R.E. (1970). Manual for the State-Trait Anxiety Inventory. Palo Alto, CA: Consulting Psychologists Press"
+    }
   },
   {
     "id": "assessment_strengths_and_difficulties_questionnaire_with_impact_supplement_parent",
@@ -1255,7 +2429,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 124,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-07",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "SDQ"
+      ],
+      "abbreviation": "SDQ",
+      "reference": "Goodman, R. 1997. The Strengths and Difficulties Questionnaire: A Research Note. Journal of Child Psychology and Psychiatry,38, 581-586; Goodman, R. 1999."
+    }
   },
   {
     "id": "assessment_strengths_and_weaknesses_assessment_of_adhd_and_normal_behavior_parent",
@@ -1269,7 +2457,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 129,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "2016-11",
+      "loris_exports": [
+        "SWAN"
+      ],
+      "abbreviation": "SWAN",
+      "reference": "Swanson, J., Schuck, S., Mann, M., Carlson, C., Hartman, K., Sergeant, J., . . . McCleary, R. (2001). The SWAN rating scale. Available from http://www.adhd.net."
+    }
   },
   {
     "id": "assessment_the_present_interview_child",
@@ -1283,7 +2485,18 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 113,
+      "method": "Interview",
+      "shared_release_11": false,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-12",
+      "collected_to": "2023-04",
+      "abbreviation": "The Present Interview",
+      "reference": "https://childmindinstitute759.sharepoint.com/:b:/s/CMI-SDI/Eb3YKlMrc_dPh38TQpuAQF0BL0npUKX2VVbgoC_7el0Y3w?e=hadN97 (for internal use only)"
+    }
   },
   {
     "id": "assessment_vineland_adaptive_behavior_scale_parent_caregiver_rating_form_parent",
@@ -1298,7 +2511,21 @@
     "domain": "social_behavioral",
     "respondent": "parent",
     "parent_id": "loris",
-    "targeted_subset": true
+    "targeted_subset": true,
+    "assessment_protocol": {
+      "inventory_row": 133,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-08",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Vineland"
+      ],
+      "abbreviation": "Vineland",
+      "reference": "Sparrow, S., Cicchetti, D., & Balla, D. (2005) Vineland Adaptive Behavior Scales, Second Edition."
+    }
   },
   {
     "id": "assessment_who_disability_assessment_schedule_parent_report_parent",
@@ -1312,7 +2539,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 134,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-12",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "WHODAS_P"
+      ],
+      "abbreviation": "WHODAS-P",
+      "reference": "Gold, Liza H. \"DSM-5 and the assessment of functioning: the World Health Organization Disability Assessment Schedule 2.0 (WHODAS 2.0).\" Journal of the American Academy of Psychiatry and the Law Online 42.2 (2014): 173-181."
+    }
   },
   {
     "id": "assessment_who_disability_assessment_schedule_self_report_child",
@@ -1326,7 +2567,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 135,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-12",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "WHODAS_SR"
+      ],
+      "abbreviation": "WHODAS",
+      "reference": "Gold, Liza H. \"DSM-5 and the assessment of functioning: the World Health Organization Disability Assessment Schedule 2.0 (WHODAS 2.0).\" Journal of the American Academy of Psychiatry and the Law Online 42.2 (2014): 173-181."
+    }
   },
   {
     "id": "assessment_youth_self_report_child",
@@ -1340,7 +2595,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "social_behavioral",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 136,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 11,
+      "age_max": 17,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "YSR"
+      ],
+      "abbreviation": "YSR",
+      "reference": "Achenbach, T. M. (1991). Manual for the Youth Self-Report and 1991 profile. Burlington, VT: University of Vermont, Department of Psychiatry."
+    }
   },
   {
     "id": "assessment_adverse_childhood_experiences_scale_child",
@@ -1356,7 +2625,21 @@
     "loris_instrument": "ACE",
     "respondent": "child",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 40,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 18,
+      "age_max": 21,
+      "collected_from": "2016-01",
+      "collected_to": "2019-01",
+      "loris_exports": [
+        "ACE"
+      ],
+      "abbreviation": "ACE-SR",
+      "reference": "Felitti VJ, Anda RF, Nordenberg D, et al. Relationship of childhood abuse and household dysfunction to many of the leading causes of death in adults. The adverse childhood experiences (ACE) study. Am J Prev Med 1998;14:245--58."
+    }
   },
   {
     "id": "assessment_adverse_childhood_experiences_scale_parent",
@@ -1372,7 +2655,21 @@
     "loris_instrument": "ACE_P",
     "respondent": "parent",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 41,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2019-01",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "ACE_P"
+      ],
+      "abbreviation": "ACE-P",
+      "reference": "Felitti VJ, Anda RF, Nordenberg D, et al. Relationship of childhood abuse and household dysfunction to many of the leading causes of death in adults. The adverse childhood experiences (ACE) study. Am J Prev Med 1998;14:245--58."
+    }
   },
   {
     "id": "assessment_alabama_parenting_questionnaire_child",
@@ -1386,7 +2683,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "family_stress_trauma",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 43,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 6,
+      "age_max": 21,
+      "collected_from": "2015-06",
+      "collected_to": "2023-05",
+      "loris_exports": [
+        "APQ_SR"
+      ],
+      "abbreviation": "APQ-SR",
+      "reference": "Essau, C.A., Sasagawa, S., & Frick, P.J. (2006). Psychometric properties of the Alabama Parenting Questionnaire. Journal of Child and Family Studies, 15, 597-616."
+    }
   },
   {
     "id": "assessment_alabama_parenting_questionnaire_parent_report_parent",
@@ -1400,7 +2711,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "family_stress_trauma",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 42,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-06",
+      "collected_to": "2023-05",
+      "loris_exports": [
+        "APQ_P"
+      ],
+      "abbreviation": "APQ-P",
+      "reference": "Essau, C.A., Sasagawa, S., & Frick, P.J. (2006). Psychometric properties of the Alabama Parenting Questionnaire. Journal of Child and Family Studies, 15, 597-616."
+    }
   },
   {
     "id": "assessment_alabama_parenting_questionnaire_parent_report_short_parent",
@@ -1414,7 +2739,18 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "family_stress_trauma",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 47,
+      "method": "Questionnaire",
+      "shared_release_11": false,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2023-05",
+      "collected_to": "ongoing",
+      "abbreviation": "APQ-P",
+      "reference": "Elgar FJ, Waschbusch DA, Dadds MR, Sigvaldason N. Development and validation of a short form of the Alabama Parenting Questionnaire. Journal of Child and Family Studies. 2007;16:243–259."
+    }
   },
   {
     "id": "assessment_alabama_parenting_questionnaire_short_child",
@@ -1428,7 +2764,18 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "family_stress_trauma",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 48,
+      "method": "Questionnaire",
+      "shared_release_11": false,
+      "age_min": 6,
+      "age_max": 21,
+      "collected_from": "2023-05",
+      "collected_to": "ongoing",
+      "abbreviation": "APQ-SR",
+      "reference": "Elgar FJ, Waschbusch DA, Dadds MR, Sigvaldason N. Development and validation of a short form of the Alabama Parenting Questionnaire. Journal of Child and Family Studies. 2007;16:243–259."
+    }
   },
   {
     "id": "assessment_children_s_coping_strategies_checklist_revised_child",
@@ -1442,7 +2789,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "family_stress_trauma",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 44,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 8,
+      "age_max": 21,
+      "collected_from": "2015-07",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CCSC"
+      ],
+      "abbreviation": "CCSC",
+      "reference": "Ayers, T. S., Sandler, I. N., Bernzweig, J. A., Harrison, R. J., Wampler, T. W., & Lustig, J. L. (1989). Handbook for the content analyses of children's coping responses. Tempe, AZ: Program for Prevention Research, Arizona State University."
+    }
   },
   {
     "id": "assessment_children_s_perception_of_interparental_conflict_child",
@@ -1456,7 +2817,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "family_stress_trauma",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 45,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 8,
+      "age_max": 21,
+      "collected_from": "2015-07",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CPIC"
+      ],
+      "abbreviation": "CPIC",
+      "reference": "Grych, J.H., Seid, M., & Fincham, F.D. (1992). Assessing marital conflict from the child's perspective: The Children's Perception of Interparental Conflict Scale. Child Development, 63, 558-572."
+    }
   },
   {
     "id": "assessment_distress_tolerance_scale_parent",
@@ -1470,7 +2845,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "family_stress_trauma",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 46,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "DTS"
+      ],
+      "abbreviation": "DTS",
+      "reference": "Simons & Gaher. (2005) The distress tolerance scale: development and validation of a self-report measure. Motivation and Emotion, 29(2), 83-102."
+    }
   },
   {
     "id": "assessment_parenting_stress_index_4_parent",
@@ -1484,7 +2873,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "family_stress_trauma",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 51,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 17,
+      "collected_from": "2016-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "PSI"
+      ],
+      "abbreviation": "PSI",
+      "reference": "Abidin, R.R. (2012). Parenting stress index, fourth edition (PSI-4). Lutz, FL: Psychological Assessment Resources."
+    }
   },
   {
     "id": "assessment_phenx_neighborhood_safety_parent",
@@ -1498,7 +2901,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "family_stress_trauma",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 49,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-04",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "PhenX_Neighborhood"
+      ],
+      "abbreviation": "PhenX Neighborhood",
+      "reference": "Mujahid, M. S., Diez Roux, A. V., Morenoff, J. D., & Raghunathan, T. (2007). Assessing the measurement properties of neighborhood scales: From psychometrics to ecometrics. American Journal of Epidemiology, 165, 858-867."
+    }
   },
   {
     "id": "assessment_phenx_school_risk_child",
@@ -1512,7 +2929,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "family_stress_trauma",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 50,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 12,
+      "age_max": 18,
+      "collected_from": "2022-04",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "PhenX_School"
+      ],
+      "abbreviation": "PhenX",
+      "reference": "(Hemphill et al., 2011; Beyers et al., 2004)"
+    }
   },
   {
     "id": "assessment_actigraph_wgt3x_bt_device_child",
@@ -1526,7 +2957,17 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 79,
+      "method": "Physical",
+      "shared_release_11": false,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-07",
+      "collected_to": "ongoing",
+      "reference": "Rowlands, A. V., Yates, T., Davies, M., Khunti, K., & Edwardson, C. L. (2016). Raw Accelerometer Data Analysis with GGIR R-package: Does Accelerometer Brand Matter? Medicine and Science in Sports and Exercise, 48(10), 1935–1941."
+    }
   },
   {
     "id": "assessment_body_composition_child",
@@ -1542,7 +2983,21 @@
     "loris_instrument": "BIA",
     "respondent": "child",
     "instrument_name_source": "release_notes_11_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 70,
+      "method": "Physical",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-08",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "BIA"
+      ],
+      "abbreviation": "BIA",
+      "reference": "https://www.rjlsystems.com/"
+    }
   },
   {
     "id": "assessment_developmental_coordination_disorder_questionnaire_parent",
@@ -1556,7 +3011,18 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 81,
+      "method": "Questionnaire",
+      "shared_release_11": false,
+      "age_min": 5,
+      "age_max": 15,
+      "collected_from": "2024-01",
+      "collected_to": "ongoing",
+      "abbreviation": "DCDQ",
+      "reference": "Wilson, B.N., Crawford, S.G., Green, D., Roberts, G., Aylott, A., & Kaplan, B. (2009). Psychometric Properties of the Revised Developmental Coordination Disorder Questionnaire. Physical & Occupational Therapy in Pediatrics, 29(2):182-202."
+    }
   },
   {
     "id": "assessment_edinburgh_handedness_child",
@@ -1570,7 +3036,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 72,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "EHQ"
+      ],
+      "abbreviation": "EHQ",
+      "reference": "Oldfield, R.C. (1971). The assessment and analysis of handedness: The Edinburgh inventory. Neuropsychologia, 9(1), 97-113."
+    }
   },
   {
     "id": "assessment_fitnessgram_adult_child",
@@ -1584,7 +3064,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 75,
+      "method": "Physical",
+      "shared_release_11": true,
+      "age_min": 18,
+      "age_max": 21,
+      "collected_from": "2016-08",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "FGA"
+      ],
+      "abbreviation": "FitnessGram – Adult",
+      "reference": "www.fitnessgram.net/, www.cooperinstitute.org/fitnessgram"
+    }
   },
   {
     "id": "assessment_fitnessgram_child_child",
@@ -1598,7 +3092,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 76,
+      "method": "Physical",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 17,
+      "collected_from": "2015-07",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "FGC"
+      ],
+      "abbreviation": "FitnessGram – Child",
+      "reference": "www.fitnessgram.net/, www.cooperinstitute.org/fitnessgram"
+    }
   },
   {
     "id": "assessment_food_frequency_questionnaire_screening_form_child",
@@ -1612,7 +3120,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 73,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-08",
+      "collected_to": "2023-07",
+      "loris_exports": [
+        "FFQ"
+      ],
+      "abbreviation": "FFQ",
+      "reference": "Block G, Hartman AM, Dresser CM, Carroll MD, Gannon J, Gardner L. A data-based approach to diet questionnaire design and testing. Am J Epidemiol 1986; 124:453-469. https://www.nutritionquest.com"
+    }
   },
   {
     "id": "assessment_food_frequency_questionnaire_screening_form_parent",
@@ -1626,7 +3148,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 74,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-08",
+      "collected_to": "2023-07",
+      "loris_exports": [
+        "FFQ"
+      ],
+      "abbreviation": "FFQ",
+      "reference": "Block G, Hartman AM, Dresser CM, Carroll MD, Gannon J, Gardner L. A data-based approach to diet questionnaire design and testing. Am J Epidemiol 1986; 124:453-469."
+    }
   },
   {
     "id": "assessment_geneactiv_device_child",
@@ -1640,7 +3176,17 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 80,
+      "method": "Physical",
+      "shared_release_11": false,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2023-12",
+      "collected_to": "ongoing",
+      "reference": "https://activinsights.com/technology/geneactiv/"
+    }
   },
   {
     "id": "assessment_ishihara_color_vision_test_child",
@@ -1654,7 +3200,20 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 71,
+      "method": "Physical",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-10",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "ColorVision"
+      ],
+      "reference": "Ishihara, S. The Series of Plates Designed as a Test for Color-Deficiency. Tokyo, Japan: Kanehara Trading Inc. (1936)."
+    }
   },
   {
     "id": "assessment_lafayette_grooved_pegboard_child",
@@ -1668,7 +3227,20 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 85,
+      "method": "Testing",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Pegboard"
+      ],
+      "reference": "http://lafayetteevaluation.com/products/grooved-pegboard"
+    }
   },
   {
     "id": "assessment_mcmaster_pediatric_migraine_questionnaire_parent",
@@ -1684,7 +3256,21 @@
     "loris_instrument": "Peds_Migraine",
     "respondent": "parent",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 84,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2018-11",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Peds_Migraine"
+      ],
+      "abbreviation": "Pediatric Migraine",
+      "reference": "Whitney, R., Borys, O., Callen, D. J., & Latchman, A. (2015). The McMaster Pediatric Migraine Questionnaire: A Prospective Validation Study. Pediatric neurology, 52(2), 214-217."
+    }
   },
   {
     "id": "assessment_physical_activity_questionnaire_for_adolescents_child",
@@ -1698,7 +3284,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 82,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 14,
+      "age_max": 21,
+      "collected_from": "2015-06",
+      "collected_to": "2023-05",
+      "loris_exports": [
+        "PAQ_A"
+      ],
+      "abbreviation": "PAQ-A",
+      "reference": "Kowalski, K.C., Crocker, P.R., Faulkner, R.A. (2007). Validation of the Physical Activity Questionnaire for Older Children. Pediatric Exercise Science, 9, 174-186"
+    }
   },
   {
     "id": "assessment_physical_activity_questionnaire_for_older_children_child",
@@ -1712,7 +3312,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 83,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 8,
+      "age_max": 14,
+      "collected_from": "2015-06",
+      "collected_to": "2023-05",
+      "loris_exports": [
+        "PAQ_C"
+      ],
+      "abbreviation": "PAQ-C",
+      "reference": "Janz, K. F., Lutuchy, E.M., Wenthe, P. & Levy, S.M. (2008). Measuring activity in children and adolescents using self-report: PAC-Q and PAQ-A. Medicine & Science In Sports & Exercise, 40(4), 767-772."
+    }
   },
   {
     "id": "assessment_physical_measures_child",
@@ -1726,7 +3340,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 86,
+      "method": "Physiological",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Physical"
+      ],
+      "abbreviation": "Vitals",
+      "reference": "Project developed internally."
+    }
   },
   {
     "id": "assessment_traumatic_brain_injury_parent",
@@ -1742,7 +3370,21 @@
     "loris_instrument": "TBI",
     "respondent": "parent",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 87,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2018-10",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "TBI"
+      ],
+      "abbreviation": "TBI",
+      "reference": "The Ohio Valley Center for Brain Injury Prevention and Rehabilitation. All rights reserved. www.ohiovalley.org. Produced with support from www.brainline.org"
+    }
   },
   {
     "id": "assessment_treadmill_test_aerobic_child",
@@ -1756,7 +3398,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 77,
+      "method": "Physical",
+      "shared_release_11": true,
+      "age_min": 12,
+      "age_max": 21,
+      "collected_from": "2015-05",
+      "collected_to": "2020-03",
+      "loris_exports": [
+        "Fitness_Aerobic"
+      ],
+      "abbreviation": "Treadmill Test",
+      "reference": "https://www.cdc.gov/nchs/data/nhanes/nhanes_03_04/cv_99-04.pdf"
+    }
   },
   {
     "id": "assessment_treadmill_test_fitness_child",
@@ -1770,7 +3426,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "physical_fitness",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 78,
+      "method": "Physical",
+      "shared_release_11": true,
+      "age_min": 6,
+      "age_max": 11,
+      "collected_from": "2015-05",
+      "collected_to": "2020-03",
+      "loris_exports": [
+        "Fitness_Endurance"
+      ],
+      "abbreviation": "Treadmill Test",
+      "reference": "https://www.cdc.gov/nchs/data/nhanes/nhanes_03_04/cv_99-04.pdf"
+    }
   },
   {
     "id": "assessment_alcohol_use_disorders_identification_test_child",
@@ -1786,7 +3456,21 @@
     "loris_instrument": "Audit",
     "respondent": "child",
     "instrument_name_source": "release_notes_11_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 137,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 11,
+      "age_max": 21,
+      "collected_from": "2015-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Audit"
+      ],
+      "abbreviation": "AUDIT",
+      "reference": "Saunders, J.B., Aasland, O.G., Babor, T.F., de la Fuente, J.R. and Grant, M. (1993). Development of the Alcohol Use Disorders Identification Test (AUDIT): WHO collaborative project on early detection of persons with harmful alcohol consumption. II. Addiction, 88, 791-804."
+    }
   },
   {
     "id": "assessment_european_school_survey_project_on_alcohol_and_other_drugs_child",
@@ -1800,7 +3484,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "substance_addiction",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 138,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 10,
+      "age_max": 21,
+      "collected_from": "2016-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "ESPAD"
+      ],
+      "abbreviation": "ESPAD",
+      "reference": "Hibell, B., Guttormsson, U., Ahlström, S., et al. (2012), The 2011 ESPAD Report: substance use among students in 36 European countries. The Swedish Council for Information on Alcohol and Other Drugs (CAN), Stockholm, Sweden"
+    }
   },
   {
     "id": "assessment_fagerstrom_test_for_nicotine_dependence_child",
@@ -1814,7 +3512,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "substance_addiction",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 139,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 18,
+      "age_max": 21,
+      "collected_from": "2016-01",
+      "collected_to": "2023-12",
+      "loris_exports": [
+        "FTND"
+      ],
+      "abbreviation": "FTND",
+      "reference": "Heatherton TF, Kozlowski LT, Frecker RC, Fagerstrom KO (1991). The Fagerstrom Test for Nicotine Dependence: A revision of the Fagerstrom Tolerance Questionnaire. British Journal of Addictions, 86, 1119-27."
+    }
   },
   {
     "id": "assessment_internet_addiction_test_child",
@@ -1828,7 +3540,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "substance_addiction",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 141,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "IAT"
+      ],
+      "abbreviation": "IAT",
+      "reference": "Young, K. S. (1998) Internet addiction: The emergence of a new clinical disorder. CyberPsychology and Behavior, 1(3), 237-244."
+    }
   },
   {
     "id": "assessment_internet_use_questionnaire_child",
@@ -1844,7 +3570,21 @@
     "loris_instrument": "IUQ_SR",
     "respondent": "child",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 143,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2019-01",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "IUQ_SR"
+      ],
+      "abbreviation": "IUQ-SR",
+      "reference": "Project developed internally."
+    }
   },
   {
     "id": "assessment_internet_use_questionnaire_parent",
@@ -1860,7 +3600,21 @@
     "loris_instrument": "IUQ_P",
     "respondent": "parent",
     "instrument_name_source": "release_notes_7_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 142,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2019-01",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "IUQ_P"
+      ],
+      "abbreviation": "IUQ-P",
+      "reference": "Project developed internally."
+    }
   },
   {
     "id": "assessment_modified_fagerstrom_tolerance_questionnaire_adolescents_child",
@@ -1874,7 +3628,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "substance_addiction",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 140,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 13,
+      "age_max": 17,
+      "collected_from": "2015-06",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "FTQA"
+      ],
+      "abbreviation": "FTQA",
+      "reference": "Prokhorov, A.V., Pallonen, U.E., Fava, J.L., Ding, L., Niaura, R. (1996). Measuring nicotine dependence among high-risk adolescent smokers. Addict Behav, 21 (1), 117-127."
+    }
   },
   {
     "id": "assessment_nida_quick_screen_assist_child",
@@ -1888,7 +3656,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "substance_addiction",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 144,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 11,
+      "age_max": 21,
+      "collected_from": "2015-06",
+      "collected_to": "2018-03",
+      "loris_exports": [
+        "NIDA"
+      ],
+      "abbreviation": "NIDA",
+      "reference": "http://www.drugabuse.gov/sites/default/files/pdf/nmassist.pdf."
+    }
   },
   {
     "id": "assessment_parent_child_internet_addiction_test_parent",
@@ -1902,7 +3684,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "substance_addiction",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 145,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "PCIAT"
+      ],
+      "abbreviation": "PCIAT",
+      "reference": "Young, K. S. (1998) Internet addiction: The emergence of a new clinical disorder. CyberPsychology and Behavior, 1(3), 237-244."
+    }
   },
   {
     "id": "assessment_yale_food_addiction_scale_17_child",
@@ -1916,7 +3712,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "substance_addiction",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 146,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 17,
+      "age_max": 21,
+      "collected_from": "2016-06",
+      "collected_to": "2023-05",
+      "loris_exports": [
+        "YFAS"
+      ],
+      "abbreviation": "Y-FAS",
+      "reference": "Gearhardt, A.N., Corbin, W.R., & Brownell, K.D. (2009). Preliminary validation of the Yale Food Addiction Scale. Appetite, 52, 430-436."
+    }
   },
   {
     "id": "assessment_yale_food_addiction_scale_5_16_child",
@@ -1930,7 +3740,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "substance_addiction",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 147,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 16,
+      "collected_from": "2016-06",
+      "collected_to": "2023-05",
+      "loris_exports": [
+        "YFAS_C"
+      ],
+      "abbreviation": "Y-FAS",
+      "reference": "Gearhardt, A.N., Corbin, W.R., & Brownell, K.D. (2009). Preliminary validation of the Yale Food Addiction Scale. Appetite, 52, 430-436."
+    }
   },
   {
     "id": "assessment_electro_encephalography_child",
@@ -1946,7 +3770,21 @@
     "loris_instrument": "EEG_Track",
     "respondent": "child",
     "instrument_name_source": "release_notes_10_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 67,
+      "method": "Neuroimaging",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-12",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "EEG_Track"
+      ],
+      "abbreviation": "EEG",
+      "reference": "Niedermeyer, E. and da Silva, F.L. (2004). Electroencephalography: Basic Principles, Clinical Applications, and Related Fields. Lippincot Williams & Wilkins."
+    }
   },
   {
     "id": "assessment_eye_tracking_child",
@@ -1960,7 +3798,18 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "neurologic",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 69,
+      "method": "Eye-tracking",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-12",
+      "collected_to": "ongoing",
+      "abbreviation": "ET",
+      "reference": "Carter, B. T., & Luke, S. G. (2020). Best practices in eye tracking research. International Journal of Psychophysiology, 155, 49–62."
+    }
   },
   {
     "id": "assessment_functional_magnetic_resonance_imaging_child",
@@ -1976,7 +3825,21 @@
     "loris_instrument": "MRI_Track",
     "respondent": "child",
     "instrument_name_source": "release_notes_10_0",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 68,
+      "method": "Neuroimaging",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-10",
+      "collected_to": "2023-04",
+      "loris_exports": [
+        "MRI_Track"
+      ],
+      "abbreviation": "fMRI",
+      "reference": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/MRI_Protocol.html"
+    }
   },
   {
     "id": "assessment_drug_screen_child",
@@ -1990,7 +3853,20 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "medical",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 62,
+      "method": "Urine Sample",
+      "shared_release_11": true,
+      "age_min": 11,
+      "age_max": 21,
+      "collected_from": "2015-12",
+      "collected_to": "2023-04",
+      "loris_exports": [
+        "DrugScreen"
+      ],
+      "reference": "CLIAwaived Inc. Instant Drug Test Cup II"
+    }
   },
   {
     "id": "assessment_peterson_puberty_scale_child",
@@ -2004,7 +3880,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "medical",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 63,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 11,
+      "age_max": 21,
+      "collected_from": "2016-05",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "PPS"
+      ],
+      "abbreviation": "PPS",
+      "reference": "Petersen, A., Crockett, L., Richards, M., & Boxer, A. (1988). \"A self-report measure of pubertal status: Reliability, validity, and initial norms.\" Journal of Youth and Adolescence, 17(2), 117-133."
+    }
   },
   {
     "id": "assessment_pregnancy_test_child",
@@ -2018,7 +3908,19 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "medical",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 64,
+      "method": "Urine Sample",
+      "shared_release_11": true,
+      "age_min": 11,
+      "age_max": 21,
+      "collected_from": "2015-11",
+      "collected_to": "2023-04",
+      "loris_exports": [
+        "Pregnancy"
+      ]
+    }
   },
   {
     "id": "assessment_tanner_staging_child",
@@ -2032,7 +3934,20 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "medical",
     "respondent": "child",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 65,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 11,
+      "age_max": 21,
+      "collected_from": "2015-07",
+      "collected_to": "2016-03",
+      "loris_exports": [
+        "Tanner"
+      ],
+      "reference": "Marshall W.A., Tanner J.M. (1996). Variations in pattern of pubertal changes in girls. Archives of Disease in Childhood, 44, 291-303."
+    }
   },
   {
     "id": "assessment_tanner_staging_parent",
@@ -2046,7 +3961,20 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "medical",
     "respondent": "parent",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 66,
+      "method": "Questionnaire",
+      "shared_release_11": true,
+      "age_min": 6,
+      "age_max": 10,
+      "collected_from": "2015-07",
+      "collected_to": "2016-03",
+      "loris_exports": [
+        "Tanner"
+      ],
+      "reference": "Marshall W.A., Tanner J.M. (1996). Variations in pattern of pubertal changes in girls. Archives of Disease in Childhood, 44, 291-303."
+    }
   },
   {
     "id": "assessment_children_s_global_assessment_scale_clinician",
@@ -2060,7 +3988,21 @@
     "verification": "protocol_listed_export_unverified",
     "domain": "diagnosis",
     "respondent": "clinician",
-    "parent_id": "loris"
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 20,
+      "method": "Rating Scale",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2017-03",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "CGAS"
+      ],
+      "abbreviation": "CGAS",
+      "reference": "Shaffer, David; Gould, M.S.; Brasic, J.; Ambrosini, P.; Fisher, Prudence; Bird, Hector; Aluwahlia, S. (1983). \"A children's global assessment scale (CGAS)\". Archives of General Psychiatry. 40: 1228–31"
+    }
   },
   {
     "id": "assessment_clinical_diagnosis_clinician",
@@ -2078,7 +4020,20 @@
     "parent_id": "loris",
     "data_type_ids": [
       "diagnoses"
-    ]
+    ],
+    "assessment_protocol": {
+      "inventory_row": 21,
+      "method": "Diagnosis",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2016-01",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Diagnosis_ClinicianConsensus"
+      ],
+      "reference": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Phenotypic.html#Diagnosis"
+    }
   },
   {
     "id": "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_clinician",
@@ -2097,7 +4052,21 @@
     "parent_id": "loris",
     "data_type_ids": [
       "diagnoses"
-    ]
+    ],
+    "assessment_protocol": {
+      "inventory_row": 22,
+      "method": "Diagnosis",
+      "shared_release_11": true,
+      "age_min": 5,
+      "age_max": 21,
+      "collected_from": "2015-12",
+      "collected_to": "ongoing",
+      "loris_exports": [
+        "Diagnosis_KSADS_D"
+      ],
+      "abbreviation": "KSADS",
+      "reference": "Kaufman, J., et al. (1997). Schedule for affective disorders and schizophrenia for school-age children-resent and lifetime version (K-SADS-PL): Initial reliability and validity data. Journal of the American Academy of Child & Adolescent Psychiatry, 36(7), 980-988)."
+    }
   },
   {
     "id": "assessment_siblings_unknown",
@@ -2153,5 +4122,28 @@
     "domain": "demographics",
     "loris_instrument": "PreInt",
     "parent_id": "loris"
+  },
+  {
+    "id": "assessment_brief_observation_of_symptoms_of_autism_child",
+    "name": "Brief Observation of Symptoms of Autism (child)",
+    "category": "phenotype_instrument",
+    "provider": "loris",
+    "access": "dua_and_loris_account",
+    "kind": "assessment",
+    "route": "index",
+    "source": "pheno_protocol",
+    "verification": "documented_no_download",
+    "domain": "emotional_psychological",
+    "respondent": "child",
+    "parent_id": "loris",
+    "assessment_protocol": {
+      "inventory_row": 32,
+      "method": "Interview",
+      "shared_release_11": false,
+      "age_min": 6,
+      "age_max": 10,
+      "abbreviation": "BOSA",
+      "reference": "Adapted from ADOS and BOSCC assessments."
+    }
   }
 ]

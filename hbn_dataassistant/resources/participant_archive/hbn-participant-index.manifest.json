@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "snapshot": "a53e09f903c87ae5cb83d5e17fde890b861bef325c8ffd7c309df443a917994e",
+  "snapshot": "9f014db1d4498aa11287212aedc091f5a6550b5ea7012eab3c4e251679c1d893",
   "catalog_snapshot": "e1deae7d4bd94446f3a4ee93c95ea6060a63f143259aaec02db7d75fb10713a8",
-  "catalog_baseline": "d7ba9f5c318d6dcf6816a76c27bbf8e3fae014d9d60eb0616fcaf7a6f58c021f",
+  "catalog_baseline": "1f56f9eb99603ce8fc4783a64f4fbe2398bc013b5158a9dca8343b50e9c8728a",
   "created_at": "2026-12-11T20:10:54+00:00",
   "counts": {
     "participants": 6155,
@@ -733,8 +733,8 @@
     }
   ],
   "archive": "hbn-participant-index.sqlite3.gz",
-  "archive_sha256": "8fd1a43add191f79ea188f3fd6e6cd460285663a4688ffffa9afd1a8e29fbdba",
-  "archive_bytes": 48587815,
+  "archive_sha256": "3f959c3f7e36f2cc3eb1dea475ac6d28eb5b4a770f8ed94690abfd5657bcc3fa",
+  "archive_bytes": 48587779,
   "database_bytes": 204025856,
   "approvals": {
     "9e4e377d0ffbaebd061e1a4ed45543f2b7d144d96689c8579c77349bf0ce14d1": {

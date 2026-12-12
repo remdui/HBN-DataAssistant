@@ -55,6 +55,7 @@ def check_catalog(catalog, root=ROOT):
     sources = catalog["sources"]
     indexed(catalog["releases"], "release")
     instruments, locators = set(), set()
+    inventory_rows = set()
     for rid, row in records.items():
         route = row["route"]
         require(route in catalog["routes"], f"{rid}: unknown route")
@@ -62,6 +63,11 @@ def check_catalog(catalog, root=ROOT):
         require(row["source"] in sources, f"{rid}: unknown source")
         if "instrument_name_source" in row:
             require(row["instrument_name_source"] in sources, f"{rid}: unknown instrument source")
+        if protocol := row.get("assessment_protocol"):
+            number = protocol["inventory_row"]
+            require(row["kind"] == "assessment", f"{rid}: assessment protocol needs an assessment record")
+            require(number not in inventory_rows, f"{rid}: assessment inventory row mapped twice")
+            inventory_rows.add(number)
         refs = row.get("related_record_ids", []) + [
             row[k] for k in ("parent_id", "manifest_record_id") if k in row
         ]

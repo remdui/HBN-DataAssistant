@@ -397,11 +397,45 @@
     "route": "unavailable",
     "source": "actigraphy",
     "verification": "documented_no_download",
-    "description": "Portal says full actigraphy release is pending; competition subsets are separate.",
+    "description": "The general portal marks the full release as pending. The separate raw archive listing and historical Release 9 processed files have their own catalog entries.",
     "status": "not_released",
     "data_type_ids": [
       "actigraphy"
-    ]
+    ],
+    "related_record_ids": ["actigraphy_raw", "actigraphy_r9_processed"]
+  },
+  {
+    "id": "actigraphy_raw",
+    "name": "Wrist actigraphy raw participant archives",
+    "category": "behavior_monitoring",
+    "provider": "aws_s3",
+    "access": "public_anonymous_s3",
+    "kind": "s3_prefix",
+    "route": "s3_prefix",
+    "source": "actigraphy",
+    "verification": "documented_link_not_download_tested",
+    "description": "Participant archives in the observed anonymous HBN Actigraphy/raw listing. An archive listing does not establish which individual recordings or fields it contains.",
+    "url": "s3://fcp-indi/data/Projects/HBN/Actigraphy/raw/",
+    "formats": ["tar.gz"],
+    "data_type_ids": ["actigraphy"],
+    "related_record_ids": ["actigraphy", "actigraphy_r9_processed"]
+  },
+  {
+    "id": "actigraphy_r9_processed",
+    "name": "Release 9 processed actigraphy and sleep summaries",
+    "category": "behavior_monitoring",
+    "provider": "nitrc",
+    "access": "unavailable",
+    "kind": "page",
+    "route": "documentation",
+    "source": "actigraphy_r9",
+    "release": "9",
+    "verification": "documented_link_not_download_tested",
+    "description": "The Release 9 page describes 1-minute and 10-minute activity tables, GGIR sleep and activity summaries, and valid wear minutes. All seven linked ZIP endpoints returned HTTP 404 in the December 2026 source check.",
+    "url": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_actigraphy_R9.html",
+    "formats": ["zip", "csv"],
+    "data_type_ids": ["actigraphy"],
+    "related_record_ids": ["actigraphy", "actigraphy_raw"]
   },
   {
     "id": "voice_video",

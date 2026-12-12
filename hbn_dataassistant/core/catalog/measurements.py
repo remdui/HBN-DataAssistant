@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .assessments import assessment_keywords, instrument_key
+from .assessments import assessment_keywords, assessment_unshared, instrument_keys
 from .fields import _published
 from ...participant_archive.field_tables import PUBLIC_SOURCE_PREFIX
 from ...research.access import LORIS
@@ -73,12 +73,15 @@ def measurement_sources(inventory, inputs):
                 PUBLIC_SOURCE_PREFIX + rid,
             )
         elif record["access"] == LORIS and record["kind"] == "assessment":
-            instrument = instrument_key(record).casefold()
-            mapped.add(instrument)
-            fields = tuple(published.get(instrument, {}).get("columns", ()))
+            keys = tuple(dict.fromkeys(name.casefold() for name in instrument_keys(record)))
+            mapped.update(keys)
+            fields = tuple(dict.fromkeys(
+                field for key in keys for field in published.get(key, {}).get("columns", ())
+            ))
             yield MeasurementSource(
-                record["name"], rid, "LORIS export needed", fields,
-                keywords=f"{instrument} {assessment_keywords(record)}",
+                record["name"], rid,
+                "Not shared in Release 11" if assessment_unshared(record) else "LORIS export needed",
+                fields, keywords=assessment_keywords(record),
             )
         elif rid != "pheno_dictionary_r11":
             fields = tuple(dict.fromkeys(

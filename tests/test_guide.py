@@ -45,6 +45,20 @@ class ResearchGuideTests(unittest.TestCase):
                 self.assertTrue(set(page.get("resources", ())) <= self.guide.records.keys())
                 self.assertTrue(set(page.get("topics", ())) <= self.guide.topics.keys())
 
+    def test_assessment_inventory_preserves_release_status_and_export_names(self):
+        assessments = [record["assessment_protocol"] for record in self.guide.records.values()
+                       if "assessment_protocol" in record]
+        self.assertEqual({row["inventory_row"] for row in assessments}, set(range(2, 148)))
+        self.assertEqual(sum(row["shared_release_11"] for row in assessments), 127)
+        revised = "assessment_kaufman_brief_intelligence_test_2_revised_child"
+        with TemporaryDirectory() as root:
+            app = Application(runtime_dir=Path(root))
+            self.assertFalse(app.field_inventory.for_resource(revised))
+            source = next(item for item in measurement_sources(app.field_inventory, ())
+                          if item.record_id == revised)
+            self.assertEqual(source.state, "Not shared in Release 11")
+        self.assertTrue(any("Apr2026.xlsx" in ref.url for ref in self.guide.for_resource(revised).sources))
+
     def test_related_nemar_files_cite_their_parent_and_its_pinned_version(self):
         document = self.guide.for_resource("nemar_r11_readme")
         parent = next(ref for ref in document.references if ref.relation == "Parent dataset")

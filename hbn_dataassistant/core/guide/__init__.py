@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from ...providers.nemar import published_member, published_member_url
+from ..catalog.assessments import assessment_unshared
 from ..catalog.load import BUNDLED_CATALOG, read_json
 from ..provenance import digest
 from .dates import ResourceDate, resource_dates
@@ -159,7 +160,7 @@ class ResearchGuide:
             record, topic_id, source_version, distinct(refs), self._sources_for(record, parent, topic),
             self.choices(rid for rid in related if rid and rid != record_id),
             tuple(self.warnings[key] for key in record.get("warning_ids", ()) if key in self.warnings),
-            ACCESS_GUIDANCE.get(record["access"], ""),
+            self._access_note(record),
             self._license_note(record, parent),
             self.timeline(record_id, version=version),
         )
@@ -174,6 +175,12 @@ class ResearchGuide:
             self._source_version(record, dataset, version), self.sources, self.dataset_citations,
             self.file_dates,
         )
+
+    @staticmethod
+    def _access_note(record):
+        if assessment_unshared(record):
+            return "The April 2026 HBN assessment inventory lists this measure as unshared in Release 11."
+        return ACCESS_GUIDANCE.get(record["access"], "")
 
     @staticmethod
     def _license_note(record, parent):
@@ -257,6 +264,10 @@ class ResearchGuide:
         if parent and (url := web_url(parent.get("url"))):
             links.append(Reference("Parent collection at the provider", url, "Source"))
         links.extend(self.links(((record["source"], "Provider documentation"),)))
+        if record.get("assessment_protocol"):
+            inventory = self.records.get("assessment_list_apr2026", {})
+            if url := web_url(inventory.get("url")):
+                links.append(Reference("HBN assessment inventory, April 2026", url, "Source"))
         if row := self.release_for(record):
             links.extend(self.links(((row["notes_source"], f"HBN release {row['release']} notes"),)))
         links.extend(self.links(topic.get("sources", ())))

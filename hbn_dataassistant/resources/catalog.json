@@ -12,6 +12,7 @@
     "eeg_protocol": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/EEG_Eyetracking_Protocol.html",
     "behavior_protocol": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/VoiceVideoActigraphy_Protocol.html",
     "actigraphy": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Actigraphy.html",
+    "actigraphy_r9": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/downloads/downloads_actigraphy_R9.html",
     "releases": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Releases.html",
     "faq": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/FAQ.html",
     "open_science": "https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/OpenScience.html",

@@ -43,7 +43,7 @@ class DiscoveryTests(unittest.TestCase):
         return self.app.check_updates(targets=[self.target], inventory=inventory, client=client or self.client())
 
     def test_offline_initialization(self):
-        self.assertEqual(self.app.catalog.summary.records, 452)
+        self.assertEqual(self.app.catalog.summary.records, 455)
         self.assertEqual(self.app.repository.observations(), [])
         self.assertEqual(len(self.app.repository.history()), 1)
 
@@ -64,7 +64,7 @@ class DiscoveryTests(unittest.TestCase):
         repo.restore(original)
         self.assertEqual(repo.observations(), [])
         self.assertEqual(repo.observations(updated)[0]['metadata']['version'], 'v1.1.0')
-        self.assertEqual(len(repo.baseline(updated)['records']), 452)
+        self.assertEqual(len(repo.baseline(updated)['records']), 455)
         self.assertEqual(len(repo.history()), 2)
 
     def test_inventory_and_lightweight_check_do_not_replace_each_other(self):
@@ -157,7 +157,7 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(report.observations[0].metadata['new_release_candidates'], ['12'])
         self.assertEqual(report.observations[0].metadata['releases']['12']['modalities']['eeg_native']['reported_subjects'], 12)
         self.app.synchronize(report)
-        self.assertEqual(self.app.catalog.summary.records, 452)
+        self.assertEqual(self.app.catalog.summary.records, 455)
 
     def test_transaction_rolls_back_invalid_file(self):
         repo = self.app.repository

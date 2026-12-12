@@ -19,7 +19,7 @@ class CatalogTests(unittest.TestCase):
     def test_summary(self):
         s = self.catalog.summary
         self.assertEqual((s.version, s.records, s.data_types, s.named_file_locators, s.documented_instruments),
-                         ("1.0.0", 452, 33, 132, 43))
+                         ("1.0.0", 455, 33, 132, 43))
 
     def test_resolve(self):
         r = self.catalog.resolve("metadata_r11_1")
@@ -29,7 +29,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(r["data_types"][0]["id"], "participant_metadata")
 
     def test_filters(self):
-        self.assertEqual(len(self.catalog.search()), 452)
+        self.assertEqual(len(self.catalog.search()), 455)
         results = self.catalog.search("Metadata", provider="nitrc", access="public")
         self.assertTrue(any(r["id"] == "metadata_r11_1" for r in results))
         self.assertTrue(all(r["provider"] == "nitrc" and r["access"] == "public" for r in results))
@@ -40,7 +40,7 @@ class CatalogTests(unittest.TestCase):
         r["name"] = "mutated"
         self.assertNotEqual(self.catalog.get("metadata_r11_1")["name"], "mutated")
         self.catalog.section("records").clear()
-        self.assertEqual(len(self.catalog.search()), 452)
+        self.assertEqual(len(self.catalog.search()), 455)
 
     def test_unknown_record(self):
         with self.assertRaises(KeyError):
@@ -53,7 +53,7 @@ class CatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "catalog"
             shutil.copytree(SEED, path)
-            self.assertEqual(Catalog(path).summary.records, 452)
+            self.assertEqual(Catalog(path).summary.records, 455)
             records_file = path / "records" / "metadata-and-access.json"
             records = json.loads(records_file.read_text())
             records.append(records[0])

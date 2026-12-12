@@ -54,7 +54,7 @@ def resource_topics(record, data_types):
         domain = record.get("domain") or record["id"].removeprefix("pheno_domain_")
         return (("Phenotypic assessments", DOMAINS.get(domain, "Assessment access")),)
     if category == "behavior_monitoring":
-        topic = "Actigraphy" if record["id"] == "actigraphy" else "Audio and video"
+        topic = "Actigraphy" if "actigraphy" in record.get("data_type_ids", ()) else "Audio and video"
         return (("Behavioral monitoring", topic),)
     if category == "biological":
         return (("Biological samples", "Specimens"),)
