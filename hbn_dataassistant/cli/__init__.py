@@ -9,18 +9,22 @@ import sys
 import sqlite3
 from pathlib import Path
 
+from .. import __version__
+
 
 def build_parser() -> argparse.ArgumentParser:
     """Define the desktop, catalog, participant, and workspace entry points."""
     parser = argparse.ArgumentParser(
         prog="hbn", description="HBN-DataAssistant: source catalog and desktop interface"
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument(
         "--runtime-dir", type=Path, help="Use this directory for settings and local databases"
     )
     parser.add_argument(
         "--catalog-dir", type=Path, help="Use this catalog directory for the current invocation"
     )
+    parser.add_argument("--data-dir", type=Path, help="Use this data folder for the current invocation")
     parser.add_argument(
         "--no-install",
         action="store_true",
@@ -35,37 +39,9 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument(
         "--self-test", action="store_true", help="Run catalog validator negative tests"
     )
-    catalog = commands.add_parser("catalog", help="Query the catalog")
-    sub = catalog.add_subparsers(dest="catalog_command", required=True)
-    listing = sub.add_parser("list", help="Search resources")
-    listing.add_argument("--query", default="")
-    for field in ("category", "provider", "access", "kind"):
-        listing.add_argument(f"--{field}")
-    listing.add_argument("--json", action="store_true", help="Output full records as JSON")
-    show = sub.add_parser("show", help="Show a resolved resource")
-    show.add_argument("record_id")
-    references = sub.add_parser("references", help="Show research citations and source links")
-    references.add_argument("record_id")
-    sub.add_parser("summary", help="Show catalog counts and scope")
-    for name in ("check", "sync", "rebuild"):
-        command = sub.add_parser(name, help=f"{name.capitalize()} public source metadata")
-        command.add_argument(
-            "--target",
-            action="append",
-            help="Catalog resource ID or portal; repeat to select multiple",
-        )
-        command.add_argument(
-            "--inventory", action="store_true", help="Enumerate file manifests (may be large)"
-        )
-    sub.add_parser("snapshots", help="List immutable local snapshots")
-    sub.add_parser("status", help="Show local catalog and last synchronization results")
-    observed = sub.add_parser("observations", help="Show observed upstream metadata")
-    observed.add_argument("--snapshot")
-    files = sub.add_parser("files", help="Emit stored file manifest as JSON Lines")
-    files.add_argument("target")
-    files.add_argument("--snapshot")
-    restore = sub.add_parser("restore", help="Activate an earlier snapshot of the current baseline")
-    restore.add_argument("snapshot")
+    from .catalog import add_parser as add_catalog_parser
+
+    add_catalog_parser(commands)
     from .participants import add_parser
 
     add_parser(commands)
@@ -75,8 +51,16 @@ def build_parser() -> argparse.ArgumentParser:
     from .archive import add_parser as add_archive_parser
 
     add_archive_parser(commands)
-    settings = commands.add_parser("settings", help="Inspect effective settings")
-    settings.add_argument("action", choices=["show"], default="show", nargs="?")
+    from . import access, fields
+
+    access.add_parser(commands)
+    fields.add_parser(commands)
+    settings = commands.add_parser("settings", help="Read or save workspace settings")
+    settings.add_argument("action", choices=["show", "set"], default="show", nargs="?")
+    settings.add_argument("--data-dir", type=Path, default=argparse.SUPPRESS)
+    settings.add_argument("--catalog-dir", type=Path, default=argparse.SUPPRESS)
+    settings.add_argument("--theme", choices=("light", "dark"))
+    settings.add_argument("--check-on-startup", action=argparse.BooleanOptionalAction, default=None)
     return parser
 
 
@@ -91,6 +75,9 @@ def _maintenance_command(args):
         args.command == "catalog" and args.catalog_command in {"check", "sync", "rebuild", "restore"}
         or args.command == "archive" and args.archive_command in {
             "update", "rebuild", "inspect", "audit", "stage-release", "bundle", "rebase-release",
+        }
+        or args.command == "participants" and args.participant_command in {
+            "build", "index-local", "restore", "review-template", "export", "import", "install-release",
         }
     )
 
@@ -115,21 +102,9 @@ def run(args: argparse.Namespace) -> int:
         return 1
     try:
         if args.command == "settings":
-            from dataclasses import replace
-
-            store = SettingsStore(runtime_dir=args.runtime_dir)
-            settings = store.load()
-            if args.catalog_dir is not None:
-                settings = replace(settings, catalog_dir=args.catalog_dir)
-            emit_json(
-                {
-                    **settings.as_dict(),
-                    "settings_file": str(store.path),
-                    "runtime_dir": str(store.path.parent),
-                }
-            )
-            return 0
-        app = Application(catalog_dir=args.catalog_dir, runtime_dir=args.runtime_dir)
+            return _settings(args, SettingsStore)
+        app = Application(catalog_dir=args.catalog_dir, data_dir=args.data_dir,
+                          runtime_dir=args.runtime_dir, developer_mode=args.developer_mode)
         catalog = app.catalog
         if args.command in (None, "gui"):
             logging.getLogger(__name__).info(
@@ -152,6 +127,14 @@ def run(args: argparse.Namespace) -> int:
             from .archive import run as run_archive
 
             return run_archive(app, args)
+        if args.command == "access":
+            from .access import run as run_access
+
+            return run_access(app, args)
+        if args.command == "fields":
+            from .fields import run as run_fields
+
+            return run_fields(app, args)
         if args.command == "validate":
             emit_json(
                 {
@@ -160,70 +143,10 @@ def run(args: argparse.Namespace) -> int:
                     **({"negative_tests_passed": catalog.self_test()} if args.self_test else {}),
                 }
             )
-        elif args.catalog_command == "summary":
-            emit_json(catalog.summary.as_dict())
-        elif args.catalog_command == "show":
-            emit_json(app.resolve(args.record_id))
-        elif args.catalog_command == "references":
-            from dataclasses import asdict
-
-            info = app.guide.for_resource(args.record_id)
-            emit_json({
-                "resource": info.record["name"],
-                "references": [asdict(item) for item in info.references],
-                "sources": [asdict(item) for item in info.sources],
-            })
-        elif args.catalog_command in ("check", "sync", "rebuild"):
-            targets = args.target
-            inventory = args.inventory or args.catalog_command == "rebuild"
-            if args.catalog_command == "rebuild" and not targets:
-                from ..core.discovery import supported_targets
-
-                targets = supported_targets(catalog)
-            report = app.check_updates(
-                targets=targets,
-                inventory=inventory,
-                progress=lambda target: print(f"Checking {target}", file=sys.stderr),
-            )
-            changes = app.repository.changes(report)
-            snapshot = (
-                app.synchronize(report) if args.catalog_command != "check" else report.base_snapshot
-            )
-            emit_json(
-                {
-                    "snapshot": snapshot,
-                    "applied": args.catalog_command != "check",
-                    "changes": changes,
-                    "errors": report.errors,
-                }
-            )
-            return 2 if report.errors else 0
-        elif args.catalog_command == "snapshots":
-            emit_json(app.repository.history())
-        elif args.catalog_command == "status":
-            emit_json({"snapshot": app.repository.active, "checks": app.repository.status()})
-        elif args.catalog_command == "observations":
-            emit_json(app.repository.observations(args.snapshot))
-        elif args.catalog_command == "files":
-            for row in app.repository.files(args.target, args.snapshot):
-                print(json.dumps(row, ensure_ascii=True))
-        elif args.catalog_command == "restore":
-            app.repository.restore(args.snapshot)
-            emit_json({"snapshot": app.repository.active})
         else:
-            records = catalog.search(
-                args.query,
-                category=args.category,
-                provider=args.provider,
-                access=args.access,
-                kind=args.kind,
-            )
-            if args.json:
-                emit_json(records)
-            else:
-                for record in records:
-                    print(f"{record['id']}\t{record['category']}\t{record['name']}")
-                print(f"{len(records)} matching source records", file=sys.stderr)
+            from .catalog import run as run_catalog
+
+            return run_catalog(app, args)
         return 0
     except KeyboardInterrupt:
         print("Cancelled.", file=sys.stderr)
@@ -241,6 +164,30 @@ def run(args: argparse.Namespace) -> int:
     ) as exc:
         print(f"HBN-DataAssistant: {exc}", file=sys.stderr)
         return 1
+
+
+def _settings(args, store_class):
+    """Keep normal invocations read-only and validate settings before saving."""
+    from dataclasses import replace
+    from ..core.catalog import Catalog
+
+    store = store_class(runtime_dir=args.runtime_dir)
+    settings = store.load()
+    changes = {name: getattr(args, name) for name in (
+        "catalog_dir", "data_dir", "theme", "check_on_startup",
+    ) if getattr(args, name) is not None}
+    if args.action == "set":
+        if not changes:
+            raise ValueError("Provide at least one setting to change.")
+        if changes.keys() & {"catalog_dir", "check_on_startup"} and not args.developer_mode:
+            raise PermissionError("Enable --developer-mode to change catalog maintenance settings.")
+        settings = replace(settings, **changes)
+        Catalog(settings.catalog_dir)
+        store.save(settings)
+    else:
+        settings = replace(settings, **changes)
+    emit_json({**settings.as_dict(), "settings_file": str(store.path), "runtime_dir": str(store.path.parent)})
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:

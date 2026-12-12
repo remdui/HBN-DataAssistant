@@ -7,7 +7,7 @@ import json
 import re
 
 from ..core.archives import archive_members
-from ..core.files import atomic_json, readable_input_file, safe_relative
+from ..core.files import atomic_json, readable_input_file, registry_write, safe_relative
 from ..core.identity import path_identity, normalize, classify
 from .bids import raw_bids_version
 from .tables import Table, read_input_table
@@ -92,10 +92,11 @@ class Workspace:
         # Fail before saving a malformed table. Directory scans are deferred.
         if item.kind == "table":
             read_input_table(item)
-        items = self.inputs()
-        if any(other.name.lower() == item.name.lower() for other in items):
-            raise ValueError("An input with this name already exists")
-        atomic_json(self.path, [asdict(other) for other in [*items, item]])
+        with registry_write(self.path):
+            items = self.inputs()
+            if any(other.name.casefold() == item.name.casefold() for other in items):
+                raise ValueError("An input with this name already exists")
+            atomic_json(self.path, [asdict(other) for other in [*items, item]])
 
     def _check_input(self, item):
         """Check the input's source and path before registration or preparation."""
@@ -110,10 +111,15 @@ class Workspace:
 
     def remove(self, name):
         """Remove a registration while leaving the source data in place."""
-        atomic_json(self.path, [asdict(item) for item in self.inputs() if item.name != name])
+        with registry_write(self.path):
+            atomic_json(self.path, [asdict(item) for item in self.inputs() if item.name != name])
 
     def update_table(self, item):
         """Validate revised table settings before replacing the registered input."""
+        with registry_write(self.path):
+            self._update_table(item)
+
+    def _update_table(self, item):
         inputs = self.inputs()
         current = next((source for source in inputs if source.name == item.name), None)
         if current is None or current.kind != "table" or item.kind != "table":

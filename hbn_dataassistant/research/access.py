@@ -70,7 +70,9 @@ def access_gaps(
             elif rid in session.public_membership:
                 observed = session.public_membership[rid]
                 evidence = "public_nitrc_archive_listing"
-            if not session.signed_in:
+            if session.status.browser_required:
+                reason = "nitrc_browser_verification_required"
+            elif not session.signed_in:
                 reason = {
                     "signed_out": "nitrc_sign_in_required",
                     "credentials_rejected": "nitrc_sign_in_required",

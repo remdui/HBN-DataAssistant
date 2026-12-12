@@ -45,7 +45,7 @@ def install_seed(index, active):
     return distribution.import_index(seed, manifest, activate=False)
 
 
-def stage_public_release(archive, directory, *, targets=(), progress=None):
+def stage_public_release(archive, directory, *, targets=(), progress=None, cancelled=lambda: False):
     """Produce a public-only candidate and a source-specific review template."""
     from ..core.files import atomic_json
     from ..participants import ParticipantIndex
@@ -57,6 +57,7 @@ def stage_public_release(archive, directory, *, targets=(), progress=None):
         participant_tables=True,
         metadata_tables=[PUBLIC_SEED_TABLE],
         progress=progress,
+        cancelled=cancelled,
     )
     path = directory / "review-template.json"
     atomic_json(path, distribution.review_template(candidate))

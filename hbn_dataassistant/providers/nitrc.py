@@ -445,8 +445,8 @@ class NitrcSession:
                 self.status = SessionStatus(self.status.state, self._remember())
             return self.status
 
-    def _sign_in_from_environment(self):
-        """Read headless credentials only when a restricted release needs them."""
+    def sign_in_from_environment(self, *, remember=False):
+        """Use NITRC credentials supplied through the job's environment."""
         username = os.environ.get(NITRC_USERNAME_ENV, "").strip()
         password = os.environ.get(NITRC_PASSWORD_ENV, "")
         missing = [
@@ -458,7 +458,7 @@ class NitrcSession:
             raise ValueError(
                 f"Sign in to NITRC in Settings or set {' and '.join(missing)} in your environment."
             )
-        self.sign_in(username, password, remember=False)
+        return self.sign_in(username, password, remember=remember)
 
     def sign_out(self):
         with self._lock:
@@ -519,7 +519,7 @@ class NitrcSession:
         else:
             self.restore()
         if not self.signed_in and not self.status.remembered:
-            self._sign_in_from_environment()
+            self.sign_in_from_environment()
 
     def discover_release(self, record):
         """Read the exact release and accept only its recognized archive listing."""

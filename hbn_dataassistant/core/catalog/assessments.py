@@ -16,6 +16,16 @@ def assessment_unshared(record):
     return record.get("assessment_protocol", {}).get("shared_release_11") is False
 
 
+def matches_release(record, release):
+    """Include assessments whose inventory confirms sharing in the requested release."""
+    if release is None:
+        return True
+    expected = str(release).removesuffix(".0")
+    if str(record.get("release")).removesuffix(".0") == expected:
+        return True
+    return expected == "11" and record.get("assessment_protocol", {}).get("shared_release_11") is True
+
+
 def instrument_keys(record):
     """Return documented export names, keeping separate editions distinct."""
     inventory = record.get("assessment_protocol", {})

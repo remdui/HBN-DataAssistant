@@ -15,6 +15,17 @@ def table_fingerprints(data):
     return {name: digest(table.provenance) for name, table in data.tables.items()}
 
 
+def _preprocessing(data):
+    """Include steps the shared study runner can reproduce from a JSON plan."""
+    steps = []
+    for name, table in data.tables.items():
+        for step in table.provenance.get("preprocessing", ()):
+            if step["name"] != "numeric_columns":
+                raise ValueError(f"{name}: custom preprocessing must be saved as a new input table first.")
+            steps.append({"operation": "numeric_columns", "input": name, **step["parameters"]})
+    return steps
+
+
 def write_recipe(selection, path, output):
     """Save local inputs, cohort membership, filters, and export choices as JSON."""
     if not selection.participant_ids:
@@ -37,8 +48,13 @@ def write_recipe(selection, path, output):
         },
         "cohort_origin": {key: criteria[key] for key in ("cohort_snapshots", "cohort_criteria") if criteria.get(key)},
         "table_fingerprints": table_fingerprints(selection.data),
-        "export": {**output, "destination": path.stem + "-dataset" + suffix},
+        "export": {
+            **{name: value for name, value in output.items() if value is not None},
+            "destination": path.stem + "-dataset" + suffix,
+        },
     }
+    if steps := _preprocessing(selection.data):
+        plan["preprocessing"] = steps
     try:
         validator("study_plan").validate(plan)
     except ValidationError as exc:

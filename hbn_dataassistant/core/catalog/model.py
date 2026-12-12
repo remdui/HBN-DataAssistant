@@ -10,7 +10,7 @@ import hashlib
 import json
 
 from ..source_policy import PUBLIC_ACCESS as PUBLIC_ACCESS
-from .assessments import assessment_keywords
+from .assessments import assessment_keywords, matches_release
 from .load import BUNDLED_CATALOG, load_catalog
 
 
@@ -130,15 +130,20 @@ class Catalog:
         provider: str | None = None,
         access: str | None = None,
         kind: str | None = None,
+        release: str | None = None,
+        data_types=(),
     ) -> list[dict]:
         """Find records matching every query term and the supplied field filters."""
         terms = query.casefold().split()
         filters = {"category": category, "provider": provider, "access": access, "kind": kind}
+        required = {data_types} if isinstance(data_types, str) else set(data_types)
         result = []
         for record in self._records.values():
             if any(
                 value is not None and record.get(key) != value for key, value in filters.items()
             ):
+                continue
+            if not matches_release(record, release) or not required.issubset(record.get("data_type_ids", ())):
                 continue
             haystack = " ".join(
                 str(record.get(k, ""))

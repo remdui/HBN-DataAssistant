@@ -49,6 +49,16 @@ class FieldValues:
     observed: int
     missing: int
 
+    def as_dict(self):
+        """Return JSON-friendly observed values, including ISO strings for dates."""
+        bounds = self.bounds
+        if self.kind == "date" and bounds:
+            bounds = tuple(value.isoformat() for value in bounds)
+        return {
+            "kind": self.kind, "choices": self.choices, "labels": self.labels, "bounds": bounds,
+            "observed": self.observed, "missing": self.missing,
+        }
+
     def guidance(self, operator, value):
         """Keep valid thresholds usable and point out when they are outside the sample."""
         notes = [f"{self.observed:,} rows with a value, {self.missing:,} missing."]

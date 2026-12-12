@@ -1,18 +1,19 @@
-"""Track files created by the desktop so researchers can remove one dataset."""
+"""Track app-created files so researchers can remove a specific dataset."""
 
 import json
 from hashlib import file_digest
 from pathlib import Path
 from zipfile import ZipFile, BadZipFile
 
-from ..core.files import atomic_json, safe_relative, sha256
+from ..core.files import atomic_json, registry_write, safe_relative, sha256
 
 
 class LocalDatasets:
     """Keep the original file list and provenance receipt for each managed dataset."""
 
-    def __init__(self, runtime_dir):
+    def __init__(self, runtime_dir, *, workspace=None):
         self.registry = Path(runtime_dir) / "local-datasets.json"
+        self.workspace = workspace
 
     def entries(self):
         """Return the recorded downloads and exports without scanning the drive."""
@@ -21,6 +22,10 @@ class LocalDatasets:
     def record(self, root, name, *, downloaded=False):
         """Record a completed download or a newly created export."""
         root = Path(root).resolve()
+        with registry_write(self.registry):
+            self._record(root, name, downloaded)
+
+    def _record(self, root, name, downloaded):
         if root.is_file() and not downloaded:
             self._record_zip(root, name)
             return
@@ -87,14 +92,28 @@ class LocalDatasets:
 
     def delete(self, root):
         """Delete the recorded files and remove empty directories below the dataset root."""
+        with registry_write(self.registry):
+            return self._delete(Path(root).expanduser().absolute())
+
+    def _delete(self, root):
         entries = self.entries()
-        root = Path(root)
         entry = entries[str(root)]
         if entry.get("container") == "zip":
             self._delete_zip(root, entry)
-            del entries[str(root)]
-            atomic_json(self.registry, entries)
-            return {root}
+            removed = {root}
+        else:
+            removed = self._delete_folder(root, entry)
+        if self.workspace is not None:
+            for item in self.workspace.inputs():
+                source = Path(item.path)
+                if source == root or any(source == file or source in file.parents for file in removed):
+                    self.workspace.remove(item.name)
+        del entries[str(root)]
+        atomic_json(self.registry, entries)
+        return removed
+
+    def _delete_folder(self, root, entry):
+        """Check each receipt and file identity before deleting any file."""
         files = {path: self._file(root, path) for path in entry["files"]}
         marker = files[entry["marker"]]
         if marker.is_file() and sha256(marker) != entry["receipt_sha256"]:
@@ -113,6 +132,4 @@ class LocalDatasets:
         for folder in sorted(folders | {root}, key=lambda path: len(path.parts), reverse=True):
             if folder.is_dir() and not any(folder.iterdir()):
                 folder.rmdir()
-        del entries[str(root)]
-        atomic_json(self.registry, entries)
         return set(ordered)

@@ -92,6 +92,15 @@ class Cohort:
         """Return the number of participants in the saved selection."""
         return len(self.participant_ids)
 
+    def summary(self, *, include_ids=False):
+        """Report participant counts by source, with participant IDs on request."""
+        sources = self.index.records_for(self.participant_ids, self.snapshots)
+        sources.update(dict.fromkeys(self.criteria.get("live_resource_versions", ()), self.count()))
+        return {
+            "participants": self.count(), "sources": sources,
+            **({"ids": self.participant_ids} if include_ids else {}),
+        }
+
     def availability(self):
         """Read observed data types for the cohort from its pinned snapshots."""
         return self.index.availability(self.participant_ids, snapshots=self.snapshots)

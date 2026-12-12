@@ -1,10 +1,12 @@
 """Path validation and atomic writes shared by local stores and downloads."""
 
 import hashlib
+from contextlib import contextmanager, closing
 import json
 import os
 from pathlib import Path
 import tempfile
+import sqlite3
 
 
 def readable_input_file(root: Path, path: Path) -> bool:
@@ -49,3 +51,12 @@ def atomic_json(path: str | Path, value: object) -> None:
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+@contextmanager
+def registry_write(path: Path):
+    """Serialize a local registry's read-modify-write cycle across processes."""
+    lock = path.with_suffix(".lock.sqlite3")
+    with closing(sqlite3.connect(lock, timeout=15)) as connection:
+        connection.execute("BEGIN IMMEDIATE")
+        yield

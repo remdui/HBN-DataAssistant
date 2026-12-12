@@ -10,6 +10,10 @@ def add_parser(commands):
     sub = commands.add_parser("archive", help="Work with the offline participant archive")
     actions = sub.add_subparsers(dest="archive_command", required=True)
     actions.add_parser("status", help="Show observed sources and coverage gaps")
+    actions.add_parser("initialize", help="Install the bundled archive offline if needed")
+    show = actions.add_parser("show", help="Inspect evidence for one participant")
+    show.add_argument("participant")
+    show.add_argument("--cohort", type=Path, help="Use evidence pinned to a saved cohort")
     actions.add_parser("rebuild", help="Rebuild from saved observations, offline")
     stage = actions.add_parser(
         "stage-release", help="Prepare a public archive candidate and review form"
@@ -55,7 +59,7 @@ def add_parser(commands):
     audit.add_argument("--authorized", action="store_true", required=True)
     select = actions.add_parser("select", help="Find participants and their available sources")
     select.add_argument("--participant")
-    select.add_argument("--modality", action="append", default=[], choices=("MRI", "EEG"))
+    select.add_argument("--modality", action="append", default=[], help="Require a modality key, such as MRI or EEG")
     select.add_argument("--require-type", action="append", default=[])
     select.add_argument("--require-resource", action="append", default=[], metavar="RESOURCE_ID")
     select.add_argument("--check-listings", action="store_true", help="Check selected public resources missing from the archive")
@@ -129,44 +133,34 @@ def run(app, args):
 
     if command == "update":
         targets = args.target or ()
-        if args.public_tables:
-            targets = tuple(record["id"] for record in archive.field_tables.records())
-            if not targets:
-                raise ValueError("This catalog has no supported public participant tables.")
-        result = archive.update(
+        result = app.maintenance.update_archive(
+            public_tables=args.public_tables,
             targets=targets,
             refresh=args.refresh,
             signed_in=args.signed_in,
             progress=progress,
         )
+        if args.public_tables:
+            targets = tuple(record["id"] for record in archive.field_tables.records())
     elif command == "rebuild":
-        result = archive.rebuild(progress=progress)
+        result = app.maintenance.rebuild_archive(progress=progress)
     elif command == "stage-release":
-        from ..participant_archive.release import stage_public_release
-
-        result = stage_public_release(
-            archive, args.destination, targets=args.target, progress=progress
-        )
+        result = app.maintenance.stage_release(args.destination, targets=args.target, progress=progress)
     elif command == "bundle":
-        from ..participant_archive.release import bundle_public_release
-
-        result = bundle_public_release(archive, args.candidate, args.destination, args.approvals)
+        result = app.maintenance.bundle_release(args.candidate, args.destination, approvals=args.approvals)
     elif command == "rebase-release":
-        from ..participant_archive.release import rebase_reviewed_release
-
-        result = rebase_reviewed_release(archive, args.previous_catalog, args.destination)
+        result = app.maintenance.rebase_release(args.previous_catalog, args.destination)
     elif command == "inspect":
         if args.release == bool(args.participant):
             raise ValueError("Provide participant IDs or choose --release.")
-        inspect = archive.inspect_pending if args.release else archive.inspect_releases
-        result = inspect(
-            args.record_id, *(() if args.release else (args.participant,)),
+        result = app.maintenance.inspect_release(
+            args.record_id, participants=None if args.release else args.participant,
             max_bytes=args.max_mib * 1024**2,
             authorized=args.authorized,
             progress=progress,
         )
     elif command == "audit":
-        result = app.file_audit.run(
+        result = app.maintenance.audit_files(
             args.resources, public_tables=args.public_tables, public_files=args.public_files,
             cohort=app.load_cohort(args.cohort) if args.cohort else None,
             max_bytes=args.max_mib * 1024**2, per_file_bytes=args.per_file_mib * 1024**2,
@@ -183,14 +177,13 @@ def run(app, args):
             age=args.age,
             filters=[Filter(*rule) for rule in args.filter],
         )
-        result = {
-            "participants": cohort.count(),
-            "sources": cohort.index.records_for(cohort.participant_ids, cohort.snapshots),
-        }
-        if args.ids:
-            result["ids"] = cohort.participant_ids
+        result = cohort.summary(include_ids=args.ids)
         if args.save:
             cohort.save(args.save)
+    elif command == "show":
+        result = archive.participant(
+            args.participant, cohort=app.load_cohort(args.cohort) if args.cohort else None,
+        )
     elif command == "export":
         columns = {}
         for resource, column in args.field:
@@ -229,6 +222,7 @@ def run(app, args):
                     args.destination / request.record_id,
                     authorized=args.authorized,
                     progress=progress,
+                    remember=True,
                 )
                 entry["destination"] = str(path)
             result.append(entry)

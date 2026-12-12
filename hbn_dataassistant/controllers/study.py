@@ -237,6 +237,7 @@ class StudyController:
         progress=None,
         cancelled=lambda: False,
         downloader=None,
+        remember=False,
     ) -> Path:
         """Execute the reviewed plan after the caller confirms its source terms."""
         if authorized is not True:
@@ -260,7 +261,10 @@ class StudyController:
                     ):
                         raise ValueError("Download location is outside the verified NITRC release.")
         transport = downloader if downloader is not None else Downloader()
-        return transport.execute(request, destination, progress=progress, cancelled=cancelled)
+        path = transport.execute(request, destination, progress=progress, cancelled=cancelled)
+        if remember:
+            self.application.datasets.record(path, record["name"], downloaded=True)
+        return path
 
     def estimate_download(self, request, destination, *, probe_sizes=False):
         """Report new transfer bytes and volume capacity without transferring file contents."""
@@ -278,6 +282,7 @@ class StudyController:
         authorized=False,
         progress=None,
         cancelled=lambda: False,
+        remember=True,
         **selection,
     ) -> Path:
         """Plan and transfer a resource in one call. See plan_download for options."""
@@ -288,7 +293,27 @@ class StudyController:
             authorized=authorized,
             progress=progress,
             cancelled=cancelled,
+            remember=remember,
         )
+
+    def register_download(self, request, destination, *, kind=None):
+        """Use a completed download as a workspace input when its shape is recognized."""
+        from ..research.download_plan import is_public_table
+        from ..research.input_sources import attach_download, import_kinds
+
+        record = self.application.catalog.get(request.record_id)
+        if kind is None:
+            if is_public_table(record):
+                kind = "table"
+            elif offers_precomputed_tables(record) and all(
+                item.path.endswith(DOWNLOAD_SUFFIXES) for item in request.files
+            ):
+                kind = "rbc"
+            elif "files" in import_kinds(record):
+                kind = "files"
+        if kind and kind not in import_kinds(record):
+            raise ValueError(f"{kind} is not a supported input format for {record['name']}.")
+        return attach_download(self.application.workspace, request, destination, kind)
 
     def prepare(
         self, *, names=None, inputs=None, progress=None, cancelled=lambda: False
@@ -350,6 +375,13 @@ class StudyController:
             prepared=selection.data,
         )
 
+    def check_access(self, *, records=(), cohort=None):
+        """Report access requirements and known coverage for specified resources."""
+        return access_gaps(
+            self.application, record_ids=records, cohort=cohort,
+            participants=cohort.participant_ids if cohort is not None else None,
+        )
+
     def save(
         self,
         selection: StudySelection,
@@ -366,11 +398,12 @@ class StudyController:
         container="folder",
         progress=None,
         cancelled=lambda: False,
+        remember=True,
     ) -> Path:
         """Write a selected study to a new directory with shared export provenance."""
         if access_report is None:
             access_report = self.export_access_gaps(selection)
-        return export(
+        path = export(
             selection.data,
             selection.participant_ids,
             destination,
@@ -389,11 +422,16 @@ class StudyController:
             progress=progress,
             cancelled=cancelled,
         )
+        if remember:
+            self.application.datasets.record(path, path.name)
+        return path
 
     def estimate_export(self, selection, destination, **options):
         """Report space for the prepared dataset before writing its output."""
         from ..research.export import estimate_export
 
+        if options.get("access_report") is None:
+            options["access_report"] = self.export_access_gaps(selection)
         return estimate_export(
             selection.data, selection.participant_ids, destination,
             criteria=selection.criteria, field_resolver=self.application.field_inventory.for_resource,
@@ -401,25 +439,28 @@ class StudyController:
             **options,
         )
 
-    def run_file(self, config, *, authorized=False, progress=None, cancelled=lambda: False) -> dict:
+    def run_file(self, config, *, authorized=False, destination=None,
+                 progress=None, cancelled=lambda: False) -> dict:
         """Run a declarative study from a JSON file and return counts and output paths."""
         from .study_config import run_study_file
 
         return run_study_file(
-            self, Path(config), authorized=authorized, progress=progress, cancelled=cancelled
+            self, Path(config), authorized=authorized, destination=destination,
+            progress=progress, cancelled=cancelled,
         )
 
-    def estimate_file(self, config, *, probe_sizes=False) -> dict:
+    def estimate_file(self, config, *, destination=None, probe_sizes=False) -> dict:
         """Preview the transfer, staged input and output space of a saved study."""
-        from .study_config import estimate_study
+        _, report = self.preview_plan(Path(config), destination, probe_sizes=probe_sizes)
+        return report
 
-        return estimate_study(self, Path(config), probe_sizes=probe_sizes)
-
-    def preview_plan(self, config, destination, *, cancelled=lambda: False):
-        """Review a saved plan with a new output folder and no file transfers."""
+    def preview_plan(self, config, destination=None, *, base_dir=None,
+                     probe_sizes=False, cancelled=lambda: False):
+        """Review a plan from a path or dictionary before any data files are transferred."""
         from .study_config import preview_study
 
-        return preview_study(self, Path(config), destination, cancelled)
+        return preview_study(self, config, destination, base_dir=base_dir,
+                             probe_sizes=probe_sizes, cancelled=cancelled)
 
     def run_plan(self, plan, *, authorized=False, progress=None, cancelled=lambda: False):
         """Run the exact configuration returned by preview_plan."""

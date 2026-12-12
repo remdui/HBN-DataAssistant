@@ -25,9 +25,16 @@ def add_parser(commands):
         required=True,
         help="Confirm authorization to use this local data",
     )
+    edit = sub.add_parser("edit-table", help="Change the identifier column, version or missing codes")
+    edit.add_argument("name")
+    edit.add_argument("--version")
+    edit.add_argument("--id-column")
+    missing = edit.add_mutually_exclusive_group()
+    missing.add_argument("--missing", action="append", help="Replace the missing codes; repeat")
+    missing.add_argument("--clear-missing", action="store_true")
     remove = sub.add_parser("remove", help="Unregister an input without deleting data")
     remove.add_argument("name")
-    for command in ("select", "export"):
+    for command in ("select", "export", "save-plan"):
         selection = sub.add_parser(
             command, help="Filter participants and optionally export their data"
         )
@@ -51,11 +58,19 @@ def add_parser(commands):
             metavar=("INPUT", "COLUMN", "OPERATOR", "VALUE"),
         )
         selection.add_argument("--cohort", type=Path, help="Limit to a saved participant cohort")
+        selection.add_argument(
+            "--numeric", nargs=2, action="append", default=[], metavar=("INPUT", "COLUMN"),
+            help="Convert a measurement column to numeric values; repeat",
+        )
         if command == "select":
             selection.add_argument("--ids", action="store_true")
         else:
             selection.add_argument("destination", type=Path)
             selection.add_argument("--merge", action="store_true")
+            selection.add_argument("--matching-rows", action="store_true",
+                                   help="Keep only assessment rows passing their table filters")
+            selection.add_argument("--join-key", nargs=2, action="append", default=[],
+                                   metavar=("INPUT", "COLUMN"), help="Match a field such as visit across tables")
             selection.add_argument("--tables-only", action="store_true")
             selection.add_argument("--table-format", choices=("csv", "tsv", "xlsx", "sav"), default="csv")
             selection.add_argument("--container", choices=("folder", "zip"), default="folder")
@@ -63,8 +78,11 @@ def add_parser(commands):
             selection.add_argument(
                 "--column", nargs=2, action="append", default=[], metavar=("INPUT", "COLUMN")
             )
+            if command == "export":
+                selection.add_argument("--dry-run", action="store_true", help="Show the estimated output and coverage")
     study = sub.add_parser("run", help="Run a complete study from a JSON plan")
     study.add_argument("config", type=Path)
+    study.add_argument("--output", type=Path, help="Use a new output file or directory")
     study.add_argument(
         "--authorized", action="store_true", help="Confirm use of data in the study plan"
     )
@@ -72,6 +90,7 @@ def add_parser(commands):
         "estimate", help="Estimate download and dataset disk space from a JSON plan"
     )
     estimate.add_argument("config", type=Path)
+    estimate.add_argument("--output", type=Path, help="Estimate space at a new destination")
     estimate.add_argument(
         "--probe-sizes",
         action="store_true",
@@ -116,6 +135,12 @@ def add_parser(commands):
         action="store_true",
         help="Confirm that the source terms permit this download",
     )
+    download.add_argument("--register", action="store_true", help="Add the downloaded data to the workspace")
+    download.add_argument("--include-files", action="store_true", help="List selected paths in the report")
+    sub.add_parser("datasets", help="List managed downloads and exports")
+    delete = sub.add_parser("delete-dataset", help="Delete only files in a recorded download or export")
+    delete.add_argument("path", type=Path)
+    delete.add_argument("--yes", action="store_true", required=True, help="Confirm removal at this path")
     listing = sub.add_parser(
         "list-release",
         help="List participants in a NITRC release",
@@ -150,6 +175,25 @@ def run(app, args):
         )
     elif command == "remove":
         workspace.remove(args.name)
+    elif command == "edit-table":
+        from dataclasses import replace
+
+        item = next((item for item in workspace.inputs() if item.name == args.name), None)
+        if item is None:
+            raise KeyError(args.name)
+        changes = {name: getattr(args, name) for name in ("id_column", "version") if getattr(args, name) is not None}
+        if args.missing or args.clear_missing:
+            changes["missing_codes"] = tuple(args.missing or ())
+        if not changes:
+            raise ValueError("Provide the table setting to change.")
+        updated = replace(item, **changes)
+        workspace.update_table(updated)
+        print(json.dumps(asdict(updated), indent=2))
+    elif command == "datasets":
+        print(json.dumps(app.datasets.entries(), indent=2))
+    elif command == "delete-dataset":
+        removed = app.datasets.delete(args.path)
+        print(json.dumps({"removed_files": len(removed)}, indent=2))
     elif command == "download":
         return download(app, args)
     elif command == "list-release":
@@ -158,11 +202,13 @@ def run(app, args):
             json.dumps({"participants": len(ids), **({"ids": ids} if args.ids else {})}, indent=2)
         )
     elif command == "run":
-        result = app.study.run_file(args.config, authorized=args.authorized, progress=_progress)
+        result = app.study.run_file(args.config, destination=args.output, authorized=args.authorized, progress=_progress)
         print(json.dumps(result, indent=2))
     elif command == "estimate":
         print(
-            json.dumps(app.study.estimate_file(args.config, probe_sizes=args.probe_sizes), indent=2)
+            json.dumps(app.study.estimate_file(
+                args.config, destination=args.output, probe_sizes=args.probe_sizes,
+            ), indent=2)
         )
     else:
         _select_or_export(app, args)
@@ -178,9 +224,12 @@ def _progress(message):
 def _select_or_export(app, args):
     """Prepare a study selection for the standalone select and export commands."""
     from ..research import Filter
+    from ..research.preprocessing import numeric_columns
 
     study = app.study
     data = study.prepare(names=args.input, progress=_progress)
+    for name, columns in _group_columns(args.numeric).items():
+        data = numeric_columns(data, name, columns)
     cohort = app.load_cohort(args.cohort) if args.cohort else None
     selection = study.select(
         data,
@@ -192,22 +241,26 @@ def _select_or_export(app, args):
     if args.workspace_command == "select":
         print(json.dumps(selection.summary(include_ids=args.ids), indent=2))
         return
-    columns = {}
-    for name, column in args.column:
-        columns.setdefault(name, []).append(column)
-    print(
-        study.save(
-            selection,
-            args.destination,
-            merge=args.merge,
-            copy_files=not args.tables_only,
-            columns=columns,
-            table_format=args.table_format,
-            container=args.container,
-            file_layout=args.file_layout,
-            progress=_progress,
-        )
+    keys = _group_columns(args.join_key) or None
+    options = dict(
+        merge=args.merge or bool(keys), join_keys=keys, matching_rows=args.matching_rows,
+        copy_files=not args.tables_only, columns=_group_columns(args.column),
+        table_format=args.table_format, container=args.container, file_layout=args.file_layout,
     )
+    if args.workspace_command == "save-plan":
+        print(study.save_plan(selection, args.destination, **options))
+    elif args.dry_run:
+        print(json.dumps(study.estimate_export(selection, args.destination, **options), indent=2))
+    else:
+        print(study.save(selection, args.destination, progress=_progress, **options))
+
+
+def _group_columns(pairs):
+    """Keep arguments in order for column selection and observation keys."""
+    grouped = {}
+    for name, column in pairs:
+        grouped.setdefault(name, []).append(column)
+    return grouped
 
 
 def download(app, args):
@@ -223,11 +276,21 @@ def download(app, args):
         full_collection=args.full_collection,
     )
     summary = request.summary()
+    if args.include_files:
+        summary["paths"] = [item.path for item in request.files]
     if args.dry_run or args.probe_sizes:
         summary["space"] = study.estimate_download(
             request, args.destination, probe_sizes=args.probe_sizes
         )
-    print(json.dumps(summary, indent=2))
     if not args.dry_run:
-        study.transfer(request, args.destination, authorized=args.authorized, progress=_progress)
+        path = study.transfer(
+            request, args.destination, authorized=args.authorized, progress=_progress, remember=True,
+        )
+        summary["destination"] = str(path)
+        if args.register:
+            item = study.register_download(request, path)
+            if item is None:
+                _progress("Download complete. Register this file explicitly if it has a participant table.")
+            summary["input"] = item.name if item else None
+    print(json.dumps(summary, indent=2))
     return 0

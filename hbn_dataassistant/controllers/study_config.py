@@ -1,6 +1,8 @@
 """Plan and execute repeatable studies without keeping temporary inputs."""
 
 from contextlib import ExitStack
+from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -49,19 +51,28 @@ def _check_authorization(spec, authorized):
         raise ValueError("Confirm authorization for the downloads and local data in this study plan")
 
 
-def _read_plan(study, path, *, authorized=None, output_destination=None, cancelled=lambda: False):
+def _read_plan(study, config, *, authorized=None, output_destination=None,
+               base_dir=None, cancelled=lambda: False):
     """Resolve the plan's destinations, inputs and criteria before any data is fetched."""
-    path = path.expanduser().resolve()
-    spec = read_json(path)
+    if isinstance(config, Mapping):
+        source = "Study plan"
+        folder = Path(base_dir).expanduser().resolve() if base_dir is not None else Path.cwd()
+        spec = deepcopy(dict(config))
+    else:
+        if base_dir is not None:
+            raise ValueError("A base directory applies to a plan supplied as a dictionary.")
+        path = Path(config).expanduser().resolve()
+        source, folder = path.name, path.parent
+        spec = read_json(path)
     try:
         validator("study_plan").validate(spec)
     except ValidationError as exc:
         location = ".".join(str(crumb) for crumb in exc.absolute_path) or "plan"
-        raise ValueError(f"{path.name}: {location}: {exc.message}") from exc
+        raise ValueError(f"{source}: {location}: {exc.message}") from exc
     _check_authorization(spec, authorized)
 
     def absolute(value):
-        return (path.parent / Path(value).expanduser()).resolve()
+        return (folder / Path(value).expanduser()).resolve()
 
     output = dict(spec["export"])
     destination = absolute(output.pop("destination"))
@@ -91,48 +102,44 @@ def _read_plan(study, path, *, authorized=None, output_destination=None, cancell
     for item in spec.get("downloads", ()):
         if cancelled():
             raise InterruptedError("Study plan review cancelled.")
-        folder = absolute(item["destination"])
+        transfer_folder = absolute(item["destination"])
         if any(
-            folder == other or folder in other.parents or other in folder.parents
+            transfer_folder == other or transfer_folder in other.parents or other in transfer_folder.parents
             for other in destinations
         ):
-            raise ValueError(f"Each download and export needs its own destination: {folder}")
-        destinations.add(folder)
+            raise ValueError(f"Each download and export needs its own destination: {transfer_folder}")
+        destinations.add(transfer_folder)
         cohort_path = absolute(item["cohort"]) if "cohort" in item else None
         temporary = item.get("temporary", False)
         inputs = tuple(
             source
             for source in local or ()
-            if Path(source.path) == folder or folder in Path(source.path).parents
+            if Path(source.path) == transfer_folder or transfer_folder in Path(source.path).parents
         )
-        if temporary and (not inputs or folder.exists()):
+        if temporary and (not inputs or transfer_folder.exists()):
             raise ValueError(
                 "A temporary download needs an explicit study input and a new destination path."
             )
         selection = item.get("participant_ids")
+        full = item.get("full_collection", False)
         request = study.plan_download(
             item["record_id"],
             cohort_path=cohort_path,
             participant_ids=selection,
-            full_collection=item.get("full_collection", False),
-            cohort=criteria.get("cohort") if cohort_path is None and selection is None else None,
+            full_collection=full,
+            cohort=criteria.get("cohort") if cohort_path is None and selection is None and not full else None,
             table_only=item.get("table_only", False),
             features_only=item.get("features_only", False),
             suffixes=item.get("suffixes", ()),
         )
-        transfers.append(Transfer(request, folder, temporary, inputs))
+        transfers.append(Transfer(request, transfer_folder, temporary, inputs))
     return StudyPlan(spec, destination, tuple(transfers), local, criteria, output)
 
 
-def estimate_study(study, path, *, probe_sizes=False):
-    """Make an offline-first preflight report, with optional provider HEAD requests."""
-    return _space(study, _read_plan(study, path), probe_sizes=probe_sizes)
-
-
-def preview_study(study, path, destination, cancelled):
-    """Return one reviewed plan and its disk estimate for desktop execution."""
-    plan = _read_plan(study, path, output_destination=destination, cancelled=cancelled)
-    return plan, _space(study, plan, cancelled=cancelled)
+def preview_study(study, config, destination, *, base_dir=None, probe_sizes=False, cancelled):
+    """Return a reviewed plan and its disk estimate."""
+    plan = _read_plan(study, config, output_destination=destination, base_dir=base_dir, cancelled=cancelled)
+    return plan, _space(study, plan, probe_sizes=probe_sizes, cancelled=cancelled)
 
 
 def _space(study, plan, *, probe_sizes=False, read_local=True, cancelled=lambda: False):
@@ -262,9 +269,12 @@ def _temporary_inputs(study, transfer, staging, progress, cancelled):
     return study.prepare(inputs=inputs, progress=progress, cancelled=cancelled)
 
 
-def run_study_file(study, path, *, authorized, progress, cancelled):
+def run_study_file(study, config, *, authorized, progress, cancelled, destination=None, base_dir=None):
     """Preflight, consume the chosen inputs, and publish the resulting dataset."""
-    plan = _read_plan(study, path, authorized=authorized is True)
+    plan = _read_plan(
+        study, config, authorized=authorized is True, output_destination=destination,
+        base_dir=base_dir, cancelled=cancelled,
+    )
     return run_study_plan(
         study, plan, authorized=authorized, progress=progress, cancelled=cancelled,
     )
@@ -300,6 +310,7 @@ def run_study_plan(study, plan, *, authorized, progress, cancelled):
                             authorized=authorized,
                             progress=progress,
                             cancelled=cancelled,
+                            remember=True,
                         )
                     )
                 )

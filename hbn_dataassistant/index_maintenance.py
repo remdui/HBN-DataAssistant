@@ -182,6 +182,7 @@ def bundle(app, approvals, *, allow_partial=False):
 def main(argv=None):
     """Run the collection or bundle command from a checkout or installed package."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--developer-mode", action="store_true", help="Enable archive maintenance")
     parser.add_argument("--runtime-dir", type=Path, help="Settings and database location")
     sub = parser.add_subparsers(dest="command", required=True)
     scan = sub.add_parser(
@@ -204,8 +205,10 @@ def main(argv=None):
         help="Explicitly allow a release with documented incomplete supported coverage",
     )
     args = parser.parse_args(argv)
+    if not args.developer_mode:
+        parser.error("this maintenance tool requires --developer-mode")
     try:
-        app = Application(runtime_dir=args.runtime_dir)
+        app = Application(runtime_dir=args.runtime_dir, developer_mode=True)
         if args.command == "collect":
             return collect(
                 app,

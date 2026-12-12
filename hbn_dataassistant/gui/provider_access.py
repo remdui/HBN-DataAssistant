@@ -37,6 +37,7 @@ REASONS = {
     "nitrc_sign_in_required": "Sign in to NITRC to check this release",
     "nitrc_project_access_unconfirmed": "NITRC project access unconfirmed",
     "nitrc_provider_unavailable": "NITRC session could not be verified",
+    "nitrc_browser_verification_required": "NITRC is requesting browser verification",
     "use_nitrc_browser": "Download through NITRC and add the local files",
     "release_inventory_not_checked": "Release inventory has not been checked",
     "cohort_members_not_listed": "Some selected participants are outside the verified release listing",

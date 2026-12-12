@@ -30,14 +30,19 @@ class Application:
         *,
         catalog_dir: str | Path | None = None,
         runtime_dir: str | Path | None = None,
+        data_dir: str | Path | None = None,
+        developer_mode: bool = False,
     ):
-        """Load settings and open the catalog without contacting providers."""
+        """Open a workspace offline, with optional per-process path overrides."""
         if store is not None and runtime_dir is not None:
             raise ValueError("Specify either a settings store or a runtime directory.")
         self.store = store if store is not None else SettingsStore(runtime_dir=runtime_dir)
         settings = self.store.load()
         if catalog_dir is not None:
             settings = replace(settings, catalog_dir=Path(catalog_dir))
+        if data_dir is not None:
+            settings = replace(settings, data_dir=Path(data_dir))
+        self.developer_mode = developer_mode
         self._settings = settings
         self._catalog = Catalog(settings.catalog_dir)
         self.repository = self._repository(self._catalog)
@@ -155,23 +160,9 @@ class Application:
             raise
         return index_id, errors
 
-    def plan_download(
-        self,
-        record_id: str,
-        *,
-        cohort_path: str | Path | None = None,
-        table_only=False,
-        suffixes=(),
-        full_collection=False,
-    ) -> DownloadPlan:
+    def plan_download(self, record_id: str, **scope) -> DownloadPlan:
         """Plan a direct file, a cohort's files, or a full published collection."""
-        return self.study.plan_download(
-            record_id,
-            cohort_path=cohort_path,
-            table_only=table_only,
-            suffixes=suffixes,
-            full_collection=full_collection,
-        )
+        return self.study.plan_download(record_id, **scope)
 
     @property
     def study(self) -> StudyController:
@@ -189,6 +180,27 @@ class Application:
             self.catalog, self.runtime_dir / "catalog-fields",
             self.archive.field_tables, audit=self.file_audit,
         )
+
+    @property
+    def fields(self):
+        """Find published fields and inspect loaded values for participant filters."""
+        from ..controllers.fields import ParticipantFields
+
+        return ParticipantFields(self)
+
+    @property
+    def datasets(self):
+        """List or remove managed downloads and exports for this runtime."""
+        from ..research.local_datasets import LocalDatasets
+
+        return LocalDatasets(self.runtime_dir, workspace=self.workspace)
+
+    @property
+    def maintenance(self):
+        """Access source and archive maintenance when developer mode is enabled."""
+        from ..controllers.maintenance import Maintenance
+
+        return Maintenance(self)
 
     @property
     def guide(self):

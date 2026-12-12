@@ -7,6 +7,8 @@ import math
 def numeric_columns(data, name, columns, *, cancelled=lambda: False):
     """Convert specified measurements to numbers, preserving missing values."""
     columns = tuple(columns)
+    if not columns:
+        raise ValueError("Choose at least one measurement column for numeric conversion.")
 
     def convert(table):
         unknown = set(columns) - set(table.columns)

@@ -22,6 +22,19 @@ from .field_tables import FieldTables, PUBLIC_SOURCE_PREFIX
 from .listings import PUBLIC_AGE_SOURCE, release_listing
 
 
+def observed_resource_labels(coverage):
+    """Distinguish observed participant membership from source documentation."""
+    labels = {
+        "release_archive": "Participant archives listed",
+        "public_table_rows": "Table rows observed",
+        "metadata_table": "Table rows observed",
+    }
+    return {
+        row["record_id"]: labels.get(row["status"], "Participant files observed")
+        for row in coverage if row["status"] in labels or row.get("linked_files", 0)
+    }
+
+
 class ParticipantArchive:
     """A local record of HBN participants, observations and download locations."""
 
@@ -283,11 +296,18 @@ class ParticipantArchive:
             ],
         }
 
+    def observed_resources(self):
+        """Return resource IDs with participant or file evidence in the installed archive."""
+        return observed_resource_labels(self.initialize()["coverage"])
+
     def select(self, *, participant=None, require=(), records=(), modalities=(), filters=(), age=None,
                check_listings=False, progress=None):
         """Combine archive availability with conditions on approved workspace tables."""
         require, modalities = tuple(require), tuple(modalities)
         records = tuple(dict.fromkeys(records))
+        types = {row["id"]: row["modality"] for row in self.catalog.section("data_types")}
+        if unknown := set(modalities) - set(types.values()):
+            raise ValueError(f"Unknown modalities: {', '.join(sorted(unknown))}.")
         if self.needs_initialization():
             self.initialize()
         snapshots = self.index.snapshots(include_private=True)
@@ -317,7 +337,6 @@ class ParticipantArchive:
             available.intersection_update(observed)
             versions[rid] = version
         if modalities:
-            types = {row["id"]: row["modality"] for row in self.catalog.section("data_types")}
             availability = cohort.availability()
             for modality in modalities:
                 matched = {
@@ -398,6 +417,12 @@ class ParticipantArchive:
             self.index.snapshot_path(scope, snapshot)
         return Cohort(self.index, ids, document["snapshots"], document["criteria"])
 
+    def participant(self, participant_id, *, cohort=None):
+        """Return one participant's observed files, measurements, and snapshot provenance."""
+        self.initialize()
+        snapshots = cohort.snapshots if cohort is not None else self.index.snapshots(include_private=True)
+        return self.index.participant(participant_id, snapshots=snapshots)
+
     def export_participants(
         self, path, *, cohort=None, measurements=False, resources=False, columns=None,
         zero_for_unknown=False, load_public=False, cancelled=lambda: False,
@@ -417,27 +442,28 @@ class ParticipantArchive:
             record_id, [participant], max_bytes=max_bytes, authorized=authorized, progress=progress
         )
 
-    def inspect_releases(self, record_id, participants, *, max_bytes, authorized, progress=None):
+    def inspect_releases(self, record_id, participants, *, max_bytes, authorized, progress=None,
+                         cancelled=lambda: False):
         """Inspect chosen native archives one at a time under a cumulative transfer budget."""
-        return self._inspect_native(record_id, participants, max_bytes, authorized, progress)
+        return self._inspect_native(record_id, participants, max_bytes, authorized, progress, cancelled)
 
-    def inspect_pending(self, record_id, *, max_bytes, authorized, progress=None):
+    def inspect_pending(self, record_id, *, max_bytes, authorized, progress=None, cancelled=lambda: False):
         """Check the next uninspected archives in a release within a transfer budget."""
-        return self._inspect_native(record_id, None, max_bytes, authorized, progress)
+        return self._inspect_native(record_id, None, max_bytes, authorized, progress, cancelled)
 
-    def _inspect_native(self, record_id, participants, max_bytes, authorized, progress):
+    def _inspect_native(self, record_id, participants, max_bytes, authorized, progress, cancelled):
         if not authorized:
             raise ValueError("Confirm the source terms before inspecting an archive.")
         if max_bytes <= 0:
             raise ValueError("Set a positive archive inspection byte limit.")
         with self._writer():
             if self.needs_initialization():
-                self._initialize(progress, lambda: False)
-            report = self._inspect_release(record_id, participants, max_bytes, progress)
-            status = self._rebuild(progress, lambda: False)
+                self._initialize(progress, cancelled)
+            report = self._inspect_release(record_id, participants, max_bytes, progress, cancelled)
+            status = self._rebuild(progress, cancelled)
             return {**status, "inspection": report}
 
-    def _inspect_release(self, record_id, participants, max_bytes, progress):
+    def _inspect_release(self, record_id, participants, max_bytes, progress, cancelled):
         record = self.catalog.get(record_id)
         if not self.application.nitrc.supports_release(record):
             raise ValueError("Choose a native NITRC release.")
@@ -460,12 +486,14 @@ class ParticipantArchive:
         transport = Downloader(byte_limit=max_bytes)
         finished = unknown_size = 0
         for item in pending:
+            if cancelled():
+                raise InterruptedError("Archive inspection cancelled.")
             if participants is None and item.size is None:
                 unknown_size += 1
                 continue
             if item.size is not None and item.size > max_bytes - transport.bytes_received:
                 continue
-            self._inspect_file(plan, item, transport, progress)
+            self._inspect_file(plan, item, transport, progress, cancelled)
             finished += 1
         return {
             "files_inspected": finished, "files_previously_inspected": len(plan.files) - len(pending),
@@ -473,12 +501,13 @@ class ParticipantArchive:
             "transfer_bytes": transport.bytes_received,
         }
 
-    def _inspect_file(self, plan, item, transport, progress):
+    def _inspect_file(self, plan, item, transport, progress, cancelled):
         participant = item.path.split("/", 1)[0]
         request = replace(plan, files=(item,), participants=(participant,), requested_participants=1)
         with TemporaryDirectory(prefix="inspection-", dir=self.root) as temporary:
             self.application.study.transfer(
                 request, temporary, authorized=True, progress=progress, downloader=transport,
+                cancelled=cancelled,
             )
             members = self._read_members(participant, request, Path(temporary))
             size = (Path(temporary) / item.path).stat().st_size
