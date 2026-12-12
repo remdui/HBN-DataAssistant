@@ -1,0 +1,61 @@
+"""Verify offline guidance and citation provenance for catalog entries."""
+
+import csv
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from hbn_dataassistant.api import Application, Catalog, Input
+from hbn_dataassistant.core.guide import ResearchGuide
+
+
+class ResearchGuideTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.guide = ResearchGuide(Catalog())
+
+    def test_every_catalog_entry_has_offline_context_and_a_source(self):
+        for record_id in self.guide.records:
+            with self.subTest(resource=record_id):
+                profile = self.guide.for_resource(record_id)
+                self.assertIn(profile.topic_id, self.guide.topics)
+                self.assertTrue(profile.sources)
+                self.assertTrue(any(ref.relation == "HBN study descriptor" for ref in profile.references))
+        for page in self.guide.pages():
+            with self.subTest(topic=page["id"]):
+                self.assertEqual(len(self.guide.links(page.get("sources", ()))), len(page.get("sources", ())))
+                self.assertTrue(set(page.get("resources", ())) <= self.guide.records.keys())
+                self.assertTrue(set(page.get("topics", ())) <= self.guide.topics.keys())
+
+    def test_related_nemar_files_cite_their_parent_and_its_pinned_version(self):
+        document = self.guide.for_resource("nemar_r11_readme")
+        parent = next(ref for ref in document.references if ref.relation == "Parent dataset")
+        self.assertIn("nemar.on005516.v1.0.0", parent.url)
+        self.assertTrue(document.sources[0].url.endswith("/README.md"))
+        alternate = self.guide.export_links("eeg_bids_r11", "v2.0.0")
+        self.assertEqual(alternate[0].url, "https://doi.org/10.82901/nemar.on005516")
+        absent = self.guide.for_resource("nemar_nc_changes")
+        self.assertTrue(absent.sources[0].url.endswith("/manifest.json"))
+
+    def test_instrument_papers_and_library_are_searchable(self):
+        resource = "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_clinician"
+        refs = self.guide.for_resource(resource).references
+        self.assertTrue(any(ref.url.endswith("10.1016/j.jaac.2019.05.009") for ref in refs))
+        self.assertIn("papers", [page["id"] for page in self.guide.pages("Meisler reading")])
+        self.assertNotIn("10.7554/eLife.82088", [ref.url for ref in refs])
+
+    def test_study_export_records_source_version_and_references(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            app = Application(runtime_dir=root / "settings")
+            table = root / "table.csv"
+            table.write_text("ID,Age\nNDARAA123ABC,10\n", encoding="utf-8")
+            source = Input("demo", "metadata_r11_1", table, "table", "Reviewed release", "ID")
+            data = app.study.prepare(inputs=[source])
+            selection = app.study.select(data)
+            destination = app.study.save(selection, root / "export")
+            with (destination / "references.tsv").open(newline="", encoding="utf-8") as file:
+                rows = list(csv.DictReader(file, delimiter="\t"))
+            self.assertEqual({row["source_version"] for row in rows}, {"Reviewed release"})
+            self.assertIn("https://doi.org/10.1038/sdata.2017.181", {row["url"] for row in rows})
+            self.assertTrue(any("Metadata_R11.1.csv" in row["url"] for row in rows))

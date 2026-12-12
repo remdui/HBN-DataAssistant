@@ -26,6 +26,7 @@ class ResearchPage(QWidget):
     """Guide researchers through loading data, selecting participants, and exporting."""
 
     busy_changed = Signal(bool)
+    help_requested = Signal(str)
 
     def __init__(self, application):
         """Connect the data, filters, and export tabs to the workspace services."""
@@ -37,7 +38,12 @@ class ResearchPage(QWidget):
         self.study = application.study
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 22, 26, 18)
-        layout.addWidget(label("Dataset builder", "heading"))
+        title = QHBoxLayout()
+        title.addWidget(label("Dataset builder", "heading"), 1)
+        help_button = QPushButton("Help building a dataset")
+        help_button.clicked.connect(lambda: self.help_requested.emit("exports"))
+        title.addWidget(help_button)
+        layout.addLayout(title)
         layout.addWidget(wrapped("Bring your inputs together and export a study dataset.", "muted"))
         access_row = QHBoxLayout()
         self.access_status = wrapped("", "muted")
@@ -214,7 +220,7 @@ class ResearchPage(QWidget):
         except (OSError, ValueError) as exc:
             QMessageBox.warning(self, "Could not save study plan", str(exc))
         else:
-            self.status.setText(f"Study plan saved. Run it with hbn workspace run {path.name} --authorized.")
+            self.status.setText(f"Study plan saved to {path}.")
 
     def _review_export(self, selection, destination, options, rows, space):
         """Show expected output size and destination capacity before creating a dataset."""

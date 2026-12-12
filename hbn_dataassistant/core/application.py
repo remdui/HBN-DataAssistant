@@ -42,6 +42,7 @@ class Application:
         self._catalog = Catalog(settings.catalog_dir)
         self.repository = self._repository(self._catalog)
         self._participants = None
+        self._guide = None
         from ..providers.nitrc import NitrcSession
 
         self.nitrc = NitrcSession()
@@ -186,6 +187,15 @@ class Application:
             self.catalog, self.runtime_dir / "catalog-fields",
             self.archive.field_tables, audit=self.file_audit,
         )
+
+    @property
+    def guide(self):
+        """Open the offline study guide for the active catalog."""
+        from .guide import ResearchGuide
+
+        if self._guide is None or self._guide.catalog is not self.catalog:
+            self._guide = ResearchGuide(self.catalog)
+        return self._guide
 
     @property
     def file_audit(self):

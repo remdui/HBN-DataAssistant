@@ -24,12 +24,15 @@ from .provider_access import ProviderAccess
 from .updates_page import UpdatesPage
 from .participant_browser.page import ParticipantsPage
 from .dataset_builder.page import ResearchPage
+from .documentation import DocumentationPage
 from .theme import apply_theme
 from .widgets import label, wrapped
 
 
 class MainWindow(QMainWindow):
     """Coordinate the catalog, participant explorer, dataset builder, and settings."""
+
+    PAGES = {"catalog": 0, "participants": 1, "dataset": 2, "settings": 3, "documentation": 4}
 
     def __init__(self, application):
         """Assemble the desktop interface around the shared application services."""
@@ -54,6 +57,9 @@ class MainWindow(QMainWindow):
             application.settings, application.store.path, provider_access=self.provider_access
         )
         self.updates_page = UpdatesPage(application)
+        self.documentation = DocumentationPage(
+            application.guide, field_resolver=lambda rid: self.application.field_inventory.for_resource(rid),
+        )
         self.participants_page = ParticipantsPage(application)
         self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
         self.research_page = ResearchPage(application)
@@ -66,6 +72,12 @@ class MainWindow(QMainWindow):
         QTimer.singleShot(0, lambda: self.provider_access.start(application.nitrc.restore))
         self.catalog_page.reference.tabs.addTab(self.updates_page, "Updates")
         self.catalog_page.action_requested.connect(self.open_resource)
+        self.catalog_page.guide_requested.connect(self.open_resource_guide)
+        self.documentation.navigate.connect(self.open_page)
+        self.documentation.catalog_requested.connect(self.open_catalog_record)
+        self.documentation.download_requested.connect(self.open_resource)
+        self.participants_page.help_requested.connect(self.open_guide_topic)
+        self.research_page.help_requested.connect(self.open_guide_topic)
         self.updates_page.busy_changed.connect(self.discovery_busy)
         self.participants_page.busy_changed.connect(self.participants_busy)
         self.research_page.busy_changed.connect(self.research_busy)
@@ -79,6 +91,7 @@ class MainWindow(QMainWindow):
         settings_scroll.setWidgetResizable(True)
         settings_scroll.setWidget(self.settings_page)
         self.stack.addWidget(settings_scroll)
+        self.stack.addWidget(self.documentation)
         layout.addWidget(self._navigation())
         layout.addWidget(self.stack, 1)
         self.setCentralWidget(root)
@@ -91,7 +104,7 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, self.updates_page.check)
 
     def _navigation(self):
-        """Keep the four main study areas within reach."""
+        """Keep study tools and research guidance within reach."""
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(184)
@@ -102,11 +115,14 @@ class MainWindow(QMainWindow):
         navigation.addWidget(label("DataAssistant", "brandSubtitle"))
         navigation.addSpacing(25)
         self.nav_group = QButtonGroup(self)
-        for index, name in enumerate(("Catalog", "Participants", "Dataset builder", "Settings")):
+        for key, name in (
+            ("catalog", "Catalog"), ("participants", "Participants"),
+            ("dataset", "Dataset builder"), ("documentation", "Documentation"), ("settings", "Settings"),
+        ):
             button = QPushButton(name)
             button.setObjectName("nav")
             button.setCheckable(True)
-            self.nav_group.addButton(button, index)
+            self.nav_group.addButton(button, self.PAGES[key])
             navigation.addWidget(button)
         self.nav_group.button(0).setChecked(True)
         self.nav_group.idClicked.connect(self._show_page)
@@ -121,6 +137,26 @@ class MainWindow(QMainWindow):
         if index == 3:
             self.provider_access.refresh()
         self.stack.setCurrentIndex(index)
+
+    def open_page(self, key):
+        """Route a guide action to its workspace page."""
+        if key in self.PAGES:
+            self.nav_group.button(self.PAGES[key]).click()
+
+    def open_catalog_record(self, record_id):
+        """Return to the exact resource from its documentation."""
+        self.open_page("catalog")
+        self.catalog_page.show_resource(record_id)
+
+    def open_resource_guide(self, record_id):
+        """Read a catalog resource's sources and citations inside the app."""
+        self.documentation.open_resource(record_id)
+        self.open_page("documentation")
+
+    def open_guide_topic(self, key):
+        """Open context-sensitive help without losing study selections."""
+        self.documentation.open_topic(key)
+        self.open_page("documentation")
 
     def open_resource(self, record_id):
         """Open a browser result in its existing download or local import form."""
@@ -197,6 +233,7 @@ class MainWindow(QMainWindow):
         apply_theme(QApplication.instance(), settings.theme)
         self.research_page.set_cohort(None)
         self.catalog_page.set_catalog(self.application.catalog)
+        self.documentation.set_guide(self.application.guide)
         self.updates_page.refresh()
         self.participants_page.refresh()
         self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
@@ -218,6 +255,7 @@ class MainWindow(QMainWindow):
             return
         self.research_page.set_cohort(None)
         self.catalog_page.set_catalog(self.application.catalog)
+        self.documentation.set_guide(self.application.guide)
         self.updates_page.refresh()
         self.participants_page.refresh()
         self.settings_page.status.setText(

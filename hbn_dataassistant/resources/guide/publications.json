@@ -1,0 +1,45 @@
+{
+  "papers": {
+    "hbn": {"authors": "Alexander et al.", "year": 2017, "title": "An open resource for transdiagnostic research in pediatric mental health and learning disorders", "venue": "Scientific Data", "source": "hbn_paper"},
+    "rbc": {"authors": "Shafiei et al.", "year": 2025, "title": "Reproducible Brain Charts: An open data resource for mapping brain development and its associations with mental health", "venue": "Neuron", "doi": "10.1016/j.neuron.2025.08.026"},
+    "pod2": {"authors": "Richie-Halford et al.", "year": 2022, "title": "An analysis-ready and quality controlled resource for pediatric brain white-matter research", "venue": "Scientific Data", "doi": "10.1038/s41597-022-01695-7"},
+    "eeg": {"authors": "Shirazi et al.", "year": 2024, "title": "HBN-EEG: The FAIR implementation of the Healthy Brain Network (HBN) electroencephalography dataset", "venue": "bioRxiv preprint", "source": "eeg_paper"},
+    "eeg_methods": {"authors": "Langer et al.", "year": 2017, "title": "A resource for assessing information processing in the developing brain using EEG and eye tracking", "venue": "Scientific Data", "doi": "10.1038/sdata.2017.40"},
+    "mriqc": {"authors": "Esteban et al.", "year": 2017, "title": "MRIQC: Advancing the automatic prediction of image quality in MRI from unseen sites", "venue": "PLOS ONE", "doi": "10.1371/journal.pone.0184661"},
+    "actisleep": {"authors": "Bianchini Esper et al.", "year": 2025, "title": "ActiSleep Tracker: a Python-based dashboard for adjusting automatic sleep predictions of actigraphy data", "venue": "Journal of Open Source Software", "doi": "10.21105/joss.08181"},
+    "ksads": {"authors": "Townsend et al.", "year": 2020, "title": "Development of Three Web-Based Computerized Versions of the Kiddie Schedule for Affective Disorders and Schizophrenia Child Psychiatric Diagnostic Interview: Preliminary Validity Data", "venue": "Journal of the American Academy of Child & Adolescent Psychiatry", "doi": "10.1016/j.jaac.2019.05.009"},
+    "eswan": {"authors": "Alexander et al.", "year": 2020, "title": "Measuring strengths and weaknesses in dimensional psychiatry", "venue": "Journal of Child Psychology and Psychiatry", "doi": "10.1111/jcpp.13104"},
+    "ari": {"authors": "Stringaris et al.", "year": 2012, "title": "The Affective Reactivity Index: a concise irritability scale for clinical and research settings", "venue": "Journal of Child Psychology and Psychiatry", "doi": "10.1111/j.1469-7610.2012.02561.x"},
+    "scared": {"authors": "Birmaher et al.", "year": 1997, "title": "The Screen for Child Anxiety Related Emotional Disorders (SCARED): Scale Construction and Psychometric Characteristics", "venue": "Journal of the American Academy of Child & Adolescent Psychiatry", "doi": "10.1097/00004583-199704000-00018"},
+    "sdq": {"authors": "Goodman", "year": 1997, "title": "The Strengths and Difficulties Questionnaire: a research note", "venue": "Journal of Child Psychology and Psychiatry", "doi": "10.1111/j.1469-7610.1997.tb01545.x"},
+    "reading": {"authors": "Meisler and Gabrieli", "year": 2022, "title": "Fiber-specific structural properties relate to reading skills in children and adolescents", "venue": "eLife", "doi": "10.7554/eLife.82088", "example": true},
+    "networks": {"authors": "Voldsbekk et al.", "year": 2023, "title": "Delineating disorder-general and disorder-specific dimensions of psychopathology from functional brain networks in a developmental clinical sample", "venue": "Developmental Cognitive Neuroscience", "doi": "10.1016/j.dcn.2023.101271", "example": true},
+    "motion": {"authors": "Ai et al.", "year": 2021, "title": "Is it time to switch your T1W sequence? Assessing the impact of prospective motion correction on the reliability and quality of structural imaging", "venue": "NeuroImage", "doi": "10.1016/j.neuroimage.2020.117585", "example": true},
+    "competitions": {"authors": "Zuanazzi et al.", "year": 2026, "title": "How data science competitions accelerate brain health discovery", "venue": "Nature Mental Health", "doi": "10.1038/s44220-025-00574-5", "example": true},
+    "bids": {"authors": "Gorgolewski et al.", "year": 2016, "title": "The brain imaging data structure, a format for organizing and describing outputs of neuroimaging experiments", "venue": "Scientific Data", "doi": "10.1038/sdata.2016.44"}
+  },
+  "sources": {
+    "rbc": ["rbc"],
+    "pod2": ["pod2"],
+    "pod2_osf": ["pod2"],
+    "pod2_qsiqc": ["pod2"],
+    "eeg_bids": ["eeg", "eeg_methods"],
+    "eeg_protocol": ["eeg_methods"],
+    "actigraphy": ["actisleep"]
+  },
+  "record_papers": {
+    "mriqc_anatomical": ["mriqc"],
+    "mriqc_functional": ["mriqc"],
+    "challenge_eeg": ["eeg", "eeg_methods"],
+    "challenge_sleep": ["actisleep"],
+    "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_child": ["ksads"],
+    "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_parent": ["ksads"],
+    "assessment_kiddie_schedule_for_affective_disorders_and_schizophrenia_clinician": ["ksads"],
+    "assessment_extended_strengths_and_weaknesses_assessment_of_normal_behavior_parent_report_parent": ["eswan"],
+    "assessment_affective_reactivity_index_parent_report_parent": ["ari"],
+    "assessment_affective_reactivity_index_self_report_child": ["ari"],
+    "assessment_screen_for_child_anxiety_related_disorders_parent_report_parent": ["scared"],
+    "assessment_screen_for_child_anxiety_related_disorders_self_report_child": ["scared"],
+    "assessment_strengths_and_difficulties_questionnaire_with_impact_supplement_parent": ["sdq"]
+  }
+}

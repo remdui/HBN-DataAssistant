@@ -352,6 +352,7 @@ class StudyController:
             file_layout=file_layout,
             join_keys=join_keys,
             field_resolver=self.application.field_inventory.for_resource,
+            reference_resolver=self.application.guide.export_links,
             progress=progress,
             cancelled=cancelled,
         )
@@ -363,6 +364,7 @@ class StudyController:
         return estimate_export(
             selection.data, selection.participant_ids, destination,
             criteria=selection.criteria, field_resolver=self.application.field_inventory.for_resource,
+            reference_resolver=self.application.guide.export_links,
             **options,
         )
 

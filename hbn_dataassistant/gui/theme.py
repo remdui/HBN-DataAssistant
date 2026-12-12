@@ -97,6 +97,7 @@ def apply_theme(app, theme: str) -> None:
         }}
         QTableView {{ gridline-color: {border}; alternate-background-color: {bg}; }}
         QTreeWidget::item {{ min-height: 28px; }}
+        QListWidget#guideContents::item {{ padding: 4px 8px; min-height: 20px; }}
         QTableView::item {{ padding-left: 9px; }}
         QHeaderView::section {{
             background: {bg}; color: {muted}; padding: 8px;

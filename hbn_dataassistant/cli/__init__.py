@@ -42,6 +42,8 @@ def build_parser() -> argparse.ArgumentParser:
     listing.add_argument("--json", action="store_true", help="Output full records as JSON")
     show = sub.add_parser("show", help="Show a resolved resource")
     show.add_argument("record_id")
+    references = sub.add_parser("references", help="Show research citations and source links")
+    references.add_argument("record_id")
     sub.add_parser("summary", help="Show catalog counts and scope")
     for name in ("check", "sync", "rebuild"):
         command = sub.add_parser(name, help=f"{name.capitalize()} public source metadata")
@@ -147,6 +149,15 @@ def run(args: argparse.Namespace) -> int:
             emit_json(catalog.summary.as_dict())
         elif args.catalog_command == "show":
             emit_json(app.resolve(args.record_id))
+        elif args.catalog_command == "references":
+            from dataclasses import asdict
+
+            info = app.guide.for_resource(args.record_id)
+            emit_json({
+                "resource": info.record["name"],
+                "references": [asdict(item) for item in info.references],
+                "sources": [asdict(item) for item in info.sources],
+            })
         elif args.catalog_command in ("check", "sync", "rebuild"):
             targets = args.target
             inventory = args.inventory or args.catalog_command == "rebuild"

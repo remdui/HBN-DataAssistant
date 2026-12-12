@@ -27,6 +27,7 @@ include = ["hbn_dataassistant*"]
 [tool.setuptools.package-data]
 hbn_dataassistant = [
     "resources/*.json",
+    "resources/guide/*.json",
     "resources/records/*.json",
     "resources/participant_index/*.json",
     "resources/participant_index/*.gz",

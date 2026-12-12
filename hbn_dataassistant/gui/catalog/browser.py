@@ -97,7 +97,8 @@ class ResourceResults(QTableView):
             if self.records.record(self.proxy.mapToSource(row))["id"] == record_id:
                 self.setCurrentIndex(row)
                 self.scrollTo(row)
-                return
+                return True
+        return False
 
     def _selection(self, current, previous):
         """Publish the complete selected row, independently of sorting."""
@@ -108,6 +109,7 @@ class CatalogPage(QWidget):
     """A search-first view of recordings, measurements, and study resources."""
 
     action_requested = Signal(str)
+    guide_requested = Signal(str)
 
     def __init__(self, catalog, resolver, parent=None, *, field_resolver=None, file_evidence=None):
         super().__init__(parent)
@@ -121,7 +123,7 @@ class CatalogPage(QWidget):
         heading.addWidget(label("Catalog", "heading"))
         heading.addWidget(wrapped("Find recordings, measurements and assessments.", "muted"))
         title.addLayout(heading, 1)
-        reference_button = QPushButton("Reference and updates…")
+        reference_button = QPushButton("Catalog tools and updates…")
         title.addWidget(reference_button)
         layout.addLayout(title)
         self.reference = CatalogReference(catalog, self)
@@ -133,6 +135,7 @@ class CatalogPage(QWidget):
         self.details.setMinimumWidth(255)
         self.results.changed.connect(self.details.show_record)
         self.details.action_requested.connect(self.action_requested)
+        self.details.guide_requested.connect(self.guide_requested)
         body = QHBoxLayout()
         body.setSpacing(12)
         self.topics = TopicTree()
@@ -281,6 +284,12 @@ class CatalogPage(QWidget):
         with QSignalBlocker(self.topics):
             self.topics.select_all()
         self.refresh_results()
+
+    def show_resource(self, record_id):
+        """Return to a guide resource, widening the Catalog filters when needed."""
+        if not self.results.select_resource(record_id):
+            self.reset_filters()
+            self.results.select_resource(record_id)
 
     def set_archive_coverage(self, coverage):
         """Let the catalog narrow resources to sources with observed participant evidence."""

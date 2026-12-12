@@ -23,6 +23,7 @@ class ResourceDetails(QScrollArea):
     """Show the facts needed to decide whether to use a selected resource."""
 
     action_requested = Signal(str)
+    guide_requested = Signal(str)
 
     def __init__(self, resolver, parent=None, *, field_resolver=None, file_evidence=None):
         super().__init__(parent)
@@ -69,6 +70,9 @@ class ResourceDetails(QScrollArea):
         self.action.setObjectName("primary")
         self.action.clicked.connect(self._use_resource)
         layout.addWidget(self.action)
+        self.guide = QPushButton("Documentation and citations")
+        self.guide.clicked.connect(self._open_guide)
+        layout.addWidget(self.guide)
         actions = QHBoxLayout()
         self.source = QPushButton("Open source")
         self.source.clicked.connect(self._open_source)
@@ -92,6 +96,7 @@ class ResourceDetails(QScrollArea):
         self.facts.setVisible(record is not None)
         self.metadata.setVisible(record is not None)
         self.source.setVisible(record is not None)
+        self.guide.setVisible(record is not None)
         self.action.hide()
         self.fields_button.hide()
         if record is None:
@@ -155,6 +160,10 @@ class ResourceDetails(QScrollArea):
     def _use_resource(self):
         """Hand the selected resource to the dataset builder."""
         self.action_requested.emit(self.record["id"])
+
+    def _open_guide(self):
+        """Open the research notes for the exact resource selected."""
+        self.guide_requested.emit(self.record["id"])
 
     def _show_fields(self):
         """Browse published and observed field names for the current resource."""

@@ -1,0 +1,195 @@
+[
+  {
+    "id": "start",
+    "title": "Start with a research question",
+    "summary": "Use the Healthy Brain Network to study child and adolescent development, mental health and learning. You can browse the releases and check public file availability before downloading a study dataset.",
+    "sections": [
+      {"title": "Choose the measures your study needs", "text": "Use the Catalog to look up an assessment, scan or recording. Open its guide to check how the data were collected, what access you need and what to cite."},
+      {"title": "Find participants before downloading", "text": "Open Participants and add the measurements your study requires. Add a table condition when you need a value such as a score, scan site or quality metric. Check the overlap before choosing a download."},
+      {"title": "Build a small export first", "text": "Load the study inputs in Dataset builder. Keep only the columns and files you need, review coverage and disk space, then save an export and a study plan."}
+    ],
+    "actions": [["catalog", "Browse the Catalog"], ["participants", "Find participants"], ["dataset", "Open Dataset builder"]],
+    "topics": ["study", "access", "exports", "terms"],
+    "resources": ["metadata_r11_1", "mriqc_functional"],
+    "sources": [["portal", "HBN scientific data portal"], ["faq", "HBN questions and answers"]],
+    "papers": ["hbn"]
+  },
+  {
+    "id": "study",
+    "title": "Study design and recruitment",
+    "summary": "HBN is a Child Mind Institute study of young people aged 5–21, recruited primarily through community referrals in the New York City area.",
+    "keywords": "epidemiology population prevalence developmental cohort families children adolescents inclusion eligibility",
+    "sections": [
+      {"title": "Who was recruited?", "text": "Recruitment emphasized families with concerns about mental health or learning. Take that referral process into account when estimating prevalence or generalizing to another population."},
+      {"title": "What can I link across measures?", "text": "Use the HBN participant identifier to establish who appears in each source. Check age at assessment, visit or session, respondent and acquisition before linking individual observations. Some participants completed only part of the protocol."},
+      {"title": "How do I describe my sample?", "text": "Report the release or source version, how you selected participants, and how many had each required measure after filtering. Keep the saved cohort and coverage report with the analysis."}
+    ],
+    "topics": ["phenotypes", "releases", "exports"],
+    "resources": ["metadata_r11_1"],
+    "sources": [["project", "Study design, eligibility and visit structure"], ["faq", "Official HBN FAQ"]],
+    "papers": ["hbn"]
+  },
+  {
+    "id": "phenotypes",
+    "title": "Assessments and diagnoses",
+    "summary": "HBN phenotyping covers demographics, cognition, language, academic skills, behavior, mental and physical health, and diagnoses. The public demographics table is a starting point for cohort planning.",
+    "keywords": "psychology psychiatry clinical neuropsychology education speech language questionnaire parent self teacher score K-SADS LORIS",
+    "sections": [
+      {"title": "Find the right instrument and respondent", "text": "Search the Catalog by assessment name or abbreviation. Check the version and whether it is a child, caregiver, teacher or clinician report. The release dictionaries document fields and coding, and Browse fields shows the fields recorded for the selected resource."},
+      {"title": "Compare like observations", "text": "For child development and education studies, keep age at testing and the version of the test alongside the score. For clinical studies, distinguish symptom ratings, structured interview results and clinician consensus diagnoses."},
+      {"title": "Use an approved LORIS export", "text": "Apply for the Data Usage Agreement and a LORIS account. In LORIS, use the Data Query Tool to choose the instruments and fields, then import the downloaded CSV in Dataset builder. Keep separate tables where visit or respondent fields cannot be aligned."}
+    ],
+    "topics": ["access", "exports"],
+    "resources": ["metadata_r11_1", "assessment_list_apr2026", "pheno_dictionary_r11", "diagnosis_protocol", "loris"],
+    "sources": [["phenotype", "Phenotypic data, LORIS and dictionaries"], ["pheno_protocol", "Assessment protocols by domain"]],
+    "examples": ["reading", "networks"],
+    "papers": ["hbn", "ksads", "eswan", "ari", "scared", "sdq"]
+  },
+  {
+    "id": "mri",
+    "title": "Structural and functional MRI",
+    "summary": "MRI includes structural scans, resting-state and task fMRI, field maps and diffusion scans. Choose the sequence and processing stage your analysis uses.",
+    "keywords": "neuroimaging neuroscientist MRI T1 T2 BOLD resting state movie motion QC MRIQC site scanner FreeSurfer fMRIPrep XCP-D C-PAC",
+    "sections": [
+      {"title": "Raw scans and processed measures", "text": "Use raw BIDS for a pipeline you intend to run yourself. Look for FreeSurfer measurements for regional anatomy, or fMRIPrep and XCP-D outputs for functional analyses. RBC releases have their own repository revisions and coverage."},
+      {"title": "Check scan quality", "text": "Compare site, scanner, acquisition, motion and task when defining your sample. The HBN anatomical and functional MRI quality tables can be loaded as participant filters. Review the current RBC processing notices before combining functional outputs."},
+      {"title": "Keep sessions and companion files", "text": "When exporting a BIDS copy, preserve the original folder layout so metadata travel with the images. Keep the derivative pipeline version with any measurements you use."}
+    ],
+    "topics": ["diffusion", "releases", "exports"],
+    "resources": ["rbc_bids", "rbc_freesurfer", "rbc_fmriprep_func", "rbc_xcp_d", "mriqc_anatomical", "mriqc_functional"],
+    "sources": [["imaging", "HBN imaging formats, access and quality control"], ["mri_protocol", "HBN scanner and acquisition protocols"], ["rbc", "RBC downloads, revisions and processing notices"], ["bids_spec", "BIDS specification"]],
+    "examples": ["motion", "networks"],
+    "papers": ["hbn", "rbc", "mriqc"]
+  },
+  {
+    "id": "diffusion",
+    "title": "Diffusion MRI and white matter",
+    "summary": "HBN-POD2 provides a curated diffusion MRI collection, diffusion preprocessing, tractography, tract profiles and quality measures.",
+    "keywords": "DWI dMRI QSIPrep AFQ tracts connectome FA apparent diffusion tractography HBN-POD2",
+    "sections": [
+      {"title": "Pick the output that fits your analysis", "text": "Start with the precomputed tract profiles for tract-level measures. Choose the curated raw or preprocessed images if you are testing a different pipeline. Check the distribution and preprocessing version when comparing results."},
+      {"title": "Plan quality exclusions", "text": "Start with the diffusion QC table and the AFQ streamline counts. Record the quality measure and threshold you used. Match the requested processing output to the participant and scan represented in the source."}
+    ],
+    "topics": ["mri", "exports"],
+    "resources": ["pod2_curated", "pod2_qsiprep", "pod2_qc_table", "pod2_afq_counts", "pod2_afq_profiles", "pod2_dlqc"],
+    "sources": [["pod2_osf", "HBN-POD2 project materials"], ["pod2_qsiqc", "Diffusion QC ratings"]],
+    "examples": ["reading"],
+    "papers": ["hbn", "pod2"]
+  },
+  {
+    "id": "eeg",
+    "title": "EEG and eye tracking",
+    "summary": "HBN collected resting-state and task EEG alongside eye tracking. BIDS EEG releases include events and channel information. Native recordings and downsampled bundles are separate distributions.",
+    "keywords": "neuropsychology electrophysiology attention gaze pupil eye-tracking HED NEMAR MNE EEGLAB 250 500 100 Hz",
+    "sections": [
+      {"title": "Choose tasks and a distribution", "text": "Compare resting-state, naturalistic videos and experimental tasks using the protocol and the release’s event definitions. Use the NEMAR collection when your pipeline reads BIDS or needs HED event annotations."},
+      {"title": "Check recording details", "text": "Read the actual sampling frequency, event labels and bad-channel information. The Release 10 notes flag some original recordings acquired at 250 Hz. The separate 100 Hz bundles were downsampled. Check the source before aligning gaze or pupil traces with EEG events."},
+      {"title": "Keep each release’s terms", "text": "The non-commercial collection has different terms from the regular NEMAR releases. Check permissions and confirm that the recording and task exist for your selected participants."}
+    ],
+    "topics": ["releases", "access", "exports"],
+    "resources": ["eeg_bids_r11", "eeg_bids_nc", "eeg_readme", "eeg_250hz_participant_list"],
+    "sources": [["eeg_protocol", "HBN EEG and eye-tracking protocol"], ["eeg_bids", "HBN-EEG release and event documentation"], ["nemar_docs", "NEMAR user documentation"]],
+    "papers": ["hbn", "eeg", "eeg_methods"]
+  },
+  {
+    "id": "activity",
+    "title": "Actigraphy, sleep and behavior",
+    "summary": "HBN collected wrist-based activity and sleep information. The HBN portal lists the full actigraphy collection as awaiting release. Challenge subsets have their own scope and terms.",
+    "keywords": "wearables activity daily living motion sensor actigraph GENEActiv actigraphy actisleep voice video competitions WiDS Kaggle",
+    "sections": [
+      {"title": "Choose the right source for a sleep study", "text": "Check whether your question needs wrist recordings, sleep labels, or questionnaire measures from the phenotypic protocol. The public competition files cover their own samples and variables."},
+      {"title": "Check identifiers and permissions", "text": "Use a published mapping before linking challenge IDs to other HBN tables. Check what the challenge terms allow. The official FAQ also describes the release status of HBN voice and video recordings."}
+    ],
+    "topics": ["phenotypes", "access"],
+    "resources": ["actigraphy", "voice_video", "challenge_sleep", "challenge_internet", "challenge_behavior", "challenge_wids"],
+    "sources": [["actigraphy", "HBN actigraphy release status"], ["behavior_protocol", "Behavior monitoring protocol"], ["open_science", "HBN open science challenges"]],
+    "examples": ["competitions"],
+    "papers": ["hbn", "actisleep"]
+  },
+  {
+    "id": "biospecimens",
+    "title": "Biospecimens and genetics",
+    "summary": "HBN collected several kinds of biospecimens. HBN points researchers to NIMH Genetics for blood samples from a subset of participants.",
+    "keywords": "blood saliva hair teeth genomic DNA repository biobank genetics",
+    "sections": [
+      {"title": "Check the repository before choosing a cohort", "text": "Confirm with the repository which samples and metadata are available under your approval. The presence of imaging or a clinical assessment does not establish that a linked biospecimen was released."}
+    ],
+    "topics": ["study", "access"],
+    "resources": ["biological_blood", "biological_saliva", "biological_teeth", "biological_hair"],
+    "sources": [["faq", "Official availability of HBN biospecimens"]],
+    "papers": ["hbn"]
+  },
+  {
+    "id": "access",
+    "title": "Access, accounts and reuse",
+    "summary": "Access depends on the distribution. Public tables and published manifests can be browsed without signing in. Restricted resources remain visible in the Catalog with their access requirements.",
+    "keywords": "permission licensing commercial terms CC-BY LORIS NITRC FCON INDI DUA application data use account login",
+    "sections": [
+      {"title": "Native MRI and EEG through NITRC", "text": "Use Settings → Provider access to sign in or request access to the 1000 Functional Connectomes project. Once authorized, select the native release in the Catalog and review the exact files in the download dialog."},
+      {"title": "Full assessments through LORIS", "text": "Follow HBN’s Data Usage Agreement application with your principal investigator and institutional signatory. Use the approved account to export instruments from LORIS, then bring the CSV into the app."},
+      {"title": "Reuse and commercial eligibility", "text": "Read the terms for the actual source and release. HBN’s public metadata reports commercial eligibility by participant. The NEMAR non-commercial collection and external competitions have separate terms."}
+    ],
+    "actions": [["settings", "Open provider settings"]],
+    "resources": ["dua", "loris", "nitrc_access", "metadata_r11_1", "eeg_bids_nc"],
+    "sources": [["faq", "HBN access and licensing questions"], ["phenotype", "Official LORIS and DUA instructions"], ["support", "HBN support forum"]],
+    "papers": []
+  },
+  {
+    "id": "releases",
+    "title": "Releases and participant coverage",
+    "summary": "A release note describes what a provider announced or measured. A file listing records what the app has observed at a particular source and version.",
+    "keywords": "versions snapshots missing unknown participant counts cohort duplicates R11 release notes demographics completeness",
+    "sections": [
+      {"title": "Choose your evidence", "text": "Use a data availability filter for the exact measurement you need. A listed bundle establishes that an archive exists. Individual scans become known when the source listing or an inspection identifies them."},
+      {"title": "Compare releases without double-counting", "text": "HBN corrections and later releases can overlap. NEMAR and the HBN portal can report different counts. Count unique participants with the measurements required for your analysis from the pinned source."},
+      {"title": "Keep the version with the study", "text": "Save a cohort or study plan so you can document the inputs and filters used. If a data source changes, review the new file listing and any revised access terms before rebuilding the study."}
+    ],
+    "show_releases": true,
+    "actions": [["participants", "Check participant availability"]],
+    "resources": ["metadata_r11_1"],
+    "sources": [["releases", "HBN release index"], ["release_notes_11_0", "Release 11 announcements and changes"]],
+    "papers": ["hbn"]
+  },
+  {
+    "id": "exports",
+    "title": "Build and export a study",
+    "summary": "Use the same inputs and selection rules in the desktop app, command line, Python or R. A small first export helps you check the table layout and coverage.",
+    "keywords": "pipeline script command line CLI Python R reproducibility export join codebook table BIDS references open data",
+    "sections": [
+      {"title": "Select people and observations", "text": "Use Participants to start with a cohort or load HBN files in Dataset builder. Add filters from those tables. Use Input coverage to check overlap. Keep repeated assessment rows separate unless you can match visits and respondents across instruments."},
+      {"title": "Choose what the export contains", "text": "Export assessment tables and, when needed, recording copies. A BIDS copy can preserve the source folder layout and companion metadata. The export includes a column guide where applicable, sources and citations, file inventory and provenance."},
+      {"title": "Reproduce the export", "text": "Save a study plan in the Export tab. Use hbn workspace run for the same workflow from the command line. The Python study controller exposes the preparation, selection and export steps. The R integration can run the saved plan and read the output tables."}
+    ],
+    "actions": [["dataset", "Open Dataset builder"]],
+    "topics": ["releases", "papers"],
+    "sources": [["bids_spec", "BIDS specification"]],
+    "papers": ["bids"]
+  },
+  {
+    "id": "papers",
+    "title": "Papers and citations",
+    "summary": "Cite the HBN data descriptor and the exact distribution or processing method used in your study. A resource guide links to its provider, release, dataset DOI or instrument references where available.",
+    "keywords": "bibliography publication references DOI cite article manuscript bibtex methods paper Zotero",
+    "sections": [
+      {"title": "Keep the citation with the analysis", "text": "Open a resource’s Documentation entry to copy its references. Dataset builder also saves references with the study export."}
+    ],
+    "show_library": true,
+    "sources": [["citation", "HBN citation instructions"], ["publications", "Official HBN publications and studies"]],
+    "papers": []
+  },
+  {
+    "id": "terms",
+    "title": "Terms used in the app",
+    "summary": "A few labels you will see while browsing, choosing participants and building an export.",
+    "keywords": "glossary terminology GUID NDAR identifier derivative sidecar observations terminology coverage cohort",
+    "sections": [
+      {"title": "Participant ID and cohort", "text": "HBN labels participants with a GUID, often starting with NDAR. A cohort is the set of participants selected for your study."},
+      {"title": "Modality, task and instrument", "text": "A modality is a kind of data, such as MRI or EEG. A task is an activity recorded during an acquisition. An instrument is a questionnaire, interview or test with its own fields and scoring."},
+      {"title": "BIDS, sidecars and derivatives", "text": "BIDS is a standard layout for research imaging and recordings. Sidecars hold metadata such as scan settings, event descriptions or channel properties. Derivatives are outputs from processing the original data."},
+      {"title": "Observed availability", "text": "Observed means the app found a row, file or listed archive in the selected source. Unknown marks cases where its evidence is incomplete."}
+    ],
+    "topics": ["study", "releases", "exports"],
+    "sources": [["bids_spec", "BIDS terminology and specification"]],
+    "papers": []
+  }
+]

@@ -12,6 +12,7 @@ from .bids import BIDS_COLUMNS, export_metadata, export_participants, pipeline_i
 from .column_guide import COLUMN_GUIDE, column_guide
 from .coverage import COVERAGE_COLUMNS, input_coverage
 from .file_inventory import INVENTORY_COLUMNS, file_inventory
+from .references import REFERENCE_COLUMNS, source_references
 from .filters import Filter, rules_by_table
 from .storage import available_bytes, require_space
 from .tables import write_csv, write_table
@@ -138,7 +139,7 @@ def _provenance_json(document):
 
 def _prepare_output(
     data, ids, *, merge, copy_files, columns, criteria, access_report,
-    matching_rows, file_layout, join_keys, field_resolver,
+    matching_rows, file_layout, join_keys, field_resolver, reference_resolver,
 ):
     tables = _selected_tables(data, ids, columns, criteria, matching_rows)
     merged = _merge(data, tables, ids, merge, join_keys)
@@ -148,6 +149,10 @@ def _prepare_output(
         "participants.csv": (("participant_id",), [{"participant_id": pid} for pid in sorted(ids)]),
         "input_coverage.csv": (COVERAGE_COLUMNS, input_coverage(data, ids, tables=tables)),
     }
+    if reference_resolver:
+        references = list(source_references(data.inputs, reference_resolver))
+        if references:
+            reports["references.tsv"] = (REFERENCE_COLUMNS, references)
     if inventory:
         bids = list(pipeline_inputs(data, inventory, preserve_layout=file_layout == "source"))
         inventory.extend(export_metadata(bids))
@@ -169,13 +174,14 @@ def _prepare_output(
 def estimate_export(
     data, participants, destination, *, merge=False, copy_files=True,
     columns=None, criteria=None, access_report=None, matching_rows=False, file_layout="participant",
-    join_keys=None, field_resolver=None,
+    join_keys=None, field_resolver=None, reference_resolver=None,
 ):
     """Estimate the selected CSVs, copied files, and output overhead before exporting."""
     contents = _prepare_output(
         data, set(participants), merge=merge, copy_files=copy_files, columns=columns,
         criteria=criteria, access_report=access_report, matching_rows=matching_rows,
         file_layout=file_layout, join_keys=join_keys, field_resolver=field_resolver,
+        reference_resolver=reference_resolver,
     )
     size, overhead = _output_size(contents)
     return {
@@ -202,6 +208,7 @@ def export(
     file_layout="participant",
     join_keys=None,
     field_resolver=None,
+    reference_resolver=None,
     progress=None,
     cancelled=lambda: False,
 ):
@@ -218,6 +225,7 @@ def export(
         data, ids, merge=merge, copy_files=copy_files, columns=columns,
         criteria=criteria, access_report=access_report, matching_rows=matching_rows,
         file_layout=file_layout, join_keys=join_keys, field_resolver=field_resolver,
+        reference_resolver=reference_resolver,
     )
     size, overhead = _output_size(contents)
     require_space(destination, size + overhead)

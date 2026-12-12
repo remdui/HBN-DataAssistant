@@ -37,6 +37,7 @@ class ParticipantsPage(QWidget):
     use_requested = Signal(object)
     busy_changed = Signal(bool)
     index_changed = Signal()
+    help_requested = Signal(str)
 
     def __init__(self, application):
         super().__init__()
@@ -56,6 +57,7 @@ class ParticipantsPage(QWidget):
             wrapped("Find participants across HBN, then choose the data you need.", "muted")
         )
         title.addLayout(heading, 1)
+        title.addWidget(self._button("Help finding participants", lambda: self.help_requested.emit("releases")))
         layout.addLayout(title)
         layout.addLayout(self._archive_controls())
         self.query_controls = QWidget()
