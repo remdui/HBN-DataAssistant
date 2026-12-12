@@ -98,10 +98,11 @@
   },
   "eeg_bdf_r10_mini": {
     "8caaf3cc73abce9aba9133f7a8e6260a82d3eb001f7efb3c6bbe2e57de30f51d": {
-      "checked_at": "2026-12-12T22:09:29+00:00",
+      "checked_at": "2026-12-12T23:13:26+00:00",
       "version": "url-54f98182347bab82",
       "size_bytes": 2259593294,
-      "evidence": "http_archive_directory",
+      "sha256": "9d8f6229e6ef68a9f6e7c354ad1794ed8127f9d2d680e7d7b26838a6c65a7787",
+      "evidence": "measured_download",
       "format": ".zip",
       "members": 1136,
       "unpacked_bytes": 2353978279,
@@ -116,7 +117,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -124,21 +149,28 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond",
+          "user_answer",
+          "correct_answer"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 672,
       "header_failures": 0,
-      "headers_skipped": 669,
-      "member_scan_complete": true,
-      "etag": "\"86aea84e-63e1422af3af0\"",
-      "last_modified": "Fri, 05 Sep 2025 21:01:02 GMT"
+      "headers_skipped": 0,
+      "member_scan_complete": true
     }
   },
   "eeg_bdf_r11_full": {
@@ -188,10 +220,11 @@
   },
   "eeg_bdf_r11_mini": {
     "f87ef4f41095c6cb27c3dbbb3b90e9304d195b4bdd3ac689c21055f203063795": {
-      "checked_at": "2026-12-12T22:09:52+00:00",
+      "checked_at": "2026-12-12T23:00:56+00:00",
       "version": "url-1149a5af4b7b6ce0",
       "size_bytes": 1995671645,
-      "evidence": "http_archive_directory",
+      "sha256": "223530dfc6aa047c8dae0437032f2d866b355bb44204bdb2a66fec59abd16abe",
+      "evidence": "measured_download",
       "format": ".zip",
       "members": 1136,
       "unpacked_bytes": 2129803114,
@@ -206,7 +239,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -214,21 +271,28 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond",
+          "user_answer",
+          "correct_answer"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 672,
       "header_failures": 0,
-      "headers_skipped": 669,
-      "member_scan_complete": true,
-      "etag": "\"76f3885d-63e14270b9424\"",
-      "last_modified": "Fri, 05 Sep 2025 21:02:15 GMT"
+      "headers_skipped": 0,
+      "member_scan_complete": true
     }
   },
   "eeg_bdf_r1_full": {
@@ -728,10 +792,11 @@
   },
   "eeg_bdf_r6_mini": {
     "1f65b7985ca7411b1ca9944b4db08c90fd454a4abf07fc518762731fa40cf1cd": {
-      "checked_at": "2026-12-12T22:07:53+00:00",
+      "checked_at": "2026-12-12T23:07:36+00:00",
       "version": "url-15f0103661f20c9c",
       "size_bytes": 2091922063,
-      "evidence": "http_archive_directory",
+      "sha256": "cc89603b86887a8576f7b89d181ac56dc7faa02ae26808d9c622013bd3fde845",
+      "evidence": "measured_download",
       "format": ".zip",
       "members": 1222,
       "unpacked_bytes": 2236317667,
@@ -746,7 +811,31 @@
       },
       "fields": {
         "TSV tables in archive": [
-          "Row,data_pnts,event_cnt,key_events_exist,quality_checks"
+          "Row,data_pnts,event_cnt,key_events_exist,quality_checks",
+          "participant_id",
+          "release_number",
+          "sex",
+          "age",
+          "ehq_total",
+          "commercial_use",
+          "full_pheno",
+          "p_factor",
+          "attention",
+          "internalizing",
+          "externalizing",
+          "RestingState",
+          "DespicableMe",
+          "FunwithFractals",
+          "ThePresent",
+          "DiaryOfAWimpyKid",
+          "contrastChangeDetection_1",
+          "contrastChangeDetection_2",
+          "contrastChangeDetection_3",
+          "surroundSupp_1",
+          "surroundSupp_2",
+          "seqLearning6target",
+          "seqLearning8target",
+          "symbolSearch"
         ],
         "Channel tables": [
           "name",
@@ -754,21 +843,29 @@
           "units",
           "sampling_frequency",
           "reference",
-          "status"
+          "status",
+          "channel_type",
+          "physical_dimension",
+          "sample_frequency"
         ],
         "Event tables": [
           "onset",
           "duration",
           "value",
-          "event_code"
+          "event_code",
+          "feedback",
+          "user_answer",
+          "correct_answer",
+          "target_count",
+          "background",
+          "foreground_contrast",
+          "stimulus_cond"
         ]
       },
-      "headers_read": 3,
+      "headers_read": 725,
       "header_failures": 0,
-      "headers_skipped": 722,
-      "member_scan_complete": true,
-      "etag": "\"7cb0328f-63e14125d02c4\"",
-      "last_modified": "Fri, 05 Sep 2025 20:56:28 GMT"
+      "headers_skipped": 0,
+      "member_scan_complete": true
     }
   },
   "eeg_bdf_r7_full": {
