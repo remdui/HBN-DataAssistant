@@ -52,6 +52,16 @@ Set **Table format** to TSV for R or Python, or to Excel or SPSS if you use thos
 hbn workspace export study.zip --table-format tsv --container zip --file-layout source
 ```
 
+### Export regional FreeSurfer measures with demographics
+
+Use the [surface metrics example](export_surface_metrics.py) to make a CSV with participant ID, scan number, age, sex, MRI acquisition site, hemisphere, atlas, region, and published FreeSurfer measures. It downloads the precomputed regional tables, which the app reads without a FreeSurfer installation. A row is one region in one scan. Atlas labels are preserved so you can select the parcellation for your analysis. [RBC download guide](https://reprobrainchart.github.io/docs/get_data) · [RBC data paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12950001/)
+
+```sh
+python -m examples.export_surface_metrics /path/to/surface-example --authorized
+```
+
+Run this from the project folder after reviewing the data use terms. It defaults to a sample of four participants and a 24 MiB transfer limit. Use `--cohort cohort.json --limit N` to choose a small saved cohort. The example joins RBC metadata by participant and session when possible. For one scan with a single metadata row, it matches by participant when the scan has no session label. The source defines age as age at scan or intake. Scan numbers distinguish repeated outputs within a participant in source label order. The accompanying provenance file records the source revisions and join rules. The example removes downloaded inputs and leaves the CSV and provenance in the output folder.
+
 ## Desktop
 
 1. In **Participants**, choose **Add filter → Participant field**. Select **Participant availability and basic demographics** and load the fields. Choose a field and comparison, then find participants.

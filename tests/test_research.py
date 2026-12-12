@@ -187,6 +187,29 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(table.rows[0]["aparc.lh.bankssts.Mean_piallgi"], 1.7)
         self.assertNotIn("aparc.lh.bankssts.SegId", table.columns)
 
+    def test_surface_example_joins_acquisition_site_and_age_by_scan(self):
+        from examples.export_surface_metrics import _regional_rows
+
+        measure = {"aparc.lh.region.variant.area_mm2": 18.0}
+        scans = {
+            A: [{"participant_id": A, "scan_label": "si-1", "session_id": "ses-HBNsiteSI", **measure},
+                {"participant_id": A, "scan_label": "ru-1", "session_id": "HBNsiteRU", **measure}],
+            B: [{"participant_id": B, "scan_label": "one", "session_id": None, **measure}],
+            C: [{"participant_id": C, "scan_label": "one", "session_id": "HBNsiteCBIC", **measure}],
+        }
+        demographics = {
+            A: [{"session_id": "HBNsiteRU", "age": "13", "sex": "Female"},
+                {"session_id": "HBNsiteSI", "age": "12", "sex": "Female"}],
+            B: [{"session_id": "HBNsiteRU", "age": "9", "sex": "Male", "study_site": "HBNsiteSI"}],
+            C: [{"session_id": "HBNsiteRU", "age": "8", "sex": "Male"}],
+        }
+        rows = list(_regional_rows(scans, demographics))
+        self.assertEqual(
+            [(row["scan_number"], row["acquisition_site"], row["age"]) for row in rows],
+            [(1, "SI", "12"), (2, "RU", "13"), (1, "RU", "9"), (1, "CBIC", None)],
+        )
+        self.assertTrue(all(row["region"] == "region.variant" for row in rows))
+
     def test_plan_mirrors_and_companions(self):
         path = f'sub-{A}/eeg/sub-{A}_task-rest_eeg.set'
         companion = path.replace('.set','.fdt')
