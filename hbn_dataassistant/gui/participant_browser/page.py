@@ -28,6 +28,7 @@ from ..widgets import label, wrapped
 from ..workers import OperationWorker
 from ...participant_archive.field_tables import PUBLIC_SOURCE_PREFIX
 from .conditions import ConditionDialog
+from .export import ParticipantExportDialog
 from .types import MODALITY_NAMES, MeasurementDialog
 
 
@@ -57,6 +58,8 @@ class ParticipantsPage(QWidget):
             wrapped("Find participants across HBN, then choose the data you need.", "muted")
         )
         title.addLayout(heading, 1)
+        self.export_table = self._button("Export table…", self.open_export)
+        title.addWidget(self.export_table)
         title.addWidget(self._button("Help finding participants", lambda: self.help_requested.emit("releases")))
         layout.addLayout(title)
         layout.addLayout(self._archive_controls())
@@ -169,6 +172,7 @@ class ParticipantsPage(QWidget):
             else "The offline archive is empty. Update it to collect source listings."
         )
         self.search_button.setEnabled(bool(count))
+        self.export_table.setEnabled(bool(count) and not self.busy)
         self.coverage.setEnabled(bool(self.report))
         self.cohort = None
         self.model.set_rows([])
@@ -357,6 +361,33 @@ class ParticipantsPage(QWidget):
             except OSError as exc:
                 QMessageBox.warning(self, "Could not save cohort", str(exc))
 
+    def open_export(self):
+        """Export the current matches or everyone in the offline archive."""
+        archive = self.application.archive
+        dialog = ParticipantExportDialog(
+            archive.field_tables, self.report.get("participants", 0), self.cohort, self,
+        )
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        filename, file_format = QFileDialog.getSaveFileName(
+            self, "Save participant table", "participants.csv", "CSV (*.csv);;TSV (*.tsv)"
+        )
+        if not filename:
+            return
+        path = Path(filename)
+        if not path.suffix:
+            path = path.with_suffix(".tsv" if file_format.startswith("TSV") else ".csv")
+            if path.exists() and QMessageBox.question(
+                self, "Replace existing file?", f"Replace {path.name}?"
+            ) != QMessageBox.StandardButton.Yes:
+                return
+        options = dialog.options()
+        self.start(
+            lambda _progress, cancelled: archive.export_participants(path, cancelled=cancelled, **options),
+            lambda saved: self.result.setText(f"Participant table saved to {saved}"),
+            message="Exporting participant table…",
+        )
+
     def inspect(self, index):
         """Show the source entries that establish availability for one participant."""
         row = self.model.record(index)
@@ -472,6 +503,7 @@ class ParticipantsPage(QWidget):
         self.remove_condition.setEnabled(False)
         self.narrow.setEnabled(False)
         self.update.setEnabled(False)
+        self.export_table.setEnabled(False)
         self.save.setEnabled(False)
         self.use.setEnabled(False)
         self.cancel.setVisible(updating)
@@ -496,6 +528,7 @@ class ParticipantsPage(QWidget):
         self.remove_condition.setEnabled(True)
         self._update_row_selection()
         self.update.setEnabled(True)
+        self.export_table.setEnabled(bool(self.report.get("participants")))
         self.search_button.setEnabled(bool(self.report.get("participants")))
         selected = bool(self.cohort and self.cohort.participant_ids)
         self.save.setEnabled(selected)

@@ -63,6 +63,21 @@ def add_parser(commands):
     )
     select.add_argument("--ids", action="store_true", help="Include participant IDs")
     select.add_argument("--save", type=Path, help="Save a cohort for workspace download")
+    export = actions.add_parser("export", help="Save a quick participant table as CSV or TSV")
+    export.add_argument("destination", type=Path)
+    export.add_argument("--cohort", type=Path, help="Export a saved cohort instead of the full archive")
+    export.add_argument("--measurements", action="store_true", help="Add one column per measurement type")
+    export.add_argument("--datasets", action="store_true", help="Add one column per dataset")
+    export.add_argument(
+        "--field", nargs=2, action="append", default=[], metavar=("RESOURCE", "COLUMN"),
+        help="Include an original field from a public HBN table; repeat",
+    )
+    export.add_argument(
+        "--zero-for-unknown", action="store_true", help="Use 0 for missing archive evidence"
+    )
+    export.add_argument(
+        "--load-public", action="store_true", help="Fetch selected public tables if they are missing"
+    )
     plan = actions.add_parser("plan", help="Review the exact files for a saved cohort")
     plan.add_argument("cohort", type=Path)
     plan.add_argument("resources", nargs="+", help="One or more catalog resource IDs")
@@ -154,6 +169,16 @@ def run(app, args):
             result["ids"] = cohort.participant_ids
         if args.save:
             cohort.save(args.save)
+    elif command == "export":
+        columns = {}
+        for resource, column in args.field:
+            columns.setdefault(resource, []).append(column)
+        path = archive.export_participants(
+            args.destination, cohort=app.load_cohort(args.cohort) if args.cohort else None,
+            measurements=args.measurements, resources=args.datasets, columns=columns,
+            zero_for_unknown=args.zero_for_unknown, load_public=args.load_public,
+        )
+        result = {"destination": str(path)}
     elif command in {"plan", "download"}:
         cohort = app.load_cohort(args.cohort)
         resources = tuple(dict.fromkeys(args.resources))

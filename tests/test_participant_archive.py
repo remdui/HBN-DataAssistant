@@ -1,5 +1,6 @@
 """Exercise both participant workflows without a live provider or real IDs."""
 
+import csv
 from io import BytesIO
 from pathlib import Path
 import tempfile
@@ -78,6 +79,35 @@ class ParticipantArchiveTest(unittest.TestCase):
         self.assertNotIn("participants.tsv", paths)
         subset = study.plan_download(EEG, cohort=cohort, suffixes=[".edf"])
         self.assertEqual(len(subset.files), 1)
+
+    def test_quick_export_uses_selected_ids_and_preserves_unknown_availability(self):
+        self._seed()
+        path = self.root / "participants.tsv"
+        self.archive.export_participants(
+            path, measurements=True, resources=True, columns={META: ("Age", "Extra")},
+        )
+        with path.open(newline="") as stream:
+            matching, other = csv.DictReader(stream, delimiter="\t")
+        self.assertEqual((matching["participant_id"], other["participant_id"]), (A, B))
+        self.assertEqual(matching[f"{META}:Age"], "12")
+        self.assertEqual(other[f"{META}:Extra"], "other")
+        self.assertEqual(matching["measurement:bids_eeg"], "1")
+        self.assertEqual(matching[f"dataset:{MRI}"], "1")
+        self.assertEqual(other[f"dataset:{MRI}"], "")
+        self.assertEqual(other[f"dataset:{EEG}"], "")
+
+        path = self.root / "filtered.csv"
+        cohort = self.archive.select(participant=B)
+        table = self.app.catalog.get(META)
+        self.archive.field_tables.store(table, f"Identifier,Age\n{B},9\n{B},10\n".encode())
+        self.archive.export_participants(
+            path, cohort=cohort, resources=True, columns={META: ("Age",)}, zero_for_unknown=True,
+        )
+        with path.open(newline="") as stream:
+            row, = csv.DictReader(stream)
+        self.assertEqual(row["participant_id"], B)
+        self.assertEqual(row[f"dataset:{EEG}"], "0")
+        self.assertEqual(row[f"{META}:Age"], "")
 
     def test_select_by_evidence_and_age_and_resolve_exact_files(self):
         self._seed()

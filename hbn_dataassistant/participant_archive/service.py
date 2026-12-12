@@ -359,6 +359,19 @@ class ParticipantArchive:
             self.index.snapshot_path(scope, snapshot)
         return Cohort(self.index, ids, document["snapshots"], document["criteria"])
 
+    def export_participants(
+        self, path, *, cohort=None, measurements=False, resources=False, columns=None,
+        zero_for_unknown=False, load_public=False, cancelled=lambda: False,
+    ):
+        """Write a CSV or TSV for the archive or for a selected cohort."""
+        from .export import export_participants
+
+        return export_participants(
+            self, path, cohort=cohort, measurements=measurements, resources=resources,
+            columns=columns, zero_for_unknown=zero_for_unknown, load_public=load_public,
+            cancelled=cancelled,
+        )
+
     def inspect_release(self, record_id, participant, *, max_bytes, authorized, progress=None):
         """Inspect one authorized archive within a byte limit and discard the transfer."""
         return self.inspect_releases(

@@ -272,20 +272,29 @@ class ParticipantIndex:
 
     def records_for(self, participant_ids, snapshots):
         """Count distinct selected participants observed in each source."""
+        members = self.record_members(participant_ids, snapshots)
+        return {rid: len(participants) for rid, participants in members.items()}
+
+    def record_members(self, participant_ids, snapshots, *, observed_only=False):
+        """Return sets of participant IDs by resource without reading full file inventories."""
         members = {}
         for _, path in self._paths(snapshots):
             with database.connect(path) as db:
                 for batch in _id_batches(participant_ids):
                     columns = ",".join("?" for _ in batch)
+                    evidence = (
+                        " AND e.state IN ('file_observed','row_observed','value_present','membership_only')"
+                        if observed_only else ""
+                    )
                     rows = db.execute(
                         f"""SELECT DISTINCT s.record_id,e.participant_id FROM evidence e
                         JOIN files f ON f.id=e.file_id JOIN sources s ON s.id=f.source_id
-                        WHERE e.participant_id IN ({columns})""",
+                        WHERE e.participant_id IN ({columns})""" + evidence,
                         batch,
                     )
                     for record_id, participant in rows:
                         members.setdefault(record_id, set()).add(participant)
-        return {rid: len(participants) for rid, participants in members.items()}
+        return members
 
     def availability(self, participant_ids=None, *, snapshots=None):
         """Return positive evidence by participant and data type."""

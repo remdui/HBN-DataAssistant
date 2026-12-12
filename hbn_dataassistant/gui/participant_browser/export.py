@@ -1,0 +1,140 @@
+"""Choose what to include in a lightweight participant export."""
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QGroupBox,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QVBoxLayout,
+)
+
+from ..widgets import wrapped
+
+
+class ParticipantExportDialog(QDialog):
+    """Choose a cohort, availability indicators, and fields from public tables."""
+
+    def __init__(self, field_tables, archive_count, cohort, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Export participant table")
+        self.resize(650, 520)
+        self.field_tables = field_tables
+        self.selected_fields = {}
+        self.available_fields = ()
+        layout = QVBoxLayout(self)
+        form = QFormLayout()
+        self.scope = QComboBox()
+        if cohort is not None:
+            self.scope.addItem(f"Current results ({cohort.count():,})", cohort)
+        self.scope.addItem(f"Everyone in the archive ({archive_count:,})", None)
+        form.addRow("Participants", self.scope)
+        layout.addLayout(form)
+        layout.addWidget(self._availability())
+        layout.addWidget(self._fields(), 1)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel
+        )
+        save = buttons.button(QDialogButtonBox.StandardButton.Save)
+        save.setText("Save table…")
+        self.scope.currentIndexChanged.connect(lambda: save.setEnabled(self._has_participants()))
+        save.setEnabled(self._has_participants())
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        self._show_fields()
+
+    def _has_participants(self):
+        cohort = self.scope.currentData()
+        return cohort is None or bool(cohort.count())
+
+    def _availability(self):
+        group = QGroupBox("Availability columns")
+        layout = QVBoxLayout(group)
+        self.measurements = QCheckBox("One column per measurement type")
+        self.resources = QCheckBox("One column per dataset")
+        self.zeros = QCheckBox("Use 0 for entries with no archive evidence")
+        self.zeros.setEnabled(False)
+        for checkbox in (self.measurements, self.resources):
+            checkbox.toggled.connect(self._update_zeros)
+            layout.addWidget(checkbox)
+        layout.addWidget(self.zeros)
+        layout.addWidget(wrapped(
+            "1 means the archive has evidence. A blank or 0 means no evidence was recorded "
+            "for that participant and column. Coverage varies by source.", "muted",
+        ))
+        return group
+
+    def _update_zeros(self):
+        self.zeros.setEnabled(self.measurements.isChecked() or self.resources.isChecked())
+
+    def _fields(self):
+        group = QGroupBox("Optional fields from public HBN tables")
+        layout = QVBoxLayout(group)
+        self.source = QComboBox()
+        self.source.setAccessibleName("Public HBN table")
+        for record in self.field_tables.records():
+            self.source.addItem(record["name"], record["id"])
+        self.search = QLineEdit()
+        self.search.setAccessibleName("Find fields")
+        self.search.setPlaceholderText("Find fields, for example Age or Sex")
+        self.fields = QListWidget()
+        self.fields.setAccessibleName("Fields to export")
+        self.field_status = wrapped("", "muted")
+        for widget in (self.source, self.search, self.fields, self.field_status):
+            layout.addWidget(widget)
+        self.source.currentIndexChanged.connect(self._show_fields)
+        self.search.textChanged.connect(self._filter_fields)
+        self.fields.itemChanged.connect(self._remember_field)
+        return group
+
+    def _show_fields(self):
+        record = self.source.currentData()
+        try:
+            fields = self.field_tables.fields(record) if record is not None else ()
+            self.available_fields = tuple(field for field in fields if field != "participant_id")
+        except (OSError, ValueError):
+            self.available_fields = ()
+        self._filter_fields()
+
+    def _filter_fields(self):
+        terms = self.search.text().casefold().split()
+        selected = self.selected_fields.get(self.source.currentData(), {})
+        self.fields.clear()
+        for name in sorted(self.available_fields, key=lambda field: field not in selected):
+            if all(term in name.casefold() for term in terms):
+                item = QListWidgetItem(name)
+                item.setCheckState(Qt.CheckState.Checked if name in selected else Qt.CheckState.Unchecked)
+                self.fields.addItem(item)
+        self._show_field_status()
+
+    def _remember_field(self, item):
+        selected = self.selected_fields.setdefault(self.source.currentData(), {})
+        if item.checkState() == Qt.CheckState.Checked:
+            selected[item.text()] = None
+        else:
+            selected.pop(item.text(), None)
+        self._show_field_status()
+
+    def _show_field_status(self):
+        count = sum(map(len, self.selected_fields.values()))
+        note = "Selected public tables are loaded if needed. Conflicting repeated values are left blank."
+        if not self.available_fields:
+            note = "This table has no verified fields available to select."
+        self.field_status.setText(f"{count:,} fields selected. {note}")
+
+    def options(self):
+        """Return the chosen export scope and columns."""
+        return {
+            "cohort": self.scope.currentData(),
+            "measurements": self.measurements.isChecked(),
+            "resources": self.resources.isChecked(),
+            "zero_for_unknown": self.zeros.isEnabled() and self.zeros.isChecked(),
+            "columns": {source: tuple(fields) for source, fields in self.selected_fields.items() if fields},
+            "load_public": True,
+        }
