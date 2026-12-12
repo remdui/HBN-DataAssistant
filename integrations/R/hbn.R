@@ -27,6 +27,29 @@ hbn_field_values <- function(app, source, column, load_public = FALSE) {
   reticulate::py_to_r(app$fields$describe(source, column, load_public = load_public)$as_dict())
 }
 
+# Combine availability and measurement rules without downloading recordings.
+hbn_select_participants <- function(app, measurements = character(), modalities = character(),
+                                    resources = character(), participant = NULL, filters = list(),
+                                    include_reported = TRUE) {
+  api <- reticulate::import("hbn_dataassistant.api", convert = FALSE)
+  rules <- lapply(filters, function(fields) do.call(api$Filter, fields))
+  app$archive$select(participant = participant, require = unname(as.list(measurements)),
+                     modalities = unname(as.list(modalities)), records = unname(as.list(resources)),
+                     filters = unname(rules), include_reported = include_reported)
+}
+
+# Save a participant table that R can read without building a full dataset.
+hbn_export_participants <- function(app, destination, cohort = NULL, measurements = FALSE,
+                                    reported_measurements = FALSE, resources = FALSE, columns = NULL,
+                                    zero_for_unknown = FALSE, load_public = FALSE) {
+  fields <- if (length(columns)) lapply(columns, function(names) unname(as.list(names))) else NULL
+  result <- app$archive$export_participants(
+    destination, cohort = cohort, measurements = measurements, reported_measurements = reported_measurements,
+    resources = resources, columns = fields, zero_for_unknown = zero_for_unknown, load_public = load_public
+  )
+  reticulate::import_builtins(convert = TRUE)$str(result)
+}
+
 # Python keeps its own environment mapping after reticulate starts it.
 .hbn_sync_nitrc_environment <- function() {
   values <- Sys.getenv(c("HBN_NITRC_USERNAME", "HBN_NITRC_PASSWORD"), unset = NA_character_)

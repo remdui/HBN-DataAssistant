@@ -17,6 +17,19 @@ For TSV, set `"table_format": "tsv"` in the plan's `export` and use `read.delim(
 
 Use `hbn_catalog(app, "EEG")` to look up resources. You can preview a public download with `hbn_download(app, "nemar_r6_participants", table_only = TRUE)`.
 
+## Find participants and save a table
+
+The participant archive can find a cohort before you download recordings. This example looks for T1-weighted MRI and EEG, then saves both kinds of availability evidence.
+
+```r
+cohort <- hbn_select_participants(app, measurements = "t1w", modalities = "EEG")
+table <- hbn_export_participants(app, "participants.tsv", cohort = cohort,
+                                 measurements = TRUE, reported_measurements = TRUE)
+read.delim(table, check.names = FALSE)
+```
+
+Set `include_reported = FALSE` to require observed data. For measurement values, pass `filters` as a list of rules. Each rule has `source`, `column`, `operator`, and `value`, using the source and field names returned by `hbn_fields()`. The [Python guide](../../docs/python-api.md#select-participants-before-downloading) describes how to load public fields or use approved local tables.
+
 ## Native MRI
 
 To use the session saved by the desktop app, install the Python package with `python -m pip install ".[nitrc]"` on the same machine and use that Python environment in `hbn_connect()`.
