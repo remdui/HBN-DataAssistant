@@ -1,6 +1,7 @@
 """Write research tables using a shared format selection and loss-aware conversion."""
 
 from importlib.util import find_spec
+import math
 from pathlib import Path
 import re
 import tempfile
@@ -53,12 +54,17 @@ def spss_names(columns):
 
 
 def _numeric(values):
-    """Use numeric cells only for a complete column of plain, precision-safe numbers."""
+    """Keep parsed measurements numeric and convert only unambiguous text values."""
     present = [value for value in values if value is not None]
-    return bool(present) and all(
-        NUMBER.fullmatch(str(value)) and len(str(value).lstrip("-").replace(".", "")) <= 15
-        for value in present
-    )
+    return bool(present) and all(_numeric_cell(value) for value in present)
+
+
+def _numeric_cell(value):
+    """Recognize finite parsed values and plain numbers within Excel's precision."""
+    if isinstance(value, float):
+        return math.isfinite(value)
+    text = str(value)
+    return bool(NUMBER.fullmatch(text)) and len(text.lstrip("-").replace(".", "")) <= 15
 
 
 def _numbers(columns, rows):

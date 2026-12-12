@@ -8,10 +8,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
+from xml.etree import ElementTree
 
 from hbn_dataassistant.api import Application, Input
 from hbn_dataassistant.research.local_datasets import LocalDatasets
-from hbn_dataassistant.research.output_formats import available
+from hbn_dataassistant.research.output_formats import available, write_output_table
 
 
 PID = "NDARAA123ABC"
@@ -104,3 +105,25 @@ class ExportFormatsTest(unittest.TestCase):
         self.assertEqual(list(table["Test_score_2"]), [5.0, 7.0])
         self.assertIn("Test-score", metadata.column_labels)
         self.assertIn("Test-score\tTest_score_2", (output / "spss_variables.tsv").read_text())
+
+    @unittest.skipUnless(available("xlsx") and available("sav"), "optional table writers are missing")
+    def test_native_formats_preserve_typed_measurements_and_literal_codes(self):
+        import pyreadstat
+
+        measure = 1.234567890123456e-10
+        code = "1234567890123456"
+        row = {"participant_id": PID, "measure": measure, "code": code}
+        excel = self.root / "measurements.xlsx"
+        sav = self.root / "measurements.sav"
+        for path in (excel, sav):
+            write_output_table(path, tuple(row), [row])
+
+        with ZipFile(excel) as workbook:
+            sheet = ElementTree.fromstring(workbook.read("xl/worksheets/sheet1.xml"))
+        cell = sheet.find(".//{*}c[@r='B2']")
+        self.assertAlmostEqual(float(cell.find("{*}v").text), measure, delta=1e-24)
+        cell = sheet.find(".//{*}c[@r='C2']")
+        self.assertEqual(cell.find(".//{*}t").text, code)
+        exported, _metadata = pyreadstat.read_sav(sav)
+        self.assertEqual(exported["measure"].iloc[0], measure)
+        self.assertEqual(exported["code"].iloc[0], code)
