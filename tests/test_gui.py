@@ -13,9 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class GuiSmokeTest(unittest.TestCase):
     def test_window_and_filters(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-        from PySide6.QtWidgets import QApplication
+        from PySide6.QtWidgets import QApplication, QLabel
         from PySide6.QtCore import Qt
+        from hbn_dataassistant import __version__
         from hbn_dataassistant.api import Application, Input, SettingsStore
+        from hbn_dataassistant.gui.about import AboutDialog
         from hbn_dataassistant.gui.catalog.fields import FieldsDialog
         from hbn_dataassistant.gui.dataset_builder.data import DownloadDialog, InputDialog
         from hbn_dataassistant.gui.dataset_builder.release_picker import ReleasePicker
@@ -34,6 +36,16 @@ class GuiSmokeTest(unittest.TestCase):
             window.show()
             qt.processEvents()
             self.assertEqual(window.stack.count(), 5)
+            shown = []
+            with patch.object(AboutDialog, "exec", new=lambda dialog: shown.append(dialog)):
+                window.about_button.click()
+            dialog, = shown
+            self.assertTrue(any(f"Software version {__version__}" in line.text()
+                                for line in dialog.findChildren(QLabel)))
+            self.assertIn("Copyright (c) 2026 Remy Duijsens", dialog.license.toPlainText())
+            self.assertIn("Child Mind Institute", dialog.credits.toPlainText())
+            self.assertIn("CC BY-NC-SA", dialog.credits.toPlainText())
+            self.assertEqual(window.stack.currentIndex(), 0)
             catalog = window.catalog_page
             self.assertEqual(catalog.results.records.rowCount(), 452)
             eeg = next(

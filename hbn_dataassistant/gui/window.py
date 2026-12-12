@@ -17,6 +17,8 @@ from PySide6.QtWidgets import (
 from .. import __version__
 from ..core.catalog import CatalogError
 from ..core.settings import SettingsError
+from ..project_info import APP_NAME
+from .about import AboutDialog
 from .catalog.browser import CatalogPage
 from .catalog.presentation import resource_action
 from .settings_page import SettingsPage
@@ -38,7 +40,7 @@ class MainWindow(QMainWindow):
         """Assemble the desktop interface around the shared application services."""
         super().__init__()
         self.application = application
-        self.setWindowTitle("HBN-DataAssistant")
+        self.setWindowTitle(APP_NAME)
         self.resize(1360, 860)
         self.setMinimumSize(920, 640)
         root = QWidget()
@@ -128,7 +130,15 @@ class MainWindow(QMainWindow):
         self.nav_group.button(0).setChecked(True)
         self.nav_group.idClicked.connect(self._show_page)
         navigation.addStretch()
+        self.about_button = QPushButton("About")
+        self.about_button.setObjectName("nav")
+        self.about_button.clicked.connect(self.open_about)
+        navigation.addWidget(self.about_button)
         return sidebar
+
+    def open_about(self):
+        """Show project information without leaving the current workspace page."""
+        AboutDialog(self.application.catalog.summary.version, self).exec()
 
     def _show_page(self, index):
         """Refresh catalog evidence and provider status on navigation."""
@@ -285,7 +295,7 @@ class MainWindow(QMainWindow):
 def launch(application) -> int:
     """Start the Qt application and return its event loop exit code."""
     app = QApplication.instance() or QApplication([])
-    app.setApplicationName("HBN-DataAssistant")
+    app.setApplicationName(APP_NAME)
     app.setApplicationVersion(__version__)
     apply_theme(app, application.settings.theme)
     window = MainWindow(application)

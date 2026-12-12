@@ -12,6 +12,8 @@ python main.py
 
 The desktop app runs on Windows and Linux. The launcher can install the required packages on first use.
 
+Open **About** for the software version, copyright, license and acknowledgments.
+
 1. Open **Catalog** and choose a group such as **MRI**, **EEG and eye tracking**, or **Phenotypic assessments**. Select a resource to see its measurements, provider, and access conditions. Use **Browse fields** to search its published or observed columns.
 2. In **Participants**, use **Add filter** to choose required data or a field from an HBN table. Find participants, then choose which HBN data to download.
 3. Use **Keep selected rows** to work with a small subset. In **Filters**, load your inputs and search for any column to add a condition. In **Export**, search for the columns you need and save the result to a new folder.
@@ -21,6 +23,10 @@ Open **Documentation** for HBN study design, assessment and imaging guides, acce
 The download picker shows the full catalog, including resources that need an account. For native MRI or EEG archives, the app offers NITRC sign-in when required. For LORIS tables, it offers the provider and an approved CSV import. The public demographics table is under **Phenotypic assessments → Demographics**.
 
 Open **Dataset builder → Data → Downloads and exports** to delete a download or export created by the desktop app. **Remove from study** leaves the files on disk.
+
+## License and credits
+
+HBN-DataAssistant is copyright © 2026 Remy Duijsens and is released under the [MIT License](LICENSE). HBN data and the bundled participant archive are governed by their source terms. See the [project notices](NOTICE.md) for attribution and links.
 
 ## Provider access
 

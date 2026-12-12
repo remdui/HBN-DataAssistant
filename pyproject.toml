@@ -1,10 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "hbn-dataassistant"
 dynamic = ["version"]
+authors = [{name = "Remy Duijsens"}]
+# The distribution contains MIT software and a separately licensed HBN archive.
+license = "MIT AND CC-BY-4.0 AND CC-BY-SA-4.0 AND CC-BY-NC-SA-4.0"
+license-files = ["LICENSE", "NOTICE.md", "hbn_dataassistant/resources/participant_archive/NOTICES.md"]
 description = "Build research datasets from the Healthy Brain Network"
 readme = "README.md"
 requires-python = ">=3.11"
