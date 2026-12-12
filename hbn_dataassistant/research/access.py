@@ -1,7 +1,7 @@
 """Explain gaps using catalog access rules and observed participant evidence."""
 
 from ..core.source_policy import has_public_manifest
-from ..core.catalog.assessments import instrument_key
+from ..core.catalog.assessments import assessment_unshared, instrument_keys
 
 NITRC = "nitrc_account_and_project_registration"
 LORIS = "dua_and_loris_account"
@@ -20,7 +20,8 @@ def registered_loris_inputs(application):
 
 
 def access_gaps(
-    application, *, participants=None, data_types=(), record_ids=(), cohort=None, prepared=None
+    application, *, participants=None, data_types=(), record_ids=(), cohort=None, prepared=None,
+    download_plan=None,
 ):
     """Report gaps for the requested sources or measurements, or for the whole catalog."""
     ids = set(participants) if participants is not None else None
@@ -40,9 +41,8 @@ def access_gaps(
     releases = {row["release"]: row for row in catalog.section("releases")}
     session = application.nitrc
     indexed = {}
-    if cohort is not None:
-        for row in cohort.files():
-            indexed.setdefault(row["record_id"], set()).add(row["participant_id"])
+    if cohort is not None and download_plan is None:
+        indexed = cohort.index.record_members(cohort.participant_ids, cohort.snapshots)
     registered = {item.record_id for item in registered_loris_inputs(application)}
     local = {}
     local_tables = {}
@@ -104,17 +104,26 @@ def access_gaps(
                 continue
             elif rid in registered:
                 reason = "clinical_table_not_in_selected_inputs"
+            elif assessment_unshared(record):
+                reason = "clinical_measure_unshared"
             else:
                 reason = "clinical_export_required"
         elif (
             cohort is not None and has_public_manifest(record) and (rid in selected or not selected)
         ):
-            observed = indexed.get(rid)
-            evidence = "pinned_participant_index" if observed is not None else None
+            if download_plan and download_plan.record_id == rid:
+                observed = set(download_plan.participants)
+                evidence = "planned_files"
+            else:
+                observed = indexed.get(rid)
+                evidence = "pinned_participant_index" if observed is not None else None
             if observed is None:
                 reason = "no_indexed_files_for_scope"
             elif ids is not None and ids - observed:
-                reason = "cohort_members_without_indexed_files"
+                reason = (
+                    "cohort_members_without_planned_files" if evidence == "planned_files"
+                    else "cohort_members_without_indexed_files"
+                )
         if reason is None:
             continue
         gaps.append(
@@ -123,7 +132,7 @@ def access_gaps(
                 "name": record["name"],
                 "provider": record["provider"],
                 "release": record.get("release"),
-                "instrument": instrument_key(record),
+                "instrument": ", ".join(instrument_keys(record)),
                 "reason": reason,
                 "provider_reported_release_participants": reported,
                 "cohort_participants": len(ids) if ids is not None else None,

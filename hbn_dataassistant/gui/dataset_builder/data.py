@@ -3,7 +3,7 @@
 from dataclasses import asdict
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from ...research import Input
+from ...core.catalog.assessments import assessment_unshared
 from ...research.access import LORIS, NITRC, access_gaps
 from ..provider_access import open_provider, show_access_review
 from ...core.source_policy import PUBLIC_TABLE_ID_COLUMNS
@@ -232,31 +233,34 @@ class DownloadDialog(QDialog):
             if cohort and cohort.criteria.get("archive_selection")
             else {}
         )
+        if cohort:
+            for record_id in cohort.criteria.get("live_resource_versions", ()):
+                self.coverage[record_id] = cohort.count()
         records = application.catalog.search()
         self.source_records = records
         self.matched_records = [record for record in records if record["id"] in self.coverage]
         self.source = ResourceField(application.catalog, records)
-        self.show_all = QCheckBox("Only resources observed for this cohort")
-        self.show_all.setVisible(bool(self.matched_records))
-        self.show_all.toggled.connect(self._change_source_scope)
+        self.observed_only = QCheckBox("Only resources observed for this cohort")
+        self.observed_only.setVisible(bool(self.matched_records))
+        self.observed_only.toggled.connect(self._change_source_scope)
         self.cohort = QLineEdit()
-        self.cohort.setPlaceholderText(
-            f"Current cohort · {cohort.count():,} participants"
-            if cohort
-            else "Choose a saved cohort"
-        )
+        self.cohort.setPlaceholderText("Choose a saved cohort")
+        self.scope = QComboBox()
+        self.scope.setAccessibleName("Download scope")
+        self.scope.currentIndexChanged.connect(self._scope_changed)
         self.destination = QLineEdit(str(application.settings.data_dir / "downloads"))
         self.features_only = QCheckBox("Only precomputed FreeSurfer tables (much smaller)")
         self.terms = QCheckBox("I have checked the source access and use conditions.")
         self.source_note = wrapped("")
         form.addRow("Data resource", self.source)
+        form.addRow("Download scope", self.scope)
         self.cohort_picker = path_picker(self.cohort)
         form.addRow("Saved cohort", self.cohort_picker)
         self.destination_picker = path_picker(self.destination, True)
         form.addRow("Destination folder", self.destination_picker)
         self.form = form
         layout.addLayout(form)
-        layout.addWidget(self.show_all)
+        layout.addWidget(self.observed_only)
         layout.addWidget(self.features_only)
         self.release_picker = QPushButton("Choose participants from release…")
         self.release_picker.clicked.connect(self._choose_release_participants)
@@ -277,12 +281,14 @@ class DownloadDialog(QDialog):
         self.source.changed.connect(self.update_source)
         self.update_source()
 
-    def _change_source_scope(self, show_all):
-        self.source.set_records(self.matched_records if show_all else self.source_records)
+    def _change_source_scope(self, observed_only):
+        self.source.set_records(self.matched_records if observed_only else self.source_records)
 
     def _action(self, record):
         """Find the next usable step for this resource and account state."""
         if record["access"] == LORIS:
+            if assessment_unshared(record):
+                return "", "Unavailable", "The HBN assessment inventory lists this measure as unshared in Release 11."
             return "loris", "Access and import…", "LORIS access and an approved export are required."
         if record["access"] == NITRC and self.application.nitrc.supports_release(record):
             status = self.application.nitrc.status
@@ -302,6 +308,9 @@ class DownloadDialog(QDialog):
         self.release_ids = ()
         self.release_picker.hide()
         self.release_picker.setText("Choose participants from release…")
+        self.form.setRowVisible(self.scope, False)
+        self.form.setRowVisible(self.cohort_picker, False)
+        self.cohort_picker.setEnabled(False)
         rid = self.source.record_id
         if not rid:
             self.review_button.setText("Review download")
@@ -328,35 +337,49 @@ class DownloadDialog(QDialog):
             self.source_note.show()
             return
         native_release = record["access"] == NITRC
-        self.release_picker.setVisible(native_release and self.application.nitrc.signed_in)
         direct = is_public_file(record)
-        self.cohort_picker.setEnabled(not direct)
-        self.form.setRowVisible(self.cohort_picker, not direct)
         precomputed = not direct and offers_precomputed_tables(record)
         self.features_only.setVisible(precomputed)
         self.features_only.setChecked(precomputed)
-        note = "Choose a saved cohort from Participants."
-        if native_release and not self.application.nitrc.signed_in:
-            note = "Review the archived file list. Sign in under Settings to download."
-        elif native_release:
-            note = "Choose participants from this release, or use a cohort."
-        elif self.active_cohort:
-            if direct:
-                note = "This is a shared table. Apply the cohort to its rows in Filters."
-            elif rid in self.coverage:
-                available = self.coverage[rid]
-                note = f"Observed for {available:,} of {self.active_cohort.count():,} selected participants."
-            else:
-                note = "Using the current cohort. Browse to use a different one."
         if direct:
             profile = self.application.guide.for_resource(rid)
             notes = [profile.access_note, profile.license_note]
             if self.active_cohort and is_public_table(record):
-                notes.append(note)
-            note = "\n".join(line for line in notes if line)
+                notes.append("This is a shared table. Apply the cohort to its rows in Filters.")
+            self.source_note.setText("\n".join(line for line in notes if line))
+            self.source_note.setVisible(any(notes))
+        else:
+            with QSignalBlocker(self.scope):
+                self.scope.clear()
+                if self.active_cohort:
+                    self.scope.addItem(f"Current cohort · {self.active_cohort.count():,} participants", "current")
+                if native_release and self.application.nitrc.signed_in:
+                    self.scope.addItem("Select participants from release", "release")
+                if not native_release or self.application.nitrc.signed_in:
+                    self.scope.addItem("Full published collection", "full")
+                self.scope.addItem("Saved cohort", "saved")
+            self.form.setRowVisible(self.scope, True)
+            self._scope_changed()
+        self.destination.setText(str(self.application.settings.data_dir / "downloads" / rid))
+
+    def _scope_changed(self):
+        """Explain the download scope and show only the controls it needs."""
+        mode = self.scope.currentData()
+        self.cohort_picker.setEnabled(mode == "saved")
+        self.form.setRowVisible(self.cohort_picker, mode == "saved")
+        self.release_picker.setVisible(mode == "release")
+        messages = {
+            "saved": "Choose a cohort saved from the Participants page.",
+            "release": "Choose participant archives from the provider’s release listing.",
+            "full": "Review the complete file listing and disk space before downloading.",
+            "current": "Review the files observed for the current cohort.",
+        }
+        note = messages.get(mode, "")
+        if mode == "current" and self.source.record_id in self.coverage:
+            found = self.coverage[self.source.record_id]
+            note = f"Observed for {found:,} of {self.active_cohort.count():,} selected participants."
         self.source_note.setText(note)
         self.source_note.setVisible(bool(note))
-        self.destination.setText(str(self.application.settings.data_dir / "downloads" / rid))
 
     def _choose_release_participants(self):
         dialog = ReleasePicker(
@@ -370,7 +393,6 @@ class DownloadDialog(QDialog):
             self.release_picker.setText(
                 f"Change selection · {len(self.release_ids):,} participants"
             )
-            self.cohort_picker.setEnabled(False)
             self.source_note.setText("Using the participants selected from this release.")
 
     def accept(self):
@@ -391,25 +413,29 @@ class DownloadDialog(QDialog):
                 raise ValueError("Confirm the source conditions before downloading")
             if not self.destination.text().strip():
                 raise ValueError("Choose the destination folder")
-            cohort_path = self.cohort.text().strip() if self.cohort_picker.isEnabled() else None
+            record = self.application.catalog.get(record_id)
+            mode = None if is_public_file(record) else self.scope.currentData()
+            cohort_path = self.cohort.text().strip() if mode == "saved" else None
             cohort = None
-            if self.cohort_picker.isEnabled() and not self.release_ids:
-                cohort = (
-                    self.application.load_cohort(cohort_path) if cohort_path else self.active_cohort
-                )
-            elif is_public_table(self.application.catalog.get(record_id)):
+            if mode == "saved":
+                if not cohort_path:
+                    raise ValueError("Choose a saved cohort.")
+                cohort = self.application.load_cohort(cohort_path)
+            elif mode == "current" or is_public_table(record):
                 cohort = self.active_cohort
+            elif mode == "release" and not self.release_ids:
+                raise ValueError("Choose participants from this release.")
         except (ValueError, KeyError, OSError) as exc:
             QMessageBox.warning(self, "Cannot plan download", str(exc))
             return
-        ids = self.release_ids or None
+        ids = self.release_ids if mode == "release" else None
         features_only = self.features_only.isChecked()
         destination = Path(self.destination.text())
         self.plan_review = None
         self.plan_error = ""
         self.plan_worker = OperationWorker(
             lambda _progress, _cancelled: self._plan(
-                record_id, cohort, ids, features_only, destination
+                record_id, cohort, ids, features_only, destination, full_collection=mode == "full",
             )
         )
         self.plan_worker.completed.connect(self._plan_completed)
@@ -424,14 +450,16 @@ class DownloadDialog(QDialog):
         if self.plan_worker is None:
             super().done(result)
 
-    def _plan(self, record_id, cohort, ids, features_only, destination):
+    def _plan(self, record_id, cohort, ids, features_only, destination, *, full_collection=False):
         """Build the plan and coverage report without accessing UI controls."""
         request = self.application.study.plan_download(
-            record_id, cohort=cohort, participant_ids=ids, features_only=features_only
+            record_id, cohort=cohort, participant_ids=ids, features_only=features_only,
+            full_collection=full_collection,
         )
         participants = cohort.participant_ids if cohort else ids
         rows = access_gaps(
-            self.application, record_ids=(record_id,), cohort=cohort, participants=participants
+            self.application, record_ids=(record_id,), cohort=cohort, participants=participants,
+            download_plan=request,
         )
         space = self.application.study.estimate_download(request, destination, probe_sizes=True)
         return request, rows, participants, space

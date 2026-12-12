@@ -14,6 +14,7 @@ from ..core.identity import classify, normalize, path_identity
 from ..core.repository import CatalogRepository
 from ..core.source_policy import has_public_manifest
 from ..participants import Cohort, ParticipantIndex
+from ..research.download_plan import public_listing
 from ..research.downloads import Downloader
 from ..research.filters import rules_by_table
 from . import release
@@ -282,22 +283,39 @@ class ParticipantArchive:
             ],
         }
 
-    def select(self, *, participant=None, require=(), modalities=(), filters=(), age=None):
+    def select(self, *, participant=None, require=(), records=(), modalities=(), filters=(), age=None,
+               check_listings=False, progress=None):
         """Combine archive availability with conditions on approved workspace tables."""
+        require, modalities = tuple(require), tuple(modalities)
+        records = tuple(dict.fromkeys(records))
         if self.needs_initialization():
             self.initialize()
+        snapshots = self.index.snapshots(include_private=True)
+        indexed, live = self._selection_sources(records, snapshots, check_listings)
         cohort = self.index.select(
             participant=participant,
             require=require,
-            include_private=True,
+            records=indexed,
+            snapshots=snapshots,
             age=age,
             age_source=PUBLIC_AGE_SOURCE if age is not None else None,
         )
         filters = tuple(filters)
         available = set(cohort.participant_ids)
-        if not (require or modalities or filters or age is not None):
-            query = (participant or "").upper().removeprefix("SUB-")
+        query = (participant or "").upper().removeprefix("SUB-")
+        if not (require or indexed or modalities or filters or age is not None):
             available.update(pid for pid in self._known_participants() if query in pid)
+        versions = {}
+        for rid in live:
+            record = self.catalog.get(rid)
+            if progress:
+                progress(f"Checking the public file list for {record['name']}…")
+            version, _, rows = public_listing(self.catalog, record, progress=progress)
+            observed = {path_identity(row["relative_path"]) for row in rows} - {None}
+            if not (require or indexed or modalities or age is not None) and not versions:
+                available.update(pid for pid in observed if query in pid)
+            available.intersection_update(observed)
+            versions[rid] = version
         if modalities:
             types = {row["id"]: row["modality"] for row in self.catalog.section("data_types")}
             availability = cohort.availability()
@@ -312,7 +330,7 @@ class ParticipantArchive:
                 matched.update(self.index.release_members(modality, cohort.snapshots))
                 available.intersection_update(matched)
         sources = self._apply_field_conditions(
-            available, filters, include_table_ids=not (require or modalities or age is not None),
+            available, filters, include_table_ids=not (require or records or modalities or age is not None),
             participant=participant,
         )
         return replace(
@@ -320,6 +338,8 @@ class ParticipantArchive:
             participant_ids=tuple(sorted(available)),
             criteria={
                 **cohort.criteria,
+                "records": list(records),
+                "live_resource_versions": versions,
                 "archive_selection": True,
                 "age": list(age) if age is not None else None,
                 "modalities": list(modalities),
@@ -327,6 +347,17 @@ class ParticipantArchive:
                 "table_fingerprints": sources,
             },
         )
+
+    def _selection_sources(self, records, snapshots, check_listings):
+        """Use a live listing only for an explicitly selected resource with no manifest."""
+        indexed, live = [], []
+        for rid in records:
+            record = self.catalog.get(rid)
+            if check_listings and has_public_manifest(record) and not self.index.has_published_manifest(rid, snapshots):
+                live.append(rid)
+            else:
+                indexed.append(rid)
+        return indexed, live
 
     def _apply_field_conditions(self, available, filters, *, include_table_ids, participant):
         """Match conditions per source row and record the versions used for the search."""

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from urllib.error import URLError
 import tarfile
 
@@ -183,12 +184,53 @@ class ResearchTests(unittest.TestCase):
         cohort_file = self.root / 'cohort.json'
         cohort.save(cohort_file)
         self.assertEqual(self.app.plan_download('eeg_bids_r6', cohort_path=cohort_file), request)
-        with self.assertRaisesRegex(ValueError, 'saved participant cohort'):
+        with self.assertRaisesRegex(ValueError, 'participant cohort'):
             self.app.plan_download('eeg_bids_r6')
         self.assertEqual(preferred_sources(self.app.catalog,'eeg_s3_r6')[0],'eeg_bids_r6')
         table = self.app.plan_download('nemar_r6_participants', table_only=True)
         self.assertEqual(table, table_plan(self.app.catalog, 'nemar_r6_participants'))
         self.assertEqual(table.files[0].path, 'participants.tsv')
+
+    def test_collection_plan_includes_shared_files_and_counts_only_selected_suffixes(self):
+        rid = "eeg_bids_r6"
+        record = self.app.catalog.get(rid)
+        paths = ["dataset_description.json", f"sub-{A}/test_eeg.set", f"sub-{B}/test_eeg.edf"]
+        rows = [
+            {"relative_path": path, "size_bytes": 1,
+             "locator": {"kind": "http", "url": "https://data.nemar.org/example/" + path}}
+            for path in paths
+        ]
+        archive = self.app.archive
+        repo = archive.index.repository
+        repo.apply(CheckResult(repo.active, self.app.catalog.fingerprint, [
+            Observation(rid + ":files", record["provider"], rid, record["url"], {"version": "v1"}, rows),
+        ]))
+        archive.rebuild()
+        plan = self.app.plan_download(rid, full_collection=True)
+        self.assertEqual([item.path for item in plan.files], paths)
+        self.assertEqual(plan.participants, (A, B))
+        filtered = self.app.plan_download(rid, full_collection=True, suffixes=(".set",))
+        self.assertEqual(filtered.participants, (A,))
+        self.assertEqual([item.path for item in filtered.files], [paths[1]])
+        self.assertEqual(archive.select(records=(rid,)).participant_ids, (A, B))
+
+    def test_cohort_from_live_public_listing_checks_its_version_on_download(self):
+        rid = "actigraphy_raw"
+        row = {
+            "relative_path": f"{A}.tar.gz", "size_bytes": 4,
+            "locator": {"kind": "s3", "bucket": "fcp-indi", "key": f"actigraphy/{A}.tar.gz"},
+        }
+        archive = self.app.archive
+        archive.initialize()
+        original = (archive.root / "active-archive.json").read_bytes()
+        with patch("hbn_dataassistant.participant_archive.service.public_listing", return_value=("v1", {}, [row])):
+            cohort = archive.select(records=(rid,), check_listings=True)
+        self.assertEqual(cohort.participant_ids, (A,))
+        self.assertEqual(cohort.criteria["live_resource_versions"], {rid: "v1"})
+        self.assertEqual((archive.root / "active-archive.json").read_bytes(), original)
+        with patch("hbn_dataassistant.research.download_plan.public_listing", return_value=("v2", {}, [row])):
+            with self.assertRaisesRegex(ValueError, "listing changed"):
+                self.app.study.plan_download(rid, cohort=cohort)
 
     def test_s3_partition_assigns_objects_once(self):
         group = s3_groups(self.app.catalog.search())['raw_s3']

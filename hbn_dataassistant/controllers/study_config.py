@@ -114,6 +114,7 @@ def _read_plan(study, path, *, authorized=None, output_destination=None, cancell
             item["record_id"],
             cohort_path=cohort_path,
             participant_ids=selection,
+            full_collection=item.get("full_collection", False),
             cohort=criteria.get("cohort") if cohort_path is None and selection is None else None,
             table_only=item.get("table_only", False),
             features_only=item.get("features_only", False),

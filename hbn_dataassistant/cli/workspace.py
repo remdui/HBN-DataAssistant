@@ -89,6 +89,9 @@ def add_parser(commands):
         "--cohort", type=Path, help="Saved participant cohort for a collection or release"
     )
     download.add_argument(
+        "--full-collection", action="store_true", help="Use every file in the published collection"
+    )
+    download.add_argument(
         "--table", action="store_true", help="Download a directly listed CSV or TSV"
     )
     download.add_argument(
@@ -217,6 +220,7 @@ def download(app, args):
         features_only=args.features_only,
         suffixes=args.suffix,
         participant_ids=args.participant,
+        full_collection=args.full_collection,
     )
     summary = request.summary()
     if args.dry_run or args.probe_sizes:

@@ -20,6 +20,7 @@
           "participant_ids": {"$ref": "#/$defs/names", "minItems": 1},
           "table_only": {"type": "boolean"},
           "features_only": {"type": "boolean"},
+          "full_collection": {"type": "boolean"},
           "suffixes": {"$ref": "#/$defs/names"}
         }
       }

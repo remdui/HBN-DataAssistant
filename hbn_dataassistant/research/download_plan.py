@@ -5,9 +5,12 @@ from urllib.parse import urlsplit
 
 from ..core.distributions import preferred_sources
 from ..core.files import safe_relative
+from ..core.identity import path_identity
 from ..core.provenance import digest
 from ..core.source_policy import PUBLIC_ACCESS, has_public_manifest
+from ..providers.http import HTTPClient
 from ..providers.nemar import published_member, published_member_url
+from ..providers.inventories import INVENTORY_ADAPTERS
 from ..providers.urls import is_public_https, is_public_s3_bucket, public_locator_url
 from .bids import shared_metadata
 
@@ -158,6 +161,77 @@ def plan(index, cohort, record_id, *, suffixes=()):
         dict(cohort.snapshots),
         tuple(sorted(represented)),
         len(cohort.participant_ids),
+    )
+
+
+def plan_collection(index, snapshots, record_id, *, suffixes=()):
+    """Plan a published collection, including files with no participant association."""
+    catalog = index.repository.catalog
+    suffixes = tuple(suffixes)
+    version, rows, ids = index.published_collection(record_id, snapshots, suffixes=suffixes)
+    files = tuple(
+        _plan_file(catalog, row, (), ())
+        for row in rows
+        if _is_public_manifest_file(row) and (not suffixes or row["path"].endswith(suffixes))
+    )
+    if not files:
+        raise ValueError("The published file listing has no files matching this selection.")
+    if len({file.path for file in files}) != len(files):
+        raise ValueError("The published collection has conflicting paths.")
+    return DownloadPlan(record_id, version, files, dict(snapshots), ids)
+
+
+def public_listing(catalog, record, *, progress=None):
+    """Read one resource's public manifest without changing the offline archive."""
+    if not has_public_manifest(record):
+        raise ValueError("This resource does not have a supported public file listing.")
+    adapter = INVENTORY_ADAPTERS[record["route"]]
+    metadata, rows = adapter.observe(
+        HTTPClient(), catalog, record, inventory=True, progress=progress, cancelled=lambda: False,
+    )
+    if metadata.get("license_review_required") or metadata.get("differs_from_curated_version"):
+        raise ValueError("The provider version or license changed. Check the catalog source before downloading.")
+    rows.sort(key=lambda row: row["relative_path"])
+    version = metadata.get("version") or metadata.get("commit") or "listing-" + digest(rows)[:16]
+    return version, metadata, rows
+
+
+def plan_public_listing(catalog, record, snapshots, *, participants=None, suffixes=(), expected_version=None):
+    """Use a selected public listing to plan exact files and retain source provenance."""
+    suffixes = tuple(suffixes)
+    version, metadata, rows = public_listing(catalog, record)
+    if expected_version and version != expected_version:
+        raise ValueError("This listing changed since the cohort was selected. Find participants again.")
+    if participants is None and not suffixes and metadata.get("submodules"):
+        raise ValueError("Separate submodule datasets are listed by the provider. Choose a cohort or precomputed tables.")
+    ids, files = set(), []
+    requested = None if participants is None else set(participants)
+    paths = {row["relative_path"] for row in rows}
+    include_context = (
+        not suffixes and record["category"] in {"mri_bids", "eeg_bids", "eye_tracking"}
+        and "dataset_description.json" in paths
+    )
+    for row in rows:
+        path = row["relative_path"]
+        if suffixes and not path.endswith(suffixes):
+            continue
+        pid = path_identity(path)
+        if requested is not None and pid not in requested:
+            if not (include_context and shared_metadata(path)):
+                continue
+        if pid:
+            ids.add(pid)
+        locator = row["locator"]
+        url = record["url"] if locator["kind"] == "repository" else None
+        commercial = record.get("commercial_use", "unknown")
+        location = Location(record["id"], version, locator, row.get("etag"), url, record["access"], commercial)
+        files.append(DownloadFile(path, row.get("size_bytes"), row.get("sha256"), (location,)))
+    if not files or (requested is not None and not ids):
+        raise ValueError("The provider listing contains no files matching this selection.")
+    if len({file.path for file in files}) != len(files):
+        raise ValueError("The provider listing contains conflicting paths.")
+    return DownloadPlan(
+        record["id"], version, tuple(files), dict(snapshots), tuple(sorted(ids)), len(requested or ()),
     )
 
 

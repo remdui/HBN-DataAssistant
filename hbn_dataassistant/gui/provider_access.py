@@ -41,12 +41,14 @@ REASONS = {
     "release_inventory_not_checked": "Release inventory has not been checked",
     "cohort_members_not_listed": "Some selected participants are outside the verified release listing",
     "clinical_export_required": "Approved LORIS CSV export needed",
+    "clinical_measure_unshared": "Not shared in Release 11",
     "clinical_table_not_in_selected_inputs": "Registered local table is outside the export inputs",
     "clinical_rows_missing_in_loaded_table": "Some selected participants have no loaded rows",
     "local_csv_registered_check_instruments": "Local CSV registered · check the instrument coverage",
     "local_csv_loaded_check_instruments": "Local CSV loaded · check the instrument coverage",
     "no_indexed_files_for_scope": "No files observed for this selection in the pinned index",
     "cohort_members_without_indexed_files": "Some selected participants have no observed files in the pinned index",
+    "cohort_members_without_planned_files": "Some selected participants have no files in this download",
 }
 
 

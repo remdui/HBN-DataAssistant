@@ -162,13 +162,15 @@ class Application:
         cohort_path: str | Path | None = None,
         table_only=False,
         suffixes=(),
+        full_collection=False,
     ) -> DownloadPlan:
-        """Plan a direct public file or load a saved cohort for a collection."""
+        """Plan a direct file, a cohort's files, or a full published collection."""
         return self.study.plan_download(
             record_id,
             cohort_path=cohort_path,
             table_only=table_only,
             suffixes=suffixes,
+            full_collection=full_collection,
         )
 
     @property

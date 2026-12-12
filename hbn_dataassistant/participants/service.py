@@ -17,11 +17,18 @@ from ..core.identity import normalize
 POSITIVE = ("file_observed", "row_observed", "value_present", "reported_available")
 
 
-def _matching_acquisitions(db, condition):
+def _record_exclusion(record_ids):
+    """Build a SQL condition for queries joining the source as s."""
+    placeholders = ",".join("?" for _ in record_ids)
+    return f" AND s.record_id NOT IN ({placeholders})" if record_ids else ""
+
+
+def _matching_acquisitions(db, condition, excluded):
     """Match task and acquisition entities on the same recorded acquisition."""
     rows = db.execute(
-        "SELECT participant_id, entities FROM acquisitions WHERE data_type=?",
-        (condition["data_type"],),
+        """SELECT a.participant_id,a.entities FROM acquisitions a
+        JOIN sources s ON s.id=a.source_id WHERE a.data_type=?""" + _record_exclusion(excluded),
+        (condition["data_type"], *excluded),
     )
     entities = {key: str(value) for key, value in condition.items() if key != "data_type"}
     for participant_id, encoded in rows:
@@ -207,6 +214,14 @@ class ParticipantIndex:
         for scope, snapshot in snapshots.items():
             yield scope, self.snapshot_path(scope, snapshot)
 
+    def _superseded_records(self, snapshots):
+        """Identify bundled sources replaced by a newer pinned public listing."""
+        if "bundled" not in snapshots or "public_candidate" not in snapshots:
+            return ()
+        path = self.snapshot_path("public_candidate", snapshots["public_candidate"])
+        with database.connect(path) as db:
+            return tuple(row[0] for row in db.execute("SELECT DISTINCT record_id FROM sources"))
+
     def snapshot_path(self, scope, snapshot):
         """Resolve public release evidence separately from user-collected evidence."""
         if scope == "bundled" and self.bundled_store is not None:
@@ -255,16 +270,19 @@ class ParticipantIndex:
             if record.get("modality") == modality and record["route"] == "nitrc_release"
         }
         participants = set()
-        for _, path in self._paths(snapshots):
+        superseded = self._superseded_records(snapshots)
+        for scope, path in self._paths(snapshots):
+            excluded = superseded if scope == "bundled" else ()
             with database.connect(path) as db:
                 participants.update(
                     row[0]
                     for row in db.execute(
                         """SELECT DISTINCT e.participant_id, s.record_id FROM evidence e
                         JOIN files f ON f.id=e.file_id JOIN sources s ON s.id=f.source_id
-                        WHERE s.origin='release_archive' OR
-                        (s.record_id='archive_s3' AND f.role='archive' AND f.path LIKE ?)""",
-                        (modality + "/%",),
+                        WHERE (s.origin='release_archive' OR
+                        (s.record_id='archive_s3' AND f.role='archive' AND f.path LIKE ?))"""
+                        + _record_exclusion(excluded),
+                        (modality + "/%", *excluded),
                     )
                     if row[1] in records or row[1] == "archive_s3"
                 )
@@ -278,7 +296,9 @@ class ParticipantIndex:
     def record_members(self, participant_ids, snapshots, *, observed_only=False):
         """Return sets of participant IDs by resource without reading full file inventories."""
         members = {}
-        for _, path in self._paths(snapshots):
+        superseded = self._superseded_records(snapshots)
+        for scope, path in self._paths(snapshots):
+            excluded = superseded if scope == "bundled" else ()
             with database.connect(path) as db:
                 for batch in _id_batches(participant_ids):
                     columns = ",".join("?" for _ in batch)
@@ -289,8 +309,8 @@ class ParticipantIndex:
                     rows = db.execute(
                         f"""SELECT DISTINCT s.record_id,e.participant_id FROM evidence e
                         JOIN files f ON f.id=e.file_id JOIN sources s ON s.id=f.source_id
-                        WHERE e.participant_id IN ({columns})""" + evidence,
-                        batch,
+                        WHERE e.participant_id IN ({columns})""" + evidence + _record_exclusion(excluded),
+                        (*batch, *excluded),
                     )
                     for record_id, participant in rows:
                         members.setdefault(record_id, set()).add(participant)
@@ -301,7 +321,9 @@ class ParticipantIndex:
         snapshots = self.snapshots() if snapshots is None else snapshots
         batches = [None] if participant_ids is None else list(_id_batches(participant_ids))
         output = {}
+        superseded = self._superseded_records(snapshots)
         for scope, path in self._paths(snapshots):
+            excluded = superseded if scope == "bundled" else ()
             with database.connect(path) as db:
                 for batch in batches:
                     where = (
@@ -311,12 +333,14 @@ class ParticipantIndex:
                     )
                     for row in db.execute("SELECT id FROM participants" + where, batch or []):
                         output.setdefault(row[0], {})
-                    sql = "SELECT DISTINCT participant_id,data_type,state FROM evidence WHERE data_type != '' AND state IN (?,?,?,?)"
+                    sql = """SELECT DISTINCT e.participant_id,e.data_type,e.state FROM evidence e
+                        JOIN files f ON f.id=e.file_id JOIN sources s ON s.id=f.source_id
+                        WHERE e.data_type != '' AND e.state IN (?,?,?,?)"""
                     params = list(POSITIVE)
                     if batch is not None:
                         sql += " AND participant_id IN (" + ",".join("?" for _ in batch) + ")"
                         params.extend(batch)
-                    for row in db.execute(sql, params):
+                    for row in db.execute(sql + _record_exclusion(excluded), (*params, *excluded)):
                         output[row[0]].setdefault(row[1], set()).add(row[2])
         return {
             pid: {dtype: sorted(states) for dtype, states in sorted(types.items())}
@@ -407,32 +431,39 @@ class ParticipantIndex:
             if release is not None
             else set()
         )
+        superseded = self._superseded_records(snapshots)
         for scope, path in self._paths(snapshots):
+            excluded = superseded if scope == "bundled" else ()
             with database.connect(path) as db:
                 population.update(r[0] for r in db.execute("SELECT id FROM participants"))
                 for dtype in require:
                     by_type[dtype].update(
                         r[0]
                         for r in db.execute(
-                            f"SELECT DISTINCT participant_id FROM evidence WHERE data_type=? AND state IN ({placeholders})",
-                            (dtype, *states),
+                            f"""SELECT DISTINCT e.participant_id FROM evidence e
+                            JOIN files f ON f.id=e.file_id JOIN sources s ON s.id=f.source_id
+                            WHERE e.data_type=? AND e.state IN ({placeholders})"""
+                            + _record_exclusion(excluded),
+                            (dtype, *states, *excluded),
                         )
                     )
                 for condition, matches in zip(acquisitions, by_acquisition):
-                    matches.update(_matching_acquisitions(db, condition))
+                    matches.update(_matching_acquisitions(db, condition, excluded))
                 if release is not None:
                     by_release.update(
                         row[0]
                         for row in db.execute(
                             "SELECT DISTINCT e.participant_id,s.record_id FROM evidence e JOIN files f ON f.id=e.file_id JOIN sources s ON s.id=f.source_id"
                         )
-                        if row[1] in release_records
+                        if row[1] in release_records and row[1] not in excluded
                     )
-                if quality is not None:
+                if quality is not None and quality_source not in excluded:
                     by_quality.update(
                         _unique_attribute_matches(db, quality_source, "quality", quality)
                     )
                 for rid in records:
+                    if rid in excluded:
+                        continue
                     by_record[rid].update(
                         r[0]
                         for r in db.execute(
@@ -443,6 +474,8 @@ class ParticipantIndex:
                         )
                     )
                 for rid, column in variables:
+                    if rid in excluded:
+                        continue
                     by_variable[(rid, column)].update(
                         r[0]
                         for r in db.execute(
@@ -452,9 +485,9 @@ class ParticipantIndex:
                             (rid, column),
                         )
                     )
-                if age is not None:
+                if age is not None and age_source not in excluded:
                     by_age.update(_age_matches(db, age_source, age))
-                if sex is not None or site is not None:
+                if (sex is not None or site is not None) and attribute_source not in excluded:
                     # Both values must be supported by this snapshot.
                     conditions = [
                         _unique_attribute_matches(db, attribute_source, name, value)
@@ -505,14 +538,7 @@ class ParticipantIndex:
         batches = list(_id_batches(participant_ids))
         types = None if data_types is None else set(data_types)
         records = tuple(sorted(set(record_ids or ())))
-        superseded = set()
-        if "bundled" in snapshots and "public_candidate" in snapshots:
-            with database.connect(
-                self.snapshot_path("public_candidate", snapshots["public_candidate"])
-            ) as db:
-                superseded = {
-                    row[0] for row in db.execute("SELECT DISTINCT record_id FROM sources")
-                }
+        superseded = set(self._superseded_records(snapshots))
         for scope, path in self._paths(snapshots):
             with database.connect(path) as db:
                 for batch in batches:
@@ -558,6 +584,58 @@ class ParticipantIndex:
                     **dict(row), "locator": json.loads(row["locator"]), "detail": json.loads(row["detail"]),
                     "index_scope": scope, "evidence_type": "manifest_path",
                 }
+
+    def has_published_manifest(self, record_id, snapshots):
+        """Check whether pinned public evidence includes a listing for a resource."""
+        for scope, path in self._paths(snapshots):
+            if scope == "private":
+                continue
+            with database.connect(path) as db:
+                if db.execute(
+                    "SELECT 1 FROM sources WHERE record_id=? AND origin='manifest' LIMIT 1",
+                    (record_id,),
+                ).fetchone():
+                    return True
+        return False
+
+    def published_collection(self, record_id, snapshots, *, suffixes=()):
+        """Return the files and known participants in one complete published manifest."""
+        for scope in ("public_candidate", "bundled"):
+            if scope not in snapshots:
+                continue
+            with database.connect(self.snapshot_path(scope, snapshots[scope])) as db:
+                sources = db.execute(
+                    "SELECT id,version FROM sources WHERE record_id=? AND origin='manifest'",
+                    (record_id,),
+                ).fetchall()
+                if not sources:
+                    continue
+                status = next((
+                    entry["status"] for entry in database.metadata(db)["coverage"]
+                    if entry["record_id"] == record_id
+                ), "")
+                complete = status in {"indexed", "indexed_older_version"}
+                if len(sources) != 1 or not (complete or (suffixes and status == "indexed_partial_tree")):
+                    raise ValueError("This source has a partial file listing. Choose a cohort or use the provider.")
+                source_id, version = sources[0]
+                rows = [
+                    {**dict(row), "locator": json.loads(row["locator"]),
+                     "detail": json.loads(row["detail"]), "index_scope": scope,
+                     "evidence_type": "manifest_path"}
+                    for row in db.execute(
+                        """SELECT f.*,s.record_id,s.provider,s.version,s.access,s.commercial_use
+                        FROM files f JOIN sources s ON s.id=f.source_id
+                        WHERE s.id=? ORDER BY f.path""",
+                        (source_id,),
+                    )
+                ]
+                ids = {row[0] for row in db.execute(
+                    """SELECT DISTINCT e.participant_id,f.path FROM evidence e
+                    JOIN files f ON f.id=e.file_id WHERE f.source_id=?""",
+                    (source_id,),
+                ) if not suffixes or row[1].endswith(suffixes)}
+                return version, rows, tuple(sorted(ids))
+        raise ValueError("The installed archive has no file listing for this collection. See Source coverage.")
 
     def participant(self, participant_id, *, snapshots=None):
         """Inspect one participant's observed data, acquisitions, and use evidence."""

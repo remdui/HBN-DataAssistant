@@ -39,7 +39,8 @@ hbn_release_participants <- function(app, record_id) {
 # A dry run returns the transfer summary. A transfer returns the local folder.
 hbn_download <- function(app, record_id, destination = NULL, cohort = NULL,
                          table_only = FALSE, features_only = FALSE,
-                         authorized = FALSE, participant_ids = NULL, progress = NULL) {
+                         authorized = FALSE, participant_ids = NULL, progress = NULL,
+                         full_collection = FALSE) {
   .hbn_sync_nitrc_environment()
   # Pass an unnamed list so both single IDs and named vectors reach Python as sequences.
   if (!is.null(participant_ids)) {
@@ -48,7 +49,8 @@ hbn_download <- function(app, record_id, destination = NULL, cohort = NULL,
   plan <- app$study$plan_download(record_id, cohort_path = cohort,
                                   table_only = table_only,
                                   features_only = features_only,
-                                  participant_ids = participant_ids)
+                                  participant_ids = participant_ids,
+                                  full_collection = full_collection)
   if (is.null(destination)) {
     return(reticulate::py_to_r(plan$summary()))
   }
