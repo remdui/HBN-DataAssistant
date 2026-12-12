@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from hbn_dataassistant.api import Application, Input
@@ -74,6 +75,23 @@ class ExportFormatsTest(unittest.TestCase):
         self.assertIn("<t>=1+1</t>", sheet)
         self.assertNotIn("<f>", sheet)
         self.assertIn("<v>12.5</v>", sheet)
+
+    @unittest.skipUnless(available("xlsx"), "optional Excel writer is missing")
+    def test_excel_splits_large_tables_without_losing_columns_or_row_identity(self):
+        with patch("hbn_dataassistant.research.output_formats.EXCEL_COLUMNS", 5), patch(
+            "hbn_dataassistant.research.output_formats.EXCEL_DATA_ROWS", 1,
+        ):
+            output = self.study.save(self.selection(), self.root / "large", table_format="xlsx")
+        with ZipFile(output / "assessments.xlsx") as workbook:
+            pages = [workbook.read(f"xl/worksheets/sheet{i}.xml").decode() for i in range(1, 5)]
+        for page in pages:
+            self.assertIn("<t>participant_id</t>", page)
+            self.assertIn("<t>export_row</t>", page)
+            self.assertIn(f"<t>{PID}</t>", page)
+        self.assertIn('<c r="B2"><v>1</v></c>', pages[1])
+        self.assertIn('<c r="B2"><v>2</v></c>', pages[3])
+        self.assertIn("<t>Test-score</t>", pages[1])
+        self.assertIn("<t>Text</t>", pages[1])
 
     @unittest.skipUnless(available("sav"), "optional SPSS writer is missing")
     def test_spss_names_and_values_round_trip(self):

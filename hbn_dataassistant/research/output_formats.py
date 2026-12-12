@@ -16,6 +16,8 @@ FORMATS = {
 }
 NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\Z")
 SPSS_RESERVED = {"all", "and", "by", "eq", "ge", "gt", "le", "lt", "ne", "not", "or", "to", "with"}
+EXCEL_COLUMNS = 16_384
+EXCEL_DATA_ROWS = 1_048_575
 
 
 def available(format_id):
@@ -63,29 +65,59 @@ def _numbers(columns, rows):
     return {field for field in columns if _numeric(row.get(field) for row in rows)}
 
 
+def _excel_sheets(columns, rows):
+    """Split large tables into sheets that share stable observation keys."""
+    if len(columns) <= EXCEL_COLUMNS and len(rows) <= EXCEL_DATA_ROWS:
+        yield "Data", columns, rows, 0, None
+        return
+
+    row_key = "export_row"
+    names = {field.casefold() for field in columns}
+    while row_key in names:
+        row_key = "_" + row_key
+    identity = ("participant_id", row_key) if "participant_id" in columns else (row_key,)
+    fields = tuple(field for field in columns if field != "participant_id")
+    width = EXCEL_COLUMNS - len(identity)
+    sheet_number = 1
+    for offset in range(0, max(1, len(rows)), EXCEL_DATA_ROWS):
+        batch = rows[offset:offset + EXCEL_DATA_ROWS]
+        for start in range(0, max(1, len(fields)), width):
+            selection = (*identity, *fields[start:start + width])
+            yield f"Data {sheet_number}", selection, batch, offset, row_key
+            sheet_number += 1
+
+
+def _write_excel_sheet(sheet, columns, rows, numeric, offset, row_key, cancelled):
+    """Write one worksheet of literal text, numbers, and optional row keys."""
+    frozen = columns.index(row_key) + 1 if row_key else 1
+    sheet.freeze_panes(1, frozen)
+    sheet.autofilter(0, 0, len(rows), len(columns) - 1)
+    for column, field in enumerate(columns):
+        _excel_text(sheet, 0, column, field)
+    for index, row in enumerate(rows, 1):
+        if cancelled():
+            raise InterruptedError("Export cancelled")
+        for column, field in enumerate(columns):
+            if field == row_key:
+                sheet.write_number(index, column, offset + index)
+                continue
+            value = row.get(field)
+            if value is None:
+                continue
+            if field in numeric:
+                sheet.write_number(index, column, float(value))
+            else:
+                _excel_text(sheet, index, column, str(value))
+
+
 def _excel(path, columns, rows, cancelled):
     from xlsxwriter import Workbook
 
-    if len(columns) > 16_384 or len(rows) >= 1_048_576:
-        raise ValueError("This table exceeds Excel's worksheet limits. Choose CSV or TSV.")
     numeric = _numbers(columns, rows)
     with Workbook(path, {"constant_memory": True, "tmpdir": str(path.parent)}) as book:
-        sheet = book.add_worksheet("Data")
-        sheet.freeze_panes(1, 1)
-        sheet.autofilter(0, 0, len(rows), len(columns) - 1)
-        for column, field in enumerate(columns):
-            _excel_text(sheet, 0, column, field)
-        for index, row in enumerate(rows, 1):
-            if cancelled():
-                raise InterruptedError("Export cancelled")
-            for column, field in enumerate(columns):
-                value = row.get(field)
-                if value is None:
-                    continue
-                if field in numeric:
-                    sheet.write_number(index, column, float(value))
-                else:
-                    _excel_text(sheet, index, column, str(value))
+        for name, fields, batch, offset, row_key in _excel_sheets(columns, rows):
+            sheet = book.add_worksheet(name)
+            _write_excel_sheet(sheet, fields, batch, numeric, offset, row_key, cancelled)
 
 
 def _excel_text(sheet, row, column, value):
