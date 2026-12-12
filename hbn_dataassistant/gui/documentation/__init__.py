@@ -161,9 +161,11 @@ class DocumentationPage(QWidget):
         palette = self.palette()
         text = palette.color(QPalette.ColorRole.Text).name()
         accent = palette.color(QPalette.ColorRole.Link).name()
+        panel = palette.color(QPalette.ColorRole.AlternateBase).name()
         self.article.document().setDefaultStyleSheet(
             f"body {{ color: {text}; font-size: 15px; }} "
-            f"a {{ color: {accent}; }} h1 {{ font-size: 27px; }} h2 {{ font-size: 18px; margin-top: 20px; }} "
+            f"a {{ color: {accent}; }} .workflow td {{ background-color: {panel}; }} "
+            "h1 { font-size: 27px; } h2 { font-size: 18px; margin-top: 20px; } "
             "p { margin-bottom: 12px; } li { margin-bottom: 7px; } "
             ".intro { font-size: 16px; }"
         )

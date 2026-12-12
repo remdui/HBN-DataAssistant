@@ -1,0 +1,500 @@
+{
+  "eeg_bdf_r10_full": {
+    "date": "2025-09-06",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R10_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R10_L100_bdf.zip",
+    "version": "url-6943070f70213c64"
+  },
+  "eeg_bdf_r10_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R10_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R10_mini_L100_bdf.zip",
+    "version": "url-54f98182347bab82"
+  },
+  "eeg_bdf_r11_full": {
+    "date": "2025-09-06",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R11_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R11_L100_bdf.zip",
+    "version": "url-91e25d7ea1c30521"
+  },
+  "eeg_bdf_r11_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R11_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R11_mini_L100_bdf.zip",
+    "version": "url-1149a5af4b7b6ce0"
+  },
+  "eeg_bdf_r1_full": {
+    "date": "2025-09-17",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R1_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R1_L100_bdf.zip",
+    "version": "url-34e18f53cfaca94f"
+  },
+  "eeg_bdf_r1_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R1_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R1_mini_L100_bdf.zip",
+    "version": "url-e40a2b8a143b7e14"
+  },
+  "eeg_bdf_r2_full": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R2_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R2_L100_bdf.zip",
+    "version": "url-a6b41c090a5f68ac"
+  },
+  "eeg_bdf_r2_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R2_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R2_mini_L100_bdf.zip",
+    "version": "url-f2bdc6a006a8c8fd"
+  },
+  "eeg_bdf_r3_full": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R3_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R3_L100_bdf.zip",
+    "version": "url-7621966f888c64c4"
+  },
+  "eeg_bdf_r3_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R3_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R3_mini_L100_bdf.zip",
+    "version": "url-02631f24de664450"
+  },
+  "eeg_bdf_r4_full": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R4_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R4_L100_bdf.zip",
+    "version": "url-d28561a772c3a0c9"
+  },
+  "eeg_bdf_r4_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R4_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R4_mini_L100_bdf.zip",
+    "version": "url-789c5f7d04891545"
+  },
+  "eeg_bdf_r5_full": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R5_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R5_L100_bdf.zip",
+    "version": "url-2dc11ab8d4e69938"
+  },
+  "eeg_bdf_r5_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R5_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R5_mini_L100_bdf.zip",
+    "version": "url-b84669373924d946"
+  },
+  "eeg_bdf_r6_full": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R6_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R6_L100_bdf.zip",
+    "version": "url-4f8b8b5b32c0f760"
+  },
+  "eeg_bdf_r6_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R6_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R6_mini_L100_bdf.zip",
+    "version": "url-15f0103661f20c9c"
+  },
+  "eeg_bdf_r7_full": {
+    "date": "2025-09-06",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R7_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R7_L100_bdf.zip",
+    "version": "url-b53b9e6e4fd66eb7"
+  },
+  "eeg_bdf_r7_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R7_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R7_mini_L100_bdf.zip",
+    "version": "url-ea40c173e5a7db7b"
+  },
+  "eeg_bdf_r8_full": {
+    "date": "2025-09-06",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R8_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R8_L100_bdf.zip",
+    "version": "url-bc9e29a00b0b9a41"
+  },
+  "eeg_bdf_r8_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R8_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R8_mini_L100_bdf.zip",
+    "version": "url-e28f4231e4b3752a"
+  },
+  "eeg_bdf_r9_full": {
+    "date": "2025-09-06",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R9_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R9_L100_bdf.zip",
+    "version": "url-076a1c3bf7383e86"
+  },
+  "eeg_bdf_r9_mini": {
+    "date": "2025-09-05",
+    "url": "https://sccn.ucsd.edu/download/eeg2025/R9_mini_L100_bdf.zip",
+    "catalog_url": "https://sccn.ucsd.edu/download/eeg2025/R9_mini_L100_bdf.zip",
+    "version": "url-f721c32a9dda09b4"
+  },
+  "nemar_nc_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/nm000103/v2.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/nm000103/v2.0.0/dataset_description.json",
+    "version": "url-5b644905e2214389"
+  },
+  "nemar_nc_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/nm000103/v2.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/nm000103/v2.0.0/participants.tsv",
+    "version": "url-57463a90b79b3b30"
+  },
+  "nemar_nc_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/nm000103/v2.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/nm000103/v2.0.0/participants.json",
+    "version": "url-4b7bedcfa3f7cb99"
+  },
+  "nemar_nc_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/nm000103/v2.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/nm000103/v2.0.0/README",
+    "version": "url-12b2abe0c303894a"
+  },
+  "nemar_r10_changes": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005515/v1.0.0/CHANGES",
+    "catalog_url": "https://data.nemar.org/on005515/v1.0.0/CHANGES",
+    "version": "url-3255900e87f4c73d"
+  },
+  "nemar_r10_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005515/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005515/v1.0.0/dataset_description.json",
+    "version": "url-f236b268f897823e"
+  },
+  "nemar_r10_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005515/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005515/v1.0.0/participants.tsv",
+    "version": "url-1824cc9480c36f8e"
+  },
+  "nemar_r10_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005515/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005515/v1.0.0/participants.json",
+    "version": "url-5aafb714fd136585"
+  },
+  "nemar_r10_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005515/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005515/v1.0.0/README",
+    "version": "url-4e57664e8d665147"
+  },
+  "nemar_r11_changes": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005516/v1.0.0/CHANGES",
+    "catalog_url": "https://data.nemar.org/on005516/v1.0.0/CHANGES",
+    "version": "url-9e116af8dc7bb87e"
+  },
+  "nemar_r11_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005516/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005516/v1.0.0/dataset_description.json",
+    "version": "url-c49bc60bd775c540"
+  },
+  "nemar_r11_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005516/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005516/v1.0.0/participants.tsv",
+    "version": "url-46a83eae7e3f1267"
+  },
+  "nemar_r11_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005516/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005516/v1.0.0/participants.json",
+    "version": "url-ea77c903475de2d9"
+  },
+  "nemar_r11_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005516/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005516/v1.0.0/README",
+    "version": "url-396c9ee4e6e1c54d"
+  },
+  "nemar_r1_changes": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005505/v1.0.0/CHANGES",
+    "catalog_url": "https://data.nemar.org/on005505/v1.0.0/CHANGES",
+    "version": "url-a7b5236fde69977d"
+  },
+  "nemar_r1_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005505/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005505/v1.0.0/dataset_description.json",
+    "version": "url-9d6e2aa8c57bc293"
+  },
+  "nemar_r1_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005505/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005505/v1.0.0/participants.tsv",
+    "version": "url-35c7dd442214e107"
+  },
+  "nemar_r1_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005505/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005505/v1.0.0/participants.json",
+    "version": "url-103821b519ed3491"
+  },
+  "nemar_r1_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005505/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005505/v1.0.0/README",
+    "version": "url-654417d0aea04ba3"
+  },
+  "nemar_r2_changes": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005506/v1.0.0/CHANGES",
+    "catalog_url": "https://data.nemar.org/on005506/v1.0.0/CHANGES",
+    "version": "url-8fd128b98f074356"
+  },
+  "nemar_r2_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005506/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005506/v1.0.0/dataset_description.json",
+    "version": "url-512ddf605cf5ae72"
+  },
+  "nemar_r2_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005506/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005506/v1.0.0/participants.tsv",
+    "version": "url-0ee33a123baad0df"
+  },
+  "nemar_r2_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005506/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005506/v1.0.0/participants.json",
+    "version": "url-b5835743401d6738"
+  },
+  "nemar_r2_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005506/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005506/v1.0.0/README",
+    "version": "url-c756ecc574afea86"
+  },
+  "nemar_r3_changes": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005507/v1.0.0/CHANGES",
+    "catalog_url": "https://data.nemar.org/on005507/v1.0.0/CHANGES",
+    "version": "url-424af460f7d59a4d"
+  },
+  "nemar_r3_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005507/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005507/v1.0.0/dataset_description.json",
+    "version": "url-3bf308bb260e8d24"
+  },
+  "nemar_r3_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005507/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005507/v1.0.0/participants.tsv",
+    "version": "url-01452ea0c61ae896"
+  },
+  "nemar_r3_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005507/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005507/v1.0.0/participants.json",
+    "version": "url-e469c83d7e0c78fd"
+  },
+  "nemar_r3_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005507/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005507/v1.0.0/README",
+    "version": "url-b67a30ffed38dc43"
+  },
+  "nemar_r4_changes": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005508/v1.0.0/CHANGES",
+    "catalog_url": "https://data.nemar.org/on005508/v1.0.0/CHANGES",
+    "version": "url-2465291b9755b12b"
+  },
+  "nemar_r4_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005508/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005508/v1.0.0/dataset_description.json",
+    "version": "url-32ff6cc4be8bf3f3"
+  },
+  "nemar_r4_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005508/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005508/v1.0.0/participants.tsv",
+    "version": "url-ab657e5a721e646d"
+  },
+  "nemar_r4_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005508/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005508/v1.0.0/participants.json",
+    "version": "url-2e67081fe611ee15"
+  },
+  "nemar_r4_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005508/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005508/v1.0.0/README",
+    "version": "url-133060439b3eefad"
+  },
+  "nemar_r5_changes": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005509/v1.0.0/CHANGES",
+    "catalog_url": "https://data.nemar.org/on005509/v1.0.0/CHANGES",
+    "version": "url-2b6b9ebbc80e9e75"
+  },
+  "nemar_r5_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005509/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005509/v1.0.0/dataset_description.json",
+    "version": "url-35c7b2afc4082a10"
+  },
+  "nemar_r5_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005509/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005509/v1.0.0/participants.tsv",
+    "version": "url-2e0f6df0c4b33121"
+  },
+  "nemar_r5_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005509/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005509/v1.0.0/participants.json",
+    "version": "url-320acd177ddcfb82"
+  },
+  "nemar_r5_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005509/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005509/v1.0.0/README",
+    "version": "url-c26f0c6cc75ff39b"
+  },
+  "nemar_r6_changes": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005510/v1.0.0/CHANGES",
+    "catalog_url": "https://data.nemar.org/on005510/v1.0.0/CHANGES",
+    "version": "url-d9eca6cbfecd0e8b"
+  },
+  "nemar_r6_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005510/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005510/v1.0.0/dataset_description.json",
+    "version": "url-ec32d303260f24e4"
+  },
+  "nemar_r6_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005510/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005510/v1.0.0/participants.tsv",
+    "version": "url-ace6ac026c70dee3"
+  },
+  "nemar_r6_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005510/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005510/v1.0.0/participants.json",
+    "version": "url-b4f1013e712eca84"
+  },
+  "nemar_r6_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005510/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005510/v1.0.0/README",
+    "version": "url-f34b414ff08bf8f8"
+  },
+  "nemar_r7_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005511/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005511/v1.0.0/dataset_description.json",
+    "version": "url-de88c2c42fb9b234"
+  },
+  "nemar_r7_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005511/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005511/v1.0.0/participants.tsv",
+    "version": "url-424a4a193f83e67d"
+  },
+  "nemar_r7_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005511/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005511/v1.0.0/participants.json",
+    "version": "url-d01c805ba329c9d6"
+  },
+  "nemar_r7_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005511/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005511/v1.0.0/README",
+    "version": "url-cd708759013e43bb"
+  },
+  "nemar_r8_changes": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005512/v1.0.0/CHANGES",
+    "catalog_url": "https://data.nemar.org/on005512/v1.0.0/CHANGES",
+    "version": "url-527d7a3da814c8ec"
+  },
+  "nemar_r8_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005512/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005512/v1.0.0/dataset_description.json",
+    "version": "url-c291df92b4779c6e"
+  },
+  "nemar_r8_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005512/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005512/v1.0.0/participants.tsv",
+    "version": "url-b94ba15c565efebe"
+  },
+  "nemar_r8_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005512/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005512/v1.0.0/participants.json",
+    "version": "url-5ca53c7de5cbc496"
+  },
+  "nemar_r8_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005512/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005512/v1.0.0/README",
+    "version": "url-54e8e97f5a7c6cc6"
+  },
+  "nemar_r9_changes": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005514/v1.0.0/CHANGES",
+    "catalog_url": "https://data.nemar.org/on005514/v1.0.0/CHANGES",
+    "version": "url-ea8cdb124472b406"
+  },
+  "nemar_r9_dataset_description": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005514/v1.0.0/dataset_description.json",
+    "catalog_url": "https://data.nemar.org/on005514/v1.0.0/dataset_description.json",
+    "version": "url-8623f9b24cc79228"
+  },
+  "nemar_r9_participants": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005514/v1.0.0/participants.tsv",
+    "catalog_url": "https://data.nemar.org/on005514/v1.0.0/participants.tsv",
+    "version": "url-d3f03c36034dc07d"
+  },
+  "nemar_r9_participants_dictionary": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005514/v1.0.0/participants.json",
+    "catalog_url": "https://data.nemar.org/on005514/v1.0.0/participants.json",
+    "version": "url-1eed577f2fa7603a"
+  },
+  "nemar_r9_readme": {
+    "date": "2026-05-27",
+    "url": "https://data.nemar.org/on005514/v1.0.0/README.md",
+    "catalog_url": "https://data.nemar.org/on005514/v1.0.0/README",
+    "version": "url-70052802ae5eaf96"
+  },
+  "pod2_afq_counts": {
+    "date": "2022-07-06",
+    "url": "https://fcp-indi.s3.amazonaws.com/data/Projects/HBN/BIDS_curated/derivatives/afq/participants.tsv",
+    "catalog_url": "s3://fcp-indi/data/Projects/HBN/BIDS_curated/derivatives/afq/participants.tsv",
+    "version": "url-347cbb1b1f8b3dbc"
+  },
+  "pod2_afq_profiles": {
+    "date": "2022-04-09",
+    "url": "https://fcp-indi.s3.amazonaws.com/data/Projects/HBN/BIDS_curated/derivatives/afq/combined_tract_profiles.csv",
+    "catalog_url": "s3://fcp-indi/data/Projects/HBN/BIDS_curated/derivatives/afq/combined_tract_profiles.csv",
+    "version": "url-bc324dae5a040336"
+  },
+  "pod2_qc_table": {
+    "date": "2022-02-02",
+    "url": "https://fcp-indi.s3.amazonaws.com/data/Projects/HBN/BIDS_curated/derivatives/qsiprep/participants.tsv",
+    "catalog_url": "s3://fcp-indi/data/Projects/HBN/BIDS_curated/derivatives/qsiprep/participants.tsv",
+    "version": "url-b2ad9e94f8c19f03"
+  }
+}

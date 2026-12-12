@@ -48,6 +48,12 @@ Keep separate tables to preserve every assessment or visit. Choose **Keep only a
 
 Recording inputs create a `file_inventory.csv` with source paths, session and acquisition labels, and paths to any copies. For recognized BIDS inputs, `bids_files.tsv` identifies the selected recordings and their roots. Copies that preserve the original layout carry shared BIDS metadata for downstream tools. [Export workflow examples](examples/README.md#exports-for-different-studies)
 
+In **Dataset builder → Export**, choose CSV, TSV, Excel (`.xlsx`), or SPSS (`.sav`) for your tables. Install `python -m pip install ".[gui,formats]"` to enable the two native formats in the desktop app. SPSS exports include `spss_variables.tsv` to map SPSS variable names back to the original headers. See **Documentation → Open the export in your software** for import guides.
+
+Save a folder or a ZIP. The root `participants` table lists each selected ID. Link it to the assessment tables or the per-file inventory by `participant_id`. Choose **Copy with source layout** for BIDS and FreeSurfer tools, or **Copy into participant folders** for case review. Both retain original acquisition names and paths, including repeats. Extract ZIPs before pointing an imaging pipeline at their contents.
+
+Catalog and Documentation show separate dates for HBN release events, pinned NEMAR versions, reported file modifications and local checks where available. Dates are linked to their sources in Documentation.
+
 Use **Save study plan** to keep the selected participants, input paths and table fingerprints with your study. **Run saved study plan** in Dataset builder lets you review the inputs and disk space, then export to a new folder. From the command line, run `hbn workspace run study.json --authorized`.
 
 Participant availability depends on what has been indexed. An unknown entry means there is no evidence in the loaded index. Obtain restricted clinical tables through your approved access and keep them on approved storage.

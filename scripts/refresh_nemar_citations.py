@@ -24,6 +24,7 @@ def published_citation(record):
         "title": data["name"],
         "authors": data["authors"],
         "year": int(data["publish_date"][:4]),
+        "published": data["latest_version_at"][:10],
         "version": version,
         "doi": doi,
     }

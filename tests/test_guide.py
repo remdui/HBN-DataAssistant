@@ -52,6 +52,16 @@ class ResearchGuideTests(unittest.TestCase):
         self.assertIn("papers", [page["id"] for page in self.guide.pages("Meisler reading")])
         self.assertNotIn("10.7554/eLife.82088", [ref.url for ref in refs])
 
+    def test_release_cutoff_and_exact_provider_version_have_separate_dates(self):
+        events = {entry.label: entry.date for entry in self.guide.timeline("eeg_bids_r11")}
+        self.assertEqual(events["HBN data cutoff"], "2022-11-23")
+        self.assertEqual(events["HBN release announcement"], "2024-06-04")
+        self.assertEqual(events["NEMAR version published"], "2026-05-25")
+        self.assertFalse(any(
+            "NEMAR" in event.label for event in self.guide.timeline("eeg_bids_r11", version="v0.1.0")
+        ))
+        self.assertIn("tool_exports", [page["id"] for page in self.guide.pages("SPSS")])
+
     def test_study_export_records_source_version_and_references(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

@@ -51,20 +51,17 @@ def _releases(guide):
             title = link(sources[0].url, release)
         else:
             title = escape(release)
-        context = " · ".join(row.get("quality_events", ()))
+        reported = row.get("release_notes_reported", {}).get("announcement_or_release_date")
+        date = ("Announced " + reported) if reported else row.get("portal_table_date", "")
+        context = " · ".join(filter(None, (date, *row.get("quality_events", ()))))
         rows.append(title + ("<br>" + escape(context) if context else ""))
     return _heading(2, "Release notes") + _items(rows)
 
 
 def _release_brief(row):
-    """Keep the portal date separate from the announcement and reported counts."""
+    """Show reported counts and changes for a release note."""
     reported = row.get("release_notes_reported", {})
     pieces = [_heading(2, "What this release reports")]
-    if date := row.get("portal_table_date"):
-        label = "Data cutoff" if row.get("date_kind") == "data_cutoff" else "Portal date"
-        pieces.append(_paragraph(f"{label} · {date}"))
-    if date := reported.get("announcement_or_release_date"):
-        pieces.append(_paragraph(f"Announcement or release date · {date}"))
     for key, name in (("phenotype", "Phenotypic data"), ("mri", "MRI"), ("eeg", "EEG")):
         counts = []
         if (count := reported.get(key + "_new")) is not None:
@@ -80,12 +77,23 @@ def _release_brief(row):
     return "".join(pieces)
 
 
+def _workflow(steps):
+    """Show a short, clickable overview of the desktop workflow."""
+    cells = "".join(
+        f'<td><b>{link("hbn-nav:" + target, title)}</b><br>{escape(description)}</td>'
+        for target, title, description in steps
+    )
+    return '<table width="100%" cellpadding="9" cellspacing="5" class="workflow"><tr>' + cells + "</tr></table>"
+
+
 def topic_html(guide, topic):
     """Render a guide article and links that lead back into the study workflow."""
     parts = [
         _heading(1, topic["title"]),
         _paragraph(topic["summary"], "intro"),
     ]
+    if steps := topic.get("workflow"):
+        parts.append(_workflow(steps))
     if actions := topic.get("actions"):
         parts.append(_items([link(f"hbn-nav:{target}", title) for target, title in actions]))
     if (featured := topic.get("featured_resource")) in guide.records:
@@ -104,6 +112,7 @@ def topic_html(guide, topic):
     examples = guide.example_papers() if topic.get("show_library") else guide.papers(topic.get("examples", ()))
     parts.append(_references("Studies using HBN", examples))
     parts.append(_references("Official documentation", guide.links(topic.get("sources", ()))))
+    parts.append(_references("Further resources", guide.web_links(topic.get("web_resources", ()))))
     return "".join(parts)
 
 
@@ -131,6 +140,11 @@ def resource_html(guide, profile):
         _paragraph(record.get("description", ""), "intro"),
         _resource_facts(guide, profile),
     ]
+    if profile.dates:
+        parts.append(_heading(2, "Release and file dates") + _items([
+            (link(event.url, event.label) if event.url else escape(event.label)) + " · " + escape(event.date)
+            for event in profile.dates
+        ]))
     if profile.access_note:
         parts.append(_paragraph(profile.access_note))
     if profile.license_note:

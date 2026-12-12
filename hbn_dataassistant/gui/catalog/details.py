@@ -25,9 +25,10 @@ class ResourceDetails(QScrollArea):
     action_requested = Signal(str)
     guide_requested = Signal(str)
 
-    def __init__(self, resolver, parent=None, *, field_resolver=None, file_evidence=None):
+    def __init__(self, resolver, parent=None, *, field_resolver=None, file_evidence=None, timeline=None):
         super().__init__(parent)
         self.resolver = resolver
+        self.timeline = timeline
         self.field_resolver = field_resolver
         self.file_evidence = file_evidence
         self.record = None
@@ -56,6 +57,7 @@ class ResourceDetails(QScrollArea):
             "Access",
             "Provider",
             "Release",
+            "Dates",
             "Measurements",
             "Fields",
             "File format",
@@ -132,6 +134,18 @@ class ResourceDetails(QScrollArea):
             source = "Measured from the download" if observation.get("sha256") else "Reported by the provider"
             size_note = f"{source} on {observation['checked_at'][:10]}"
         self.values["File size"].setToolTip(size_note)
+        dates = self.timeline(record["id"]) if self.timeline else ()
+        date_labels = {
+            "HBN data cutoff": "HBN cutoff",
+            "HBN release announcement": "HBN announced",
+            "NEMAR version published": "NEMAR published",
+            "Parent NEMAR version published": "NEMAR parent",
+            "Provider file last modified": "File modified",
+        }
+        dates_text = [f"{date_labels.get(entry.label, entry.label)} · {entry.date}" for entry in dates]
+        self.values["Dates"].setToolTip("\n".join(f"{entry.label} · {entry.date}" for entry in dates))
+        if observation and observation.get("checked_at"):
+            dates_text.append(f"File checked by the app · {observation['checked_at'][:10]}")
         formats = observation.get("formats", {}) if observation else {}
         contents = ", ".join(f"{count:,} {kind.lstrip('.').upper()}" for kind, count in sorted(formats.items()))
         for name, value in (("File size", size), ("Contents", contents)):
@@ -141,6 +155,7 @@ class ResourceDetails(QScrollArea):
             "Access": record["access_label"],
             "Provider": record["provider_label"],
             "Release": str(record.get("release") or record.get("version") or "—"),
+            "Dates": "\n".join(dates_text) or "No date recorded",
             "Measurements": ", ".join(map(type_label, record.get("data_type_ids", ()))) or "—",
             "Fields": field_summary,
             "File format": ", ".join(record.get("formats", ())) or "—",

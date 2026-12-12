@@ -80,7 +80,7 @@ class GuiSmokeTest(unittest.TestCase):
             window.open_guide_topic("releases")
             self.assertIn("hbn-resource:notes_r11", guide.article.toHtml())
             window.open_resource_guide("notes_r11")
-            self.assertIn("Data cutoff · 2022-11-23", guide.article.toPlainText())
+            self.assertIn("HBN data cutoff · 2022-11-23", guide.article.toPlainText())
             self.assertIn("2024-06-04", guide.article.toPlainText())
             window.nav_group.button(1).click()
             self.assertEqual(window.stack.currentIndex(), 1)

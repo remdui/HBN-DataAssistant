@@ -8,9 +8,17 @@
       {"title": "Find participants before downloading", "text": "Open Participants and add the measurements your study requires. Add a table condition when you need a value such as a score, scan site or quality metric. Check the overlap before choosing a download."},
       {"title": "Build a small export first", "text": "After downloading a table, choose Continue to filters, then Load selected data. In Export, choose the columns you need. Save a study plan to repeat your choices later with Run saved study plan."}
     ],
-    "actions": [["catalog", "Browse the Catalog"], ["participants", "Find participants"], ["dataset", "Open Dataset builder"]],
+    "workflow": [
+      ["catalog", "Choose data", "Browse recordings and assessments."],
+      ["participants", "Find participants", "Check overlap and source coverage."],
+      ["dataset", "Build an export", "Choose a format for your analysis."]
+    ],
+    "web_resources": [
+      ["https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/index.html#HBNataglance", "HBN at a glance, the study’s illustrated summary"],
+      ["https://neuromechanist.github.io/data/hbn-insights/", "HBN EEG task and release dashboard"]
+    ],
     "featured_resource": "metadata_r11_1",
-    "topics": ["study", "access", "exports", "terms"],
+    "topics": ["study", "access", "exports", "tool_exports", "terms"],
     "resources": ["metadata_r11_1", "mriqc_functional"],
     "sources": [["portal", "HBN scientific data portal"], ["faq", "HBN questions and answers"]],
     "papers": ["hbn"]
@@ -141,6 +149,7 @@
     "summary": "A release note describes what a provider announced or measured. A file listing records what the app has observed at a particular source and version.",
     "keywords": "versions snapshots missing unknown participant counts cohort duplicates R11 release notes demographics completeness",
     "sections": [
+      {"title": "Read the dates in context", "text": "The data cutoff, HBN announcement, provider version date, file modification date and the app’s check date describe different events. Release 11 used a November 2022 data cutoff. Its release note announced availability in June 2024."},
       {"title": "Choose your evidence", "text": "Use a data availability filter for the exact measurement you need. A listed bundle establishes that an archive exists. Individual scans become known when the source listing or an inspection identifies them."},
       {"title": "Compare releases without double-counting", "text": "HBN corrections and later releases can overlap. NEMAR and the HBN portal can report different counts. Count unique participants with the measurements required for your analysis from the pinned source."},
       {"title": "Keep the version with the study", "text": "Save a cohort or study plan so you can document the inputs and filters used. If a data source changes, review the new file listing and any revised access terms before rebuilding the study."}
@@ -159,10 +168,33 @@
     "sections": [
       {"title": "Select people and observations", "text": "Use Participants to start with a cohort or load HBN files in Dataset builder. Add filters from those tables. Use Input coverage to check overlap. Keep repeated assessment rows separate unless you can match visits and respondents across instruments."},
       {"title": "Choose what the export contains", "text": "Export assessment tables and, when needed, recording copies. A BIDS copy can preserve the source folder layout and companion metadata. The export includes a column guide where applicable, sources and citations, file inventory and provenance."},
-      {"title": "Reproduce the export", "text": "Save a study plan in the Export tab. Choose Run saved study plan in Dataset builder to review and run it into a new folder. Use hbn workspace run for the same workflow from the command line. The Python study controller exposes the preparation, selection and export steps. The R integration can run the saved plan and read the output tables."}
+      {"title": "Reproduce the export", "text": "Save a study plan in the Export tab. Choose Run saved study plan in Dataset builder to review and run it to a new folder or ZIP. Use hbn workspace run for the same workflow from the command line. The Python study controller exposes the preparation, selection and export steps. The R integration can run the saved plan and read the output tables."}
     ],
     "actions": [["dataset", "Open Dataset builder"]],
-    "topics": ["releases", "papers"],
+    "topics": ["tool_exports", "releases", "papers"],
+    "sources": [["bids_spec", "BIDS specification"]],
+    "papers": ["bids"]
+  },
+  {
+    "id": "tool_exports",
+    "title": "Open the export in your software",
+    "summary": "Choose a format for tables and a folder layout for recordings. Each export includes a participant roster, coverage and source information.",
+    "keywords": "Excel XLSX spreadsheet SPSS SAV IBM CSV TSV R readr Python pandas FreeSurfer BIDS MRI sessions participant folder zip",
+    "sections": [
+      {"title": "Excel and SPSS", "text": "Choose XLSX for Excel or SAV for SPSS. Install the optional formats package to enable these options. SAV includes a variable-name map back to the original headers. When importing CSV, choose text for identifiers and coded text fields with leading zeros."},
+      {"title": "R, Python and other statistics tools", "text": "Use CSV or TSV and import by the header in the first row. Link the selected tables with participant_id. An assessment table can have several rows per participant. Match visit and respondent fields only where the source documents comparable observations."},
+      {"title": "BIDS, FreeSurfer and repeated scans", "text": "Choose the source layout for pipeline use. Each input keeps its original hierarchy and acquisition names. The file inventory records session, run, echo, acquisition and relative output path where applicable. Some older HBN series use folder names instead of BIDS labels. Preserve these paths and do not infer visit order from sorting."},
+      {"title": "Move the package or use existing files", "text": "Choose ZIP for a portable package, or folder for immediately accessible contents. Extract the ZIP before running a pipeline. Use List original files only when your analysis can read from the same source location."}
+    ],
+    "actions": [["dataset", "Open Dataset builder"]],
+    "topics": ["exports", "mri", "phenotypes", "releases"],
+    "web_resources": [
+      ["https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers", "Excel guidance on identifiers and leading zeros"],
+      ["https://www.ibm.com/docs/en/SSLVMB_32.0.0/pdf/IBM_SPSS_Statistics_Data_Management_SAS.pdf", "IBM guide to importing tables in SPSS Statistics"],
+      ["https://freesurfer.net/fswiki/freesurferstats2table", "FreeSurfer tools for surface and volume tables"],
+      ["https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html", "Read delimited data in Python with pandas"],
+      ["https://readr.tidyverse.org/reference/read_delim.html", "Read delimited data in R with readr"]
+    ],
     "sources": [["bids_spec", "BIDS specification"]],
     "papers": ["bids"]
   },

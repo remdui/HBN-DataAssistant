@@ -206,11 +206,14 @@ class Application:
 
     def resolve(self, record_id):
         """Explain a resource's access terms, distribution options, and observations."""
+        from dataclasses import asdict
+
         result = self.catalog.resolve(record_id)
         from .distributions import preferred_sources
 
         result["preferred_distributions"] = list(preferred_sources(self.catalog, record_id))
         result["alternative_policy"] = "File checksum must establish equivalence before fallback."
+        result["dates"] = [asdict(event) for event in self.guide.timeline(record_id)]
         result["observations"] = [
             row for row in self.repository.observations() if row["record_id"] == record_id
         ]

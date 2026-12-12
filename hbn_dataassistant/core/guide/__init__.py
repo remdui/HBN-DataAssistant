@@ -6,6 +6,7 @@ from functools import cache
 from ...providers.nemar import published_member, published_member_url
 from ..catalog.load import BUNDLED_CATALOG, read_json
 from ..provenance import digest
+from .dates import ResourceDate, resource_dates
 from .references import Reference, dataset_reference, distinct, paper_reference, web_url
 
 DIRECTORY = BUNDLED_CATALOG / "guide"
@@ -47,6 +48,7 @@ def _bundled():
         read_json(DIRECTORY / "topics.json"),
         read_json(DIRECTORY / "publications.json"),
         read_json(DIRECTORY / "nemar_citations.json"),
+        read_json(DIRECTORY / "file_dates.json"),
     )
 
 
@@ -63,6 +65,7 @@ class ResourceGuide:
     warnings: tuple[str, ...]
     access_note: str
     license_note: str
+    dates: tuple[ResourceDate, ...]
 
 
 class ResearchGuide:
@@ -77,7 +80,7 @@ class ResearchGuide:
             row.get("url"): row["id"] for row in self.records.values()
             if row["category"] == "release_notes"
         }
-        topics, self.publications, self.dataset_citations = _bundled()
+        topics, self.publications, self.dataset_citations, self.file_dates = _bundled()
         self.topics = {topic["id"]: topic for topic in topics}
         self.warnings = {item["id"]: item["description"] for item in catalog.section("source_conflicts")}
 
@@ -89,6 +92,7 @@ class ResearchGuide:
                 topic["title"], topic["summary"], topic.get("keywords", ""),
                 *(section["title"] + " " + section["text"] for section in topic["sections"]),
                 *(name for _, name in topic.get("sources", ())),
+                *(name for _, name in topic.get("web_resources", ())),
                 *(self.records[rid]["name"] for rid in topic.get("resources", ()) if rid in self.records),
             ]
             if topic.get("show_library"):
@@ -106,6 +110,10 @@ class ResearchGuide:
     def choices(self, ids):
         """Return named catalog destinations that exist in the active catalog."""
         return tuple((rid, self.records[rid]["name"]) for rid in dict.fromkeys(ids) if rid in self.records)
+
+    def web_links(self, resources):
+        """Resolve tutorial links maintained with the offline guide."""
+        return tuple(Reference(label, url, "Documentation") for url, label in resources if web_url(url))
 
     def papers(self, ids):
         """Resolve a list of papers in displayed order."""
@@ -153,6 +161,18 @@ class ResearchGuide:
             tuple(self.warnings[key] for key in record.get("warning_ids", ()) if key in self.warnings),
             ACCESS_GUIDANCE.get(record["access"], ""),
             self._license_note(record, parent),
+            self.timeline(record_id, version=version),
+        )
+
+    def timeline(self, record_id, *, version=None):
+        """Return date evidence for a resource without contacting providers."""
+        record = self.records[record_id]
+        parent = self.records.get(record.get("parent_id"))
+        dataset = parent or record
+        return resource_dates(
+            record, dataset, self.release_for(record) or self.release_for(dataset),
+            self._source_version(record, dataset, version), self.sources, self.dataset_citations,
+            self.file_dates,
         )
 
     @staticmethod

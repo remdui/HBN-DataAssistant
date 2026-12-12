@@ -14,7 +14,9 @@ Check your edits from the project folder.
 python main.py validate
 ```
 
-The [documentation articles](hbn_dataassistant/resources/guide/topics.json) reuse the catalog’s source keys and resource IDs. Add verified data or methods papers to [publications.json](hbn_dataassistant/resources/guide/publications.json). Associate instrument papers with the relevant records and cite the HBN study descriptor for general study context. Run `python -m scripts.refresh_nemar_citations` to refresh pinned version DOIs from NEMAR.
+The [documentation articles](hbn_dataassistant/resources/guide/topics.json) reuse the catalog’s source keys and resource IDs. Add verified data or methods papers to [publications.json](hbn_dataassistant/resources/guide/publications.json). Associate instrument papers with the relevant records and cite the HBN study descriptor for general study context.
+
+Run `python -m scripts.refresh_nemar_citations` for publication dates and DOIs for pinned versions. Run `python -m scripts.refresh_resource_dates` to refresh the **Last-Modified** evidence for public files from headers. These dates describe the file served by the provider. HBN cutoff and announcement dates come from the release notes in the catalog.
 
 To check a collection's file list for the participant archive, run `hbn archive update --target RESOURCE_ID --refresh`.
 
