@@ -160,6 +160,9 @@ class ResourceDetails(QScrollArea):
             skipped = observation.get("headers_skipped", 0) + observation.get("header_failures", 0)
             if skipped:
                 contents += f"\n{skipped:,} table headers unchecked"
+            if headerless := observation.get("headerless_tables"):
+                noun = "file starts" if headerless == 1 else "files start"
+                contents += f"\n{headerless:,} {noun} with participant IDs"
         protocol = "\n".join(f"{label} · {value}" for label, value in protocol_facts(record))
         for name, value in (("File size", size), ("Contents", contents), ("Assessment protocol", protocol)):
             self.values[name].setVisible(bool(value))

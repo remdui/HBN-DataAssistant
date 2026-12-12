@@ -229,9 +229,14 @@ class AuditTests(unittest.TestCase):
         with ZipFile(archive, "w") as stream:
             stream.writestr("sub-NDARAA123ABC/eeg/signal.bdf", b"eeg")
             stream.writestr("sub-NDARAA123ABC/eeg/task-rest_events.tsv", "onset\tduration\n0\t1\n")
+            stream.writestr("__MACOSX/._participant-list.csv", b"\x00\x05\x16\x07\xff")
+            stream.writestr("participant-list.csv", "NDARAA123ABC\nNDARBB456DEF\n")
         result = inspect_contents(archive, ["eeg_downsampled"], lambda: False)
         self.assertEqual(result["measurements"], {"eeg_downsampled": 1})
         self.assertEqual(result["fields"], {"Event tables": ["onset", "duration"]})
+        self.assertEqual(result["header_failures"], 0)
+        self.assertEqual(result["headerless_tables"], 1)
+        self.assertEqual(result["resource_forks"], 1)
         self.assertNotIn("NDARAA123ABC", str(result))
 
     def test_headerless_participant_filter_keeps_the_first_id(self):

@@ -15,7 +15,7 @@ import zlib
 from hbn_dataassistant.api import Application
 from hbn_dataassistant.core.provenance import now
 from hbn_dataassistant.core.source_policy import PUBLIC_ACCESS
-from hbn_dataassistant.participant_archive.audit.content import ArchiveContents, _format
+from hbn_dataassistant.participant_archive.audit.content import ArchiveContents, _format, is_appledouble
 from hbn_dataassistant.participant_archive.audit.remote import RangeReader
 from hbn_dataassistant.participant_archive.audit.store import file_key
 from hbn_dataassistant.providers.http import open_public_https
@@ -30,7 +30,7 @@ def table_windows(archive):
     """Use ZIP offsets to request only local headers and compressed table bytes."""
     ordered = sorted(archive.infolist(), key=lambda info: info.header_offset)
     for index, info in enumerate(ordered):
-        if info.is_dir() or info.external_attr >> 16 & 0o170000 == 0o120000:
+        if info.is_dir() or info.external_attr >> 16 & 0o170000 == 0o120000 or is_appledouble(info.filename):
             continue
         if _format(info.filename).removesuffix(".gz") not in {".csv", ".tsv"}:
             continue

@@ -35,6 +35,12 @@ def _format(name):
     return PurePosixPath(lower).suffix or "(no extension)"
 
 
+def is_appledouble(name):
+    """Recognize the resource-fork entries macOS adds alongside ZIP members."""
+    path = PurePosixPath(name)
+    return "__MACOSX" in path.parts and path.name.startswith("._")
+
+
 def _table_fields(stream, kind):
     line = stream.readline(HEADER_LIMIT + 1)
     if not line or len(line) > HEADER_LIMIT:
@@ -80,6 +86,8 @@ class ArchiveContents:
         self._unpacked = 0
         self.header_failures = 0
         self.header_skips = 0
+        self.headerless_tables = 0
+        self.resource_forks = 0
         self.complete = True
         self.member_entries = member_entries
         self.sample_headers = sample_headers
@@ -105,7 +113,9 @@ class ArchiveContents:
             self.measurements[measurement] += 1
         if self.member_entries is not None:
             self.member_entries.append((name, size, measurement))
-        if read_header and kind.removesuffix(".gz") in {".csv", ".tsv"}:
+        if is_appledouble(name):
+            self.resource_forks += 1
+        elif read_header and kind.removesuffix(".gz") in {".csv", ".tsv"}:
             self.read_header(name, kind, opener)
 
     def read_header(self, name, kind, opener):
@@ -128,11 +138,12 @@ class ArchiveContents:
         except InterruptedError:
             raise
         except (ValueError, csv.Error, OSError, RuntimeError, EOFError):
-            fields = ()
+            self.header_failures += 1
+            return
         if fields:
             self.fields.setdefault(title, {}).update(dict.fromkeys(fields))
         else:
-            self.header_failures += 1
+            self.headerless_tables += 1
 
     def read_zip(self, archive, *, read_headers=True):
         """Record all ordinary member names and lengths from a ZIP directory."""
@@ -149,9 +160,11 @@ class ArchiveContents:
             "formats": dict(self.formats),
             "measurements": dict(self.measurements),
             "fields": {name: list(fields) for name, fields in self.fields.items()},
-            "headers_read": self._headers - self.header_failures,
+            "headers_read": self._headers - self.header_failures - self.headerless_tables,
             "header_failures": self.header_failures,
             "headers_skipped": self.header_skips,
+            "headerless_tables": self.headerless_tables,
+            "resource_forks": self.resource_forks,
             "member_scan_complete": self.complete,
         }
 
