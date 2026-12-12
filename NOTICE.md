@@ -2,6 +2,7 @@
 
 Remy Duijsens created HBN-DataAssistant as an independent research tool. The
 [MIT License](LICENSE) covers the project’s software and original documentation.
+See [image credits](docs/images/README.md) for the documentation illustrations and screenshots.
 
 ## Study and data credits
 

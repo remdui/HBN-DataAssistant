@@ -1,0 +1,43 @@
+# Maintainer guide
+
+Use a separate runtime and data folder when checking upstream changes. Developer commands use `hbn --developer-mode`. The desktop equivalent is `hbn gui --developer-mode`.
+
+## Update the catalog
+
+1. Find the entry in [records/](../hbn_dataassistant/resources/records/). Keep its ID if the same resource moves. Add new releases and their sources in [catalog.json](../hbn_dataassistant/resources/catalog.json).
+2. Edit [provider_settings.json](../hbn_dataassistant/resources/provider_settings.json) for storage or ownership changes. Change a [provider adapter](../hbn_dataassistant/providers/) if the service changes how it lists or serves files.
+3. Check source, version, access, and citations. Run `hbn validate --self-test`. Update the [in-app topics](../hbn_dataassistant/resources/guide/topics.json) when research instructions change.
+
+| Refresh | Command |
+| --- | --- |
+| Public field lists and release dictionary | `python -m scripts.build_catalog_fields` (requires `openpyxl`) |
+| Pinned NEMAR citations | `python -m scripts.refresh_nemar_citations` |
+| Public file Last-Modified dates | `python -m scripts.refresh_resource_dates` |
+| Reviewed public file sizes and headers | `python -m scripts.bundle_file_evidence` |
+
+Keep the provider file date, HBN release announcement, and inspection date separate.
+
+## Review participant evidence
+
+```sh
+hbn --developer-mode archive update --target metadata_r11_1 --refresh
+hbn --developer-mode archive rebuild
+hbn archive status
+```
+
+`update` checks missing or failed sources by default. Use `--refresh` to recheck a source and `--signed-in` where native listings require NITRC. `rebuild` uses the evidence already collected. These commands do not ship the local archive.
+
+For sizes and headers, use `archive audit RESOURCE_ID --max-mib 24 --authorized`. For native archive members, use `archive inspect RELEASE_ID --release --max-mib 64 --authorized`. Both require developer mode and discard each temporary download after inspection. Use `--help` to review scope and limits.
+
+## Ship a reviewed archive
+
+```sh
+hbn --developer-mode archive stage-release candidate
+hbn --developer-mode archive bundle candidate reviewed-release --approvals approvals.json
+```
+
+Review the candidate’s approval template against the source terms. Approve only observations you can redistribute. Keep approved public evidence with its manifest and notices under [participant_archive/](../hbn_dataassistant/resources/participant_archive/). Keep restricted data and local evidence out of Git.
+
+For a catalog change that leaves approved sources intact, `archive rebase-release OLD_CATALOG_DIRECTORY RELEASE_DIR` checks whether the reviewed bundle can carry forward. Increase `knowledge_generation` in [archive_release.json](../hbn_dataassistant/resources/archive_release.json) only when users need a rebuild. A software version bump alone leaves the active archive in place.
+
+Validate with an empty runtime before releasing. Check that the bundled archive opens offline and that a saved cohort or study can still be read. Review [the notices](../NOTICE.md) and [test instructions](development.md).
