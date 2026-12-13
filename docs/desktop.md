@@ -2,6 +2,14 @@
 
 Run `python main.py` from the extracted source folder with Python 3.11 or later. See the [README](../README.md#start-with-the-desktop-app) for download and setup. In **Settings**, choose a **Research data folder** on a drive with enough space for your study. If Qt reports a missing library on Linux, see [Qt’s Linux requirements](https://doc.qt.io/qt-6/linux-requirements.html).
 
+The default catalog follows the installed package, even when the checkout is moved.
+Existing custom catalog and research data paths are kept. If a custom catalog is no
+longer available, use `python main.py --developer-mode settings set --catalog-dir
+PATH` with the correct catalog directory (use `hbn_dataassistant/resources` from
+the source checkout to restore the bundled catalog). Moving research data is a
+separate operation: update the research data folder and re-register inputs whose
+absolute paths have changed.
+
 ## Try a small study
 
 This example uses three made-up participants. It runs without a provider account or data download.
