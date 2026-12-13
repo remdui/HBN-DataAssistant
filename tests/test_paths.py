@@ -1,4 +1,5 @@
 """Storage tests use temporary directories, never a user's HBN database."""
+import json
 import os
 from pathlib import Path
 import sqlite3
@@ -7,7 +8,7 @@ import unittest
 from contextlib import closing
 from unittest.mock import patch
 
-from hbn_dataassistant.api import Application, Settings, SettingsStore
+from hbn_dataassistant.api import Application, CatalogError, Settings, SettingsStore
 from hbn_dataassistant.core import paths
 
 
@@ -98,3 +99,61 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(app.participants.store.directory, directory / 'participants' / app.catalog.fingerprint)
         with self.assertRaises(ValueError):
             Application(app.store, runtime_dir=directory)
+
+
+    def test_bundled_catalog_setting_is_portable(self):
+        store = SettingsStore(runtime_dir=self.runtime)
+        original = Settings.defaults(self.runtime)
+        store.save(original)
+        payload = json.loads(store.path.read_text(encoding="utf-8"))
+        self.assertEqual(payload["catalog_dir"], "bundled")
+        moved = self.root / "new-install" / "hbn_dataassistant" / "resources"
+        with patch("hbn_dataassistant.core.settings.default_catalog_dir", return_value=moved):
+            self.assertEqual(store.load().catalog_dir, moved)
+            self.assertEqual(store.load().data_dir, original.data_dir)
+
+    def test_moved_legacy_catalog_recovers_on_startup(self):
+        store = SettingsStore(runtime_dir=self.runtime)
+        old_catalog = self.root / "PycharmProjects" / "HBN-DataAssistant" / "catalog"
+        data = self.root / "external-data"
+        payload = Settings(old_catalog, data, "dark", show_unavailable_loris=False).as_dict()
+        store.path.write_text(json.dumps(payload), encoding="utf-8")
+        app = Application(runtime_dir=self.runtime)
+        self.assertEqual(app.settings.catalog_dir, Settings.defaults().catalog_dir)
+        self.assertGreater(app.catalog.summary.records, 0)
+        self.assertEqual(app.settings.data_dir, data)
+        self.assertEqual(app.settings.theme, "dark")
+        self.assertFalse(app.settings.show_unavailable_loris)
+        # Loading does not rewrite user settings; saving uses the portable form.
+        self.assertEqual(json.loads(store.path.read_text(encoding="utf-8")), payload)
+        store.save(app.settings)
+        self.assertEqual(json.loads(store.path.read_text(encoding="utf-8"))["catalog_dir"], "bundled")
+
+    def test_missing_catalog_from_previous_package(self):
+        store = SettingsStore(runtime_dir=self.runtime)
+        old_catalog = self.root / "old-install" / "hbn_dataassistant" / "resources"
+        store.save(Settings(old_catalog, self.root / "data"))
+        self.assertEqual(store.load().catalog_dir, Settings.defaults().catalog_dir)
+
+    def test_legacy_catalog_in_current_checkout(self):
+        store = SettingsStore(runtime_dir=self.runtime)
+        store.save(Settings(self.checkout / "catalog", self.root / "data"))
+        self.assertEqual(store.load().catalog_dir, Settings.defaults().catalog_dir)
+
+    def test_custom_catalog_is_not_replaced(self):
+        store = SettingsStore(runtime_dir=self.runtime)
+        custom = self.root / "custom" / "catalog"
+        store.save(Settings(custom, self.root / "data"))
+        self.assertEqual(store.load().catalog_dir, custom)
+        with self.assertRaisesRegex(CatalogError, "Check the saved catalog path"):
+            Application(runtime_dir=self.runtime)
+        app = Application(runtime_dir=self.runtime, catalog_dir=Settings.defaults().catalog_dir)
+        self.assertEqual(app.settings.catalog_dir, Settings.defaults().catalog_dir)
+        self.assertEqual(store.load().catalog_dir, custom)
+
+    def test_existing_catalog_at_old_location_is_preserved(self):
+        store = SettingsStore(runtime_dir=self.runtime)
+        custom = self.root / "other" / "HBN-DataAssistant" / "catalog"
+        custom.mkdir(parents=True)
+        store.save(Settings(custom, self.root / "data"))
+        self.assertEqual(store.load().catalog_dir, custom)
