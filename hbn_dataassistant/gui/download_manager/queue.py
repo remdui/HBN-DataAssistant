@@ -13,6 +13,8 @@ from .jobs import DownloadJob, waiting_files
 
 def overlaps(path, other):
     """Check equal, parent, and child locations before writing or deleting data."""
+    path = Path(path).expanduser().resolve()
+    other = Path(other).expanduser().resolve()
     return path == other or path in other.parents or other in path.parents
 
 
@@ -61,7 +63,6 @@ class DownloadQueue(QObject):
 
     def conflict(self, path, *, include_inputs=False):
         """Return the job using a destination or protecting an input path."""
-        path = Path(path).expanduser().resolve()
         for task in self._tasks():
             protected = (*task.writes, *task.reads) if include_inputs else task.writes
             if any(overlaps(path, other) for other in protected):

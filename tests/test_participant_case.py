@@ -21,7 +21,7 @@ class ParticipantCaseTest(unittest.TestCase):
     def setUp(self):
         scratch = TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
-        self.root = Path(scratch.name)
+        self.root = Path(scratch.name).resolve()
         self.app = Application(runtime_dir=self.root / "state", data_dir=self.root / "data")
         self.study = self.app.study
         self.cohort = Cohort(self.app.archive.index, (A, B), {}, {

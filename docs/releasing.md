@@ -13,7 +13,18 @@ GitHub Releases distributes the source code, a Python wheel, and a Python source
    python -m pip install build twine
    python -m build
    python -m twine check --strict dist/*
+   python scripts/check_distribution.py
    ```
+
+The distribution check reads the tracked resource and schema files, verifies the
+compressed participant archive against its manifest, and compares each bundled
+resource byte-for-byte (by SHA-256 and length) against both built artifacts.
+It warns about tracked files above 50 MiB and rejects files above GitHub's
+100 MiB regular Git limit. No resources are fetched, regenerated, or removed.
+
+GitHub Releases is the distribution channel. The check reports packages above
+the default PyPI upload limit without failing a GitHub release. Keep the
+reviewed prebuilt knowledge available for offline installation.
 
 ## Create and review the GitHub draft
 
@@ -24,6 +35,6 @@ git tag -a v1.0.0 -m "HBN-DataAssistant 1.0.0"
 git push origin v1.0.0
 ```
 
-The [Draft release workflow](../.github/workflows/release.yml) runs the Windows and Linux test matrix, builds both distributions, and installs the wheel to check the catalog, bundled archive, and synthetic study. After those checks pass, it creates a GitHub draft with the changelog entry, wheel, source distribution, and `SHA256SUMS`.
+The [Draft release workflow](../.github/workflows/release.yml) runs the Windows, macOS and Linux test matrix, builds both distributions, and installs the wheel to check the catalog, bundled archive, and synthetic study. After those checks pass, it creates a GitHub draft with the changelog entry, wheel, source distribution, and `SHA256SUMS`.
 
 Open [GitHub Releases](https://github.com/remdui/HBN-DataAssistant/releases), check the draft notes and all three assets, and choose **Publish release** when ready.
