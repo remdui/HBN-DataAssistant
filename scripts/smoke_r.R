@@ -18,6 +18,7 @@ local({
   result <- hbn_run(app, "examples/study.json", authorized = TRUE,
                     destination = file.path(root, "export"))
   exported <- read.csv(file.path(result$export, "measurements.csv"), check.names = FALSE)
-  stopifnot(nrow(exported) == 1L, "NDARBB456DEF" %in% unlist(exported))
+  stopifnot(nrow(exported) == 1L, exported$participant_id == "NDARBB456DEF",
+            exported[["demo.Age"]] == 9, exported[["demo.Score"]] == 107)
   message("R bridge: passed")
 })

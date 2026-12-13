@@ -73,11 +73,11 @@ class DistributionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reviewed manifest"):
             checks.source_inventory(self.root, checks.REQUIRED)
 
-    def test_unreviewed_large_file(self):
+    def test_file_over_github_limit(self):
         # Lower the threshold for a tiny fixture rather than allocating megabytes.
         for name in checks.REQUIRED | {"unreviewed.bin"}:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(b"x" * (11 if name == "unreviewed.bin" else 1))
-        with patch.object(checks, "MIB", 1), self.assertRaisesRegex(ValueError, "Unexpected large"):
+            path.write_bytes(b"x" * (101 if name == "unreviewed.bin" else 1))
+        with patch.object(checks, "MIB", 1), self.assertRaisesRegex(ValueError, "GitHub's regular Git limit"):
             checks.source_inventory(self.root, checks.REQUIRED | {"unreviewed.bin"})

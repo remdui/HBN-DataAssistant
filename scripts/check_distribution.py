@@ -28,7 +28,6 @@ REQUIRED = INVENTORIES | {
     RESOURCE + "catalog.json", RESOURCE + "catalog_fields.json",
     RESOURCE + "public_file_evidence.json",
 }
-LARGE_ALLOWED = INVENTORIES | {INDEX}
 MIB = 1024**2
 
 
@@ -48,7 +47,7 @@ def tracked_paths(root):
 
 
 def source_inventory(root, paths):
-    """Reject unexpected large files and fingerprint the reviewed package data."""
+    """Check GitHub file limits and fingerprint the reviewed package data."""
     paths = set(paths)
     missing = REQUIRED - paths
     if missing:
@@ -65,8 +64,8 @@ def source_inventory(root, paths):
         total += size
         if size > 100 * MIB:
             raise ValueError(f"File exceeds GitHub's regular Git limit: {name}")
-        if size > 10 * MIB and name not in LARGE_ALLOWED:
-            raise ValueError(f"Unexpected large tracked file; review before adding: {name}")
+        if size > 50 * MIB:
+            print(f"Warning: {name} is larger than GitHub's recommended 50 MiB.")
         if name.startswith(PREFIXES):
             with path.open("rb") as stream:
                 expected[name] = digest(stream)

@@ -13,6 +13,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(importlib.util.find_spec("PySide6") is not None, "Optional PySide6 dependency not installed")
 class GuiSmokeTest(unittest.TestCase):
+    def test_download_paths_overlap_after_normalization(self):
+        from hbn_dataassistant.gui.download_manager.queue import overlaps
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            target = root / "download"
+            self.assertTrue(overlaps(root / "sub" / ".." / "download", target))
+            self.assertTrue(overlaps(target / "file.csv", target))
+            self.assertFalse(overlaps(root / "other", target))
+
     def test_saving_display_settings_keeps_the_study_selection(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtWidgets import QApplication

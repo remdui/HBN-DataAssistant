@@ -19,17 +19,12 @@ GitHub Releases distributes the source code, a Python wheel, and a Python source
 The distribution check reads the tracked resource and schema files, verifies the
 compressed participant archive against its manifest, and compares each bundled
 resource byte-for-byte (by SHA-256 and length) against both built artifacts.
-It also rejects unexpected tracked files above 10 MiB unless explicitly
-reviewed in the script and rejects files above the regular Git size limit.
-The current reviewed inventories and archive are intentionally exempt from the
-10 MiB threshold. No resources are fetched, regenerated, or removed.
+It warns about tracked files above 50 MiB and rejects files above GitHub's
+100 MiB regular Git limit. No resources are fetched, regenerated, or removed.
 
-GitHub Releases is the current distribution channel. The bundled resources make
-the wheel and source distribution larger than the default PyPI upload allowance;
-the check reports this without failing a GitHub release. Do not remove the
-knowledge from the package merely to meet an upload limit. A future hosting
-migration must preserve a complete, verified prebuilt archive and an offline
-installation option, with compatible catalog versions and source notices.
+GitHub Releases is the distribution channel. The check reports packages above
+the default PyPI upload limit without failing a GitHub release. Keep the
+reviewed prebuilt knowledge available for offline installation.
 
 ## Create and review the GitHub draft
 
