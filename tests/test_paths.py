@@ -100,7 +100,6 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Application(app.store, runtime_dir=directory)
 
-
     def test_bundled_catalog_setting_is_portable(self):
         store = SettingsStore(runtime_dir=self.runtime)
         original = Settings.defaults(self.runtime)
@@ -162,10 +161,19 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(CatalogError):
             Application(runtime_dir=self.runtime)
 
-
     def test_empty_legacy_catalog_directory_recovers(self):
         store = SettingsStore(runtime_dir=self.runtime)
         old_catalog = self.root / "old" / "HBN-DataAssistant" / "catalog"
         old_catalog.mkdir(parents=True)
         store.save(Settings(old_catalog, self.root / "data"))
         self.assertEqual(store.load().catalog_dir, Settings.defaults().catalog_dir)
+
+    def test_existing_catalog_in_current_checkout_is_preserved(self):
+        store = SettingsStore(runtime_dir=self.runtime)
+        custom = self.checkout / "catalog"
+        custom.mkdir()
+        (custom / "data_catalog.json").write_text("{}", encoding="utf-8")
+        store.save(Settings(custom, self.root / "data"))
+        self.assertEqual(store.load().catalog_dir, custom)
+        with self.assertRaises(CatalogError):
+            Application(runtime_dir=self.runtime)

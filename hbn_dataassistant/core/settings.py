@@ -8,9 +8,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..providers.urls import is_public_https
+from . import paths
 from .catalog.load import BUNDLED_CATALOG
 from .files import atomic_json
-from .paths import default_data_directory, prepare_runtime, project_root, runtime_directory
+from .paths import default_data_directory, prepare_runtime, runtime_directory
 
 
 class SettingsError(Exception):
@@ -36,9 +37,7 @@ def _catalog_path(saved: str) -> Path:
         return bundled
 
     path = Path(saved).expanduser().resolve()
-    root = project_root()
-    if root is not None and path == root / "catalog":
-        return bundled
+    root = paths.project_root()
 
     # A missing default from a moved checkout is not a custom catalog.
     # Do not silently substitute an existing catalog file or a custom path.
