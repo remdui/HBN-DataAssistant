@@ -65,7 +65,7 @@ class ExportPackage:
     def text(self, name, content):
         """Store package metadata in UTF-8."""
         if self.archive is None:
-            self._target(name).write_text(content, encoding="utf-8")
+            self._target(name).write_text(content, encoding="utf-8", newline="\n")
         else:
             self.archive.writestr(name, content.encode("utf-8"))
 

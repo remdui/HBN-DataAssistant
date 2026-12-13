@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: '3.12'
+          python-version: '3.11'
       - name: Check version and prepare release notes
         run: |
           version="$(python -c 'from hbn_dataassistant import __version__; print(__version__)')"

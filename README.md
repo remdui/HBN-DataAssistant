@@ -13,7 +13,7 @@ HBN-DataAssistant makes it easier to work with [Healthy Brain Network](https://f
    python main.py
    ```
 
-   Use `python3` if that is your Python command. On first run, the launcher can download dependencies into a virtual environment. The desktop app is tested on Windows and Linux.
+   Use `python3` if that is your Python command. On first run, the launcher can download dependencies into a virtual environment. Automated headless desktop tests run on Windows, macOS and Linux.
 3. Open **Catalog** to browse available data, or try the [sample study](docs/desktop.md#try-a-small-study) to filter a synthetic table and export the matching participant.
 
 After setup, the catalog, bundled availability index, and sample study work offline. Downloading additional data requires an internet connection and may require provider approval. See the [HBN data guide](docs/data.md).

@@ -23,7 +23,7 @@ class ExportFormatsTest(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve()
         self.app = Application(runtime_dir=self.root / "runtime")
         self.study = self.app.study
         table = self.root / "assessments.csv"
