@@ -274,6 +274,21 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertEqual(downloads.scope.currentData(), "full")
             downloads.scope.setCurrentIndex(downloads.scope.findData("saved"))
             self.assertTrue(downloads.cohort.isEnabled())
+            from hbn_dataassistant.gui.dataset_builder.download_options import FSLR, TABLES
+            self.assertTrue(downloads.source.select("rbc_freesurfer"))
+            self.assertEqual(downloads.contents.currentData(), TABLES)
+            self.assertEqual(downloads.scope.currentText(), "Everyone with these files")
+            destination = str(Path(folder) / "my-surfaces")
+            downloads.restore_choices(FSLR, destination)
+            self.assertEqual(downloads.contents.currentData(), FSLR)
+            self.assertEqual(downloads.destination.text(), destination)
+            window.find_download_participants("rbc_freesurfer", FSLR, destination)
+            self.assertIn("rbc_freesurfer", window.participants_page.records)
+            with patch.object(window.research_page.data_page, "download") as download:
+                window.open_cohort(cohort)
+                download.assert_called_once_with(
+                    record_id="rbc_freesurfer", file_choice=FSLR, destination=destination,
+                )
             with patch.object(application.study.__class__, "release_participants", return_value=("NDARAA123ABC",)):
                 picker = ReleasePicker(application.study, "nitrc_mri_r11", window)
 

@@ -1,4 +1,4 @@
-"""Choose participants from a NITRC release without building a separate index."""
+"""Choose participants from a published source listing."""
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
@@ -12,19 +12,22 @@ from PySide6.QtWidgets import (
 
 from ..widgets import wrapped
 from ..workers import OperationWorker
+from ...participants import Cohort
 
 
 class ReleasePicker(QDialog):
     """Load the listing in the background and keep selections across searches."""
 
-    def __init__(self, study, record_id, parent=None, *, selected=()):
+    def __init__(self, study, record_id, parent=None, *, selected=(), load=None):
         super().__init__(parent)
         self.setWindowTitle("Choose participants")
         self.resize(510, 540)
         self.selected = set(selected)
         self.ids = ()
+        self.cohort = None
         layout = QVBoxLayout(self)
-        self.status = wrapped("Checking the NITRC release…", "muted")
+        layout.addWidget(wrapped("Search for IDs and tick the participants you need. Selections stay checked between searches."))
+        self.status = wrapped("Checking the participant list…", "muted")
         layout.addWidget(self.status)
         self.search = QLineEdit()
         self.search.setPlaceholderText("Find a participant ID")
@@ -43,7 +46,7 @@ class ReleasePicker(QDialog):
         self.confirm.setEnabled(False)
         layout.addWidget(self.buttons)
         self.worker = OperationWorker(
-            lambda _progress, _cancelled: study.release_participants(record_id)
+            lambda _progress, _cancelled: load() if load is not None else study.release_participants(record_id)
         )
         self.worker.completed.connect(self._load)
         self.worker.failed.connect(self.status.setText)
@@ -61,9 +64,14 @@ class ReleasePicker(QDialog):
         self.confirm.setEnabled(bool(self.selected and self.ids))
 
     def _load(self, participants):
+        if isinstance(participants, Cohort):
+            self.cohort = participants
+            participants = participants.participant_ids
         self.ids = participants
         self.selected.intersection_update(participants)
         self._show_matches()
+        if not participants:
+            self.status.setText("This source has no listed participant IDs.")
 
     def _show_matches(self):
         query = self.search.text().strip().casefold()
@@ -89,6 +97,6 @@ class ReleasePicker(QDialog):
 
     def _show_count(self):
         self.status.setText(
-            f"{len(self.selected):,} selected · {len(self.ids):,} participants in release"
+            f"{len(self.selected):,} selected · {len(self.ids):,} participants in this source"
         )
         self.confirm.setEnabled(self.worker is None and bool(self.selected))

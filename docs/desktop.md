@@ -15,13 +15,21 @@ This example uses three made-up participants. It runs without a provider account
 ## Build your own study
 
 1. **Find data.** Browse **Catalog** by data type or search for a measure. Use **Browse fields** to see documented or observed columns and **Documentation and citations** for the source, access steps, and papers.
-2. **Choose participants.** In **Participants**, add availability or table filters and check the counts. Use **Export table** for a quick roster, or carry the cohort into Dataset builder.
-3. **Get the inputs.** Choose **Set up download** for a resource, or download files for the cohort from **Dataset builder → Data**. Review access and disk space before downloading. For approved clinical tables, use **Import approved CSV…**.
+2. **Choose participants.** In **Participants**, add availability or table filters and check the counts. Use **Export table** for a quick roster, or choose **Choose HBN data…** to carry the selection into Dataset builder.
+3. **Get the inputs.** Open **Set up download** from a Catalog resource or **Download HBN data…** from Dataset builder. Review files, access, and disk space before downloading. For approved clinical tables, use **Import approved CSV…**.
 4. **Review and export.** Load the inputs in **Filters** and apply your study criteria. In **Export**, choose the columns and table layout, use **Preview rows**, then save a folder or ZIP.
 
 ![The Catalog with a public HBN demographics table selected and its access and download details visible](images/catalog.png)
 
 **Save study plan…** records the workflow so you can run it again. In **Data → Downloads and exports**, you can delete app-managed files. **Remove from study** leaves the files on disk.
+
+## Choose files and participants
+
+The download form asks what files you want and whose files to include. For FreeSurfer, choose measurement tables, participant folders, or template-space surfaces. **All participant outputs** includes all of these. Raw MRI is a separate Catalog resource.
+
+Use **Everyone with these files**, **Choose participant IDs**, or **Find participants by criteria…**. To reuse a group later, choose **Save selection…** in Participants. The saved group is also called a cohort.
+
+Some providers link to other datasets from a repository. **Files listed in this repository** covers its own files. Related datasets are available through their own sources.
 
 ## Follow a download
 

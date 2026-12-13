@@ -1,7 +1,7 @@
 """Local input selection and selective acquisition controls."""
 
 import csv
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
@@ -27,21 +27,21 @@ from PySide6.QtWidgets import (
 from ...research import Input
 from ...core.catalog.assessments import assessment_unshared
 from ...core.files import safe_relative
+from ...core.identity import path_identity
 from ...core.provenance import digest
 from ...research.access import LORIS, NITRC, access_gaps
 from ..provider_access import open_provider, show_access_review
 from ...core.source_policy import PUBLIC_TABLE_ID_COLUMNS
 from ...research.download_plan import is_downloadable_table, is_public_file, is_public_repository_table
 from ...research.input_sources import import_kinds
-from ...research.bids_events import offers_event_tables
 from ...core.source_policy import has_public_manifest
 from ...research.storage import format_bytes
-from ...research.rbc import offers_precomputed_tables
 from ...research.tables import TABLE_DELIMITERS, TEXT_ENCODINGS, read_columns
 from ...providers.nitrc import LOGIN
 from ..catalog.picker import ResourceField
 from ..models import RecordTableModel
 from .release_picker import ReleasePicker
+from .download_options import FREESURFER_ALL, file_choices
 from .local_files import LocalFilesDialog
 from .columns import ColumnField
 from ..widgets import label, wrapped
@@ -255,10 +255,12 @@ class DownloadDialog(QDialog):
         self.plan_review = None
         self.plan_error = ""
         self.release_ids = ()
+        self.picked_cohort = None
+        self.picked_listing = None
         self.active_cohort = cohort
         self.case_archive = None
         layout = QVBoxLayout(self)
-        layout.addWidget(wrapped("Choose a resource and review the files before downloading."))
+        layout.setSpacing(10)
         form = QFormLayout()
         self.coverage = (
             cohort.index.records_for(cohort.participant_ids, cohort.snapshots)
@@ -272,35 +274,44 @@ class DownloadDialog(QDialog):
         self.source_records = records
         self.matched_records = [record for record in records if record["id"] in self.coverage]
         self.source = ResourceField(application.catalog, records)
-        self.observed_only = QCheckBox("Only resources observed for this cohort")
+        self.observed_only = QCheckBox("Show only resources observed for these participants")
         self.observed_only.setVisible(bool(self.matched_records))
         self.observed_only.toggled.connect(self._change_source_scope)
         self.cohort = QLineEdit()
-        self.cohort.setPlaceholderText("Choose a saved cohort")
+        self.cohort.setPlaceholderText("Choose a participant selection saved from the Participants page")
         self.scope = QComboBox()
-        self.scope.setAccessibleName("Download scope")
+        self.scope.setAccessibleName("Participants")
         self.scope.currentIndexChanged.connect(self._scope_changed)
         self.destination = QLineEdit(str(application.settings.data_dir / "downloads"))
-        self.features_only = QCheckBox("Only precomputed FreeSurfer tables (much smaller)")
-        self.events_only = QCheckBox("Only task events and their definitions")
-        self.events_only.toggled.connect(self._event_destination)
+        self.destination.textChanged.connect(self.destination.setToolTip)
+        self.contents = QComboBox()
+        self.contents.setAccessibleName("Files to download")
+        self.contents.currentIndexChanged.connect(self._content_changed)
+        self.contents_note = wrapped("", "muted")
+        self.suggested_destination = ""
         self.terms = QCheckBox("I have checked the source access and use conditions.")
-        self.source_note = wrapped("")
+        self.source_note = wrapped("", "muted")
         form.addRow("Data resource", self.source)
-        form.addRow("Download scope", self.scope)
+        form.addRow("Files to download", self.contents)
+        form.addRow("", self.contents_note)
+        form.addRow("Participants", self.scope)
+        form.addRow("", self.source_note)
         self.cohort_picker = path_picker(self.cohort)
-        form.addRow("Saved cohort", self.cohort_picker)
+        form.addRow("Saved selection", self.cohort_picker)
+        participant_actions = QHBoxLayout()
+        self.release_picker = QPushButton("Choose IDs…")
+        self.release_picker.clicked.connect(self._choose_release_participants)
+        participant_actions.addWidget(self.release_picker)
+        self.criteria_button = QPushButton("Find participants by criteria…")
+        self.criteria_button.clicked.connect(self._find_participants)
+        participant_actions.addWidget(self.criteria_button)
+        participant_actions.addStretch()
+        form.addRow("", participant_actions)
         self.destination_picker = path_picker(self.destination, True)
         form.addRow("Destination folder", self.destination_picker)
         self.form = form
         layout.addLayout(form)
         layout.addWidget(self.observed_only)
-        layout.addWidget(self.features_only)
-        layout.addWidget(self.events_only)
-        self.release_picker = QPushButton("Choose participants from release…")
-        self.release_picker.clicked.connect(self._choose_release_participants)
-        layout.addWidget(self.release_picker)
-        layout.addWidget(self.source_note)
         layout.addWidget(self.terms)
         self.plan_status = wrapped("Checking available files and download sizes…", "muted")
         self.plan_status.hide()
@@ -339,25 +350,27 @@ class DownloadDialog(QDialog):
         return "", "Unavailable", "The catalog lists this resource for reference."
 
     def update_source(self):
-        """Adapt the cohort and precomputed measurement options to the resource."""
+        """Set up file and participant choices for the selected resource."""
         self.release_ids = ()
+        self.picked_cohort = None
+        self.picked_listing = None
         self.release_picker.hide()
-        self.release_picker.setText("Choose participants from release…")
+        self.criteria_button.hide()
         self.form.setRowVisible(self.scope, False)
         self.form.setRowVisible(self.cohort_picker, False)
         self.cohort_picker.setEnabled(False)
-        self.events_only.hide()
-        with QSignalBlocker(self.events_only):
-            self.events_only.setChecked(False)
+        with QSignalBlocker(self.scope), QSignalBlocker(self.contents):
+            self.scope.clear()
+            self.contents.clear()
+        self.form.setRowVisible(self.contents, False)
+        self.form.setRowVisible(self.contents_note, False)
+        self.suggested_destination = ""
         rid = self.source.record_id
         if not rid:
+            self.form.setRowVisible(self.destination_picker, False)
             self.review_button.setText("Review download")
             self.review_button.setEnabled(False)
-            self.form.setRowVisible(self.destination_picker, False)
-            self.form.setRowVisible(self.cohort_picker, False)
             self.terms.hide()
-            self.cohort_picker.setEnabled(False)
-            self.features_only.hide()
             self.source_note.hide()
             return
         record = self.application.catalog.get(rid)
@@ -368,80 +381,137 @@ class DownloadDialog(QDialog):
         self.terms.setVisible(action == "download")
         self.terms.setChecked(False)
         if action != "download":
-            self.cohort_picker.setEnabled(False)
-            self.form.setRowVisible(self.cohort_picker, False)
-            self.features_only.hide()
             self.source_note.setText(status)
             self.source_note.show()
             return
-        native_release = record["access"] == NITRC
-        direct = is_public_file(record) or is_public_repository_table(record)
-        precomputed = not direct and offers_precomputed_tables(record)
-        self.features_only.setVisible(precomputed)
-        self.features_only.setChecked(precomputed)
-        self.events_only.setVisible(offers_event_tables(record))
-        if direct:
-            profile = self.application.guide.for_resource(rid)
-            notes = [profile.access_note, profile.license_note]
-            if self.active_cohort and is_downloadable_table(record):
-                notes.append("This is a shared table. Apply the cohort to its rows in Filters.")
-            if self.active_cohort and "eeg_downsampled" in record.get("data_type_ids", ()):
-                notes.append("This download includes all files in the ZIP. The cohort is used to check coverage.")
-            self.source_note.setText("\n".join(line for line in notes if line))
-            self.source_note.setVisible(any(notes))
+        if is_public_file(record) or is_public_repository_table(record):
+            self._describe_shared_file(record)
         else:
-            with QSignalBlocker(self.scope):
-                self.scope.clear()
-                if self.active_cohort:
-                    self.scope.addItem(f"Current cohort · {self.active_cohort.count():,} participants", "current")
-                if native_release and self.application.nitrc.signed_in:
-                    self.scope.addItem("Select participants from release", "release")
-                if not native_release or self.application.nitrc.signed_in:
-                    self.scope.addItem("Full published collection", "full")
-                self.scope.addItem("Saved cohort", "saved")
-            self.form.setRowVisible(self.scope, True)
-            self._scope_changed()
-        self.destination.setText(str(self.application.settings.data_dir / "downloads" / rid))
+            self._set_file_choices(record)
+            self._set_participant_choices(record)
+        self._content_changed()
 
-    def _event_destination(self, checked):
-        """Use a separate default folder for an events-only download."""
-        base = self.application.settings.data_dir / "downloads" / self.source.record_id
-        events = base.with_name(f"{base.name}_events")
-        if Path(self.destination.text()) in (base, events):
-            self.destination.setText(str(events if checked else base))
+    def _describe_shared_file(self, record):
+        """Explain how a shared table or ZIP relates to the study selection."""
+        profile = self.application.guide.for_resource(record["id"])
+        notes = [profile.access_note, profile.license_note]
+        if self.active_cohort and is_downloadable_table(record):
+            notes.append("This file is shared. In Filters you can keep rows for your selected participants.")
+        if self.active_cohort and "eeg_downsampled" in record.get("data_type_ids", ()):
+            notes.append("The transfer includes the whole ZIP. Review shows coverage for your selected participants.")
+        self.source_note.setText("\n".join(line for line in notes if line))
+        self.source_note.setVisible(any(notes))
+
+    def _set_file_choices(self, record):
+        """Show the file groups that the resource actually publishes."""
+        with QSignalBlocker(self.contents):
+            for choice in file_choices(record):
+                self.contents.addItem(choice.label, choice)
+        self.form.setRowVisible(self.contents, True)
+
+    def _content_changed(self):
+        """Describe the files and suggest a destination specific to their contents."""
+        choice = self.contents.currentData()
+        self.contents_note.setText(choice.description if choice else "")
+        self.form.setRowVisible(self.contents_note, choice is not None)
+        rid = self.source.record_id
+        if rid:
+            suffix = choice.folder_suffix if choice else ""
+            destination = str(self.application.settings.data_dir / "downloads" / (rid + suffix))
+            if not self.suggested_destination or self.destination.text() == self.suggested_destination:
+                self.destination.setText(destination)
+                self.destination.setCursorPosition(0)
+            self.suggested_destination = destination
+
+    def _set_participant_choices(self, record):
+        """Offer the participant selection methods available for this source."""
+        native = record["access"] == NITRC
+        with QSignalBlocker(self.scope):
+            if self.active_cohort:
+                count = self.active_cohort.count()
+                noun = "participant" if count == 1 else "participants"
+                self.scope.addItem(f"Current selection · {count:,} {noun}", "current")
+            if not native or self.application.nitrc.signed_in:
+                self.scope.addItem("Everyone with these files", "full")
+                self.scope.addItem("Choose participant IDs", "release" if native else "picked")
+            self.scope.addItem("Use a saved selection", "saved")
+        self.form.setRowVisible(self.scope, True)
+        self.criteria_button.setVisible(has_public_manifest(record))
+        self._scope_changed()
 
     def _scope_changed(self):
-        """Explain the download scope and show only the controls it needs."""
+        """Explain whose files are included and prompt for any missing selection."""
         mode = self.scope.currentData()
         self.cohort_picker.setEnabled(mode == "saved")
         self.form.setRowVisible(self.cohort_picker, mode == "saved")
-        self.release_picker.setVisible(mode == "release")
+        selecting = mode in {"release", "picked"}
+        self.release_picker.setVisible(selecting)
+        count = len(self.release_ids)
+        if mode == "picked":
+            count = self.picked_cohort.count() if self.picked_cohort else 0
+        self.release_picker.setText(f"Change selection · {count:,} selected" if count else "Choose IDs…")
+        if mode is not None:
+            self.review_button.setEnabled(not selecting or count > 0)
         messages = {
-            "saved": "Choose a cohort saved from the Participants page.",
-            "release": "Choose participant archives from the provider’s release listing.",
-            "full": "Review the complete file listing and disk space before downloading.",
-            "current": "Review the files observed for the current cohort.",
+            "saved": "Choose a selection saved from the Participants page. A saved group is also called a cohort.",
+            "release": "Choose IDs from this release.",
+            "picked": "Choose IDs from the published participant list. Review shows coverage for the files you picked.",
+            "full": "Review shows how many participants and files are included, and the space they need.",
+            "current": "Use the group selected in Participants.",
         }
         note = messages.get(mode, "")
         if mode == "current" and self.source.record_id in self.coverage:
             found = self.coverage[self.source.record_id]
-            note = f"Observed for {found:,} of {self.active_cohort.count():,} selected participants."
+            count = self.active_cohort.count()
+            noun = "participant" if count == 1 else "participants"
+            note = f"Files listed for {found:,} of {count:,} selected {noun}."
         self.source_note.setText(note)
         self.source_note.setVisible(bool(note))
 
     def _choose_release_participants(self):
+        """Pick IDs from the provider listing and retain its revision for review."""
+        record_id = self.source.record_id
+        public = self.scope.currentData() == "picked"
+        selected = self.release_ids
+        load = None
+        if public:
+            selected = self.picked_cohort.participant_ids if self.picked_cohort else ()
+            preview = self.picked_listing
+            load = lambda: preview or self.application.archive.select(records=(record_id,), check_listings=True)
         dialog = ReleasePicker(
-            self.application.study,
-            self.source.record_id,
-            self,
-            selected=self.release_ids,
+            self.application.study, record_id, self, selected=selected, load=load,
         )
         if dialog.exec() == QDialog.DialogCode.Accepted:
-            self.release_ids = tuple(sorted(dialog.selected))
-            self.release_picker.setText(
-                f"Change selection · {len(self.release_ids):,} participants"
-            )
-            self.source_note.setText("Using the participants selected from this release.")
+            ids = tuple(sorted(dialog.selected))
+            if public:
+                self.picked_listing = dialog.cohort
+                self.picked_cohort = replace(dialog.cohort, participant_ids=ids)
+            else:
+                self.release_ids = ids
+            self._scope_changed()
+
+    def _find_participants(self):
+        """Continue in Participants with filters and keep the download choices."""
+        self.next_action = "find_participants"
+        super().accept()
+
+    def restore_choices(self, file_choice, destination):
+        """Restore the file group and destination after a participant search."""
+        for index in range(self.contents.count()):
+            if self.contents.itemData(index) == file_choice:
+                self.contents.setCurrentIndex(index)
+                break
+        if destination is not None:
+            self.destination.setText(destination)
+            self.destination.setCursorPosition(0)
+
+    @property
+    def input_kind(self):
+        """Choose the study reader for the files reviewed in this form."""
+        if choice := self.contents.currentData():
+            return choice.kind
+        record = self.application.catalog.get(self.request.record_id)
+        return "table" if is_downloadable_table(record) else ""
 
     def accept(self):
         """Validate the form before checking the release and its sizes in the background."""
@@ -471,8 +541,12 @@ class DownloadDialog(QDialog):
             cohort = None
             if mode == "saved":
                 if not cohort_path:
-                    raise ValueError("Choose a saved cohort.")
+                    raise ValueError("Choose a participant selection saved from the Participants page.")
                 cohort = self.application.load_cohort(cohort_path)
+            elif mode == "picked":
+                cohort = self.picked_cohort
+                if cohort is None:
+                    raise ValueError("Choose at least one participant ID.")
             elif (mode == "current" or is_downloadable_table(record)
                   or (direct and "eeg_downsampled" in record.get("data_type_ids", ()))):
                 cohort = self.active_cohort
@@ -482,14 +556,17 @@ class DownloadDialog(QDialog):
             QMessageBox.warning(self, "Cannot plan download", str(exc))
             return
         ids = self.release_ids if mode == "release" else None
-        features_only = self.features_only.isChecked()
-        events_only = self.events_only.isChecked()
+        choice = self.contents.currentData()
+        features_only = bool(choice and choice.kind == "rbc")
+        events_only = bool(choice and choice.kind == "bids_events")
         self.plan_review = None
         self.plan_error = ""
         self.plan_worker = OperationWorker(
             lambda _progress, _cancelled: self._plan(
                 record_id, cohort, ids, features_only, destination,
                 full_collection=mode == "full", events_only=events_only,
+                suffixes=choice.suffixes if choice else (),
+                repository_files_only=bool(mode == "full" and choice and choice.repository_only),
             )
         )
         self.plan_worker.completed.connect(self._plan_completed)
@@ -513,19 +590,24 @@ class DownloadDialog(QDialog):
         self.source.setEnabled(False)
         self.observed_only.hide()
         self.form.setRowVisible(self.scope, False)
+        self.form.setRowVisible(self.contents, False)
+        self.form.setRowVisible(self.contents_note, False)
+        self.criteria_button.hide()
         self.source_note.setText(f"One listed archive · {Path(path).name}")
         base = self.application.settings.data_dir / "downloads" / self.source.record_id
         pid, = self.active_cohort.participant_ids
         self.destination.setText(str(base / f"{pid}-{digest(path)[:10]}"))
+        self.destination.setCursorPosition(0)
 
-    def _plan(self, record_id, cohort, ids, features_only, destination, *, full_collection=False, events_only=False):
+    def _plan(self, record_id, cohort, ids, features_only, destination, *,
+              full_collection=False, events_only=False, suffixes=(), repository_files_only=False):
         """Build the plan and coverage report without accessing UI controls."""
-        scope = {"suffixes": (self.case_archive,)} if self.case_archive is not None else {}
         request = self.application.study.plan_download(
             record_id, cohort=cohort, participant_ids=ids, features_only=features_only,
             full_collection=full_collection,
             events_only=events_only,
-            **scope,
+            suffixes=(self.case_archive,) if self.case_archive is not None else suffixes,
+            repository_files_only=repository_files_only,
         )
         if self.case_archive is not None and tuple(file.path for file in request.files) != (self.case_archive,):
             raise ValueError("The exact archive could not be confirmed in the current listing.")
@@ -555,7 +637,9 @@ class DownloadDialog(QDialog):
         self.request, rows, participants, space = self.plan_review
         record = self.application.catalog.get(self.request.record_id)
         if space["known_download_bytes"] > space["available_bytes"]:
-            QMessageBox.warning(self, "Insufficient disk space", self._transfer_summary(space))
+            summary = self._transfer_summary(space, confirm=False)
+            summary += "\n\nChoose a drive with more free space or narrow the file or participant selection."
+            QMessageBox.warning(self, "Insufficient disk space", summary)
             return
         if record["access"] == NITRC and not self.application.nitrc.signed_in:
             reply = QMessageBox.question(
@@ -586,7 +670,12 @@ class DownloadDialog(QDialog):
         """Show expected transfer size and how much of a selected cohort is covered."""
         summary = self.request.summary()
         count = summary["files"]
-        lines = [f"{count:,} {'file' if count == 1 else 'files'}"]
+        lines = []
+        if self.case_archive is not None:
+            lines.append("Participant archive")
+        elif choice := self.contents.currentData():
+            lines.append(choice.label)
+        lines.append(f"{count:,} {'file' if count == 1 else 'files'}")
         size = space["known_download_bytes"]
         unknown = space["unknown_download_files"]
         if unknown:
@@ -606,6 +695,15 @@ class DownloadDialog(QDialog):
             lines.append(
                 f"{coverage}: {summary['participants']:,} of {summary['requested_participants']:,}"
             )
+        elif summary["participants"]:
+            lines.append(f"HBN participants identified: {summary['participants']:,}")
+            if self.request.record_id == "rbc_freesurfer":
+                unlinked = sum(
+                    item.path.endswith(FREESURFER_ALL.suffixes) and not path_identity(item.path)
+                    for item in self.request.files
+                )
+                if unlinked:
+                    lines.append(f"Also includes {unlinked:,} files with unmapped participant IDs.")
         sources = [self.application.catalog.get(rid)["name"] for rid in summary["sources"]]
         lines.append(" · ".join(sources))
         if confirm:
@@ -627,6 +725,7 @@ class DataPage(QWidget):
     continue_requested = Signal()
     download_requested = Signal(object, object, str)
     nitrc_requested = Signal()
+    find_participants_requested = Signal(str, object, str)
 
     def __init__(self, application, *, downloads=None):
         """Set up the input list and its editing controls."""
@@ -822,7 +921,7 @@ class DataPage(QWidget):
             self.refresh()
             self.changed.emit()
 
-    def download(self, checked=False, *, record_id=None, archive=None):
+    def download(self, checked=False, *, record_id=None, archive=None, file_choice=None, destination=None):
         """Open the download form and send the confirmed plan to the dataset builder."""
         if not self.isEnabled():
             return
@@ -833,6 +932,7 @@ class DataPage(QWidget):
                     self, "Download unavailable", "This resource cannot be downloaded here."
                 )
                 return
+        dialog.restore_choices(file_choice, destination)
         if archive is not None:
             try:
                 dialog.use_case_archive(archive)
@@ -840,17 +940,17 @@ class DataPage(QWidget):
                 QMessageBox.warning(self, "Cannot review archive", str(exc))
                 return
         if dialog.exec() == QDialog.DialogCode.Accepted:
+            if dialog.next_action == "find_participants":
+                self.find_participants_requested.emit(
+                    dialog.source.record_id, dialog.contents.currentData(), dialog.destination.text(),
+                )
+                return
             if dialog.next_action:
                 self._open_access_action(dialog.next_action, dialog.source.record_id)
                 return
-            record = self.application.catalog.get(dialog.request.record_id)
-            if is_public_file(record) or is_public_repository_table(record):
-                kind = "table" if is_downloadable_table(record) else ""
-            elif dialog.events_only.isChecked():
-                kind = "bids_events"
-            else:
-                kind = "rbc" if dialog.features_only.isChecked() else "files"
-            self.download_requested.emit(dialog.request, Path(dialog.destination.text()).expanduser().resolve(), kind)
+            self.download_requested.emit(
+                dialog.request, Path(dialog.destination.text()).expanduser().resolve(), dialog.input_kind,
+            )
 
     def _open_access_action(self, action, record_id):
         """Ask for the account or approved input required by the selected resource."""

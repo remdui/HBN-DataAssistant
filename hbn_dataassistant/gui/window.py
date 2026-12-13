@@ -40,6 +40,7 @@ class MainWindow(QMainWindow):
         """Assemble the desktop interface around the shared application services."""
         super().__init__()
         self.application = application
+        self.pending_download = None
         if developer_mode is not None:
             application.developer_mode = developer_mode
         developer_mode = self.developer_mode = application.developer_mode
@@ -83,6 +84,7 @@ class MainWindow(QMainWindow):
             signal.connect(self.research_page.refresh_access)
         data_page.changed.connect(self.participants_page.refresh_local)
         data_page.inputs_added.connect(lambda: self.participants_page.refresh_local(invalidate=False))
+        data_page.find_participants_requested.connect(self.find_download_participants)
         self.research_page.data_page.nitrc_requested.connect(self.sign_in_for_download)
         self.provider_access.import_requested.connect(self.import_loris)
         QTimer.singleShot(0, lambda: self.provider_access.start(application.nitrc.restore))
@@ -192,12 +194,19 @@ class MainWindow(QMainWindow):
         """Start a field search or require evidence from the selected resource."""
         if self.participants_page.busy:
             return
+        self.pending_download = None
         self.open_page("participants")
         record = self.application.catalog.get(record_id)
         if self._has_filter_table(record):
             self.participants_page.find_field(record_id=record_id)
         else:
             self.participants_page.add_resource_requirement(record_id)
+
+    def find_download_participants(self, record_id, file_choice, destination):
+        """Start a filtered participant search and keep the download choices."""
+        self.pending_download = record_id, file_choice, destination
+        self.open_page("participants")
+        self.participants_page.add_resource_requirement(record_id)
 
     def open_resource_guide(self, record_id):
         """Read a catalog resource's sources and citations inside the app."""
@@ -216,6 +225,7 @@ class MainWindow(QMainWindow):
         record = self.application.catalog.get(record_id)
         if not resource_action(record):
             return
+        self.pending_download = None
         self.nav_group.button(2).click()
         self.research_page.tabs.setCurrentWidget(self.research_page.data_page)
         page = self.research_page.data_page
@@ -226,9 +236,15 @@ class MainWindow(QMainWindow):
         self.provider_access.sign_in()
 
     def open_cohort(self, cohort):
-        """Go straight from selected participants to choosing a data source."""
+        """Bring the selected participants back to the requested download source."""
+        pending, self.pending_download = self.pending_download, None
         self.open_case_study(cohort)
-        self.research_page.data_page.download()
+        page = self.research_page.data_page
+        if pending is None:
+            page.download()
+        else:
+            record_id, file_choice, destination = pending
+            page.download(record_id=record_id, file_choice=file_choice, destination=destination)
 
     def open_case_study(self, cohort, record_id=None, archive=None):
         """Open a scoped study or review a specific source for that participant."""

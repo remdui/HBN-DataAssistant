@@ -73,7 +73,7 @@ class ResearchPage(QWidget):
         layout.addLayout(access_row)
         cohort_row = QHBoxLayout()
         self.cohort_note = wrapped("", "eyebrow")
-        self.clear_cohort = QPushButton("Clear cohort")
+        self.clear_cohort = QPushButton("Clear participant selection")
         self.clear_cohort.clicked.connect(lambda: self.set_cohort(None))
         cohort_row.addWidget(self.cohort_note, 1)
         cohort_row.addWidget(self.clear_cohort)
@@ -124,14 +124,17 @@ class ResearchPage(QWidget):
         if cohort is not None:
             count = cohort.count()
             noun = "participant" if count == 1 else "participants"
-            self.cohort_note.setText(f"Using cohort · {count:,} {noun}")
+            self.cohort_note.setText(f"Study selection · {count:,} {noun}")
             self.tabs.setCurrentWidget(self.data_page)
         self.filters.set_cohort(cohort)
 
     def refresh_access(self):
         local = len(registered_loris_inputs(self.application))
-        nitrc = nitrc_status_message(self.application.nitrc.status)
-        self.access_status.setText(f"{nitrc} · LORIS local exports: {local:,}")
+        status = self.application.nitrc.status
+        notice = nitrc_status_message(status)
+        caption = "NITRC browser verification required" if status.browser_required else notice
+        self.access_status.setText(f"{caption} · LORIS local exports: {local:,}")
+        self.access_status.setToolTip(notice)
 
     @property
     def busy(self):
@@ -171,8 +174,13 @@ class ResearchPage(QWidget):
             self.status.setText(f"HBN inputs ready. Could not record catalog fields: {field_error}")
         else:
             omitted = sum(table.provenance.get("rows_without_hbn_id", 0) for table in data.tables.values())
-            note = f" Rows with unresolved participant IDs omitted: {omitted:,}." if omitted else ""
-            self.status.setText("HBN inputs ready." + note)
+            skipped = sum(table.provenance.get("files_without_hbn_id", 0) for table in data.tables.values())
+            notes = ["HBN inputs ready."]
+            if omitted:
+                notes.append(f"Skipped {omitted:,} rows with unresolved participant IDs.")
+            if skipped:
+                notes.append(f"Skipped {skipped:,} files with unmapped participant IDs.")
+            self.status.setText(" ".join(notes))
 
     def convert_numeric(self, name, column, decimal="."):
         """Prepare one measurement column with the same converter as scripted studies."""

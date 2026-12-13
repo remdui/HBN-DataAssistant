@@ -103,7 +103,7 @@ class ParticipantsPage(QWidget):
         self.table.doubleClicked.connect(self.inspect)
         layout.addWidget(self.table, 1)
         action = QHBoxLayout()
-        self.save = self._button("Save cohort…", self.save_cohort)
+        self.save = self._button("Save selection…", self.save_cohort)
         self.open_case = self._button("Open participant…", self.inspect_selected)
         self.open_case.setEnabled(False)
         self.narrow = self._button("Keep selected participants", self.keep_selected_rows)
@@ -474,12 +474,12 @@ class ParticipantsPage(QWidget):
 
     def save_cohort(self):
         """Save the frozen selection and its file evidence for another session."""
-        name, _ = QFileDialog.getSaveFileName(self, "Save cohort", "", "JSON (*.json)")
+        name, _ = QFileDialog.getSaveFileName(self, "Save participant selection", "", "JSON (*.json)")
         if name and self.cohort:
             try:
                 self.cohort.save(Path(name))
             except OSError as exc:
-                QMessageBox.warning(self, "Could not save cohort", str(exc))
+                QMessageBox.warning(self, "Could not save participant selection", str(exc))
 
     def open_export(self):
         """Export the current matches or everyone in the offline archive."""
