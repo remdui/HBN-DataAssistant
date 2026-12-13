@@ -13,6 +13,41 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(importlib.util.find_spec("PySide6") is not None, "Optional PySide6 dependency not installed")
 class GuiSmokeTest(unittest.TestCase):
+    def test_saving_display_settings_keeps_the_study_selection(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtWidgets import QApplication
+        from hbn_dataassistant.api import Application, Input
+        from hbn_dataassistant.gui.window import MainWindow
+        from hbn_dataassistant.participants import Cohort
+
+        qt = QApplication.instance() or QApplication([])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            app = Application(runtime_dir=root / "state", data_dir=root / "data")
+            app.nitrc._store_factory = lambda: None
+            source = root / "assessment.csv"
+            source.write_text("ID,Score\nNDARAA123ABC,10\nNDARBB456DEF,20\n", encoding="utf-8")
+            app.workspace.register(Input("assessment", "loris", str(source), "table", "test", "ID"))
+            window = MainWindow(app)
+            cohort = Cohort(app.archive.index, ("NDARAA123ABC",), {}, {})
+            research = window.research_page
+            research.set_cohort(cohort)
+            research.prepared(app.study.prepare())
+            expected = research.selected
+            window.settings_page.theme.setCurrentIndex(window.settings_page.theme.findData("dark"))
+            window.settings_page.show_nitrc.setChecked(False)
+            window.settings_page._save()
+            self.assertEqual(app.settings.theme, "dark")
+            self.assertFalse(app.settings.show_unavailable_nitrc)
+            self.assertIs(research.data_page.cohort, cohort)
+            self.assertIs(research.selected, expected)
+            self.assertEqual(research.selected.participant_ids, ("NDARAA123ABC",))
+            qt.processEvents()
+            if window.provider_access.worker is not None:
+                window.provider_access.worker.wait()
+                qt.processEvents()
+            window.close()
+
     def test_adding_an_input_preserves_conditions_and_recodes(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtCore import Qt

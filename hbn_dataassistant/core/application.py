@@ -282,12 +282,18 @@ class Application:
 
     def apply_settings(self, settings: Settings) -> None:
         """Validate a settings change and switch the application to it."""
-        # Validate before committing; on failure leave the old state and file intact.
-        candidate = Catalog(settings.catalog_dir)
-        repository = self._repository(candidate)
+        catalog_changed = settings.catalog_dir != self.settings.catalog_dir
+        storage_changed = settings.data_dir != self.settings.data_dir
+        if catalog_changed:
+            # Validate before committing so a bad catalog leaves the active one available.
+            candidate = Catalog(settings.catalog_dir)
+            repository = self._repository(candidate)
         self.store.save(settings)
-        self._catalog, self._settings, self.repository = candidate, settings, repository
-        self._participants = None
+        self._settings = settings
+        if catalog_changed:
+            self._catalog, self.repository = candidate, repository
+        if catalog_changed or storage_changed:
+            self._participants = None
 
     def reload_catalog(self) -> None:
         """Reopen the configured catalog after validating its current contents."""

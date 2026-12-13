@@ -309,21 +309,21 @@ class MainWindow(QMainWindow):
 
     def apply_settings(self, settings):
         """Apply edits and refresh the views that depend on the catalog or theme."""
+        previous = self.application.settings
         try:
             self.application.apply_settings(settings)
         except (CatalogError, SettingsError, OSError) as exc:
             QMessageBox.critical(self, "Settings not applied", str(exc))
             return
-        apply_theme(QApplication.instance(), settings.theme)
-        self.research_page.set_cohort(None)
-        self.catalog_page.set_catalog(self.application.catalog)
-        self.documentation.set_guide(self.application.guide)
-        self._refresh_maintenance()
-        self.participants_page.refresh()
-        self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
-        QTimer.singleShot(0, self.participants_page.prepare_archive)
+        if settings.theme != previous.theme:
+            apply_theme(QApplication.instance(), settings.theme)
+        if (settings.data_dir, settings.catalog_dir) != (previous.data_dir, previous.catalog_dir):
+            self.research_page.invalidate()
+            self._refresh_catalog_and_archive()
+        else:
+            self.catalog_page.refresh_visibility()
         self.settings_page.set_settings(settings)
-        self.settings_page.status.setText("Settings saved; catalog validated successfully.")
+        self.settings_page.status.setText("Settings saved.")
         self.update_status()
 
     def reload_catalog(self):
@@ -339,17 +339,24 @@ class MainWindow(QMainWindow):
                 f"The previous validated catalog remains active.\n\n{exc}",
             )
             return
+        self.research_page.invalidate()
+        self._refresh_catalog_and_archive()
+        self.settings_page.status.setText(
+            "Active catalog reloaded and validated. Unsaved fields have not been applied."
+        )
+        self.update_status()
+
+    def _refresh_catalog_and_archive(self):
+        """Refresh pages when their catalog or storage changes."""
+        self.pending_download = None
         self.research_page.set_cohort(None)
+        self.research_page.data_page.refresh()
         self.catalog_page.set_catalog(self.application.catalog)
         self.documentation.set_guide(self.application.guide)
         self._refresh_maintenance()
         self.participants_page.refresh()
         self.catalog_page.set_archive_coverage(self.participants_page.report.get("coverage", ()))
         QTimer.singleShot(0, self.participants_page.prepare_archive)
-        self.settings_page.status.setText(
-            "Active catalog reloaded and validated. Unsaved fields have not been applied."
-        )
-        self.update_status()
 
     def closeEvent(self, event):
         """Keep the window open until active workers have finished."""
