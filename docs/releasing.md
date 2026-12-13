@@ -40,6 +40,6 @@ git tag -a v1.0.0 -m "HBN-DataAssistant 1.0.0"
 git push origin v1.0.0
 ```
 
-The [Draft release workflow](../.github/workflows/release.yml) runs the Windows and Linux test matrix, builds both distributions, and installs the wheel to check the catalog, bundled archive, and synthetic study. After those checks pass, it creates a GitHub draft with the changelog entry, wheel, source distribution, and `SHA256SUMS`.
+The [Draft release workflow](../.github/workflows/release.yml) runs the Windows, macOS and Linux test matrix, builds both distributions, and installs the wheel to check the catalog, bundled archive, and synthetic study. After those checks pass, it creates a GitHub draft with the changelog entry, wheel, source distribution, and `SHA256SUMS`.
 
 Open [GitHub Releases](https://github.com/remdui/HBN-DataAssistant/releases), check the draft notes and all three assets, and choose **Publish release** when ready.

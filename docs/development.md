@@ -28,6 +28,25 @@ hbn validate --self-test
 python scripts/check_distribution.py --source-only
 ```
 
+The CI matrix exercises Linux, macOS and Windows with Python 3.11 and 3.12.
+The full suite includes actual Qt window construction, showing the window,
+navigation, filtering and export controls. It uses Qt's offscreen platform,
+not a real desktop session. The Python and CLI smoke test runs the public
+API and installed command on the same synthetic example in isolated
+temporary workspaces. Run it locally after installing the extras:
+
+```sh
+python scripts/smoke_interfaces.py
+```
+
+On each operating system, the Python 3.12 job also installs R and exercises
+the real reticulate bridge and example. With R and its `reticulate` and
+`jsonlite` packages installed, and the intended Python environment activated:
+
+```sh
+Rscript scripts/smoke_r.R
+```
+
 On a headless machine, set `QT_QPA_PLATFORM=offscreen` for the GUI tests. On Linux, see the [test workflow](../.github/workflows/tests.yml) for the Qt system packages installed on Ubuntu. Run `hbn --runtime-dir data/dev-state --data-dir data/dev-workspace gui` to use scratch settings and files.
 
 ## Find the code

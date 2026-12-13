@@ -315,10 +315,16 @@ class GuiSmokeTest(unittest.TestCase):
                 form.item()
             form.identifier.select("ID")
             self.assertEqual(form.item().id_column, "ID")
-            data = application.study.prepare(
-                inputs=[Input("demographics", "loris", str(path), "table", "synthetic", "ID")]
-            )
-            window.research_page.prepared(data)
+            # Register the input as the import dialog normally does. The
+            # checklist must agree with the loaded inputs before filtering.
+            application.workspace.register(form.item())
+            window.research_page.data_page.refresh()
+            window.research_page.invalidate()
+            window.research_page.prepare()
+            self.assertIsNotNone(window.research_page.worker)
+            self.assertTrue(window.research_page.worker.wait(30_000))
+            qt.processEvents()
+            self.assertIsNotNone(window.research_page.selected, window.research_page.status.text())
             self.assertEqual(window.research_page.selected.participant_ids, ("NDARAA123ABC", "NDARBB456DEF"))
             self.assertTrue(window.research_page.exports.button.isEnabled())
             export_field = window.research_page.exports.columns.item(0)
