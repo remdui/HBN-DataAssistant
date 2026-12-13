@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use HBN-DataAssistant in your research, please cite this software and the original datasets you used."
+type: software
+title: HBN-DataAssistant
+authors:
+  - family-names: Duijsens
+    given-names: Remy
+version: 1.0.0
+repository-code: https://github.com/remdui/HBN-DataAssistant
+license: MIT

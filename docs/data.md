@@ -8,7 +8,7 @@ The Healthy Brain Network is a Child Mind Institute study of child and adolescen
 | --- | --- |
 | Public tables, imaging, and derivatives | Find the resource in **Catalog** and review its access and terms before downloading. |
 | Native archives that require NITRC | Sign in under **Settings → Provider access** and check your access to the project. |
-| Full phenotypic assessments in LORIS | Apply through HBN, export the approved CSV from LORIS, then import it in **Dataset builder → Data**. |
+| Full phenotypic assessments in LORIS | Apply through HBN, export the approved CSV from LORIS, then use **Dataset builder → Data → Import HBN files… → Approved LORIS table…**. |
 
 See the [HBN access FAQ](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/FAQ.html) and [phenotypic data and access instructions](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Phenotypic.html).
 
@@ -23,7 +23,7 @@ For CLI, Python, or R, install the `nitrc` extra to reuse a saved desktop sessio
 
 ## Keep the evidence with the export
 
-`participants.csv` or its equivalent lists the selected cohort. `input_coverage.csv` counts the people and rows in each input. Check `columns.csv` for field origins, `references.tsv` for citations, and `provenance.json` for the selection and source versions. Recording exports include a file inventory. If you joined tables, check `join_coverage.tsv` before using the merged rows.
+`participants.csv` or its equivalent lists the selected cohort. `input_coverage.csv` counts the people and rows in each input. Table exports include `columns.csv` for field origins. Check `references.tsv` when source citations are available, and `provenance.json` for the selection and source versions. Recording exports include a file inventory. If you chose a primary table and attached other tables, check `join_coverage.tsv` before using the combined rows.
 
 ## Source guides
 

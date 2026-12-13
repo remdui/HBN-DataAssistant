@@ -21,7 +21,7 @@ from ..widgets import wrapped
 class ParticipantExportDialog(QDialog):
     """Choose a cohort, availability indicators, and fields from public tables."""
 
-    def __init__(self, field_tables, archive_count, cohort, parent=None):
+    def __init__(self, field_tables, archive_count, cohort, parent=None, *, search_pending=False):
         super().__init__(parent)
         self.setWindowTitle("Export participant table")
         self.resize(650, 550)
@@ -34,6 +34,9 @@ class ParticipantExportDialog(QDialog):
         self.scope = QComboBox()
         if cohort is not None:
             self.scope.addItem(f"Current results ({cohort.count():,})", cohort)
+        if search_pending:
+            self.scope.addItem("Run the search first to export its results")
+            self.scope.model().item(0).setEnabled(False)
         self.scope.addItem(f"Everyone in the archive ({archive_count:,})", None)
         form.addRow("Participants", self.scope)
         layout.addLayout(form)
@@ -52,6 +55,8 @@ class ParticipantExportDialog(QDialog):
         self._show_fields()
 
     def _has_participants(self):
+        if not self.scope.model().item(self.scope.currentIndex()).isEnabled():
+            return False
         cohort = self.scope.currentData()
         return bool(self.archive_count if cohort is None else cohort.count())
 

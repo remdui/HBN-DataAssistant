@@ -1,6 +1,6 @@
 # Use HBN-DataAssistant from R
 
-Install HBN-DataAssistant into a Python environment with `python -m pip install .`. In R, run `install.packages("reticulate")`. Start an R session in the project folder.
+Create a Python 3.11 or later [virtual environment](../../docs/development.md) and run `python -m pip install .` from the extracted source folder. In R, run `install.packages(c("reticulate", "jsonlite"))`. Start an R session in the source folder so it can find the bridge and example files.
 
 ## Read a study into R
 

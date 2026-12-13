@@ -8,10 +8,10 @@ The [sample table](synthetic_measurements.csv) has three made-up participants. T
 | --- | --- |
 | Desktop | [Open the plan in Dataset builder](../docs/desktop.md#try-a-small-study) |
 | Command line | `hbn workspace run examples/study.json --authorized --output data/cli-example` |
-| Python | [Read into pandas](../docs/python-api.md#read-a-study-into-pandas), or run `python examples/run_study.py` to export |
+| Python | [Read into pandas](../docs/python-api.md#read-a-study-into-pandas), or run `python examples/run_study.py data/python-example` to export |
 | R | [Connect and run the data-frame example](../integrations/R/README.md#read-a-study-into-r) |
 
-Run commands from the project folder. Use a new destination when you rerun a study.
+Run commands from the extracted source folder or checkout after [installing the package](../docs/cli.md). Use a new destination when you rerun a study.
 
 ## Try a small public download
 
@@ -25,7 +25,14 @@ If the size and source terms suit your study, replace `--dry-run` with `--author
 
 ### Assessments and questionnaires
 
-Use the release’s dictionary to identify the score, respondent, and missing codes. Use **Recode values…** in Filters to write a clean column while retaining the original. The [preparation example](prepare_measurements.json) can be passed to `hbn workspace export --prepare` when the sample input is registered as `example`. [HBN phenotypic guide](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Phenotypic.html)
+Use the release’s dictionary to identify the score, respondent, and missing codes. Use **Recode values…** in Filters to write a clean column while retaining the original. [HBN phenotypic guide](https://fcon_1000.projects.nitrc.org/indi/cmi_healthy_brain_network/Phenotypic.html)
+
+Try the [preparation example](prepare_measurements.json) from a separate workspace.
+
+```sh
+hbn --runtime-dir data/prepare-state workspace add example loris examples/synthetic_measurements.csv --kind table --version example --id-column SubjectID --authorized
+hbn --runtime-dir data/prepare-state workspace export data/prepared-example --input example --prepare examples/prepare_measurements.json
+```
 
 ### Imaging and recordings
 

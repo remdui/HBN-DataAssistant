@@ -49,4 +49,4 @@ After inspecting the public EEG Challenge ZIPs, use `python -m scripts.bundle_ee
 
 For a catalog change that leaves approved sources intact, `archive rebase-release OLD_CATALOG_DIRECTORY RELEASE_DIR` checks whether the reviewed bundle can carry forward. Increase `knowledge_generation` in [archive_release.json](../hbn_dataassistant/resources/archive_release.json) only when users need a rebuild. A software version bump alone leaves the active archive in place.
 
-Validate with an empty runtime before releasing. Check that the bundled archive opens offline and that a saved cohort or study can still be read. Review [the notices](../NOTICE.md) and [test instructions](development.md).
+Validate with an empty runtime before releasing. Check that the bundled archive opens offline with `hbn archive initialize` and that a saved cohort or study can still be read. Review [the notices](../NOTICE.md) and follow the [software release guide](releasing.md) to check the packaged archive and build the release.

@@ -1,6 +1,6 @@
 # Python API
 
-From the project folder, run `python -m pip install ".[analysis]"` to use pandas, or `python -m pip install .` for the core API.
+With Python 3.11 or later, run `python -m pip install ".[analysis]"` from the extracted source folder to use pandas, or `python -m pip install .` for the core API. If you installed the [release wheel](cli.md), install pandas in the same environment to run the example below.
 
 ## Read a study into pandas
 
@@ -54,7 +54,7 @@ Pass `transfer_progress=callback` to receive `TransferProgress` updates with per
 | Task | API |
 | --- | --- |
 | Select participants using the offline archive | `app.archive.select(modalities=["MRI", "EEG"])` |
-| Inspect valid values after loading a field | `app.fields.describe(source, column)` |
+| Inspect observed values in a registered table | `app.fields.describe(input_name, column)` |
 | Use inputs registered in the desktop app | `app.study.prepare(names=["input_name"])` |
 | Apply a release-specific recode | `recode_values()` or `app.study.prepare(preprocessing=...)` |
 | Estimate or save a dataset | `app.study.estimate_export()`, `app.study.save()` |
@@ -74,6 +74,6 @@ Use this form with your own input names and headers. An empty mapping matches by
 
 ## Reuse a workspace or plan
 
-`Application()` uses the desktop workspace. Use `Application(runtime_dir="project/state", data_dir="project/data")` for a separate study. Optional extras are listed in [pyproject.toml](../pyproject.toml). See the [study plan schema](../hbn_dataassistant/schemas/study_plan.schema.json), [runnable examples](../examples/README.md), and [API entry point](../hbn_dataassistant/api.py).
+`Application()` uses the default workspace for its installation. Desktop and Python share that workspace when they use the same installation. Pass `Application(runtime_dir="project/state", data_dir="project/data")` to choose specific folders. Optional extras are listed in [pyproject.toml](../pyproject.toml). See the [study plan schema](../hbn_dataassistant/schemas/study_plan.schema.json), [runnable examples](../examples/README.md), and [API entry point](../hbn_dataassistant/api.py).
 
 Use `app.study.inspect_participant(participant_id)` to read the case’s tables, local files, and source evidence. Pass the result to `app.study.export_participant(case, "case.zip")` to save the case.

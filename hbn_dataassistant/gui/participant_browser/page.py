@@ -484,8 +484,13 @@ class ParticipantsPage(QWidget):
     def open_export(self):
         """Export the current matches or everyone in the offline archive."""
         archive = self.application.archive
+        search_pending = self.cohort is None and bool(
+            self.participant.text().strip() or self.required or self.records
+            or self.modalities or self.filters
+        )
         dialog = ParticipantExportDialog(
             archive.field_tables, self.report.get("participants", 0), self.cohort, self,
+            search_pending=search_pending,
         )
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
@@ -622,8 +627,10 @@ class ParticipantsPage(QWidget):
         if self.busy:
             return
         self.worker = OperationWorker(operation)
+        self._callback = callback
+        self._completed = ()
         self.worker.progress.connect(self.result.setText)
-        self.worker.completed.connect(callback)
+        self.worker.completed.connect(self._hold_result)
         self.worker.failed.connect(self._failed)
         self.worker.finished.connect(self._finished)
         self.query_controls.setEnabled(False)
@@ -650,6 +657,9 @@ class ParticipantsPage(QWidget):
     def _failed(self, message):
         self.result.setText(message)
 
+    def _hold_result(self, result):
+        self._completed = (result,)
+
     def _finished(self):
         self.worker.deleteLater()
         self.worker = None
@@ -666,3 +676,6 @@ class ParticipantsPage(QWidget):
         self.use.setEnabled(selected)
         self.cancel.hide()
         self.busy_changed.emit(False)
+        callback, completed = self._callback, self._completed
+        if completed:
+            callback(*completed)

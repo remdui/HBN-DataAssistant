@@ -8,11 +8,22 @@ dynamic = ["version"]
 authors = [{name = "Remy Duijsens"}]
 # The distribution contains MIT software and a separately licensed HBN archive.
 license = "MIT AND CC-BY-4.0 AND CC-BY-SA-4.0 AND CC-BY-NC-SA-4.0"
-license-files = ["LICENSE", "NOTICE.md", "hbn_dataassistant/resources/participant_archive/NOTICES.md"]
-description = "Build research datasets from the Healthy Brain Network"
+license-files = [
+    "LICENSE",
+    "NOTICE.md",
+    "hbn_dataassistant/resources/participant_archive/NOTICES.md",
+    "hbn_dataassistant/resources/repository_sizes/NOTICES.md",
+]
+description = "Browse Healthy Brain Network data, select participants, and build research datasets"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["jsonschema>=4.18,<5", "packaging>=23,<27"]
+
+[project.urls]
+Repository = "https://github.com/remdui/HBN-DataAssistant"
+Documentation = "https://github.com/remdui/HBN-DataAssistant#choose-how-to-work"
+Issues = "https://github.com/remdui/HBN-DataAssistant/issues"
+Changelog = "https://github.com/remdui/HBN-DataAssistant/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 gui = ["PySide6-Essentials>=6.8,<7", "keyring>=25,<26"]

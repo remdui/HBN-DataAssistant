@@ -1,6 +1,12 @@
 # Developer guide
 
-Run these commands from a Python 3.11 or newer virtual environment in the project folder.
+From the project folder, create a virtual environment with Python 3.11 or later.
+
+```sh
+python -m venv .venv
+```
+
+Activate it with `source .venv/bin/activate` on Linux or `.venv\Scripts\Activate.ps1` in PowerShell. You can also run the environment's Python directly at `.venv/bin/python` or `.venv\Scripts\python.exe`. Install the project and run the suite.
 
 ```sh
 python -m pip install -e ".[gui,analysis,formats,parquet]"
@@ -8,7 +14,7 @@ python -m unittest discover -s tests
 hbn validate --self-test
 ```
 
-On a headless machine, set `QT_QPA_PLATFORM=offscreen` for the GUI tests. Run `hbn --runtime-dir data/dev-state --data-dir data/dev-workspace gui` to use scratch settings and files.
+On a headless machine, set `QT_QPA_PLATFORM=offscreen` for the GUI tests. On Linux, see the [test workflow](../.github/workflows/tests.yml) for the Qt system packages installed on Ubuntu. Run `hbn --runtime-dir data/dev-state --data-dir data/dev-workspace gui` to use scratch settings and files.
 
 ## Find the code
 
@@ -25,4 +31,4 @@ Put shared study behavior in the controllers or research code so scripts and the
 
 When changing a workflow, exercise the normal entry point with a synthetic example. For a saved-plan change, check that a plan exported by the app still runs through the CLI. Keep examples small enough to run offline.
 
-See [Maintainers](maintenance.md) for data and catalog changes.
+See the [maintainer guide](maintenance.md) for data and catalog changes and the [release guide](releasing.md) for versioning and packaging.

@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QMessageBox, QPushButton, QTableView, QVBoxLayout
 
 from ...research.storage import format_bytes
@@ -38,12 +40,14 @@ class LocalFilesDialog(QDialog):
         layout.addWidget(self.table)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
+        self.open_button = QPushButton("Open folder")
+        self.open_button.clicked.connect(self.open_folder)
+        buttons.addButton(self.open_button, QDialogButtonBox.ButtonRole.ActionRole)
+        self.table.doubleClicked.connect(self.open_folder)
         self.delete_button = QPushButton("Delete selected files…")
         self.delete_button.clicked.connect(self.delete_selected)
         buttons.addButton(self.delete_button, QDialogButtonBox.ButtonRole.ActionRole)
-        self.table.selectionModel().currentRowChanged.connect(
-            lambda current, _: self.delete_button.setEnabled(current.isValid())
-        )
+        self.table.selectionModel().currentRowChanged.connect(self._selection_changed)
         layout.addWidget(buttons)
         self.refresh()
 
@@ -57,7 +61,26 @@ class LocalFilesDialog(QDialog):
         self.summary.setText(
             "Files created by HBN DataAssistant." if rows else "No downloads or exports recorded."
         )
-        self.delete_button.setEnabled(False)
+        self._selection_changed(self.table.currentIndex())
+
+    def _selection_changed(self, current, previous=None):
+        row = self.model.record(current)
+        self.open_button.setEnabled(bool(row and Path(row["path"]).exists()))
+        self.delete_button.setEnabled(row is not None)
+
+    def open_folder(self):
+        """Open the dataset directory or the folder containing its ZIP export."""
+        row = self.model.record(self.table.currentIndex())
+        if row is None:
+            return
+        path = Path(row["path"])
+        if not path.exists():
+            QMessageBox.information(self, "Files not found", f"The recorded location is missing.\n\n{path}")
+            self.open_button.setEnabled(False)
+            return
+        folder = path if path.is_dir() else path.parent
+        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))):
+            QMessageBox.information(self, "Could not open folder", str(folder))
 
     def delete_selected(self):
         """Confirm the precise location, then forget any affected input registrations."""
