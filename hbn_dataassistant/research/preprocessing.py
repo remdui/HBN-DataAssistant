@@ -90,6 +90,17 @@ def recode_values(data, name, column, output, mapping, *, unmapped="error", canc
 PREPARATION_OPERATIONS = {"numeric_columns": numeric_columns, "recode_values": recode_values}
 
 
+def preparation_steps(data):
+    """Collect the steps needed to reproduce the prepared tables."""
+    steps = []
+    for name, table in data.tables.items():
+        for step in table.provenance.get("preprocessing", ()):
+            if step["name"] not in PREPARATION_OPERATIONS:
+                raise ValueError(f"{name}: custom preprocessing must be saved as a new input table first.")
+            steps.append({"operation": step["name"], "input": name, **step["parameters"]})
+    return steps
+
+
 def apply_preprocessing(data, steps, *, cancelled=lambda: False):
     """Apply ordered, replayable preparation from a study plan or a script."""
     if not isinstance(steps, (list, tuple)):

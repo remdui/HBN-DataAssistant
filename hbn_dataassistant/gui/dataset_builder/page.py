@@ -19,6 +19,7 @@ from ..download_manager import DownloadManager
 from ..download_manager.queue import DownloadQueue, DownloadTask
 from ..provider_access import nitrc_status_message, show_access_review
 from ..workers import OperationWorker
+from ...research.preprocessing import preparation_steps
 from .data import DataPage
 from .filters import FiltersPage
 from .export_page import ExportPage
@@ -152,24 +153,28 @@ class ResearchPage(QWidget):
     def prepare(self):
         """Load selected local data without blocking the UI."""
         inputs = self.application.workspace.selected_inputs(self.filters.selected_inputs())
+        keep_filters = self.data is not None and all(item in inputs for item in self.data.inputs)
+        steps = preparation_steps(self.data) if keep_filters else ()
         self._start(
-            lambda progress, cancelled: self._prepare_inputs(inputs, progress, cancelled),
-            lambda result: self.prepared(*result),
+            lambda progress, cancelled: self._prepare_inputs(inputs, steps, progress, cancelled),
+            lambda result: self.prepared(*result, keep_filters=keep_filters),
             reads=tuple(Path(item.path) for item in inputs),
         )
 
-    def _prepare_inputs(self, inputs, progress, cancelled):
-        data = self.study.prepare(inputs=inputs, progress=progress, cancelled=cancelled)
+    def _prepare_inputs(self, inputs, steps, progress, cancelled):
+        data = self.study.prepare(
+            inputs=inputs, preprocessing=steps, progress=progress, cancelled=cancelled,
+        )
         try:
             self.application.field_inventory.observe_prepared(data)
         except (OSError, ValueError) as exc:
             return data, str(exc)
         return data, ""
 
-    def prepared(self, data, field_error=""):
+    def prepared(self, data, field_error="", *, keep_filters=False):
         """Display the loaded inputs and enable participant filtering."""
         self.data = data
-        self.filters.load(data)
+        self.filters.load(data, keep_filters=keep_filters)
         if field_error:
             self.status.setText(f"HBN inputs ready. Could not record catalog fields: {field_error}")
         else:

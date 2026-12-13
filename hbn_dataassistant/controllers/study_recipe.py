@@ -12,7 +12,7 @@ from ..core.validation import validator
 from ..research.bids import raw_bids_version, shared_metadata
 from ..research.anchor_join import validate_anchor_join
 from ..research.partitions import participant_split
-from ..research.preprocessing import PREPARATION_OPERATIONS
+from ..research.preprocessing import preparation_steps
 
 
 def table_fingerprints(data):
@@ -44,17 +44,6 @@ def file_fingerprints(data, participants, *, cancelled=lambda: False):
             inventory.append((relative, details.st_size, details.st_mtime_ns))
         result[name] = digest(inventory)
     return result
-
-
-def _preprocessing(data):
-    """Include steps the shared study runner can reproduce from a JSON plan."""
-    steps = []
-    for name, table in data.tables.items():
-        for step in table.provenance.get("preprocessing", ()):
-            if step["name"] not in PREPARATION_OPERATIONS:
-                raise ValueError(f"{name}: custom preprocessing must be saved as a new input table first.")
-            steps.append({"operation": step["name"], "input": name, **step["parameters"]})
-    return steps
 
 
 def write_recipe(selection, path, output):
@@ -103,7 +92,7 @@ def write_recipe(selection, path, output):
     }
     if selection.data.files:
         plan["file_fingerprints"] = file_fingerprints(selection.data, selection.participant_ids)
-    if steps := _preprocessing(selection.data):
+    if steps := preparation_steps(selection.data):
         plan["preprocessing"] = steps
     try:
         validator("study_plan").validate(plan)

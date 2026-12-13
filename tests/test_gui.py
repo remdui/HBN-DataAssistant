@@ -13,6 +13,52 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(importlib.util.find_spec("PySide6") is not None, "Optional PySide6 dependency not installed")
 class GuiSmokeTest(unittest.TestCase):
+    def test_adding_an_input_preserves_conditions_and_recodes(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QApplication
+        from hbn_dataassistant.api import Application, Input
+        from hbn_dataassistant.gui.dataset_builder.page import ResearchPage
+
+        QApplication.instance() or QApplication([])
+        pid = "NDARAA123ABC"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            app = Application(runtime_dir=root / "state", data_dir=root / "data")
+            page = ResearchPage(app)
+            source = root / "assessment.csv"
+            source.write_text(f"ID,Code\n{pid},01\nNDARBB456DEF,02\n", encoding="utf-8")
+            app.workspace.register(Input("assessment", "loris", str(source), "table", "test", "ID"))
+            page.invalidate()
+            data = app.study.prepare(preprocessing=[{
+                "operation": "recode_values", "input": "assessment", "column": "Code",
+                "output": "Group", "mapping": {"01": "include", "02": "exclude"},
+            }])
+            page.prepared(data)
+            page.filters.column.select("Group")
+            page.filters.value.setText("include")
+            page.filters.add_rule()
+            page.filters.apply()
+            self.assertEqual(page.selected.participant_ids, (pid,))
+            page.filters.required.item(0).setCheckState(Qt.CheckState.Checked)
+            page.filters.apply()
+
+            new_source = root / "demographics.csv"
+            new_source.write_text(f"ID,Age\n{pid},11\n", encoding="utf-8")
+            app.workspace.register(Input("demographics", "loris", str(new_source), "table", "test", "ID"))
+            page.data_page.inputs_added.emit()
+            page.filters.inputs.item(1).setCheckState(Qt.CheckState.Checked)
+            self.assertIsNone(page.selected)
+            self.assertFalse(page.exports.button.isEnabled())
+            self.assertEqual(page.filters.rule_list.count(), 1)
+
+            with patch.object(page, "_start", side_effect=lambda run, done, **_: done(run(None, lambda: False))):
+                page.prepare()
+            self.assertEqual(page.selected.participant_ids, (pid,))
+            self.assertEqual(page.selected.criteria["require"], ["assessment"])
+            self.assertIn("Group", page.data.tables["assessment"].columns)
+            self.assertIn("demographics", page.data.tables)
+
     def test_downloads_queue_without_disabling_the_builder(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtWidgets import QApplication, QPushButton

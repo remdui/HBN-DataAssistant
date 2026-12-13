@@ -193,7 +193,7 @@ class FiltersPage(QWidget):
 
     def mark_dirty(self):
         """Invalidate export eligibility when selection criteria change."""
-        if self.data is not None:
+        if self.data is not None and not self.inputs_pending():
             self.selection_changed.emit(None)
             self.next.setEnabled(False)
             self.more_data.setEnabled(False)
@@ -201,10 +201,34 @@ class FiltersPage(QWidget):
             self.summary.setText("Filters changed. Apply filters before exporting.")
 
     def inputs_changed(self):
-        """Discard the loaded selection when the chosen inputs change."""
-        self.load_button.setEnabled(bool(self.selected_inputs()))
-        self.reset()
+        """Require a reload before exporting with a different set of inputs."""
+        selected = self.selected_inputs()
+        self.load_button.setEnabled(bool(selected))
+        if self.data is None:
+            return
+        pending = self.inputs_pending()
+        for control in (self.required, self.types, self.conditions, self.apply_button):
+            control.setEnabled(not pending)
+        if not pending:
+            self.apply()
+            return
         self.selection_changed.emit(None)
+        for button in (self.next, self.more_data, self.coverage):
+            button.setEnabled(False)
+        self.model.set_rows([])
+        previous = {item.name for item in self.data.inputs}
+        message = "Load selected data to include the new inputs."
+        if not selected:
+            message = "Choose at least one input to load."
+        elif not previous.issubset(selected):
+            message = "Loading without a current input will clear the table conditions and recodes."
+        self.summary.setText(message)
+
+    def inputs_pending(self):
+        """Tell whether the input checklist differs from the loaded data."""
+        return self.data is not None and set(self.selected_inputs()) != {
+            item.name for item in self.data.inputs
+        }
 
     def set_inputs(self, inputs):
         """Show available inputs and select them by default."""
@@ -251,23 +275,31 @@ class FiltersPage(QWidget):
         self.model.set_rows([])
         self.summary.setText("Inputs changed. Load registered data to begin.")
 
-    def load(self, data):
+    def load(self, data, *, keep_filters=False):
         """Populate available fields and show the default participant selection."""
+        rules = self.rules if keep_filters else []
+        required = self._checked(self.required) if keep_filters else []
+        types = self._checked(self.types, role=Qt.ItemDataRole.UserRole) if keep_filters else []
         self.reset()
         self.data = data
         self.conditions.setVisible(bool(data.tables))
+        for control in (self.required, self.types, self.conditions):
+            control.setEnabled(True)
         self.apply_button.setEnabled(True)
-        for name in data.membership():
-            item = QListWidgetItem(name)
-            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(Qt.CheckState.Unchecked)
-            self.required.addItem(item)
-        for dtype in sorted(data.types):
-            item = QListWidgetItem(type_label(dtype))
-            item.setData(Qt.ItemDataRole.UserRole, dtype)
-            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(Qt.CheckState.Unchecked)
-            self.types.addItem(item)
+        with QSignalBlocker(self.required), QSignalBlocker(self.types):
+            for name in data.membership():
+                item = QListWidgetItem(name)
+                item.setCheckState(Qt.CheckState.Checked if name in required else Qt.CheckState.Unchecked)
+                self.required.addItem(item)
+            for dtype in sorted(set(data.types) | set(types)):
+                item = QListWidgetItem(type_label(dtype))
+                item.setData(Qt.ItemDataRole.UserRole, dtype)
+                item.setCheckState(Qt.CheckState.Checked if dtype in types else Qt.CheckState.Unchecked)
+                self.types.addItem(item)
+        self.rules = rules
+        self.rule_list.addItems([describe_condition(rule) for rule in rules])
+        self.rule_list.setVisible(bool(rules))
+        self.remove_rule_button.setVisible(bool(rules))
         self.source.addItems(list(data.tables))
         self.update_columns()
         self.apply()
@@ -356,20 +388,19 @@ class FiltersPage(QWidget):
             self.remove_rule_button.setVisible(bool(self.rules))
             self.mark_dirty()
 
+    @staticmethod
+    def _checked(control, *, role=Qt.ItemDataRole.DisplayRole):
+        return [
+            item.data(role) for index in range(control.count())
+            if (item := control.item(index)).checkState() == Qt.CheckState.Checked
+        ]
+
     def apply(self):
         """Evaluate the current criteria and publish the selection for export."""
-        if self.data is None:
+        if self.data is None or self.inputs_pending():
             return
-        require = [
-            self.required.item(i).text()
-            for i in range(self.required.count())
-            if self.required.item(i).checkState() == Qt.CheckState.Checked
-        ]
-        types = [
-            self.types.item(i).data(Qt.ItemDataRole.UserRole)
-            for i in range(self.types.count())
-            if self.types.item(i).checkState() == Qt.CheckState.Checked
-        ]
+        require = self._checked(self.required)
+        types = self._checked(self.types, role=Qt.ItemDataRole.UserRole)
         try:
             selection = self.study.select(
                 self.data,
