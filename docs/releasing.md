@@ -13,7 +13,23 @@ GitHub Releases distributes the source code, a Python wheel, and a Python source
    python -m pip install build twine
    python -m build
    python -m twine check --strict dist/*
+   python scripts/check_distribution.py
    ```
+
+The distribution check reads the tracked resource and schema files, verifies the
+compressed participant archive against its manifest, and compares each bundled
+resource byte-for-byte (by SHA-256 and length) against both built artifacts.
+It also rejects unexpected tracked files above 10 MiB unless explicitly
+reviewed in the script and rejects files above the regular Git size limit.
+The current reviewed inventories and archive are intentionally exempt from the
+10 MiB threshold. No resources are fetched, regenerated, or removed.
+
+GitHub Releases is the current distribution channel. The bundled resources make
+the wheel and source distribution larger than the default PyPI upload allowance;
+the check reports this without failing a GitHub release. Do not remove the
+knowledge from the package merely to meet an upload limit. A future hosting
+migration must preserve a complete, verified prebuilt archive and an offline
+installation option, with compatible catalog versions and source notices.
 
 ## Create and review the GitHub draft
 

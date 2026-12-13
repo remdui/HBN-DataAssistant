@@ -46,6 +46,7 @@ jobs:
           python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*
+          python scripts/check_distribution.py
           python -m pip install dist/*.whl
       - name: Verify the installed wheel and sample study
         working-directory: ${{ runner.temp }}
