@@ -137,7 +137,11 @@ def add_parser(commands):
         "--cohort", type=Path, help="Saved participant cohort for a collection or release"
     )
     download.add_argument(
-        "--full-collection", action="store_true", help="Use every file in the published collection"
+        "--full-collection", action="store_true", help="Use the selected file types for all participants"
+    )
+    download.add_argument(
+        "--repository-files-only", action="store_true",
+        help="With --full-collection, include the listed repository files and leave linked datasets separate",
     )
     download.add_argument(
         "--table", action="store_true", help="Download a directly listed CSV or TSV"
@@ -371,6 +375,7 @@ def download(app, args):
         suffixes=args.suffix,
         participant_ids=args.participant,
         full_collection=args.full_collection,
+        repository_files_only=args.repository_files_only,
     )
     summary = request.summary()
     if args.include_files:

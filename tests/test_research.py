@@ -261,6 +261,24 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual([item.path for item in filtered.files], [paths[1]])
         self.assertEqual(archive.select(records=(rid,)).participant_ids, (A, B))
 
+    def test_repository_review_distinguishes_listed_files_from_linked_datasets(self):
+        rid = "rbc_freesurfer"
+        revision = "a" * 40
+        paths = ["README.md", f"freesurfer/sub-{A}/sub-{A}_freesurfer.tar.xz"]
+        rows = [
+            {"relative_path": path, "size_bytes": 1, "locator": {"kind": "repository", "commit": revision}}
+            for path in paths
+        ]
+        metadata = {"submodules": [{"path": "inputs/data", "commit": "b" * 40}]}
+        with patch("hbn_dataassistant.research.download_plan.public_listing", return_value=(revision, metadata, rows)):
+            with self.assertRaisesRegex(ValueError, "separate datasets"):
+                self.app.study.plan_download(rid, full_collection=True)
+            plan = self.app.study.plan_download(rid, full_collection=True, repository_files_only=True)
+            self.assertEqual([file.path for file in plan.files], paths)
+            self.assertEqual(plan.participants, (A,))
+            packages = self.app.study.plan_download(rid, full_collection=True, suffixes=("_freesurfer.tar.xz",))
+            self.assertEqual([file.path for file in packages.files], [paths[1]])
+
     def test_cohort_from_live_public_listing_checks_its_version_on_download(self):
         rid = "actigraphy_raw"
         row = {

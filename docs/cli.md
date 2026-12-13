@@ -24,6 +24,8 @@ hbn workspace download metadata_r11_1 data/demographics --table --dry-run
 
 After reviewing the size and source terms, replace `--dry-run` with `--authorized --register` to download and add the table to the workspace. Collections can use `--cohort COHORT.json` to limit the download. [Access and credentials](data.md#access)
 
+For all files listed directly in a DataLad repository, use `--full-collection --repository-files-only --dry-run`. Linked datasets have separate download locations.
+
 To start with participants who have MRI and EEG, save a cohort and review the files for a particular release.
 
 ```sh

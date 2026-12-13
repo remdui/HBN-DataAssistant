@@ -201,14 +201,16 @@ def public_listing(catalog, record, *, progress=None):
     return version, metadata, rows
 
 
-def plan_public_listing(catalog, record, snapshots, *, participants=None, suffixes=(), expected_version=None):
+def plan_public_listing(catalog, record, snapshots, *, participants=None, suffixes=(),
+                        expected_version=None, repository_files_only=False):
     """Use a selected public listing to plan exact files and retain source provenance."""
     suffixes = tuple(suffixes)
     version, metadata, rows = public_listing(catalog, record)
     if expected_version and version != expected_version:
         raise ValueError("This listing changed since the cohort was selected. Find participants again.")
-    if participants is None and not suffixes and metadata.get("submodules"):
-        raise ValueError("Separate submodule datasets are listed by the provider. Choose a cohort or precomputed tables.")
+    if participants is None and not suffixes and metadata.get("submodules") and not repository_files_only:
+        raise ValueError("This repository references separate datasets. Select the files listed in this "
+                         "repository, choose file types, or choose participants.")
     ids, files = set(), []
     requested = None if participants is None else set(participants)
     paths = {row["relative_path"] for row in rows}

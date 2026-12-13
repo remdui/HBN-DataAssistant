@@ -22,6 +22,7 @@
           "features_only": {"type": "boolean"},
           "events_only": {"type": "boolean"},
           "full_collection": {"type": "boolean"},
+          "repository_files_only": {"type": "boolean"},
           "suffixes": {"$ref": "#/$defs/names"}
         }
       }

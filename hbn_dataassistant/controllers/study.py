@@ -81,6 +81,7 @@ class StudyController:
         suffixes=(),
         participant_ids=None,
         full_collection=False,
+        repository_files_only=False,
     ) -> DownloadPlan:
         """Plan a public file or collection using a pinned cohort when needed."""
         if cohort is not None and cohort_path is not None:
@@ -89,6 +90,8 @@ class StudyController:
             raise ValueError("Choose either the full collection or a participant selection.")
         catalog = self.application.catalog
         record = catalog.get(record_id)
+        if repository_files_only and not (full_collection and record["route"] == "datalad_tree"):
+            raise ValueError("The repository-only option applies to a whole DataLad collection.")
         member = published_member(record)
         if member is not None and not member["path"]:
             raise ValueError("This document is absent from the published dataset manifest.")
@@ -161,7 +164,10 @@ class StudyController:
                 archive.initialize()
             snapshots = archive.index.snapshots()
             if self._needs_public_listing(record, archive.index, snapshots):
-                return plan_public_listing(catalog, record, snapshots, suffixes=suffixes)
+                return plan_public_listing(
+                    catalog, record, snapshots, suffixes=suffixes,
+                    repository_files_only=repository_files_only,
+                )
             return plan_collection(archive.index, snapshots, record_id, suffixes=suffixes)
         raise ValueError(
             "Choose a participant cohort or request the full published collection."
