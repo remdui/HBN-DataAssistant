@@ -155,5 +155,17 @@ class RuntimeTests(unittest.TestCase):
         store = SettingsStore(runtime_dir=self.runtime)
         custom = self.root / "other" / "HBN-DataAssistant" / "catalog"
         custom.mkdir(parents=True)
+        (custom / "catalog.json").write_text("{}", encoding="utf-8")
         store.save(Settings(custom, self.root / "data"))
         self.assertEqual(store.load().catalog_dir, custom)
+        # An invalid custom catalog still fails instead of silently changing sources.
+        with self.assertRaises(CatalogError):
+            Application(runtime_dir=self.runtime)
+
+
+    def test_empty_legacy_catalog_directory_recovers(self):
+        store = SettingsStore(runtime_dir=self.runtime)
+        old_catalog = self.root / "old" / "HBN-DataAssistant" / "catalog"
+        old_catalog.mkdir(parents=True)
+        store.save(Settings(old_catalog, self.root / "data"))
+        self.assertEqual(store.load().catalog_dir, Settings.defaults().catalog_dir)

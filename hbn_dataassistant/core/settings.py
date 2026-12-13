@@ -41,7 +41,7 @@ def _catalog_path(saved: str) -> Path:
         return bundled
 
     # A missing default from a moved checkout is not a custom catalog.
-    # Do not silently substitute a catalog that exists or has a custom path.
+    # Do not silently substitute an existing catalog file or a custom path.
     checkout_names = {"hbn-dataassistant"}
     if root is not None:
         checkout_names.add(root.name.casefold())
@@ -52,7 +52,9 @@ def _catalog_path(saved: str) -> Path:
     old_package = (
         path.name == "resources" and path.parent.name == "hbn_dataassistant"
     )
-    if not path.exists() and (old_checkout or old_package):
+    if (old_checkout or old_package) and not any(
+        (path / name).exists() for name in ("catalog.json", "data_catalog.json")
+    ):
         logging.getLogger(__name__).info(
             "Using the bundled catalog instead of the former location %s.", path
         )
