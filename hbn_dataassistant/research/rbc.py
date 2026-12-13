@@ -67,6 +67,7 @@ def read_rbc(root, missing_codes=(), cancelled=lambda: False, *, participant_id=
     root = Path(root)
     paths = [root] if root.is_file() else sorted(root.rglob("*.tsv"))
     groups, hashes = defaultdict(dict), {}
+    unlinked_files = 0
     for path in paths:
         if cancelled():
             raise InterruptedError("RBC table reading cancelled")
@@ -77,6 +78,11 @@ def read_rbc(root, missing_codes=(), cancelled=lambda: False, *, participant_id=
         relative = path.name if root.is_file() else path.relative_to(root).as_posix()
         pid_from_path = path_identity(relative)
         if participant_id is not None and pid_from_path != participant_id:
+            continue
+        if pid_from_path is None:
+            if root.is_file():
+                raise ValueError(f"{path.name}: no HBN participant ID in the filename.")
+            unlinked_files += 1
             continue
         table = read_table(path, "subject_id", ("NaN", "n/a", *missing_codes), cancelled=cancelled)
         required = {"session_id"}
@@ -113,6 +119,7 @@ def read_rbc(root, missing_codes=(), cancelled=lambda: False, *, participant_id=
          "session_id": session or None, **features}
         for (pid, output, scan, session), features in sorted(groups.items())
     )
-    return Table(
-        ("participant_id", "output_id", "session_id", "scan_label", *columns), rows, {"source_sha256": hashes}
-    )
+    provenance = {"source_sha256": hashes}
+    if unlinked_files:
+        provenance["files_without_hbn_id"] = unlinked_files
+    return Table(("participant_id", "output_id", "session_id", "scan_label", *columns), rows, provenance)

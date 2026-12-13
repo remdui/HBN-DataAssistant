@@ -156,12 +156,16 @@ class ResearchTests(unittest.TestCase):
     def test_rbc_precomputed_tables(self):
         folder = f'rbc/sub-{A}_ses-01'
         self.file(f'{folder}/sub-{A}_ses-01_brainmeasures.tsv', f'subject_id\tsession_id\teTIV\nsub-{A}\tses-01\t1200000\n')
+        self.file(
+            'rbc/sub-123/sub-123_brainmeasures.tsv', 'subject_id\tsession_id\teTIV\nsub-123\tses-01\t1200000\n',
+        )
         self.file(f'{folder}/sub-{A}_ses-01_regionsurfacestats.tsv', f'subject_id\tsession_id\tatlas\themisphere\tStructName\tGrayVol\tSurfArea\tThickAvg\nsub-{A}\tses-01\taparc\tlh\tbankssts\t30\t20\t2.5\n')
         table = read_rbc(self.root / 'rbc')
         self.assertEqual(len(table.rows), 1)
         self.assertEqual(table.rows[0]['aparc.lh.bankssts.volume_mm3'], 30)
         self.assertEqual(table.rows[0]['brain.eTIV'], '1200000')
         self.assertEqual(table.rows[0]['session_id'], 'ses-01')
+        self.assertEqual(table.provenance['files_without_hbn_id'], 1)
 
     def test_rbc_surface_measures_and_repeated_runs_are_retained(self):
         folder = f"rbc/sub-{A}/ses-01"
