@@ -332,6 +332,7 @@ class GuiSmokeTest(unittest.TestCase):
             self.assertEqual(form.item().id_column, "ID")
             research = window.research_page
             application.workspace.register(form.item())
+            research.data_page.refresh()
             research.data_page.changed.emit()
             research.filters.load_button.click()
             self.assertIsNotNone(research.worker)

@@ -7,7 +7,7 @@ GitHub Releases distributes the source code, a Python wheel, and a Python source
 1. Match the version in [`hbn_dataassistant/__init__.py`](../hbn_dataassistant/__init__.py) and [`CITATION.cff`](../CITATION.cff). Add a `## [X.Y.Z]` section to [CHANGELOG.md](../CHANGELOG.md) with the release highlights.
 2. Run the [test suite](development.md) and try the [desktop](desktop.md#try-a-small-study) and [CLI](cli.md#run-a-first-study) sample workflows in a clean workspace.
 3. If the bundled index or source metadata changed, follow the [archive review process](maintenance.md#ship-a-reviewed-archive). Review the files included in the release and their [notices](../NOTICE.md).
-4. From a clean checkout, build and check the artifacts in a Python virtual environment. Start with an empty `dist/` directory.
+4. From a clean Git checkout, build and check the artifacts in a Python virtual environment. The distribution check uses Git to identify the tracked resources. Start with an empty `dist/` directory.
 
    ```sh
    python -m pip install build twine
