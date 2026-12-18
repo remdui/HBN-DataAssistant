@@ -209,7 +209,7 @@ class GuiSmokeTest(unittest.TestCase):
         from PySide6.QtWidgets import QApplication, QLabel
         from PySide6.QtCore import Qt
         from hbn_dataassistant import __version__
-        from hbn_dataassistant.api import Application, Input, SettingsStore
+        from hbn_dataassistant.api import Application, SettingsStore
         from hbn_dataassistant.gui.about import AboutDialog
         from hbn_dataassistant.gui.catalog.fields import FieldsDialog
         from hbn_dataassistant.gui.dataset_builder.data import DownloadDialog, InputDialog
@@ -320,12 +320,17 @@ class GuiSmokeTest(unittest.TestCase):
                 form.item()
             form.identifier.select("ID")
             self.assertEqual(form.item().id_column, "ID")
-            data = application.study.prepare(
-                inputs=[Input("demographics", "loris", str(path), "table", "synthetic", "ID")]
-            )
-            window.research_page.prepared(data)
-            self.assertEqual(window.research_page.selected.participant_ids, ("NDARAA123ABC", "NDARBB456DEF"))
-            self.assertTrue(window.research_page.exports.button.isEnabled())
+            research = window.research_page
+            application.workspace.register(form.item())
+            research.data_page.changed.emit()
+            research.filters.load_button.click()
+            deadline = monotonic() + 8
+            while research.busy and monotonic() < deadline:
+                qt.processEvents()
+                sleep(0.01)
+            self.assertFalse(research.busy)
+            self.assertEqual(research.selected.participant_ids, ("NDARAA123ABC", "NDARBB456DEF"))
+            self.assertTrue(research.exports.button.isEnabled())
             export_field = window.research_page.exports.columns.item(0)
             export_field.setCheckState(Qt.CheckState.Unchecked)
             filters = window.research_page.filters
