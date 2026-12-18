@@ -1,5 +1,6 @@
 """Follow, stop, and retry transfers without leaving the research workspace."""
 
+from pathlib import PurePosixPath
 from time import monotonic
 
 from PySide6.QtCore import QSize, Qt, QTimer, QUrl, Signal
@@ -13,6 +14,17 @@ from ...research.storage import format_bytes
 from ..models import RecordTableModel
 from ..widgets import label, wrapped
 from .jobs import DownloadJob, PHASES, byte_progress, time_remaining
+
+
+class DownloadFilesModel(RecordTableModel):
+    """Show filenames in the grid and the complete relative path on hover."""
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if index.column() == 0 and role == Qt.ItemDataRole.DisplayRole:
+            row = self.record(index)
+            if row is not None:
+                return PurePosixPath(row["path"]).name
+        return super().data(index, role)
 
 
 class DownloadManager(QDialog):
@@ -71,7 +83,7 @@ class DownloadManager(QDialog):
         self.current, self.current_bar = self._progress_row(right, "Current file progress")
         self.rate = wrapped("", "muted")
         right.addWidget(self.rate)
-        self.files = RecordTableModel(
+        self.files = DownloadFilesModel(
             (("path", "File"), ("status", "Status"), ("bytes", "Size or progress")), self,
         )
         grid = self.file_grid = QTableView()
