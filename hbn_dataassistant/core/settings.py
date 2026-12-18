@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 
 from ..providers.urls import is_public_https
+from . import paths
 from .catalog.load import BUNDLED_CATALOG
 from .files import atomic_json
 from .paths import default_data_directory, prepare_runtime, runtime_directory
@@ -26,6 +28,37 @@ def config_path() -> Path:
 def default_catalog_dir() -> Path:
     """Locate the catalog shipped with the Python package."""
     return BUNDLED_CATALOG
+
+
+def _catalog_path(saved: str) -> Path:
+    """Resolve the bundled catalog or migrate a recognizable old default."""
+    bundled = default_catalog_dir().resolve()
+    if saved == "bundled":
+        return bundled
+
+    path = Path(saved).expanduser().resolve()
+    root = paths.project_root()
+
+    # A missing default from a moved checkout is not a custom catalog.
+    # Do not silently substitute an existing catalog file or a custom path.
+    checkout_names = {"hbn-dataassistant"}
+    if root is not None:
+        checkout_names.add(root.name.casefold())
+    old_checkout = (
+        path.name.casefold() == "catalog"
+        and path.parent.name.casefold() in checkout_names
+    )
+    old_package = (
+        path.name == "resources" and path.parent.name == "hbn_dataassistant"
+    )
+    if (old_checkout or old_package) and not any(
+        (path / name).exists() for name in ("catalog.json", "data_catalog.json")
+    ):
+        logging.getLogger(__name__).info(
+            "Using the bundled catalog instead of the former location %s.", path
+        )
+        return bundled
+    return path
 
 
 @dataclass(frozen=True)
@@ -64,7 +97,7 @@ class Settings:
         return cls(default_catalog_dir(), default_data_directory(directory))
 
     def as_dict(self) -> dict:
-        """Convert settings to the on-disk JSON format."""
+        """Return settings with their resolved paths for the API and CLI."""
         return {
             "catalog_dir": str(self.catalog_dir),
             "data_dir": str(self.data_dir),
@@ -107,10 +140,8 @@ class SettingsStore:
                 for key in ("catalog_dir", "data_dir", "theme")
             ):
                 raise ValueError("Settings values must be nonempty strings")
-            # Migrate the former checkout layout, but never override a custom catalog.
-            previous = Path(__file__).resolve().parents[2] / "catalog"
-            if Path(payload["catalog_dir"]).expanduser().resolve() == previous:
-                payload["catalog_dir"] = str(default_catalog_dir())
+            saved_catalog = payload["catalog_dir"]
+            payload["catalog_dir"] = _catalog_path(saved_catalog)
             return Settings(**payload)
         except (OSError, ValueError, TypeError, SettingsError) as exc:
             raise SettingsError(
@@ -121,6 +152,9 @@ class SettingsStore:
         """Save validated settings atomically so a failed write preserves the previous file."""
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            atomic_json(self.path, settings.as_dict())
+            payload = settings.as_dict()
+            if settings.catalog_dir == default_catalog_dir().resolve():
+                payload["catalog_dir"] = "bundled"
+            atomic_json(self.path, payload)
         except OSError as exc:
             raise SettingsError(f"Cannot save settings to {self.path}: {exc}") from exc

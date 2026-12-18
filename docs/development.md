@@ -1,5 +1,18 @@
 # Developer guide
 
+The repository intentionally ships reviewed, prebuilt HBN knowledge. Researchers
+can initialize the participant archive offline, without querying providers or
+rebuilding the index. The generated inventories are also included. To obtain
+only the current revision rather than all historical binary versions, use:
+
+```sh
+git clone --depth 1 https://github.com/remdui/HBN-DataAssistant.git
+```
+
+A shallow clone still includes all current resources. Use a full clone when
+working with history, or run `git fetch --unshallow` when needed. Do not rewrite
+shared history just to reduce the size of an ordinary update.
+
 From the project folder, create a virtual environment with Python 3.11 or later.
 
 ```sh
@@ -12,6 +25,22 @@ Activate it with `source .venv/bin/activate` on Linux or `.venv\Scripts\Activate
 python -m pip install -e ".[gui,analysis,formats,parquet]"
 python -m unittest discover -s tests
 hbn validate --self-test
+python scripts/check_distribution.py --source-only
+```
+
+CI runs on Linux, macOS and Windows with Python 3.11, the minimum supported
+version. The tests cover the Qt GUI (offscreen), Python API, CLI and R bridge.
+The smoke tests use the bundled synthetic study and require no HBN account.
+Run them locally after installing the extras:
+
+```sh
+python scripts/smoke_interfaces.py
+```
+
+With R, `reticulate` and `jsonlite` installed, and the Python environment activated:
+
+```sh
+Rscript scripts/smoke_r.R
 ```
 
 On a headless machine, set `QT_QPA_PLATFORM=offscreen` for the GUI tests. On Linux, see the [test workflow](../.github/workflows/tests.yml) for the Qt system packages installed on Ubuntu. Run `hbn --runtime-dir data/dev-state --data-dir data/dev-workspace gui` to use scratch settings and files.

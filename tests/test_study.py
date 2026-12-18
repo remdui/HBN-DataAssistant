@@ -292,7 +292,7 @@ class StudyTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve()
         self.app = Application(runtime_dir=self.root / "runtime")
 
     def test_python_prepare_transform_select_and_save(self):

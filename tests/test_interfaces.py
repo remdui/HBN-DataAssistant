@@ -18,7 +18,7 @@ from hbn_dataassistant.providers.nitrc import SessionStatus
 class SharedInterfacesTest(unittest.TestCase):
     def setUp(self):
         root = self.enterContext(TemporaryDirectory())
-        self.root = Path(root)
+        self.root = Path(root).resolve()
         self.runtime = self.root / "state"
         self.data = self.root / "data"
         self.app = Application(runtime_dir=self.runtime, data_dir=self.data)

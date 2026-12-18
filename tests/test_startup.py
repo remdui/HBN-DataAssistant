@@ -65,6 +65,19 @@ class CLITests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["records"], 455)
 
+    def test_validate_with_relocated_catalog_settings(self):
+        with tempfile.TemporaryDirectory() as folder:
+            runtime = Path(folder).resolve()
+            data_dir = runtime / "research"
+            (runtime / "settings.json").write_text(json.dumps({
+                "catalog_dir": str(runtime / "old" / "HBN-DataAssistant" / "catalog"),
+                "data_dir": str(data_dir),
+                "theme": "dark",
+            }), encoding="utf-8")
+            result = self.invoke("--runtime-dir", str(runtime), "validate")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["records"], 455)
+
     def test_query(self):
         result = self.invoke("catalog", "show", "metadata_r11_1")
         self.assertEqual(result.returncode, 0, result.stderr)

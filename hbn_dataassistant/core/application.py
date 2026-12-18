@@ -8,10 +8,10 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .catalog import Catalog
+from .catalog import Catalog, CatalogError
 from .repository import CatalogRepository
 from .discovery import Discovery
-from .settings import Settings, SettingsStore
+from .settings import Settings, SettingsStore, default_catalog_dir
 from .source_policy import public_manifest_records
 
 if TYPE_CHECKING:
@@ -44,7 +44,15 @@ class Application:
             settings = replace(settings, data_dir=Path(data_dir))
         self.developer_mode = developer_mode
         self._settings = settings
-        self._catalog = Catalog(settings.catalog_dir)
+        try:
+            self._catalog = Catalog(settings.catalog_dir)
+        except CatalogError as exc:
+            if catalog_dir is None and settings.catalog_dir != default_catalog_dir().resolve():
+                raise CatalogError(
+                    f"{exc}\nCheck the saved catalog path in {self.store.path}, "
+                    "or use --catalog-dir to select a valid catalog for this run."
+                ) from exc
+            raise
         self.repository = self._repository(self._catalog)
         self._participants = None
         self._guide = None

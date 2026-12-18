@@ -9,4 +9,4 @@ First public release of HBN-DataAssistant.
 - Build study datasets with filtered tables, recording inventories, and provenance. Save study plans and rerun them from the desktop app, CLI, Python, or R.
 - Try the workflow with the included synthetic study and no HBN account.
 
-The desktop app is tested on Windows and Linux with Python 3.11 and 3.12. Download and extract **Source code (zip)** to start with `python main.py` and the bundled examples. Use the wheel for installation into an existing Python environment.
+Automated headless desktop tests run on Windows, macOS and Linux with Python 3.11. Download and extract **Source code (zip)** to start with `python main.py` and the bundled examples. Use the wheel for installation into an existing Python environment.

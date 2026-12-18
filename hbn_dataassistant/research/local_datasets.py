@@ -119,8 +119,15 @@ class LocalDatasets:
 
     def delete(self, root):
         """Delete the recorded files and remove empty directories below the dataset root."""
+        root = Path(root).expanduser().absolute()
+        if root.is_symlink():
+            raise ValueError(f"The recorded dataset path changed: {root}")
         with registry_write(self.registry):
-            return self._delete(Path(root).expanduser().absolute())
+            # Accept alternate spellings of a path, but keep recorded paths
+            # intact so the file identity checks can detect replaced directories.
+            if str(root) not in self.entries():
+                root = root.resolve()
+            return self._delete(root)
 
     def _delete(self, root):
         entries = self.entries()

@@ -29,3 +29,28 @@ class LocalDatasetTests(unittest.TestCase):
             library.delete(root)
             self.assertEqual(list(root.iterdir()), [unrelated])
             self.assertEqual(library.entries(), {})
+
+    def test_delete_accepts_parent_alias_but_not_dataset_symlink(self):
+        with TemporaryDirectory() as temporary:
+            base = Path(temporary).resolve()
+            original = base / "original"
+            root = original / "download"
+            root.mkdir(parents=True)
+            receipt = root / ".hbn-download.json"
+            receipt.write_text(json.dumps({"files": {"table.csv": {}}}))
+            (root / "table.csv").write_text("original")
+            library = LocalDatasets(base)
+            library.record(root, "A table", downloaded=True)
+            alias = base / "alias"
+            link = base / "linked-download"
+            try:
+                alias.symlink_to(original, target_is_directory=True)
+                link.symlink_to(root, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Directory symlinks are unavailable")
+            with self.assertRaisesRegex(ValueError, "changed"):
+                library.delete(link)
+            self.assertTrue(receipt.exists())
+            library.delete(alias / "download")
+            self.assertFalse(root.exists())
+            self.assertEqual(library.entries(), {})

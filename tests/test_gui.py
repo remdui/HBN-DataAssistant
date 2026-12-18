@@ -13,6 +13,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(importlib.util.find_spec("PySide6") is not None, "Optional PySide6 dependency not installed")
 class GuiSmokeTest(unittest.TestCase):
+    def test_download_paths_overlap_after_normalization(self):
+        from hbn_dataassistant.gui.download_manager.queue import overlaps
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            target = root / "download"
+            self.assertTrue(overlaps(root / "sub" / ".." / "download", target))
+            self.assertTrue(overlaps(target / "file.csv", target))
+            self.assertFalse(overlaps(root / "other", target))
+
     def test_saving_display_settings_keeps_the_study_selection(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtWidgets import QApplication
@@ -324,11 +334,10 @@ class GuiSmokeTest(unittest.TestCase):
             application.workspace.register(form.item())
             research.data_page.changed.emit()
             research.filters.load_button.click()
-            deadline = monotonic() + 8
-            while research.busy and monotonic() < deadline:
-                qt.processEvents()
-                sleep(0.01)
-            self.assertFalse(research.busy)
+            self.assertIsNotNone(research.worker)
+            self.assertTrue(research.worker.wait(30_000))
+            qt.processEvents()
+            self.assertIsNotNone(research.selected, research.status.text())
             self.assertEqual(research.selected.participant_ids, ("NDARAA123ABC", "NDARBB456DEF"))
             self.assertTrue(research.exports.button.isEnabled())
             export_field = window.research_page.exports.columns.item(0)
