@@ -86,7 +86,7 @@ class ExportFormatsTest(unittest.TestCase):
 
     def test_column_guide_points_to_actual_files_and_variables_in_each_format(self):
         selection = self.selection()
-        for format_id in ("csv", "tsv", "xlsx", "sav", "parquet"):
+        for format_id in ("csv", "tsv", "xlsx", "sav", "parquet", "rds"):
             if not available(format_id):
                 continue
             for merged in (False, True):
@@ -113,6 +113,32 @@ class ExportFormatsTest(unittest.TestCase):
                             self.assertEqual(columns["Test-score"], names[prefix + "Test-score"])
                         else:
                             self.assertEqual(columns["Test-score"], prefix + "Test-score")
+
+    @unittest.skipUnless(available("rds"), "optional RDS writer is missing")
+    def test_rds_saved_plan_preserves_codes_typed_measurements_and_missing_values(self):
+        import pandas as pd
+        import rdata
+
+        data = self.study.prepare(inputs=[self.table], preprocessing=[{
+            "operation": "numeric_columns", "input": "assessments", "columns": ["Score"],
+        }])
+        selection = self.study.select(data)
+        recipe = self.study.save_plan(selection, self.root / "r-study.json", table_format="rds")
+        output = Path(self.study.run_file(recipe, authorized=True)["export"])
+        table = rdata.read_rds(output / "assessments.rds")
+        self.assertEqual(list(table["Visit code"]), ["001", "002"])
+        self.assertEqual(list(table["Score"]), [12.5, 9.0])
+        self.assertEqual(list(table["Test-score"]), ["5", "7"])
+
+        path = self.root / "coded.rds"
+        write_output_table(path, ["Code", "Large integer", "Missing score"], [
+            {"Code": "étude", "Large integer": 2**53 + 1, "Missing score": 1.5}, {},
+        ])
+        table = rdata.read_rds(path)
+        self.assertEqual(table.iloc[0].to_dict(), {
+            "Code": "étude", "Large integer": str(2**53 + 1), "Missing score": 1.5,
+        })
+        self.assertTrue(pd.isna(table.iloc[1]).all())
 
     @unittest.skipUnless(available("parquet"), "optional Parquet writer is missing")
     def test_parquet_preserves_text_codes_and_typed_preparation_across_a_saved_plan(self):

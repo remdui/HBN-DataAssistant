@@ -175,9 +175,9 @@
     "id": "tool_exports",
     "title": "Open the export in your software",
     "summary": "Open the participant roster alongside the tables, file inventory, and provenance for your study.",
-    "keywords": "Excel XLSX spreadsheet SPSS SAV IBM CSV TSV R readr Python pandas FreeSurfer BIDS MRI sessions participant folder zip",
+    "keywords": "Excel XLSX spreadsheet SPSS SAV IBM CSV TSV R RDS readRDS readr Python pandas FreeSurfer BIDS MRI sessions participant folder zip",
     "sections": [
-      {"title": "Excel, SPSS, R, and Python", "text": "Use XLSX, SAV, CSV, TSV, or Parquet as appropriate. Import identifiers and codes with leading zeros as text. SPSS exports include a variable-name map."},
+      {"title": "Excel, SPSS, R, and Python", "text": "Choose RDS to open a table with readRDS() in R. RDS keeps identifiers and coded text as character columns and preserves numeric values from table preparation. SPSS exports include a variable-name map."},
       {"title": "Imaging and recording pipelines", "text": "Choose Copy with source layout to retain BIDS paths and metadata. Extract a ZIP before pointing a pipeline at its recordings."}
     ],
     "actions": [["dataset", "Open Dataset builder"]],

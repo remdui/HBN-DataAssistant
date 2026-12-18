@@ -20,5 +20,9 @@ local({
   exported <- read.csv(file.path(result$export, "measurements.csv"), check.names = FALSE)
   stopifnot(nrow(exported) == 1L, exported$participant_id == "NDARBB456DEF",
             exported[["demo.Age"]] == 9, exported[["demo.Score"]] == 107)
-  message("R bridge: passed")
+  native <- hbn_save_study(app, selected, file.path(root, "export-rds"), table_format = "rds")
+  rds <- readRDS(file.path(native, "demo.rds"))
+  stopifnot(is.data.frame(rds), nrow(rds) == 1L, rds$participant_id == "NDARBB456DEF",
+            is.double(rds$Age), rds$Age == 9, rds$Score == 107)
+  message("R bridge and RDS export: passed")
 })
