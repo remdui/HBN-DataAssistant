@@ -38,3 +38,25 @@ To keep a primary table’s rows, use `anchor_join = list(anchor = "scans", keys
 See [HBN access and credentials](../../docs/data.md#access) and the [examples](../../examples/README.md).
 
 Use `hbn_participant_case(app, participant_id, destination = "case.zip")` to save the tables and file inventory for one participant.
+
+## Open an RDS export
+
+Install the export writer in the Python environment used by HBN DataAssistant.
+
+```sh
+python -m pip install "hbn-dataassistant[rds]"
+```
+
+Choose **R data frame (.rds)** in the desktop Export tab, or use
+`--table-format rds` in the CLI. A study folder contains one RDS file per
+exported table, alongside the study provenance and any selected recordings.
+Unzip a ZIP export before opening its tables.
+
+```r
+output <- hbn_save_study(app, selected, "my-study", table_format = "rds")
+participants <- readRDS(file.path(output, "participants.rds"))
+```
+
+Recorded text such as `"001"` stays character. Columns explicitly converted
+to numbers in the study remain numeric when R can represent them exactly.
+Missing values read as `NA`.

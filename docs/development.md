@@ -22,7 +22,7 @@ python -m venv .venv
 Activate it with `source .venv/bin/activate` on Linux or `.venv\Scripts\Activate.ps1` in PowerShell. You can also run the environment's Python directly at `.venv/bin/python` or `.venv\Scripts\python.exe`. Install the project and run the suite.
 
 ```sh
-python -m pip install -e ".[gui,analysis,formats,parquet]"
+python -m pip install -e ".[gui,analysis,formats,parquet,rds]"
 python -m unittest discover -s tests
 hbn validate --self-test
 python scripts/check_distribution.py --source-only
