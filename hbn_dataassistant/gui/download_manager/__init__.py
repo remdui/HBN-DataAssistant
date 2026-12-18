@@ -5,7 +5,7 @@ from time import monotonic
 from PySide6.QtCore import QSize, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
-    QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QProgressBar, QPushButton, QSplitter,
+    QDialog, QHBoxLayout, QHeaderView, QLabel, QListWidget, QListWidgetItem, QProgressBar, QPushButton, QSplitter,
     QTableView, QVBoxLayout, QWidget,
 )
 
@@ -79,12 +79,13 @@ class DownloadManager(QDialog):
         grid.setModel(self.files)
         grid.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
         grid.setEditTriggers(QTableView.EditTrigger.NoEditTriggers)
+        grid.setTextElideMode(Qt.TextElideMode.ElideLeft)
         grid.verticalHeader().hide()
         grid.verticalHeader().setDefaultSectionSize(27)
         grid.setAlternatingRowColors(True)
-        grid.horizontalHeader().setStretchLastSection(True)
-        grid.setColumnWidth(0, 330)
+        grid.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         grid.setColumnWidth(1, 150)
+        grid.setColumnWidth(2, 145)
         right.addWidget(grid, 1)
         right.addStretch()
         splitter.addWidget(panel)
