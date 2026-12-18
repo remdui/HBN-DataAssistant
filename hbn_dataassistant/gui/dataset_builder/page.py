@@ -401,9 +401,10 @@ class ResearchPage(QWidget):
             summary += f"\nInputs missing data for some selected participants: {incomplete:,}."
         if space["imaging_files"]:
             count = space["imaging_files"]
-            summary += f"\nFiles listed in the inventory · {count:,}"
+            action = "Source files to copy" if options["copy_files"] else "Original recording paths to include"
+            summary += f"\n{action} · {count:,}"
         if space["bids_files"]:
-            summary += f"\nRecordings listed for BIDS pipelines · {space['bids_files']:,}"
+            summary += f"\nBIDS recording files · {space['bids_files']:,}"
         if needed > space["available_bytes"]:
             QMessageBox.warning(self, "Insufficient disk space", summary)
             return
