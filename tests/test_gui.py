@@ -85,6 +85,11 @@ class GuiSmokeTest(unittest.TestCase):
             page.filters.add_rule()
             page.filters.apply()
             self.assertEqual(page.selected.participant_ids, (pid,))
+            with patch.object(page.data_page, "download") as download:
+                page.filters.more_data.click()
+            self.assertEqual(download.call_args.kwargs["participant_selection"].participant_ids, (pid,))
+            self.assertIsNone(page.data_page.cohort)
+            self.assertEqual(page.selected.participant_ids, (pid,))
             page.filters.required.item(0).setCheckState(Qt.CheckState.Checked)
             page.filters.apply()
 
@@ -214,7 +219,7 @@ class GuiSmokeTest(unittest.TestCase):
         from PySide6.QtWidgets import QApplication, QLabel
         from PySide6.QtCore import Qt
         from hbn_dataassistant import __version__
-        from hbn_dataassistant.api import Application, Input, SettingsStore
+        from hbn_dataassistant.api import Application, SettingsStore
         from hbn_dataassistant.gui.about import AboutDialog
         from hbn_dataassistant.gui.catalog.fields import FieldsDialog
         from hbn_dataassistant.gui.dataset_builder.data import DownloadDialog, InputDialog
@@ -325,18 +330,16 @@ class GuiSmokeTest(unittest.TestCase):
                 form.item()
             form.identifier.select("ID")
             self.assertEqual(form.item().id_column, "ID")
-            # Register the input as the import dialog normally does. The
-            # checklist must agree with the loaded inputs before filtering.
+            research = window.research_page
             application.workspace.register(form.item())
-            window.research_page.data_page.refresh()
-            window.research_page.invalidate()
-            window.research_page.prepare()
-            self.assertIsNotNone(window.research_page.worker)
-            self.assertTrue(window.research_page.worker.wait(30_000))
+            research.data_page.changed.emit()
+            research.filters.load_button.click()
+            self.assertIsNotNone(research.worker)
+            self.assertTrue(research.worker.wait(30_000))
             qt.processEvents()
-            self.assertIsNotNone(window.research_page.selected, window.research_page.status.text())
-            self.assertEqual(window.research_page.selected.participant_ids, ("NDARAA123ABC", "NDARBB456DEF"))
-            self.assertTrue(window.research_page.exports.button.isEnabled())
+            self.assertIsNotNone(research.selected, research.status.text())
+            self.assertEqual(research.selected.participant_ids, ("NDARAA123ABC", "NDARBB456DEF"))
+            self.assertTrue(research.exports.button.isEnabled())
             export_field = window.research_page.exports.columns.item(0)
             export_field.setCheckState(Qt.CheckState.Unchecked)
             filters = window.research_page.filters

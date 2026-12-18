@@ -921,11 +921,15 @@ class DataPage(QWidget):
             self.refresh()
             self.changed.emit()
 
-    def download(self, checked=False, *, record_id=None, archive=None, file_choice=None, destination=None):
+    def download(
+        self, checked=False, *, record_id=None, archive=None, file_choice=None,
+        destination=None, participant_selection=None,
+    ):
         """Open the download form and send the confirmed plan to the dataset builder."""
         if not self.isEnabled():
             return
-        dialog = DownloadDialog(self.application, self, cohort=self.cohort, downloads=self.downloads)
+        cohort = self.cohort if participant_selection is None else participant_selection
+        dialog = DownloadDialog(self.application, self, cohort=cohort, downloads=self.downloads)
         if record_id is not None:
             if not dialog.source.select(record_id):
                 QMessageBox.information(

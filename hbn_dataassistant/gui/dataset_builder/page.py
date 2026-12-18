@@ -234,8 +234,8 @@ class ResearchPage(QWidget):
         """Use a cohort found in approved local files to identify additional downloads."""
         if self.selected is None or not self.selected.participant_ids:
             return
-        self.set_cohort(self.application.archive.for_local_selection(self.selected))
-        self.data_page.download()
+        cohort = self.application.archive.for_local_selection(self.selected)
+        self.data_page.download(participant_selection=cohort)
 
     def download(self, request, destination, kind):
         """Queue a confirmed download without locking the study editor."""
@@ -401,9 +401,10 @@ class ResearchPage(QWidget):
             summary += f"\nInputs missing data for some selected participants: {incomplete:,}."
         if space["imaging_files"]:
             count = space["imaging_files"]
-            summary += f"\nFiles listed in the inventory · {count:,}"
+            action = "Source files to copy" if options["copy_files"] else "Original recording paths to include"
+            summary += f"\n{action} · {count:,}"
         if space["bids_files"]:
-            summary += f"\nRecordings listed for BIDS pipelines · {space['bids_files']:,}"
+            summary += f"\nBIDS recording files · {space['bids_files']:,}"
         if needed > space["available_bytes"]:
             QMessageBox.warning(self, "Insufficient disk space", summary)
             return
