@@ -234,8 +234,8 @@ class ResearchPage(QWidget):
         """Use a cohort found in approved local files to identify additional downloads."""
         if self.selected is None or not self.selected.participant_ids:
             return
-        self.set_cohort(self.application.archive.for_local_selection(self.selected))
-        self.data_page.download()
+        cohort = self.application.archive.for_local_selection(self.selected)
+        self.data_page.download(participant_selection=cohort)
 
     def download(self, request, destination, kind):
         """Queue a confirmed download without locking the study editor."""

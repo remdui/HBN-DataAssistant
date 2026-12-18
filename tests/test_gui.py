@@ -75,6 +75,11 @@ class GuiSmokeTest(unittest.TestCase):
             page.filters.add_rule()
             page.filters.apply()
             self.assertEqual(page.selected.participant_ids, (pid,))
+            with patch.object(page.data_page, "download") as download:
+                page.filters.more_data.click()
+            self.assertEqual(download.call_args.kwargs["participant_selection"].participant_ids, (pid,))
+            self.assertIsNone(page.data_page.cohort)
+            self.assertEqual(page.selected.participant_ids, (pid,))
             page.filters.required.item(0).setCheckState(Qt.CheckState.Checked)
             page.filters.apply()
 
