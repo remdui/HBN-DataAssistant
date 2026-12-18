@@ -44,7 +44,7 @@ Use `hbn_participant_case(app, participant_id, destination = "case.zip")` to sav
 Install the export writer in the Python environment used by HBN DataAssistant.
 
 ```sh
-python -m pip install "hbn-dataassistant[rds]"
+python -m pip install ".[rds]"
 ```
 
 Choose **R data frame (.rds)** in the desktop Export tab, or use

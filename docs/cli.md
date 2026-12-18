@@ -1,6 +1,6 @@
 # Command-line guide
 
-Use Python 3.11 or later. Either download the wheel from [GitHub Releases](https://github.com/remdui/HBN-DataAssistant/releases) and install that file with `python -m pip install <wheel-file>`, or run `python -m pip install .` from the extracted source folder. Use a virtual environment for either installation.
+Use Python 3.11 or later. Either download the wheel from [GitHub Releases](https://github.com/remdui/HBN-DataAssistant/releases) and install that file with `python -m pip install "path/to/downloaded.whl"`, or run `python -m pip install .` from the extracted source folder. Use a virtual environment for either installation.
 
 Run `hbn --help` in the same environment. You can also use `python -m hbn_dataassistant` in place of `hbn`. From the extracted source folder, `python main.py` accepts the same CLI commands and can install the core dependencies in a virtual environment.
 

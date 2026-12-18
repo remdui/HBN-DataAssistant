@@ -29,6 +29,8 @@ This example uses three made-up participants. It runs without a provider account
 
 ![The Catalog with a public HBN demographics table selected and its access and download details visible](images/catalog.png)
 
+In **Filters**, choose **Find more data…** to search for additional downloads for the current participants. The download form uses your study selection, and you can adjust the scope for that download.
+
 **Save study plan…** records the workflow so you can run it again. In **Data → Downloads and exports**, you can delete app-managed files. **Remove from study** leaves the files on disk.
 
 ## Choose files and participants
@@ -41,7 +43,7 @@ Some providers link to other datasets from a repository. **Files listed in this 
 
 ## Follow a download
 
-**Downloads** shows the current file, overall progress, and a time estimate when file sizes and transfer speed are known. Keep browsing and use **Add download…** or a Catalog resource to queue more data. Jobs run in order. **Remove from queue** drops a waiting job before it writes anything.
+**Downloads** shows the current filename, overall progress, and a time estimate when file sizes and transfer speed are known. Hover over a filename in the file list to see its full relative path. Keep browsing and use **Add download…** or a Catalog resource to queue more data. Jobs run in order. **Remove from queue** drops a waiting job before it writes anything.
 
 The download review shows the bytes still needed and the free space on the selected drive. **At least** means some file lengths are unknown. Catalog sizes describe the published files. ZIP contents can also show unpacked size, which matters if you plan to extract them.
 
@@ -67,6 +69,6 @@ Select a listed public archive and choose **Review this archive…** to download
 - **Keep rows from one table** adds context to a table of trials, scans, or assessments. Choose which fields match, such as participant ID and session. The preview shows missing matches.
 - **Copy with source layout** keeps BIDS paths and companion metadata together for imaging tools. Choose **List original files only** if your pipeline can read the existing files.
 
-CSV and TSV are available by default. To add Excel, SPSS, and Parquet, run `python -m pip install ".[gui,formats,parquet]"` from the source folder in the environment you use for the desktop app. If the launcher created `.venv`, use that environment’s Python. See [setting up a virtual environment](development.md).
+CSV and TSV are available by default. To add Excel, SPSS, Parquet, and RDS, run `python -m pip install ".[gui,formats,parquet,rds]"` from the source folder in the environment you use for the desktop app. If the launcher created `.venv`, use that environment’s Python. See [setting up a virtual environment](development.md).
 
 See the [HBN data guide](data.md) for access and coverage, or open **Documentation** in the app.
